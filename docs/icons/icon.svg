@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Little Lives">
+  <title>Little Lives</title>
+  <rect width="512" height="512" rx="116" fill="#1f716c"/>
+  <path fill="#fff9ee" d="M256 116 98 252V398a32 32 0 0 0 32 32H382a32 32 0 0 0 32-32V252Z"/>
+  <circle cx="204" cy="246" r="40" fill="#1f716c"/>
+  <path fill="#1f716c" d="M156 343a48 48 0 0 1 96 0V390a14 14 0 0 1-14 14H170a14 14 0 0 1-14-14Z"/>
+  <circle cx="321" cy="303" r="31" fill="#ef6a4c"/>
+  <path fill="#ef6a4c" d="M285 379a36 36 0 0 1 72 0V390a14 14 0 0 1-14 14H299a14 14 0 0 1-14-14Z"/>
+  <path fill="none" stroke="#ef6a4c" stroke-width="50" stroke-linecap="round" stroke-linejoin="round" d="M75 254 256 98 437 254"/>
+</svg>

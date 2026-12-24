@@ -1,0 +1,279 @@
+/* ============================================================
+   3D building blocks: every object in the game is modelled here in code.
+   Colours carry a surface kind, e.g. 'wood:#c98f55' or 'fab:#e8604c'.
+   ============================================================ */
+const KIND = { paint: [0, .5, 0], wood: [1, .5, 0], fab: [2, .95, 0], metal: [3, .28, .95], cer: [4, .12, 0], leaf: [5, .75, 0], plas: [6, .32, 0], stone: [7, .92, 0], lea: [8, .4, 0] };
+const VC = stdMat({ vertexColors: true }, { kind: 'baked' });
+const bare = c => c.includes(':') ? c.split(':')[1] : c;
+const kindOf = c => c.includes(':') ? c.split(':')[0] : 'paint';
+const matCache = {};
+/** plain colours are merged into one mesh per object; anything with options keeps its own material */
+function mat(c, o) {
+  const k = c + (o ? JSON.stringify(o) : '');
+  if (!matCache[k]) {
+    if (o) matCache[k] = stdMat({ color: bare(c), roughness: .6, ...o }, { snow: o.emissive ? false : undefined });
+    else { const m = matCache[k] = new THREE.MeshBasicMaterial({ color: bare(c) }); m.userData.vc = KIND[kindOf(c)]; }
+  }
+  return matCache[k];
+}
+const glow = (c, i = 1) => mat(c, { emissive: bare(c), emissiveIntensity: i * 1.6 });
+const glass = (c = '#cfe9f2', a = .3) => mat(c, { transparent: true, opacity: a, roughness: .06, depthWrite: false });
+const lampMats = [];
+function mm(c) {
+  if (typeof c !== 'string') return c;
+  if (c === 'PICTURE') return pictureMat();
+  if (c.startsWith('LAMP')) {
+    const h = bare(c.slice(4)); let m = lampMats.find(l => l.userData.h === h);
+    if (!m) { m = stdMat({ color: h, emissive: h, emissiveIntensity: .1, roughness: .9 }, { snow: false }); m.userData.h = h; lampMats.push(m); }
+    return m;
+  }
+  return mat(c);
+}
+const shade = (c, f) => { const q = new THREE.Color(bare(c)); const a = q.convertLinearToSRGB(); const h = '#' + [a.r, a.g, a.b].map(v => Math.round(clamp(v * f, 0, 1) * 255).toString(16).padStart(2, '0')).join(''); return kindOf(c) + ':' + h; };
+
+const geoCache = {};
+const geo = (k, f) => geoCache[k] || (geoCache[k] = f());
+const put = (g, c, x, y, z) => { const m = new THREE.Mesh(g, mm(c)); m.position.set(x, y, z); return m; };
+function roundBox(w, h, d, r, seg) {
+  r = Math.min(r, w / 2, h / 2, d / 2);
+  const g = new THREE.BoxGeometry(1, 1, 1, seg, seg, seg), p = g.attributes.position, n = g.attributes.normal, half = [w / 2, h / 2, d / 2], v = [0, 0, 0], q = [0, 0, 0];
+  for (let i = 0; i < p.count; i++) {
+    const src = [p.getX(i), p.getY(i), p.getZ(i)]; let len = 0;
+    for (let k = 0; k < 3; k++) {
+      const s = Math.round((src[k] + .5) * seg), H = half[k];
+      v[k] = seg === 3 ? [-H, -H + r, H - r, H][s] : [-H, -H + r * .3, -H + r, H - r, H - r * .3, H][s];
+      q[k] = Math.max(-H + r, Math.min(H - r, v[k])); v[k] -= q[k]; len += v[k] * v[k];
+    }
+    len = Math.sqrt(len) || 1;
+    p.setXYZ(i, q[0] + v[0] / len * r, q[1] + v[1] / len * r, q[2] + v[2] / len * r); n.setXYZ(i, v[0] / len, v[1] / len, v[2] / len);
+  }
+  return g;
+}
+/** box with a hairline bevel; y is the bottom */
+const B = (w, h, d, c, x = 0, y = 0, z = 0) => put(geo(`b${w},${h},${d}`, () => Math.min(w, h, d) < .018 ? new THREE.BoxGeometry(w, h, d) : roundBox(w, h, d, Math.min(.009, Math.min(w, h, d) * .3), 3)), c, x, y + h / 2, z);
+/** soft rounded box */
+const R = (w, h, d, c, x = 0, y = 0, z = 0, r = .06) => put(geo(`r${w},${h},${d},${r}`, () => roundBox(w, h, d, r, 5)), c, x, y + h / 2, z);
+/** cylinder with bevelled rims; y is the bottom */
+const C = (r, h, c, x = 0, y = 0, z = 0, r2 = r, n = 24) => put(geo(`c${r},${h},${r2},${n}`, () => {
+  if (r < .03) return new THREE.CylinderGeometry(r2, r, h, 10);
+  const b = Math.min(.008, h * .3, r * .2, r2 * .2 + .001); return new THREE.LatheGeometry([[0, 0], [r - b * 2, 0], [r - b, 0], [r, b], [r, b * 1.5], [r2, h - b * 1.5], [r2, h - b], [r2 - b, h], [r2 - b * 2, h], [0, h]].map(([a, y]) => new THREE.Vector2(Math.max(0, a), y - h / 2)), n);
+}), c, x, y + h / 2, z);
+/** turned shape from a profile of [radius, height] points */
+const Lt = (pts, c, x = 0, y = 0, z = 0, n = 28) => put(geo('l' + pts + n, () => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), n)), c, x, y, z);
+const S = (r, c, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) => { const m = put(geo(r < .05 ? 'sLow' : 'sHi', () => r < .05 ? new THREE.SphereGeometry(1, 10, 8) : new THREE.SphereGeometry(1, 26, 18)), c, x, y, z); m.scale.set(sx * r, sy * r, sz * r); return m; };
+/** puffy cushion */
+const Q = (w, h, d, c, x = 0, y = 0, z = 0, e = .42) => {
+  const m = put(geo('q' + e, () => { const g = new THREE.SphereGeometry(.5, 32, 20), p = g.attributes.position, f = (v, k) => Math.sign(v) * Math.pow(Math.abs(v) * 2, k) / 2; for (let i = 0; i < p.count; i++) p.setXYZ(i, f(p.getX(i), e), f(p.getY(i), .72), f(p.getZ(i), e)); g.computeVertexNormals(); return g; }), c, x, y + h / 2, z); m.scale.set(w, h, d); return m;
+};
+const G3 = (...m) => { const g = new THREE.Group(); m.flat(9).filter(Boolean).forEach(o => g.add(o)); return g; };
+const rot = (m, x = 0, y = 0, z = 0) => { m.rotation.set(x, y, z); return m; };
+const cone = (r, h, c, x, y, z, n = 18) => put(geo(`k${r},${h},${n}`, () => new THREE.ConeGeometry(r, h, n)), c, x, y + h / 2, z);
+
+/** cloud of leaf cards. blobs = [[x,y,z,rx,ry,rz],...]; normals point outwards so it shades like one soft crown */
+let leafSeed = 1; const lr = () => (leafSeed = (leafSeed * 16807) % 2147483647) / 2147483647;
+let leafLod = 1;
+function leaves(n, blobs, size, c, o = {}) {
+  n = Math.round(n * leafLod); size /= Math.sqrt(leafLod);
+  leafSeed = 7 + n; const p = [], nn = [], ix = [], v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Vector3();
+  const vol = blobs.map(k => k[3] * k[4] + k[4] * k[5]), sum = vol.reduce((x, y) => x + y);
+  for (let i = 0; i < n; i++) {
+    let r = lr() * sum, k = 0; while (k < blobs.length - 1 && (r -= vol[k]) > 0) k++;
+    const [x, y, z, rx, ry, rz] = blobs[k]; v.set(lr() - .5, lr() - .5, lr() - .5).normalize();
+    const d = o.shell ? 1 : .72 + .34 * lr(), P = [x + v.x * rx * d, y + v.y * ry * d, z + v.z * rz * d];
+    a.set(lr() - .5, lr() - .5 - (o.droop || 0), lr() - .5).normalize(); b.crossVectors(a, q.set(v.x + lr() - .5, v.y + lr() - .5, v.z + lr() - .5)).normalize();
+    const L = size * (.65 + .7 * lr()), W = L * (o.w || .55), s = p.length / 3; v.y += .35; v.normalize();
+    for (const [e, f] of [[-.5, 0], [0, .5], [.5, 0], [0, -.5]]) { p.push(P[0] + a.x * e * L + b.x * f * W, P[1] + a.y * e * L + b.y * f * W, P[2] + a.z * e * L + b.z * f * W); nn.push(v.x, v.y, v.z); }
+    ix.push(s, s + 1, s + 2, s, s + 2, s + 3, s, s + 2, s + 1, s, s + 3, s + 2);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); g.setIndex(ix);
+  return put(g, c, 0, 0, 0);
+}
+/** one long curved leaf */
+function blade(len, wid, bend, c, x, y, z, yaw, tilt) {
+  const g = geo(`bl${len},${wid},${bend}`, () => { const p = [], ix = [], N = 7; for (let i = 0; i <= N; i++) { const t = i / N, a = bend * t, w = wid * Math.sin(Math.PI * Math.min(1, t * .92 + .08)) * .5, py = len * t * Math.cos(a), pz = len * t * Math.sin(a); p.push(-w, py + w * .3, pz, 0, py, pz, w, py + w * .3, pz); if (i < N) { const s = i * 3; for (const [u, v] of [[0, 1], [1, 2]]) ix.push(s + u, s + v, s + v + 3, s + u, s + v + 3, s + u + 3, s + u, s + v + 3, s + v, s + u, s + u + 3, s + v + 3); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); const nn = []; for (let i = 0; i < p.length / 3; i++) nn.push(0, .8, -.6); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); return g; });
+  const m = put(g, c, x, y, z); m.rotation.order = 'YXZ'; m.rotation.set(tilt, yaw, 0); return m;
+}
+
+/** merge a static group into as few draw calls as possible */
+function bake(g) {
+  g.updateMatrixWorld(true);
+  const by = new Map(), v = new THREE.Vector3(), nm = new THREE.Matrix3(), sc = new THREE.Vector3(), sz = new THREE.Vector3(); let seed = 1;
+  g.traverse(m => {
+    if (!m.isMesh) return;
+    const vc = m.material.userData.vc, M = vc ? VC : m.material; seed = (seed * 7 + 3) % 97;
+    if (!by.has(M)) by.set(M, { p: [], n: [], c: [], u: [], i: [], k: [], g: [] });
+    const o = by.get(M), a = m.geometry.attributes, base = o.p.length / 3, col = m.material.color;
+    nm.getNormalMatrix(m.matrixWorld);
+    if (vc) { sc.setFromMatrixScale(m.matrixWorld); if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); m.geometry.boundingBox.getSize(sz).multiply(sc); }
+    const ax = sz.x >= sz.y && sz.x >= sz.z ? 0 : sz.y >= sz.z ? 1 : 2;
+    for (let i = 0; i < a.position.count; i++) {
+      v.fromBufferAttribute(a.position, i);
+      if (vc) { const q = [v.x * sc.x, v.y * sc.y, v.z * sc.z]; o.g.push(q[ax], q[(ax + 1) % 3], q[(ax + 2) % 3]); o.k.push(vc[0], vc[1], vc[2], seed / 97); }
+      v.applyMatrix4(m.matrixWorld); o.p.push(v.x, v.y, v.z);
+      v.fromBufferAttribute(a.normal, i).applyMatrix3(nm).normalize(); o.n.push(v.x, v.y, v.z);
+      if (vc) o.c.push(col.r, col.g, col.b); o.u.push(a.uv ? a.uv.getX(i) : 0, a.uv ? a.uv.getY(i) : 0);
+    }
+    if (m.geometry.index) for (const i of m.geometry.index.array) o.i.push(base + i);
+    else for (let i = 0; i < a.position.count; i++) o.i.push(base + i);
+  });
+  const out = new THREE.Group();
+  for (const [M, o] of by) {
+    const q = new THREE.BufferGeometry(), at = (n, d, s) => q.setAttribute(n, new THREE.Float32BufferAttribute(d, s));
+    at('position', o.p, 3); at('normal', o.n, 3);
+    if (M === VC) { at('color', o.c, 3); at('aK', o.k, 4); at('aG', o.g, 3); }
+    if (M.map) at('uv', o.u, 2);
+    q.setIndex(o.i);
+    const m = new THREE.Mesh(q, M); m.castShadow = !M.transparent; m.receiveShadow = true; out.add(m);
+  }
+  return out;
+}
+
+/* ---------- painted textures ---------- */
+function canvasTex(w, h, draw, linear) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  if (!linear) t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  return t;
+}
+const texMat = {};
+const speck = (x, w, h, n, c, s = 2, sy = s) => { x.fillStyle = c; for (let i = 0; i < n; i++) x.fillRect(rnd(w), rnd(h), s, sy); };
+/** draws colour and height side by side so grooves and grout really catch the light */
+function pbr(w, h, draw, rough, bump) {
+  const hc = document.createElement('canvas'); hc.width = w; hc.height = h; const hx = hc.getContext('2d'); hx.fillStyle = '#fff'; hx.fillRect(0, 0, w, h);
+  const map = canvasTex(w, h, x => draw(x, hx, w, h));
+  const bm = new THREE.CanvasTexture(hc); bm.wrapS = bm.wrapT = THREE.RepeatWrapping; bm.anisotropy = 4;
+  return stdMat({ map, bumpMap: bm, bumpScale: bump, roughness: rough });
+}
+function floorMat(id) {
+  if (texMat['f' + id]) return texMat['f' + id];
+  const [, , kind, a, b] = FLOORS[id];
+  return texMat['f' + id] = pbr(1024, 1024, (x, hx, w) => {   // covers 2 x 2 tiles
+    x.fillStyle = a; x.fillRect(0, 0, w, w);
+    if (kind === 'wood') { const N = 14, ph = w / N; for (let i = 0; i < N; i++) for (let k = 0; k < 2; k++) {
+      const X = ((i * 397) % w) + k * w / 2, f = .88 + ((i * 7 + k * 5) % 6) * .045;
+      for (const dx of [0, -w]) { x.save(); x.beginPath(); x.rect(X + dx, i * ph, w / 2, ph); x.clip(); x.fillStyle = shade(i % 2 ? a : b, f).split(':')[1]; x.fillRect(X + dx, i * ph, w / 2, ph);
+        for (let q = 0; q < 34; q++) { x.strokeStyle = `rgba(${q % 3 ? '50,25,8' : '255,225,180'},${.05 + (q % 5) * .02})`; x.lineWidth = .7 + (q % 3) * .6; x.beginPath(); const y0 = i * ph + ((q * 37 + i * 13) % 100) / 100 * ph; x.moveTo(X + dx, y0); x.bezierCurveTo(X + dx + w * .16, y0 + ((q * 7) % 11 - 5), X + dx + w * .33, y0 - ((q * 5) % 9 - 4), X + dx + w / 2, y0); x.stroke(); }
+        x.restore(); x.fillStyle = 'rgba(30,14,4,.55)'; x.fillRect(X + dx, i * ph, 2, ph); hx.fillStyle = '#555'; hx.fillRect(X + dx, i * ph, 3, ph); } 
+      x.fillStyle = 'rgba(30,14,4,.5)'; x.fillRect(0, i * ph, w, 2); hx.fillStyle = '#555'; hx.fillRect(0, i * ph, w, 3); } }
+    if (kind === 'check' || kind === 'tile') { const N = 4, q = w / N; for (let i = 0; i < N; i++) for (let k = 0; k < N; k++) { x.fillStyle = shade(kind === 'check' && (i + k) % 2 ? b : a, .97 + ((i * 3 + k * 5) % 4) * .015).split(':')[1]; x.fillRect(i * q, k * q, q, q); }
+      speck(x, w, w, 2600, 'rgba(120,110,95,.10)', 3); if (kind === 'check') for (let i = 0; i < 26; i++) { x.strokeStyle = 'rgba(140,140,150,.16)'; x.lineWidth = 1.5; x.beginPath(); let px = rnd(w), py = rnd(w); x.moveTo(px, py); for (let k = 0; k < 6; k++) x.lineTo(px += rnd(-40, 60), py += rnd(-20, 50)); x.stroke(); }
+      for (let i = 0; i < N; i++) { x.fillStyle = kind === 'tile' ? b : '#b9b4aa'; x.fillRect(i * q, 0, 5, w); x.fillRect(0, i * q, w, 5); hx.fillStyle = '#444'; hx.fillRect(i * q - 1, 0, 7, w); hx.fillRect(0, i * q - 1, w, 7); } }
+    if (kind === 'carpet') { for (let i = 0; i < 52000; i++) { const X = rnd(w), Y = rnd(w), l = rnd(); x.fillStyle = l < .5 ? b : l < .75 ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.09)'; x.fillRect(X, Y, 4, 4); const g = 120 + rnd(135) | 0; hx.fillStyle = `rgb(${g},${g},${g})`; hx.fillRect(X, Y, 4, 4); } }
+    if (kind === 'stone') { x.fillStyle = '#77716a'; x.fillRect(0, 0, w, w); hx.fillStyle = '#222'; hx.fillRect(0, 0, w, w); const c = [[8, 8, 330, 240], [352, 8, 300, 330], [666, 8, 350, 220], [8, 262, 330, 330], [352, 352, 300, 240], [666, 242, 350, 350], [8, 606, 400, 410], [422, 606, 280, 200], [716, 606, 300, 410], [422, 820, 280, 196]];
+      c.forEach((r, i) => { x.fillStyle = shade(i % 2 ? a : b, .88 + (i * 7 % 5) * .06).split(':')[1]; x.beginPath(); x.roundRect(...r, 34); x.fill(); hx.fillStyle = '#ddd'; hx.beginPath(); hx.roundRect(...r, 34); hx.fill(); }); speck(x, w, w, 9000, 'rgba(60,55,45,.12)', 4); speck(x, w, w, 5000, 'rgba(255,255,255,.12)', 3); for (let i = 0; i < 9000; i++) { const g = 170 + rnd(80) | 0; hx.fillStyle = `rgba(${g},${g},${g},.5)`; hx.fillRect(rnd(w), rnd(w), 7, 7); } }
+  }, { wood: .38, check: .16, tile: .2, carpet: 1, stone: .9 }[kind], { wood: .006, check: .008, tile: .008, carpet: .02, stone: .03 }[kind]);
+}
+function paperMat(id) {
+  if (texMat['w' + id]) return texMat['w' + id];
+  const [, , kind, a, b] = PAPERS[id], hexs = (c, f) => shade(c, f).split(':')[1];
+  return texMat['w' + id] = pbr(512, 1331, (x, hx, w, h) => {   // one tile wide, full wall height
+    x.fillStyle = a; x.fillRect(0, 0, w, h);
+    if (kind === 'siding') { const p = h / 17; for (let i = 0; i < 17; i++) { const g = x.createLinearGradient(0, i * p, 0, (i + 1) * p); g.addColorStop(0, b); g.addColorStop(.12, hexs(a, .97)); g.addColorStop(1, a); x.fillStyle = g; x.fillRect(0, i * p, w, p); const q = hx.createLinearGradient(0, i * p, 0, (i + 1) * p); q.addColorStop(0, '#000'); q.addColorStop(.05, '#555'); q.addColorStop(1, '#fff'); hx.fillStyle = q; hx.fillRect(0, i * p, w, p); } speck(x, w, h, 900, 'rgba(90,70,40,.05)', 40, 2); }
+    if (kind === 'brick') { x.fillStyle = b; x.fillRect(0, 0, w, h); hx.fillStyle = '#333'; hx.fillRect(0, 0, w, h); for (let r = 0, y = 4; y < h; y += h / 34, r++) for (let k = -1; k < 5; k++) { const X = k * 128 + (r % 2 ? 64 : 0) + 4; x.fillStyle = hexs(a, .82 + ((r * 7 + (k + 5) % 4 * 3) % 7) * .06); x.fillRect(X, y, 119, h / 34 - 8); hx.fillStyle = '#ddd'; hx.fillRect(X, y, 119, h / 34 - 8); } speck(x, w, h, 7000, 'rgba(40,10,0,.12)', 4); for (let i = 0; i < 8000; i++) { const g = 150 + rnd(100) | 0; hx.fillStyle = `rgba(${g},${g},${g},.35)`; hx.fillRect(rnd(w), rnd(h), 5, 5); } }
+    if (['plain', 'stripe', 'panel', 'flora'].includes(kind)) for (let i = 0; i < 9000; i++) { const g = 225 + rnd(30) | 0; hx.fillStyle = `rgb(${g},${g},${g})`; hx.fillRect(rnd(w), rnd(h), 6, 6); }
+    if (kind === 'stripe') { x.fillStyle = b; for (let i = 0; i < 4; i++) { x.fillRect(i * 128, 0, 64, h); x.globalAlpha = .6; x.fillRect(i * 128 + 74, 0, 4, h); x.fillRect(i * 128 + 114, 0, 4, h); x.globalAlpha = 1; } }
+    if (kind === 'panel') { const y = h * .62; x.fillStyle = b; x.fillRect(0, y, w, h); x.fillStyle = hexs(b, 1.14); x.fillRect(0, y, w, 26); hx.fillStyle = '#fff'; hx.fillRect(0, y, w, h); const g = [56, y + 90, w - 112, h * .22]; hx.fillStyle = '#666'; hx.fillRect(...g); hx.fillStyle = '#ccc'; hx.fillRect(g[0] + 16, g[1] + 16, g[2] - 32, g[3] - 32); x.strokeStyle = hexs(b, .82); x.lineWidth = 7; x.strokeRect(...g); x.strokeStyle = hexs(b, 1.2); x.lineWidth = 2; x.strokeRect(g[0] + 8, g[1] + 8, g[2] - 16, g[3] - 16); }
+    if (kind === 'tiles') { const y0 = h * .42; for (let y = y0, r = 0; y < h; y += 64, r++) for (let k = -1; k < 4; k++) { const X = k * 128 + (r % 2 ? 64 : 0); x.fillStyle = hexs(b, .96 + ((r * 5 + (k + 4) % 4 * 3) % 5) * .025); x.fillRect(X, y, 128, 64); x.fillStyle = '#fff'; x.fillRect(X, y, 4, 64); x.fillRect(X, y, 128, 4); hx.fillStyle = '#333'; hx.fillRect(X, y, 5, 64); hx.fillRect(X, y, 128, 5); } x.fillStyle = hexs(b, .7); x.fillRect(0, y0 - 14, w, 16); }
+    if (kind === 'flora') for (let i = 0; i < 20; i++) { const px = (i % 2) * 256 + 128, py = i * 70 + 60; x.strokeStyle = b; x.lineWidth = 4; x.beginPath(); x.moveTo(px, py + 66); x.quadraticCurveTo(px + 26, py + 30, px, py); x.stroke(); x.fillStyle = b; for (const [dx, dy, r] of [[-26, 30, -.7], [30, 40, .7], [-20, 6, -.5], [24, 12, .5]]) { x.beginPath(); x.ellipse(px + dx, py + dy, 26, 9, r, 0, 7); x.fill(); } x.fillStyle = '#d9806f'; for (let k = 0; k < 5; k++) { x.beginPath(); x.arc(px + Math.cos(k * 1.257) * 13, py - 12 + Math.sin(k * 1.257) * 13, 10, 0, 7); x.fill(); } x.fillStyle = '#f3d08a'; x.beginPath(); x.arc(px, py - 12, 7, 0, 7); x.fill(); }
+    if (!['siding', 'brick'].includes(kind)) { x.fillStyle = '#fbf6ea'; x.fillRect(0, h - 62, w, 62); x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(0, h - 64, w, 4); x.fillStyle = 'rgba(0,0,0,.07)'; x.fillRect(0, h - 48, w, 3); x.fillStyle = '#fbf6ea'; x.fillRect(0, 0, w, 34); x.fillStyle = 'rgba(0,0,0,.12)'; x.fillRect(0, 34, w, 4); hx.fillStyle = '#444'; hx.fillRect(0, h - 66, w, 5); hx.fillRect(0, h - 48, w, 3); hx.fillRect(0, 34, w, 5); }
+  }, { tiles: .3, siding: .7, brick: .95 }[kind] || .85, { siding: .02, brick: .014, tiles: .006, panel: .012 }[kind] || .0025);
+}
+let sunsetMat;
+function pictureMat() {
+  return sunsetMat || (sunsetMat = stdMat({ roughness: .5,
+    map: canvasTex(512, 384, (x, w, h) => {
+      const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#5c7fb5'); g.addColorStop(.6, '#f5b27a'); g.addColorStop(1, '#f4d58a');
+      x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#fff1c4'; x.beginPath(); x.arc(340, 200, 44, 0, 7); x.fill();
+      [['#7d6a9a', 240, 80], ['#4f7f78', 280, 60], ['#2f5d55', 330, 36]].forEach(([c, y, a], i) => { x.fillStyle = c; x.beginPath(); x.moveTo(0, h); for (let k = 0; k <= w; k += 8) x.lineTo(k, y + Math.sin(k / 80 + i * 2) * a * .5); x.lineTo(w, h); x.fill(); });
+    })
+  }));
+}
+
+/* ---------- object models. c = chosen colour ---------- */
+const WOOD = 'wood:#c98f55', CREAM = 'paint:#f3efe6', INK = 'plas:#23252b', STEEL = 'metal:#c9ced3';
+const legs = (w, d, h, c, r = .03) => [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => C(r, h, c, a * w, 0, b * d));
+const books = (w, y, z) => { const o = []; let x = -w / 2, i = Math.round(y * 9); while (x < w / 2 - .05) { const t = .04 + (i * 7 % 4) * .012, h = .2 + (i * 5 % 4) * .025; o.push(B(t, h, .18, CLOTH[(i * 5) % 12], x + t / 2, y, z)); x += t + .006; i++; } return o; };
+const MODEL = {
+  chair: c => [R(.46, .06, .44, c, 0, .44, .02, .02), legs(.19, .18, .45, shade(c, .85), .024), B(.05, .52, .04, c, -.19, .48, -.18), B(.05, .52, .04, c, .19, .48, -.18), R(.42, .16, .04, c, 0, .82, -.18, .02), R(.42, .08, .03, c, 0, .64, -.18, .01)],
+  armchair: c => [R(.84, .24, .78, c, 0, .12, 0, .07), Q(.6, .24, .64, shade(c, 1.1), 0, .3, .08), Q(.8, .78, .3, c, 0, .3, -.28, .5), R(.18, .46, .76, c, -.36, .16, .02, .085), R(.18, .46, .76, c, .36, .16, .02, .085), rot(Q(.36, .32, .14, 'fab:#f3e3c3', .1, .5, -.1), -.25, 0, .3), legs(.34, .3, .13, WOOD, .025)],
+  sofa: c => [R(1.86, .24, .78, c, 0, .12, 0, .07), Q(.8, .24, .64, shade(c, 1.1), -.395, .3, .08), Q(.8, .24, .64, shade(c, 1.1), .395, .3, .08), Q(.88, .8, .3, c, -.42, .3, -.28, .5), Q(.88, .8, .3, c, .42, .3, -.28, .5), R(.18, .46, .76, c, -.86, .16, .02, .085), R(.18, .46, .76, c, .86, .16, .02, .085), rot(Q(.38, .36, .15, 'fab:#f2c14e', -.6, .48, -.07), -.25, 0, .25), rot(Q(.34, .32, .14, 'fab:#f3e3c3', .62, .48, -.07), -.25, 0, -.3), legs(.85, .3, .13, WOOD, .025)],
+  bench: c => [0, 1, 2].map(i => B(1.8, .04, .13, c, 0, .44, -.13 + i * .16)).concat([0, 1].map(i => rot(B(1.8, .13, .04, c, 0, .6 + i * .18, -.27 - i * .03), -.12)), [-.8, .8].flatMap(x => [B(.06, .46, .42, INK, x, 0, 0), B(.05, .5, .05, INK, x, .44, -.3)])),
+  table: c => [R(1.9, .07, .92, c, 0, .7, 0, .03), legs(.82, .36, .7, shade(c, .85), .045), C(.09, .16, '#8fc9bd', 0, .77, 0, .06), S(.07, '#e58bb0', -.04, .99, 0), S(.07, '#f5d35e', .05, 1.02, .02), S(.06, '#f7f3ea', 0, .97, .05)],
+  coffee: c => [R(1.5, .06, .7, c, 0, .36, 0, .03), legs(.64, .26, .36, shade(c, .85), .03), B(1.3, .03, .5, shade(c, .9), 0, .15, 0), rot(B(.24, .03, .32, '#e8604c', -.35, .42, .05), 0, .3), C(.05, .1, '#fff', .3, .42, .1)],
+  counter: c => [B(.98, .84, .84, c, 0, 0, -.06), B(1, .06, .94, '#e6dfd0', 0, .84, -.03), B(.42, .62, .02, shade(c, .92), -.23, .12, .37), B(.42, .62, .02, shade(c, .92), .23, .12, .37), B(.02, .12, .03, STEEL, -.06, .5, .39), B(.02, .12, .03, STEEL, .06, .5, .39)],
+  nightstand: c => [R(.54, .5, .48, c, 0, .04, -.1, .03), B(.44, .16, .02, shade(c, .88), 0, .3, .145), S(.02, STEEL, 0, .38, .165), C(.08, .03, INK, 0, .54, -.1), C(.018, .2, INK, 0, .55, -.1), C(.15, .2, 'LAMP#f5d9a0', 0, .72, -.1, .09)],
+  fridge: c => [R(.86, 1.86, .74, c, 0, .02, -.08, .07), B(.84, .015, .02, shade(c, .7), 0, 1.24, .29), R(.04, .34, .05, STEEL, -.32, 1.34, .32, .02), R(.04, .46, .05, STEEL, -.32, .68, .32, .02), B(.12, .15, .01, '#f5d35e', .15, 1.45, .295), B(.1, .1, .012, '#e8604c', .02, 1.6, .295)],
+  stove: c => [B(.96, .86, .84, c, 0, 0, -.06), B(.98, .03, .9, INK, 0, .86, -.04), B(.68, .4, .02, INK, 0, .2, .37), B(.7, .03, .05, STEEL, 0, .66, .39), [-.3, -.1, .1, .3].map(x => S(.03, STEEL, x, .77, .38)), [[-.22, -.24], [.22, -.24], [-.22, .16], [.22, .16]].map(([x, z]) => C(.13, .02, '#4a4d55', x, .885, z)), B(.98, .2, .05, c, 0, .88, -.46), C(.13, .14, '#e8604c', .22, .9, -.24)],
+  ksink: c => [B(.98, .84, .84, c, 0, 0, -.06), B(1, .06, .94, '#e6dfd0', 0, .84, -.03), B(.6, .02, .44, STEEL, 0, .89, .05), B(.52, .012, .36, '#7f868d', 0, .905, .05), C(.022, .26, STEEL, 0, .9, -.3), B(.03, .03, .22, STEEL, 0, 1.14, -.2), B(.42, .62, .02, shade(c, .92), -.23, .12, .37), B(.42, .62, .02, shade(c, .92), .23, .12, .37)],
+  grill: c => [legs(.24, .2, .6, STEEL), S(.36, c, 0, .72, 0, 1, .55, .8), C(.34, .02, '#55585f', 0, .76, 0), rot(S(.36, c, 0, .98, -.26, 1, .5, .8), -1), B(.3, .03, .3, WOOD, .5, .7, 0)],
+  toilet: c => [Lt([[.15, 0], [.16, .02], [.12, .08], [.115, .18], [.17, .3], [.215, .36], [.225, .385], [.2, .4], [.17, .37], [.1, .27], [0, .24]], c, 0, 0, .06), Lt([[.15, 0], [.225, 0], [.235, .015], [.225, .03], [.15, .03], [.145, .015], [.15, 0]], shade(c, .97), 0, .4, .06), C(.14, .01, mat('#a9d6e2', { roughness: .03 }), 0, .3, .06), R(.48, .4, .19, c, 0, .4, -.33, .035), R(.5, .035, .21, c, 0, .795, -.33, .015), R(.2, .3, .3, c, 0, .02, -.2, .05), B(.07, .015, .04, STEEL, 0, .832, -.33), rot(Lt([[0, 0], [.19, 0], [.215, .01], [.215, .022], [0, .028]], shade(c, .97), 0, .63, -.19), 1.45)],
+  basin: c => [C(.1, .68, c, 0, 0, -.18, .08), R(.62, .16, .46, c, 0, .68, -.14, .07), B(.44, .012, .28, '#cfe3e6', 0, .838, -.1), C(.018, .16, STEEL, 0, .84, -.32), B(.025, .025, .13, STEEL, 0, .98, -.27), B(.5, .62, .03, '#e6dfd0', 0, 1.25, -.44), B(.44, .56, .02, mat('#bcd9e2', { roughness: .05, metalness: .5 }), 0, 1.28, -.42)],
+  shower: c => [B(.96, .1, .96, '#fff', 0, 0, 0), B(.96, 2.05, .04, c, 0, .1, -.46), B(.04, 2.05, .96, glass(c, .5), -.46, .1, 0), B(.04, 2.05, .96, glass(c, .5), .46, .1, 0), B(.9, 1.85, .02, glass(c, .72), 0, .1, .46), C(.018, .3, STEEL, 0, 1.9, -.4), C(.1, .03, STEEL, 0, 1.96, -.24, .04), [-.46, .46].map(x => B(.04, 2.08, .04, STEEL, x, .1, .46)), B(.96, .04, .04, STEEL, 0, 2.14, .46)],
+  tub: c => [R(1.84, .56, .86, c, 0, .04, 0, .16), R(1.6, .05, .64, '#d6eef3', 0, .56, 0, .02), [-.2, .1, .35, .55, 0, .3, .65].map((x, i) => S(.12 + (i % 3) * .03, '#fff', x, .62, (i % 3 - 1) * .17)), C(.02, .26, STEEL, .82, .58, 0), B(.16, .03, .03, STEEL, .75, .82, 0), S(.05, '#f5d35e', .2, .74, .1), S(.03, '#f5d35e', .23, .8, .1)],
+  bed1: c => bed(.92, c), bed2: c => bed(1.88, c),
+  crib: c => [B(.7, .06, .84, c, 0, .3, 0), R(.64, .1, .78, '#fff', 0, .36, 0, .04), R(.62, .06, .5, '#bfe0dc', 0, .42, .14, .02), [-.35, .35].map(x => [B(.04, .05, .88, c, x, .84, 0), Array.from({ length: 7 }, (_, i) => C(.012, .5, c, x, .35, -.38 + i * .127))]).flat(2), [-.43, .43].map(z => R(.74, .62, .04, c, 0, .32, z, .02)), legs(.33, .4, .34, c)],
+  dresser: c => [R(.92, 1.9, .56, c, 0, .04, -.18, .03), B(.42, 1.7, .02, shade(c, .92), -.22, .14, .11), B(.42, 1.7, .02, shade(c, .92), .22, .14, .11), S(.025, STEEL, -.05, 1, .14), S(.025, STEEL, .05, 1, .14)],
+  tv: c => [R(1.8, .42, .5, c, 0, .06, -.16, .03), B(.8, .26, .02, shade(c, .9), -.42, .14, .1), B(.8, .26, .02, shade(c, .9), .42, .14, .1), B(.3, .06, .2, INK, 0, .48, -.18), R(1.5, .86, .07, INK, 0, .54, -.18, .02)],
+  stereo: c => [R(.78, .46, .44, WOOD, 0, .06, -.16, .02), legs(.33, .1, .07, INK, .015), R(.72, .34, .32, c, 0, .53, -.16, .03), [-.22, .22].map(x => { const m = Lt([[0, .02], [.05, .005], [.085, 0], [.1, .025], [.11, .03], [.115, .01], [.115, 0]], 'plas:#3a3c44', x, .7, 0); return rot(m, Math.PI / 2); }), B(.12, .06, .01, glow('#8fe0c0', .7), 0, .74, .003), [-.04, 0, .04].map(x => { const m = C(.013, .015, STEEL, 0, 0, 0); m.position.set(x, .64, .008); return rot(m, Math.PI / 2); })],
+  computer: c => [R(.96, .05, .8, c, 0, .7, -.56, .02), B(.04, .7, .7, shade(c, .9), -.44, 0, -.56), B(.28, .68, .66, shade(c, .9), .32, 0, -.56), B(.18, .03, .14, INK, -.06, .75, -.74), R(.62, .42, .04, INK, -.06, .84, -.74, .02), B(.56, .36, .01, mat('#6fb6d6', { emissive: '#4a9cc4', emissiveIntensity: .6 }), -.06, .87, -.715), B(.42, .015, .15, '#e6e6e2', -.06, .755, -.44), C(.045, .1, '#e8604c', .32, .75, -.5), R(.46, .07, .44, '#3d5a68', 0, .43, .42, .03), R(.42, .4, .06, '#3d5a68', 0, .56, .64, .03), C(.03, .42, STEEL, 0, .04, .42), C(.24, .04, INK, 0, 0, .42, .08)],
+  phone: c => [legs(.18, .16, .66, WOOD, .02), R(.48, .05, .44, WOOD, 0, .66, -.06, .02), R(.26, .1, .22, c, 0, .71, -.06, .04), rot(R(.32, .06, .07, shade(c, .85), 0, .82, -.08, .03), 0, 0, 0), C(.06, .01, '#fff', 0, .81, .0)],
+  bookcase: c => [B(.94, .04, .36, c, 0, .02, -.3), B(.94, 1.9, .03, shade(c, .8), 0, .02, -.47), B(.04, 1.9, .36, c, -.46, .02, -.3), B(.04, 1.9, .36, c, .46, .02, -.3), [.4, .78, 1.16, 1.54, 1.9].map(y => B(.94, .04, .36, c, 0, y, -.3)), [.06, .44, .82, 1.2, 1.58].flatMap(y => books(.84, y, -.3))],
+  easel: c => [rot(B(.05, 1.6, .05, c, -.26, 0, .02), -.1, 0, .08), rot(B(.05, 1.6, .05, c, .26, 0, .02), -.1, 0, -.08), rot(B(.05, 1.5, .05, c, 0, 0, -.3), .2), B(.7, .04, .1, c, 0, .72, .06), rot(B(.68, .56, .03, '#fffdf6', 0, .78, .02), -.1), rot(B(.5, .16, .01, '#4aa3d8', 0, 1.1, .035), -.1), rot(B(.5, .16, .01, '#6bbf73', 0, .86, .055), -.1), S(.06, '#f5d35e', .12, 1.16, .03)],
+  piano: c => [R(1.7, 1.2, .4, c, 0, .04, -.72, .03), B(1.6, .06, .3, c, 0, .68, -.4), B(1.5, .02, .2, '#fffdf6', 0, .74, -.36), Array.from({ length: 12 }, (_, i) => B(.05, .025, .11, INK, -.68 + i * .124, .755, -.4)), B(.06, .68, .06, c, -.76, 0, -.3), B(.06, .68, .06, c, .76, 0, -.3), rot(B(.4, .26, .01, '#fffdf6', 0, .94, -.5), -.15), R(.8, .08, .36, '#8a3b34', 0, .4, .42, .03), legs(.34, .13, .4, c)],
+  chess: c => [R(.8, .05, .8, c, 0, .7, 0, .02), C(.06, .7, c, 0, 0, 0), C(.28, .04, c, 0, 0, 0), Array.from({ length: 36 }, (_, i) => B(.1, .01, .1, (i + Math.floor(i / 6)) % 2 ? '#4a3526' : '#f1e3c6', -.25 + (i % 6) * .1, .75, -.25 + Math.floor(i / 6) * .1)), [[-.25, -.15, 0], [-.25, .05, 0], [-.15, .15, 0], [.25, .05, 1], [.15, -.15, 1], [.25, .25, 1]].map(([x, z, k]) => C(.025, .1, k ? '#fff7e2' : INK, x, .76, z, .015)), [-1, 1].flatMap(s => [R(.44, .06, .44, c, s, .42, 0, .02), B(.04, .5, .4, c, s * 1.2, .44, 0), ...[[-.17, -.17], [.17, -.17], [-.17, .17], [.17, .17]].map(([a, b]) => C(.024, .42, c, s + a, 0, b))])],
+  treadmill: c => [R(.74, .14, 1.6, c, 0, .02, .05, .04), B(.52, .02, 1.45, '#55585f', 0, .16, .08), B(.05, 1.05, .05, STEEL, -.32, .12, -.66), B(.05, 1.05, .05, STEEL, .32, .12, -.66), R(.7, .2, .1, c, 0, 1.1, -.68, .04), B(.3, .1, .01, glow('#8fe0c0', .6), 0, 1.15, -.625), B(.04, .04, .5, STEEL, -.32, 1, -.45), B(.04, .04, .5, STEEL, .32, 1, -.45)],
+  telescope: c => [rot(C(.02, 1, WOOD, -.16, 0, .1), .1, 0, -.18), rot(C(.02, 1, WOOD, .16, 0, .1), .1, 0, .18), rot(C(.02, 1, WOOD, 0, 0, -.2), .2), rot(C(.09, .9, c, 0, .75, -.05, .11), -.9), rot(C(.05, .16, INK, 0, .74, .36), -.9)],
+  mirror: c => [R(.62, 1.75, .06, c, 0, .08, -.34, .03), B(.52, 1.62, .02, mat('#cfe6ee', { roughness: .04, metalness: .55 }), 0, .14, -.305), B(.5, .05, .34, c, 0, 0, -.28)],
+  toybox: c => [R(.78, .4, .5, c, 0, .02, -.1, .04), rot(R(.78, .05, .5, shade(c, .85), 0, .55, -.38, .02), -1.2), S(.12, '#e8604c', -.2, .46, -.1), S(.1, '#6bbf73', .05, .46, 0), B(.14, .14, .14, '#f5d35e', .24, .4, -.12), S(.1, '#a9713f', .1, .5, -.2), S(.04, '#a9713f', .03, .59, -.2), S(.04, '#a9713f', .17, .59, -.2)],
+  cake: c => [legs(.26, .22, .7, CREAM), R(.7, .05, .6, CREAM, 0, .7, 0, .02), C(.24, .02, '#fff', 0, .75, 0), C(.2, .14, c, 0, .77, 0), C(.14, .11, '#fff', 0, .91, 0), [-.08, 0, .08].map((x, i) => C(.01, .09, CLOTH[i * 2], x, 1.02, i % 2 * .05)), [-.08, 0, .08].map((x, i) => S(.018, glow('#ffc861', 1.4), x, 1.13, i % 2 * .05, 1, 1.6, 1))],
+  plant: c => [Lt([[0, 0], [.13, 0], [.15, .02], [.2, .28], [.215, .3], [.215, .34], [.19, .34], [.185, .3], [0, .3]], c, 0, 0, 0), Array.from({ length: 22 }, (_, i) => blade(.55 + (i * 7 % 5) * .1, .13 + (i % 3) * .025, .9 + (i % 4) * .18, i % 3 ? 'leaf:#3f8a52' : 'leaf:#5aa565', Math.cos(i * 2.4) * .03, .3 + i * .012, Math.sin(i * 2.4) * .03, i * 2.4, .75 - i * .03))],
+  painting: c => [B(.86, .66, .05, c, 0, 1.25, -.43), B(.74, .54, .01, 'PICTURE', 0, 1.31, -.4)],
+  rug: c => [B(2.8, .012, 1.8, c, 0, .004, 0), B(2.5, .014, 1.5, CREAM, 0, .004, 0), B(2.3, .016, 1.3, c, 0, .004, 0), [-.75, 0, .75].map(x => rot(B(.5, .018, .5, '#f5d9a0', x, .004, 0), 0, .785))],
+  vase: c => [legs(.16, .16, .62, WOOD, .02), C(.26, .035, WOOD, 0, .62, 0), Lt([[0, 0], [.05, 0], [.06, .01], [.095, .08], [.09, .14], [.045, .2], [.05, .235], [.062, .25], [.05, .245], [.035, .2], [0, .19]], 'cer:#8fc9bd', 0, .655, 0), Array.from({ length: 13 }, (_, i) => { const a = i * 2.4, r = .035 + i * .0125, y = 1.2 - i * .013, X = Math.cos(a) * r, Z = Math.sin(a) * r, f = 'fab:' + (i % 4 ? bare(c) : '#fff8ec'); return [C(.005, y - .86, 'leaf:#5f8a4a', X * .6, .86, Z * .6), Array.from({ length: 6 }, (_, k) => S(.03, f, X + Math.cos(k * 1.047) * .028, y, Z + Math.sin(k * 1.047) * .028, 1, .55, 1)), S(.018, 'fab:#f2c14e', X, y + .012, Z)]; }), leaves(40, [[0, 1, 0, .15, .08, .15]], .1, 'leaf:#4f8f55')],
+  fireplace: c => [B(.42, 1, .56, c, -.72, 0, -.18), B(.42, 1, .56, c, .72, 0, -.18), B(1.86, .3, .56, c, 0, .9, -.18), B(1.98, .08, .66, CREAM, 0, 1.2, -.14), B(1, .9, .05, INK, 0, 0, -.42), B(1.2, 1.32, .3, c, 0, 1.28, -.32), rot(C(.06, .6, '#5b3a26', 0, .02, -.1), 0, .2, 1.57), [-.15, 0, .15].map((x, i) => cone(.1, .3 + (i % 2) * .16, glow(i % 2 ? '#ffc861' : '#ff8a3c', 1.2), x, .12, -.14)), C(.05, .16, '#8fc9bd', -.6, 1.28, -.1), S(.08, '#e58bb0', -.6, 1.5, -.1)],
+  xmas: c => [Lt([[0, 0], [.17, 0], [.2, .18], [.18, .18], [0, .16]], 'wood:#a9713f', 0, 0, 0), C(.04, .5, 'wood:#5b3a26', 0, .1, 0), Array.from({ length: 8 }, (_, i) => { const r = .5 * (1 - i / 8) + .05; return [leaves(150 - i * 12, [[0, .4 + i * .175, 0, r, .09, r]], .16, i % 2 ? 'leaf:#2f7048' : 'leaf:#3c8255', { w: .3, droop: .3 }), cone(r * .85, .32, 'leaf:#1f4a30', 0, .33 + i * .175, 0, 12)]; }), Array.from({ length: 46 }, (_, i) => { const y = .36 + i * .029, r = (1.86 - y) * .325 + .03; return S(i % 3 ? .013 : .032, i % 3 ? glow('#ffd98a', 1.5) : (i % 2 ? 'cer:' + bare(c) : 'metal:#e3b23c'), Math.cos(i * 2.4) * r, y, Math.sin(i * 2.4) * r); }), Array.from({ length: 5 }, (_, i) => rot(cone(.026, .1, glow('#ffd34d', 1.3), Math.sin(i * 1.2566) * .045, 1.82 + Math.cos(i * 1.2566) * .045, 0, 4), 0, 0, -i * 1.2566)), R(.22, .17, .22, 'paint:' + bare(c), .3, 0, .28, .01), B(.225, .175, .035, 'fab:#f5d35e', .3, 0, .28), B(.035, .175, .225, 'fab:#f5d35e', .3, 0, .28), Q(.1, .05, .06, 'fab:#f5d35e', .3, .17, .28), R(.18, .12, .24, 'paint:#4aa3d8', -.28, 0, .3, .01), B(.03, .125, .245, 'fab:#fff', -.28, 0, .3), Q(.09, .05, .05, 'fab:#fff', -.28, .12, .3)],
+  catbed: c => [C(.34, .14, '#c9a06a', 0, 0, 0, .38), C(.29, .02, '#e58b7a', 0, .13, 0)],
+  lamp: c => [Lt([[0, 0], [.17, 0], [.17, .015], [.05, .035], [.016, .06], [.014, 1.5], [0, 1.5]], 'metal:#c2a36b', 0, 0, 0), Lt([[.25, 0], [.16, .3], [.155, .3], [.245, 0], [.25, 0]], 'LAMP' + bare(c), 0, 1.44, 0), S(.05, glow('#ffe2b0', 1), 0, 1.56, 0)],
+  lantern: c => [C(.03, .8, c, 0, 0, 0), B(.2, .03, .2, c, 0, .8, 0), B(.15, .2, .15, 'LAMP#ffe2a0', 0, .83, 0), cone(.16, .12, c, 0, 1.03, 0, 4)],
+  tree: c => [Lt([[.2, 0], [.13, .12], [.1, .6], [.085, 1.3], [.05, 1.9], [0, 2.3]], 'wood:#6f4d35', 0, 0, 0, 12), rot(C(.05, .9, 'wood:#6f4d35', .3, 1.2, .1, .02), .2, 0, -.7), rot(C(.05, .9, 'wood:#6f4d35', -.28, 1.25, -.1, .02), -.2, 0, .7), rot(C(.04, .8, 'wood:#6f4d35', 0, 1.4, .25, .015), .8), leaves(1500, [[0, 2.4, 0, .8, .62, .8], [.55, 2.05, .25, .5, .4, .5], [-.55, 2.1, -.15, .52, .42, .5], [.05, 2, .55, .45, .36, .42], [-.1, 2.95, .1, .5, .4, .5], [.1, 2.1, -.55, .48, .38, .42]], .2, c), S(.55, shade(c, .5), 0, 2.35, 0, 1.15, .8, 1.15)],
+  pine: c => [Lt([[.13, 0], [.08, .15], [.05, 1.6], [0, 3]], 'wood:#5f4330', 0, 0, 0, 10), Array.from({ length: 9 }, (_, i) => { const t = i / 8, r = .95 * (1 - t) + .1; return [leaves(170 - i * 14, [[0, .55 + i * .29, 0, r, .13, r]], .26, i % 2 ? c : shade(c, 1.12), { w: .28, droop: .35 }), cone(r * .85, .5, shade(c, .5), 0, .45 + i * .29, 0, 12)]; })],
+  roses: c => [S(.3, 'leaf:#2f5c35', 0, .28, 0, 1.15, .85, 1), leaves(260, [[0, .3, 0, .42, .32, .4]], .11, 'leaf:#4c8a4a'), Array.from({ length: 13 }, (_, i) => { const a = i * 2.4, y = .1 + (i / 13) * .5, r = .43 * Math.sqrt(1 - Math.pow((y - .3) / .4, 2) * .7); return [S(.052, 'fab:' + bare(c), Math.cos(a) * r, y, Math.sin(a) * r), S(.034, 'fab:' + bare(shade(c, .78)), Math.cos(a) * (r + .024), y + .02, Math.sin(a) * (r + .024))]; })],
+  hedge: c => [R(.9, .74, .5, shade(c, .5), 0, 0, 0, .1), leaves(520, [[0, .42, 0, .56, .5, .36], [-.32, .4, 0, .24, .5, .36], [.32, .4, 0, .24, .5, .36]], .12, c)],
+  hottub: c => [C(.98, .7, c, 0, 0, 0, .98, 28), C(1, .06, shade(c, .85), 0, .68, 0, 1, 28), C(.86, .02, '#8fd3e0', 0, .735, 0, .86, 28), Array.from({ length: 9 }, (_, i) => S(.06, '#e8f8fb', Math.cos(i * 2.4) * .2 * Math.sqrt(i), .75, Math.sin(i * 2.4) * .2 * Math.sqrt(i), 1, .4, 1)), B(.5, .3, .3, c, 0, 0, 1.0)],
+  moneytree: c => [C(.2, .28, '#e3b23c', 0, 0, 0, .26), C(.05, .9, '#7a5436', 0, .2, 0), Array.from({ length: 16 }, (_, i) => rot(B(.22, .1, .01, i % 2 ? c : '#9fd6a5', Math.cos(i * 2.4) * .3, .85 + i * .045, Math.sin(i * 2.4) * .3), .3, i, .2))],
+  elixir: c => [C(.26, .7, '#efe6d5', 0, 0, 0, .2), S(.18, glow(c, .7), 0, .9, 0), C(.05, .2, glass(), 0, 1.03, 0), C(.055, .06, WOOD, 0, 1.22, 0)],
+  energizer: c => [C(.44, .14, INK, 0, 0, 0), C(.4, .02, glow('#8fe0c0', 1), 0, .14, 0), C(.42, 1.9, glass('#bff0de', .25), 0, .15, 0), C(.44, .12, c, 0, 2.02, 0), S(.1, glow('#ffd34d', 1), 0, 2.2, 0)],
+  trophy: c => { const m = mat(c, { metalness: .8, roughness: .25 }); return [C(.28, .7, '#efe6d5', 0, 0, 0, .24), S(.16, m, .02, .9, 0), S(.1, m, -.06, .96, 0), R(.5, .1, .16, m, .02, .72, 0, .05), C(.012, .16, m, .22, .8, .04), C(.012, .16, m, .22, .8, -.04), S(.025, m, .22, .97, .04), S(.025, m, .22, .97, -.04)]; },
+  mailbox: c => [B(.09, 1, .09, 'wood:#f7f3ea', 0, 0, 0), R(.26, .15, .5, c, 0, .98, 0, .02), (() => { const m = C(.13, .5, c, 0, 0, 0); m.position.set(0, 1.12, 0); return rot(m, Math.PI / 2); })(), B(.02, .18, .06, 'plas:#f5d35e', .145, 1.08, .05), S(.018, STEEL, 0, 1.14, .26)],
+  dish: () => [C(.13, .02, '#fff', 0, .012, 0, .16), S(.05, '#a9713f', .03, .035, .02, 1, .3, 1), S(.04, '#6bbf73', -.05, .035, -.02, 1, .3, 1), rot(B(.02, .01, .16, STEEL, .1, .035, 0), 0, .5)],
+  puddle: c => [S(.3, mat(c, { transparent: true, opacity: .75, roughness: .1 }), 0, .005, 0, 1.1, .03, .8), S(.16, mat(c, { transparent: true, opacity: .75, roughness: .1 }), .3, .005, .12, 1, .04, .8)],
+  urn: c => [R(.54, .1, .4, c, 0, 0, 0, .03), R(.44, .7, .14, c, 0, .08, 0, .07), S(.05, '#e8604c', -.12, .13, .16), S(.05, '#f5d35e', 0, .13, .18), S(.05, '#e58bb0', .12, .13, .16)],
+};
+function bed(w, c) {
+  const n = w > 1 ? 2 : 1, o = [R(w, .24, 1.92, WOOD, 0, .12, 0, .03), R(w - .06, .22, 1.84, 'fab:#fffaf0', 0, .32, 0, .08), Q(w + .06, .26, 1.42, c, 0, .4, .27, .28), R(w - .04, .06, .3, 'fab:#fffaf0', 0, .57, -.34, .03),
+    R(w + .06, 1, .08, WOOD, 0, .06, -.95, .035), R(w - .16, .34, .06, c, 0, .62, -.9, .03), R(w + .06, .46, .07, WOOD, 0, .06, .96, .03), legs(w / 2 - .06, .9, .14, WOOD, .035)];
+  for (let i = 0; i < n; i++) o.push(rot(Q(.7, .19, .42, 'fab:#ffffff', n === 1 ? 0 : (i ? .46 : -.46), .52, -.66), .1));
+  return o;
+}
+const OBJKIND = { chair: 'wood', armchair: 'fab', sofa: 'fab', bench: 'wood', table: 'wood', coffee: 'wood', counter: 'paint', nightstand: 'wood', fridge: 'cer', stove: 'cer', ksink: 'paint', grill: 'cer', toilet: 'cer', basin: 'cer', shower: 'cer', tub: 'cer', bed1: 'fab', bed2: 'fab', crib: 'wood', dresser: 'wood', tv: 'wood', stereo: 'plas', computer: 'wood', phone: 'plas', bookcase: 'wood', easel: 'wood', piano: 'wood', chess: 'wood', treadmill: 'plas', telescope: 'cer', mirror: 'wood', toybox: 'paint', cake: 'plas', plant: 'cer', painting: 'wood', rug: 'fab', vase: 'fab', fireplace: 'stone', lantern: 'metal', tree: 'leaf', pine: 'leaf', roses: 'fab', hedge: 'leaf', hottub: 'wood', moneytree: 'leaf', trophy: 'metal', mailbox: 'cer', urn: 'stone' };
+/** shared, slowly changing TV picture */
+const tvCanvas = document.createElement('canvas'); tvCanvas.width = 160; tvCanvas.height = 90;
+const tvTex = new THREE.CanvasTexture(tvCanvas); tvTex.encoding = THREE.sRGBEncoding;
+function drawTV(t) {
+  const x = tvCanvas.getContext('2d'), s = Math.floor(t / 7) % 4, f = t * 2;
+  if (s === 0) { x.fillStyle = '#7cc4ec'; x.fillRect(0, 0, 160, 90); x.fillStyle = '#5fae5a'; x.fillRect(0, 55, 160, 35); x.fillStyle = '#fff'; for (let i = 0; i < 3; i++) { x.beginPath(); x.ellipse((i * 60 + f * 6) % 200 - 20, 18 + i * 7, 18, 7, 0, 0, 7); x.fill(); } x.fillStyle = '#e8604c'; x.fillRect((f * 14) % 200 - 30, 52, 30, 12); x.fillStyle = '#222'; x.beginPath(); x.arc((f * 14) % 200 - 23, 65, 4, 0, 7); x.arc((f * 14) % 200 - 8, 65, 4, 0, 7); x.fill(); }
+  if (s === 1) { x.fillStyle = '#2a2150'; x.fillRect(0, 0, 160, 90); for (let i = 0; i < 8; i++) { x.fillStyle = CLOTH[i]; const h = 20 + 30 * Math.abs(Math.sin(f * 1.7 + i)); x.fillRect(8 + i * 19, 80 - h, 14, h); } }
+  if (s === 2) { x.fillStyle = '#f0d9b0'; x.fillRect(0, 0, 160, 90); x.fillStyle = '#8a4b32'; x.fillRect(0, 62, 160, 28); for (const [q, c] of [[50, '#d9486b'], [108, '#2f8f83']]) { x.fillStyle = c; x.fillRect(q - 14, 40, 28, 32); x.fillStyle = '#e8b890'; x.beginPath(); x.arc(q, 30 + Math.sin(f * 2 + q) * 2, 12, 0, 7); x.fill(); } }
+  if (s === 3) { x.fillStyle = '#3f8f4f'; x.fillRect(0, 0, 160, 90); x.strokeStyle = '#dff5df'; x.lineWidth = 2; x.strokeRect(10, 8, 140, 74); x.beginPath(); x.moveTo(80, 8); x.lineTo(80, 82); x.stroke(); for (let i = 0; i < 9; i++) { x.fillStyle = i % 2 ? '#e8604c' : '#3d5a98'; x.fillRect(80 + Math.sin(f * .6 + i * 2) * 60, 45 + Math.cos(f * .8 + i * 3) * 30, 5, 8); } x.fillStyle = '#fff'; x.beginPath(); x.arc(80 + Math.sin(f) * 55, 45 + Math.sin(f * 1.6) * 28, 3, 0, 7); x.fill(); }
+  tvTex.needsUpdate = true;
+}
+const tvOff = stdMat({ color: '#101316', roughness: .12 }, { snow: false }), tvOn = stdMat({ color: '#000', emissive: '#fff', emissiveMap: tvTex, emissiveIntensity: 1.25, roughness: .3 }, { snow: false });
+const objCache = {};
+function objModel(type, ci = 0) {
+  const k = type + ci, c = OBJ[type].cols[ci] || OBJ[type].cols[0];
+  if (!objCache[k]) objCache[k] = bake(G3(MODEL[type](OBJKIND[type] ? OBJKIND[type] + ':' + c : c)));
+  const g = objCache[k].clone();
+  if (type === 'tv') { const s = new THREE.Mesh(geo('tvs', () => new THREE.PlaneGeometry(1.42, .78)), tvOff); s.position.set(0, .97, -.138); g.add(s); g.userData.screen = s; }
+  return g;
+}
