@@ -2,10 +2,8 @@
 <h1 align="center">Little Lives</h1>
 <p align="center">A 3D life simulation that runs in the browser: create a family, build a house and see what happens.</p>
 
-<!-- PLAY: once the website is live, replace the next line with:
 <p align="center"><b><a href="https://thomasbrueggemann.com/little-lives/">Play Little Lives</a></b></p>
--->
-<p align="center"><b>To play, download <a href="Little%20Lives.html">Little Lives.html</a> and open it in a browser.</b></p>
+<p align="center">Or download <a href="Little%20Lives.html">Little Lives.html</a> and open it in a browser. It works offline.</p>
 
 ![A family at home in the cottage on a summer afternoon](images/day.jpg)
 
