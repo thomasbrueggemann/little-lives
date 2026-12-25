@@ -187,8 +187,8 @@ function refreshBlock() {
   for (const o of L.objs) { const d = OBJ[o.type]; if (d.layer) continue; const [w, dd] = foot(o); for (let a = 0; a < w; a++) for (let b = 0; b < dd; b++) if (inLot(o.x + a, o.z + b)) cost[pi(o.x + a, o.z + b)] = d.soft ? 5 : -1; }
   linkStairs();
 }
-const walkable = (x, z) => x >= PX && x < PX + PW && z >= 0 && z < PD && cost[pi(x, z)] > 0;
-const canStep = (x, z, dx, dz) => { if (!walkable(x + dx, z + dz)) return false; const w = L.walls[edgeTo(x, z, dx, dz)]; return !w || w.t === 1 || w.t === 3; };
+const walkable = (x, z) => x >= PX && x < PX + PW && z >= 0 && z < PD && cost[pi(x, z)] > 0 && cost[pi(x, z)] < 90;
+const canStep = (x, z, dx, dz) => { if (!walkable(x + dx, z + dz) && !(waterAt(x + dx, z + dz) && waterAt(x, z))) return false; const e = edgeTo(x, z, dx, dz), w = L.walls[e]; return (!w || w.t === 1 || w.t > 2) && !(L.fence && fenceShut(e)); };
 const pathD = new Float64Array(PW * PD), pathF = new Int32Array(PW * PD), pathS = new Uint32Array(PW * PD), pathT = new Uint32Array(PW * PD), heapD = [], heapI = []; let pathN = 0; // kept between calls: S and T say which entries belong to this one
 function findPath(sx, sz, goals) {
   if (blockDirty) refreshBlock(); const D = pathD, F = pathF, me = ++pathN; let hn = 0, any = false; for (const g of goals) if (walkable(g[0], g[1])) { pathT[pi(g[0], g[1])] = me; any = true; }
