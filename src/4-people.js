@@ -310,40 +310,36 @@ function skullF(m) { const { W, b } = m; return (x, y, z) => smin(sdE(x, y - .03
 function headF(m, nr) {
   const { W, b, f, jaw, cheek, chin, nose, old } = m, S0 = skullF(m), k1 = 1 - b, nw = m.noseW * (1 - .12 * b), ny = m.ny, ER = eyeR(m), ez = eyeZ(m), jx = (.0405 + .0135 * jaw) * W * (1 - .05 * b) * (1 - .11 * f * k1), jy = -.05 - .006 * jaw + .006 * b - .006 * m.len, cy = -.0925 - .0045 * chin + .0085 * b - .008 * m.len, cz = .0614 + .0022 * chin - .0105 * b, cw = .0115 + .008 * jaw * k1 - .0025 * f * k1;
   const fat = clamp(m.bu + 1.2 * b, 0, 1), lean = (1 - fat) * (1 + 1.2 * old) * (1 - .25 * cheek);
-  const wc = (.0655 + .0016 * cheek + .003 * m.bu + m.cc) * W, wj = (.0535 + .0105 * jaw * k1 - .0055 * f * k1 + .006 * fat + m.cj) * W, wch = .019 + .006 * jaw * k1 - .004 * f * k1 + .006 * fat + m.cch;
+  const wc = (.0655 + .0016 * cheek + .003 * m.bu + m.cc) * W, wj = (.0535 + .0105 * jaw * k1 - .0035 * f * k1 + .002 * b + .006 * fat + m.cj) * W, wch = .019 + .006 * jaw * k1 - .004 * f * k1 + .006 * fat + m.cch;
+  const apple = (.028 + .026 * f + .05 * b + .05 * fat + .014 * cheek) * (1 - .6 * old), sunk = old * .03 * lean, jowl = old * .035, bell = u => Math.exp(-u * u);
   const tipZ = .0975 + .0065 * nose - .0105 * b, tipY = -.0243 + .001 * b - .002 * nose + ny + .0015 * b + .0022 * m.tipUp * k1 - .0022 * old;
   // the neck is the body's own, a hair wider so that it covers it, and dives into it lower down: no step, no second neck
-  const [ay, az, by, bz, ra, rb] = m.nk, neck = (x, y, z) => sdC(x, y, z, 0, ay, az, 0, by, bz, ra, rb) - .0016 + .0042 * sstep(-.065, -.155, y);
+  const [ay, az, by, bz, ra, rb] = m.nk, neck = (x, y, z) => sdC(x, y, z, 0, ay, az, 0, by, bz, ra, rb) - .0016 + .0044 * sstep(-.085, -.135, y);
   return (x, y, z) => {
     const ax = Math.abs(x); let d = S0(x, y, z); if (y > .075 || z < -.075) return y > .075 ? d : smin(d, neck(x, y, z), .02);
-    if (y < .03) {                                                                                                    // the lower face, drawn as half widths from the cheekbones down to the chin
-      const t1 = clamp((-.02 - y) / .058, 0, 1), t2 = clamp((-.07 - y) / (-.07 - cy + .008), 0, 1), w = lerp(lerp(wc, wj, t1 * t1 * (1.6 - .6 * t1)), wch, t2 ** 1.4), dz = z - .014, zr = (z > .014 ? .064 - .006 * t2 : .05);
-      const u = Math.abs(x) / w, v = Math.abs(dz) / zr, e = (u ** 2.8 + v ** 2.8) ** (1 / 2.8);
+    if (y < .05) {   // the lower face is ONE surface, drawn as half widths and front depth from below the eyes to the jaw edge; cheeks, chin and the mouth are gentle swellings of it, so that there is no seam or hollow between them
+      const t1 = sstep(-.008, -.092, y), t2 = clamp((-.056 - y) / (-.056 - cy + .008), 0, 1), w = lerp(lerp(wc, wj, t1), wch, t2 ** 1.9) * (1 - .09 * sstep(-.014, .022, y)), dz = z - .014;
+      const zf = .064 - .005 * t2 + .0024 * bell((y - m.my) / .027) * bell(x / .04) + (.0032 + .0014 * chin) * bell((y - cy - .004) / .016) * bell(x / (wch * 1.5)), zr = z > .014 ? zf : .05;
+      const u = Math.abs(x) / w, v = Math.abs(dz) / zr, e = (u ** 2.7 + v ** 2.7) ** (1 / 2.7), at = (x0, y0, sx, sy) => bell((Math.abs(x) - x0) / sx) * bell((y - y0) / sy);
+      const swell = z > .014 ? (apple * at(.033, -.035, .02, .019) + (.022 + .014 * cheek) * at(.052, -.022, .019, .018) - sunk * at(.048, -.052, .022, .025) + jowl * at(.03, -.077, .016, .014)) * sstep(.014, .034, z) : 0;
       const yb = cy - .0105 + (jy - .02 - cy + .0105) * clamp((.064 - z) / .058, 0, 1) ** 1.15;                        // under side: the jaw line rises to its angle below the ear
-      d = smin(d, smax(smax((e - 1) * Math.min(w, zr) * .9, yb - y, .013), y - .02, .02), .016);
+      d = smin(d, smax(smax((e - 1 - swell) * Math.min(w, zr) * .9, yb - y, .014), y - .02, .02), lerp(.019, .005, sstep(.004, -.026, y)));
     }
-    d = smin(d, sdE(x, y - cy - .002 * f * k1 - .002 * b, z - cz, (.019 + .007 * jaw * k1 - .004 * f * k1) * (1 - .15 * b), .013 - .002 * b, .0132 - .002 * b), .019);                                    // chin
-    d = smin(d, sdE(ax - (.0442 + .0034 * cheek + .003 * m.bw) * W, y + .0215 - .002 * cheek, z - .046, .0195 + .0025 * cheek + .004 * b, .0165 + .007 * b, .0205 + .0025 * cheek + .003 * b), .031); // cheekbones
     d = smin(d, sdC(ax, y, z, .053 * W, -.015, .036, .062 * W, -.008, .01, .0085, .005), .032);
-    const ch = .0075 * b + .0045 * Math.max(0, m.bu) + .001 * cheek;
-    if (ch > .0015) d = smin(d, sdE(ax - (.028 + .006 * b) * W, y + .046 - .001 * b, z - .044 + .002 * b, .013 + ch, .016 + ch * .6, .017 + ch * .7), .024);       // round cheeks of the small and the heavy
-    if (old) { d = smin(d, sdE(ax - .03, y + .074, z - .05, .011, .013, .014), .018); }   // age: jowls
-    if (old && lean > 0) d = smax(d, -sdE(ax - .083 * W + .0024 * lean, y + .05, z - .046, .018, .028, .032), .028);   // age: sunken cheeks
     if (z > .02) {
       d = smin(d, sdC(ax, y, z, .006, .0215 - .008 * b, .0765 - .003 * b, .043 * W, .0245 - .008 * b, .058, .0085 - .0015 * f - .002 * b, .0075), .018);     // brow ridge
-      d = smax(d, -sdE(ax - m.ex + .002, y - m.ey - .001, z - .0905 - .002 * b + .0016 * old, .0215, .0145, .0165), .013);                          // sockets
+      d = smax(d, -sdE(ax - m.ex + .002, y - m.ey - .001, z - .0915 - .002 * b + .0016 * old, .0215, .0145, .0165), .016);                          // sockets
       d = smin(d, sdS(ax - m.ex, y - m.ey, z - ez, ER + .0011), .0055);                                                 // lids over the eyeball
-      d = smin(d, sdC(x, y, z, 0, .017 - .008 * b, .0755 - .006 * b, 0, tipY + .008, tipZ - .0035, (.0056 + .0009 * (1 - f)) * nw * (1 + .35 * m.bw), .007 * nw), .014); // bridge
+      d = smin(d, sdC(x, y, z, 0, .017 - .008 * b, .0755 - .006 * b, 0, tipY + .008, tipZ - .0035, (.0056 + .0009 * (1 - f)) * nw * (1 + .35 * m.bw), .007 * nw), .018); // bridge
       d = smin(d, sdE(x, y - tipY, z - tipZ, .0084 * nw, .0078, .0088), .009);                                          // tip
-      d = smin(d, sdE(ax - .0096 * nw, y + .0288 - ny, z - tipZ + .0108, .0056 * nw, .0058, .0086), .0095);                      // wings
+      d = smin(d, sdE(ax - .0096 * nw, y + .0288 - ny, z - tipZ + .0108, .0056 * nw, .0058, .0086), .012);                      // wings
       d = smin(d, sdE(x, y + .0325 - ny, z - tipZ + .006, .0036, .0042, .008), .006);
       d = smax(d, -sdE(ax - .0056 * nw, y + .0385 - ny, z - tipZ + .0035, .0024 * nw, .0024, .0045), .005);                       // nostrils
       const mz = .0792 - .003 * b - 14 * x * x;                                                                          // lips sit on a curved muzzle
       // the mesh is coarser than a lip's edge: soft volumes here, the outline, the seam and the corners are the shader's
-      d = smin(d, sdE(x, y - m.my, z - .0615 + .002 * b, .03 * (1 - .1 * b), .022, .023), .022);
       d = smin(d, sdC(ax, y, z, 0, m.my + .0032, mz - .0004, m.mw * .78, m.my + .0006, mz - .0042, .0028 + m.lu * .3, .0016), .007);
       d = smin(d, sdC(ax, y, z, 0, m.my - .0052, mz - .0008, m.mw * .58, m.my - .0044, mz - .0035, .0031 + m.ll * .3, .002), .0075);
-      d = smax(d, -sdE(x, y - m.my + .0172, z - mz - .0152, .019, .006, .0085), .013);                                  // dip above the chin
+      d = smax(d, -sdE(x, y - m.my + .0172, z - mz - .0166, .019, .006, .0085), .014);                                  // dip above the chin
     }
     if (ax > .055) {                                                                                                  // ears
       const zz = z + .0135, ez2 = zz * 1.1, ey2 = (y + .003 - zz * .15) * 1.11, xx = ax - .0755 * W + ez2 * .36 - .0012, rr = Math.hypot(ey2 / 1.55, ez2); let e = sdE(xx, ey2, ez2, .0052, .0255, .0164);

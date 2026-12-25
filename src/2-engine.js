@@ -112,9 +112,10 @@ let FRAG_FACE = `{ vec3 p=vG; float ax=abs(p.x),px=length(fwidth(p))*.6+1e-6,fz=
    float bm=smoothstep(bh*1.5+px,bh*.1,abs(bd)+(bn-.5)*.0012+(bs-.5)*.0007)*smoothstep(uF4.w-.005,uF4.w+.007,ax+(bs-.5)*.0015)*smoothstep(uF4.w+.045,uF4.w+.032,ax);
    float fine=smoothstep(.0009,.0003,px); bm*=mix(.84,smoothstep(.2,.8,bs)*.36+.68,fine)*(.86+.14*smoothstep(0.,.2,bu)); vec3 bc=dot(uBC,vec3(.33))<dot(C,vec3(.33))*1.2?min(uBC,C*.42):uBC; C=mix(C,bc,clamp(bm,0.,1.)*(.93-.14*bu));
    // nose
+   C*=mix(vec3(1.),vec3(1.2,1.14,1.11),exp(-sq((ax-.0115)/.007)-sq((p.y+.012)/.016))*fz);   // the side of the nose takes light from the cheek
    float un=smoothstep(.019,.004,length((q-vec3(0.,-.036+uMk.w,.089+uF6.w))*vec3(.7,1.5,.8))); C*=mix(vec3(1.),vec3(1.34,1.2,1.13),un);   // light from below through the skin
    C*=mix(vec3(1.),vec3(.78,.66,.63),smoothstep(.0042+px,.001,length((q-vec3(.0056*uMk.z,-.0366+uMk.w,.0915+uF6.w))*vec3(1.,1.2,.55)))); 
-   float wg=abs(length(q.xy-vec2(.0102*uMk.z,-.0292+uMk.w))-.0074); float al=smoothstep(.0017,.0,wg)*smoothstep(.013,.0165,ax/uMk.z+.35*(p.y+.03))*smoothstep(-.036,-.030,p.y)*step(p.y,-.0205); C*=1.-.08*al; kH-=.0004*al;
+   float wg=abs(length(q.xy-vec2(.0102*uMk.z,-.0292+uMk.w))-.0074); float al=smoothstep(.0017,.0,wg)*smoothstep(.013,.0165,ax/uMk.z+.35*(p.y+.03))*smoothstep(-.036,-.030,p.y)*step(p.y,-.0205); C*=1.-.035*al; kH-=.0002*al;
    // mouth
    float my=p.y-uF3.x,um=ax/uF3.y,k=clamp(1.-um*um,0.,1.),ys=-.0003+.0009*smoothstep(0.,.36,um)-.0009*um*um; float ou=uEx.y*.0032*sqrt(k),od=uEx.y*.0056*sqrt(k); float m=my-ys;
    if(uEx.y>.03&&um<1.&&m<ou&&m>-od) discard;
