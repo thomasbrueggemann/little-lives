@@ -54,7 +54,8 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
   /** into the garden: a place with grass all around it, so that nobody has to climb over it */
   const outside = type => { refreshBlock(); const [w, d] = foot({ type, r: 0 }), l = []; for (let x = 1; x < LW - w; x++) for (let z = 1; z < LD - d; z++) { let ok = canPlace(type, x, z, 0); for (let a = -1; ok && a <= w; a++) for (let b = -1; ok && b <= d; b++) ok = !roomAt(x + a, z + b) && walkable(x + a, z + b) && !L.floor[idx(x + a, z + b)]; if (ok) l.push([x, z]); } const c = pick(l.filter(c => c[1] > 14)) || pick(l); return c && lay1(type, ...c); };
   const inside = type => squeeze(type) || outside(type);
-  const onWall = (type, p) => { let best, d = 1e9; for (let z = 0; z < topLvl() * STOREY + LD; z++) for (let x = 0; x < LW; x++) { if (!roomAt(x, z)) continue; const e = p && !p.away ? Math.hypot(p.x - x, p.z - z) + rnd(3) : -rooms[roomAt(x, z)].cells + rnd(9); if (e < d) for (let r = 0; r < 4; r++) if (canPlace(type, x, z, r)) { best = [x, z, r]; d = e; } } return best && lay1(type, ...best); };
+  /** the walls at the back first: the camera stands in front of the house */
+  const onWall = (type, p) => { let best, d = 1e9; for (let z = 0; z < topLvl() * STOREY + LD; z++) for (let x = 0; x < LW; x++) { if (!roomAt(x, z)) continue; const e = p && !p.away ? Math.hypot(p.x - x, p.z - z) + rnd(3) : -rooms[roomAt(x, z)].cells + rnd(9); for (let r = 0; r < 4; r++) if (e + (r > 1) * 9 < d && canPlace(type, x, z, r)) { best = [x, z, r]; d = e + (r > 1) * 9; } } return best && lay1(type, ...best); };
   const drop = (type, x) => { const l = L.objs.filter(o => o.type === type && !o._u?.some(Boolean)), o = l.find(o => o.id === x?.v[type]) || l.at(-1); if (!o) return; const [a, b] = center(o); burst(a, .5, b, 12, ['#e9e2d4', '#ffffff'], { v: .7 }); removeObj(o); lotVer++; refreshRooms(); };
   const tidy = () => { for (const o of L.objs.filter(o => o.type === 'dish' || o.type === 'puddle')) removeObj(o); lotVer++; refreshRooms(); };
   const dress = (p, o) => { Object.assign(p.look, o); p._pic = null; if (p._r && !p.away) freshRig(p); }, hair = (p, bold) => dress(p, { hair: pick((p.g === 'f' ? bold ? ['pixie', 'spiky', 'crop'] : ['bob', 'fringe', 'waves'] : bold ? ['spiky', 'buzz', 'quiff'] : ['side part', 'crop', 'short']).filter(h => h !== p.look.hair)) });
@@ -64,7 +65,7 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
   /* ---------- people who come and go ---------- */
   const newcomer = o => { const q = mkPerson(o); q.away = { k: 'off' }; initRun(q); G.people.push(q); return q; }, join = r => { r.hh = true; r.hid = G.home; r.away = null; r.jDay = r.jBack = r.wDay = r.back = day(); toKerb(r); freshRig(r); if (big(r)) rollWants(r); for (const p of fam()) if (p !== r) for (const [a, b] of [[p, r], [r, p]]) { const R = rel(a, b); R.met = 1; R.d = Math.max(R.d, 15); } note(`Welcome home, ${r.first}!`, '🧳', r); };
   /** leaves the lane for good: walks to the road and is not at home any more for anybody */
-  const gone = q => { stopAll(q); q.hh = false; q.hid = -1; q.far = 1; q.visit = null; if (G.sel === q.id) G.sel = fam()[0].id; if (q.away) q.away = { k: 'gone' }; else goHome(q); G.homes = G.homes.filter(h => h.id === G.home || membersOf(h).length); };
+  const gone = q => { stopAll(q); q.hh = false; q.hid = -1; q.far = 1; if (G.sel === q.id) G.sel = fam()[0].id; if (!q.away) goHome(q); G.homes = G.homes.filter(h => h.id === G.home || membersOf(h).length); }, left = q => { dropRig(q._r); G.people = G.people.filter(p => p !== q); for (const p of G.people) delete p.rel[q.id]; };
 
   /* ---------- what the short lines mean ---------- */
   const up = (p, n, k) => { p.needs[k] = clamp(p.needs[k] + n); };
@@ -156,7 +157,7 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
     (p, q, r, x) => { const vote = n => () => { n += x.v.n + rnd(1.5); return n > 4.4 ? '>0 O.fountain A14 L5 c3' : n > 2.2 ? '>2 A8 L3 m5' : '>1 O.statue f6 c4'; }; return [vote(p.skills.charisma / 3), vote(pick([-2, 0, 2.5])), vote(rel(p, q).d / 30)]; }]);
   tale('egg', [3, 1, 'money'], () => G.money > 1200 ? alone() : null, [[(p, q, r, x) => (x.v.$ = 3000, '$-500 n6'), (p, q, r, x) => (x.v.$ = 400, '$-50 n6'), 's5 n6'].map((f, i) => i > 1 ? f : [f, () => G.money >= [500, 50][i]]),
     (p, q, r, x) => { once(x, () => { for (let i = 0; i < 2; i++) show(inside('crate')); }); return ['$160 k.charisma x.crate n6', 'x.crate L5 w0 n6', 'f4 n6']; }, ['s14 f8 n7', '$-150 f4 n7', '$240 x.crate f6 n7'],
-    (p, q, r, x) => { const v = x.v.$ || 0, all = v > 999; x.v.$ = v || 60; return [v ? () => `$${v} ${all ? 'o.jukebox' : ''} m2 c1` : 'O.statue f6 >0', () => `$${x.v.$} f10 ${all ? 'c1' : ''} m2`, v ? 'f12 m2 l3:7' : null]; }], { w: 1.4 });
+    (p, q, r, x) => { const v = x.v.$ || 0, all = v > 999; x.v.$ = v || 60; return [v ? () => `$${v} o.${all ? 'jukebox' : 'crate'} m2 c1` : 'O.statue f6 >0', () => `$${x.v.$} f10 ${all ? 'c1' : ''} m2`, v ? 'f12 m2 l3:7' : null]; }], { w: 1.4 });
   tale('puss', [3, 1, 'pet'], () => !has('catbed') ? beside()() : null, [['S-1 f6 n3', 'o.catbed S-1 f8 n3', 'f3 n3'], ['&8 f6 n3', 'f-3 n3'], (p, q, r, x) => { once(x, () => comes(q)); return ['&20 n5', 'x.catbed f5 n5', 'x.catbed &12 f-6 n6']; },
     ['x.catbed o.catbed A10 m0 c1', 'x.catbed &22 A6 m0 w2']]);
 
@@ -190,20 +191,20 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
 
   /* ---------- the one who tells the stories: when does something come, and what? ---------- */
   /** for so many days nothing else happens after it: news of this size is a story already */
-  const HUSH = { loss: 2.2, breakup: 1.2, taken: 1.2, fired: .9, fire: .8, burgled: .6, repo: .6, marry: .6, baby: .7, party: .3 }, idle = () => G.t - G.tl.act > 2160, soon = k => PLOTS[k].near || k === 'coat';
+  const HUSH = { loss: 2.2, breakup: 1.2, taken: 1.2, fired: .9, fire: .8, burgled: .6, repo: .6, marry: .6, baby: .7, party: .3 }, idle = () => G.t - G.tl.act > 2160, ago = k => day() - (F().t?.[k] ?? -999), soon = k => PLOTS[k].near || k === 'coat';
   /** v: how the last days have been, below 0 rather hard · hush: something has only just happened */
   const sky = () => { const l = fam().filter(big); let v = 0; for (const p of l) { for (const m of p.mem) if (m.day > day() - 5) v += m.good ? .6 : -1.3; v += clamp((p._mood - 35) / 40, -1, 1); } return { v: v / (l.length || 1) - (G.money < 200) - (G.billDay != null && day() - G.billDay > 2) / 2, hush: G.plot.deeds.some(d => G.t < d.t + (HUSH[d.k] || 0) * 1440) }; };
   newPlot = function () {
     const P = G.plot, S = G.tl, W = sky(), c = [], said = [...new Set(S.log.map(e => e.k))].filter(k => PLOTS[k] && !PLOTS[k].card).slice(0, 3).map(talesKind), arcs = P.on.filter(x => talesKind(x.k)[0] > 2).length; if (P.on.length > 3) return null;
     const young = S.log.some(e => PLOTS[e.k]?.tl?.[0] > 2 && !e.s && e.t > G.t - 5760);
     for (const k in PLOTS) {
-      const K = PLOTS[k], [z, m, th] = talesKind(k); if (K.card || running(k) || P.done[k] != null && !(K.again && rested1(k, K.tl || m < 0 || soon(k) ? K.again : Math.max(K.again, 35))) || !K.own && (G.t < P.fresh && !soon(k) || elsewhere(k))) continue;
+      const K = PLOTS[k], [z, m, th] = talesKind(k); if (K.card || running(k) || P.done[k] != null && !(K.again && rested1(k, K.tl || m < 0 || soon(k) ? K.again : Math.max(K.again, 35))) || !K.own && !soon(k) && (G.t < P.fresh || ago(k) < [45, 45, 60, 90][z])) continue;
       if (!K.own && !soon(k) && (W.hush && (m < 1 || z > 2) || z > 2 && K.tl && (arcs > 1 || young))) continue; let who; try { who = K.if(); } catch (e) { console.error(k, e); } if (!who) continue;
-      c.push([K.own ? 9 : rnd() ** (1 / ((K.w || .1) * (soon(k) ? 6 : 1) * (W.v < -.7 ? m > 0 ? 4.5 : m < 0 ? .12 : 1 : W.v > 1.5 ? m > 0 ? .6 : m < 0 ? 3.2 : 1 : 1) * (said.some(t => t[2] === th) ? .15 : 1) * (m < 0 && said[0]?.[1] < 0 ? .1 : 1) * (z < 3 ? 1 : (arcs ? 1 : 2.5) * (idle() ? .4 : 1)))), k, who]);
+      c.push([K.own ? 9 : rnd() ** (1 / ((K.w || .1) * (soon(k) ? 6 : 1) * (W.v < -.7 ? m > 0 ? 4.5 : m < 0 ? .12 : 1 : W.v > 1.5 ? m > 0 ? .6 : m < 0 ? 3.2 : 1 : 1) * (said.some(t => t[2] === th) ? .15 : 1) * (m < 0 && said[0]?.[1] < 0 ? .1 : 1) * (z < 3 ? 1 : (arcs ? 1 : 2.5) * (idle() ? .4 : 1)) * (ago(k) < 100 ? .3 : 1))), k, who]);
     }
     c.sort((a, b) => b[0] - a[0]); if (!c.length) return null; const [, k, who] = c[0]; if (!PLOTS[k].own) P.fresh = G.t + rnd(.9, 1.7) * 1440 * (idle() ? 1.7 : 1); return startPlot(k, who);
   };
-  const card = () => { const D = G.plot.done; G.tl.card = G.t + rnd(2.2, 4) * 1440 * (idle() ? 1.6 : 1); for (const k of Object.keys(PLOTS).filter(k => PLOTS[k].card && !running(k) && rested1(k, 50)).sort(() => rnd() - .5).sort((a, b) => (D[a] ?? -1) - (D[b] ?? -1))) { const who = PLOTS[k].if(); if (who) return startPlot(k, who); } return null; };
+  const card = () => { G.tl.card = G.t + rnd(2.2, 4) * 1440 * (idle() ? 1.6 : 1); for (const k of Object.keys(PLOTS).filter(k => PLOTS[k].card && !running(k) && ago(k) > 40).sort(() => rnd() - .5).sort((a, b) => ago(b) - ago(a))) { const who = PLOTS[k].if(); if (who) return startPlot(k, who); } return null; };
   storyTime = function (H) {
     const P = G.plot, S = G.tl; if (G.out || G.trip || G.event || modal || $('#pie') || H < 9 || H > 20 || P.next && (G.t < P.next || H < 19 && chance(.55)) || !home(p => big(p) && !asleep(p)).length || fam().some(p => p._dying)) return;
     if (!P.next) { P.next = G.t + (ownTale() ? 0 : 900); P.fresh = Math.max(P.fresh, G.t + 1000); S.card = G.t + 2600; if (P.next > G.t) return; }
@@ -214,7 +215,7 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
   /** a question is on the table: it goes into the log, says what was decided the last time and keeps the next one away for a while */
   const told = o => {
     const P = G.plot, S = G.tl; if (o.ask[0] !== 'plot') { if (P.next) P.next = Math.max(P.next, G.t + 240); return; } const x = P.on.find(x => x.k === o.ask[1]), was = x?.v.was; if (!x) return; let e = S.log[0];
-    if (!(e?.k === x.k && e.s === x.s && e.t > G.t - 60)) { S.log.unshift(e = { t: Math.round(G.t), k: x.k, s: x.s, n: o.title }); S.log.length = Math.min(S.log.length, 40); }
+    if (!(e?.k === x.k && e.s === x.s && e.t > G.t - 60)) { S.log.unshift(e = { t: Math.round(G.t), k: x.k, s: x.s, n: o.title }); S.log.length = Math.min(S.log.length, 40); (F().t ??= {})[x.k] = day(); }
     P.next = G.t + rnd(650, 1150) * (idle() ? 1.6 : 1); if (was && o.body) { const n = day() - was[1]; o.body.append(el('p', 'was', esc(talesFill(TALES().was.l[Math.min(n, 2)], [], { n, t: was[0] })))); }
     o.buttons = o.buttons.map(([t, f, k, ok], i) => [t, () => { e.e = i; x.v.was = [t, day()]; f(); }, k, ok]);
   };
@@ -231,7 +232,7 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
   const HINT = ['tap', 'seed', 'list', 'sib', 'ex', 'guest', 'round', 'egg', 'puss'];
   listen('hourly', (_, H) => {
     const S = G.tl, T = TALES(); for (const m of S.mail.filter(m => G.t >= m.t)) { S.mail.splice(S.mail.indexOf(m), 1); letterFrom(null, m.tx); }
-    for (const q of G.people) if (q.far && q.away?.k === 'off') q.away = { k: 'gone' }; const c = H === 19 && byId(S.call); if (c?.hh && !c.away && !asleep(c)) { up(c, 14, 'social'); bubble(c, '☎️'); } if (S.fix && H === 18 && weekday() === 4) mend(); if (H === 20 && day() % 7 === 6) chapter();
+    for (const q of G.people.filter(q => q.far && q.away)) left(q); const c = H === 19 && byId(S.call); if (c?.hh && !c.away && !asleep(c)) { up(c, 14, 'social'); bubble(c, '☎️'); } if (S.fix && H === 18 && weekday() === 4) mend(); if (H === 20 && day() % 7 === 6) chapter();
     if (G.out || G.trip || H < 8 || H > 21 || G.t < S.bg) return; S.bg = G.t + rnd(.7, 1.3) * 1440; const a = G.plot.on.find(x => !x.v.hint && HINT.includes(x.k) && x.s > (x.k === 'guest'));
     if (a && chance(.5)) { a.v.hint = 1; return wag(talesFill(T.hint.l[HINT.indexOf(a.k)], a.who.map(byId))); } if (G.t > S.note && chance(.6) && !sky().hush) { S.note = G.t + rnd(3, 5) * 1440; if (gift()) return; }
     const [p, q] = towns().filter(q => atHome(q) && big(q)).sort(() => rnd() - .5); if (!q) return; const d = partnerOf(p) === q || kin(p, q) ? 'one' : chance(.45) ? 'up' : chance(.45) && rel(p, q).l < 50 ? 'down' : 'one'; if (d !== 'one') feel(p, q, d === 'up' ? 16 : -16); wag(talesFill(pick(T[d].l), [p, q]));

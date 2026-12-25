@@ -971,7 +971,7 @@ She rings the bell in her wellingtons and makes a speech: “My papa borrows thi
 #+
 Broke in to bring something back = Ist eingebrochen, um etwas zurückzubringen
 # ~pram 🌙
-02:14 = 2:14 Uhr
+Fourteen minutes past two = Zwei Uhr vierzehn
 Imani Okafor has lent Mina a notebook. It says “02:14, man, sack, pram”, eleven times. Mina has laid it next to Jasper’s plate, open, and is buttering bread. = Imani Okafor hat Mina ein Heft geliehen. Elfmal steht darin: „2:14 Uhr, Mann, Sack, Kinderwagen“. Mina hat es aufgeschlagen neben Jaspers Teller gelegt und schmiert Brote.
 Say that Arlo only sleeps while being pushed = Sagen, dass Arlo nur beim Schieben schläft
 “With a sack?” asks Mina. “He is a heavy sleeper,” says Jasper. The bread breaks in two. = „Mit Sack?“, fragt Mina. „Er hat einen schweren Schlaf“, sagt Jasper. Das Brot bricht durch.
