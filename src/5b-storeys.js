@@ -214,10 +214,11 @@ function stepStorey(d) {
 const stairEdge = k => { const [a, b] = sides(k); if (gates.has(k) || (inLot(...a) && inLot(...b) && holes.has(idx(...a)) && holes.has(idx(...b)))) return true; return L.objs.some(o => OBJ[o.type]?.stair && stairGates(o)[0] === k); };
 /** a new room upstairs gets boards, so that a terrace is left when its walls go */
 function layBoards() { for (let z = seen * STOREY; seen && z < seen * STOREY + LD; z++) for (let x = 0; x < LW; x++) if (roomAt(x, z) && !L.floor[idx(x, z)]) setFloor(idx(x, z), 'oak'); }
-/** when the last stairs to a storey are gone, whoever is up there comes down */
+/** when the last stairs to a storey are gone, whoever is up there comes down; so does a baby or a cat whose floor is gone */
 function bringDown() {
-  if (!topLvl() && !holes.size) return; if (blockDirty) refreshBlock(); const way = new Set([...links.keys()].map(i => lvl(Math.floor(i / PW)))), up = [];
-  for (const p of present()) { if (p._carried || p._st) continue; const c = p._on?.o?.type ? p._on.exit || [p._on.o.x, p._on.o.z] : [Math.floor(p.x), Math.floor(p.z)], n = lvl(c[1]); if (!n || way.has(n)) continue; stopAll(p); release(p); const q = findNearCell({ x: c[0], z: wzOf(c[1]) }, taken(p)); p.x = q[0] + .5; p.z = q[1] + .5; if (p.age === 'baby') lieAt(p, p.x, p.z, 0, 0); up.push(p); }
+  if (blockDirty) refreshBlock(); const way = new Set([0]), up = []; for (let n = 1; n < NLV; n++) for (const [i, l] of links) if (way.has(lvl(Math.floor(i / PW)))) for (const [j] of l) way.add(lvl(Math.floor(j / PW))); // which storeys the stairs reach from the ground
+  const off = (x, z) => { const n = lvl(z); return n && (!way.has(n) || !solid(x, z)); }; for (const o of L.objs) if (o._cat && !o._cat.st && off(Math.floor(o._cat.x), Math.floor(o._cat.z))) { peopleG.remove(o._cat.rig.g); o._cat = null; }
+  for (const p of present()) { if (p._carried || p._st) continue; const c = p._on?.o?.type ? p._on.exit || [p._on.o.x, p._on.o.z] : [Math.floor(p.x), Math.floor(p.z)], n = lvl(c[1]); if (!n || (way.has(n) && (p.age !== 'baby' || p._on || solid(...c)))) continue; stopAll(p); release(p); const q = findNearCell({ x: c[0], z: wzOf(c[1]) }, taken(p)); p.x = q[0] + .5; p.z = q[1] + .5; if (p.age === 'baby') lieAt(p, p.x, p.z, 0, 0); up.push(p); }
   const idle = L.objs.filter(o => OBJ[o.type].stair && ![...links.values()].some(l => l.some(k => k[2] === o))); if (idle.length) note('Nobody can use the stairs like this. They need a free tile at both ends', '🪜'); else if (!up.length && topLvl() && !way.has(topLvl())) note('Lovely up there, and nobody can get up. Stairs are under Build', '🪜');
   if (up.length) note(up.length > 1 ? `No stairs any more: ${up.map(p => p.first).join(', ')} had to climb down the drainpipe` : `No stairs any more: ${up[0].first} had to climb down the drainpipe`, '🪜', up[0]);
 }

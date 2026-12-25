@@ -160,7 +160,7 @@ function meshObj(o) {
   objG.add(o._m); return o._m;
 }
 function addObj(type, x, z, r = 0, c = 0, extra) { const o = { id: L.nid++, type, x, z, r, c, ...extra }; o._u = []; L.objs.push(o); meshObj(o); blockDirty = true; return o; }
-function removeObj(o) { objG.remove(o._m); L.objs = L.objs.filter(q => q !== o); blockDirty = true; if (o._cat) { peopleG.remove(o._cat.rig.g); } }
+function removeObj(o) { objG.remove(o._m); L.objs = L.objs.filter(q => q !== o); blockDirty = true; if (o._cat) { peopleG.remove(o._cat.rig.g); } if (!OBJ[o.type].layer) for (const q of L.objs) if (q.y && cellsOf(o).some(c => c[0] === q.x && c[1] === q.z)) { q.y = 0; meshObj(q); } }
 const objById = id => L.objs.find(o => o.id === id);
 const tallType = {}; // things that would hide a picture on the wall behind them
 const isTall = t => tallType[t] ??= new THREE.Box3().setFromObject(objModel(t, 0)).max.y > 1.5;
@@ -324,7 +324,7 @@ const laneZ = c => ROADZ + swerve(c.x) - (c.stop !== undefined ? (ROADZ - KERBSI
 /** the way of a parked car to the street: straight, then a quarter turn into the lane. s runs from 0, where it stands, to end */
 function carPath(o) { const [w, d] = foot(o), xc = o.x + w / 2, zc = o.z + d / 2, R1 = 3.1, sg = o.r === 0 ? 1 : -1, zA = ROADZ - R1, a = Math.max(0, zA - zc), end = a + R1 * Math.PI / 2; return { end, x1: xc + sg * R1, zone: [Math.min(xc - 1.4, xc + sg * R1 - (sg < 0 ? 2.6 : 0)), Math.max(xc + 1.4, xc + sg * R1 + (sg > 0 ? 2.6 : 0))], at(s) { if (s <= a) return [xc, zc + s, sg > 0 ? 0 : Math.PI, 0]; const t = (s - a) / R1; return [xc + sg * R1 * (1 - Math.cos(t)), zA + R1 * Math.sin(t), sg > 0 ? t : Math.PI - t, clamp(Math.min(s - a, end - s) * 1.6, 0, .52)]; } }; }
 /** the cells under a parked car and between it and the road */
-function laneCells(o, from = o.z) { const w = foot(o)[0], l = []; for (let z = from; z < PD; z++) for (let x = o.x; x < o.x + w; x++) l.push([x, z]); return l; }
+function laneCells(o, from = o.z) { const w = foot(o)[0], l = []; for (let z = from; z < LD + 2; z++) for (let x = o.x; x < o.x + w; x++) l.push([x, z]); return l; }
 const onCells = l => { const t = new Set(l.map(c => pi(...c))); return G ? G.people.filter(p => !p.away && !p._ride && !p.ghost && !p._on && (t.has(pi(Math.floor(p.x), Math.floor(p.z))) || p._v && t.has(pi(Math.floor(p._v.x), Math.floor(p._v.z))))) : []; };
 const freeLane = c => { if (c.claim) for (const i of c.claim) carLane.delete(i); if (c.claim) { c.claim = null; blockDirty = true; lotVer++; } };
 /** may the car cross lawn and pavement now? Whoever stands there is asked to move, and nobody walks in while it moves */
