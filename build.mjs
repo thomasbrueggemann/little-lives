@@ -15,8 +15,8 @@ function tight(s) {
     if (c === '/' && s[i + 1] === '*') { i = s.indexOf('*/', i) + 2; continue; } if (c === '/' && s[i + 1] === '/') { i = s.indexOf('\n', i); if (i < 0) i = n; continue; }
     if (c === '/' && /[=(,:;!&|?{}\[>\n]|^$/.test(last())) { let j = i + 1, k = 0; while (s[j] !== '/' || k) { if (s[j] === '\\') j++; else if (s[j] === '[') k = 1; else if (s[j] === ']') k = 0; j++; } j++; while (/[a-z]/.test(s[j])) j++; o += s.slice(i, j); i = j; continue; }
     if (/\s/.test(c)) { let j = i, nl = 0; while (j < n && /\s/.test(s[j])) { if (s[j] === '\n') nl = 1; j++; } if (s[j] === '/' && (s[j + 1] === '*' || s[j + 1] === '/')) { if (nl && last() !== '\n' && last() !== ' ') o += '\n'; i = j; continue; } const a = last(), b = s[j] || ''; i = j; if (!a || a === '\n') continue; if (a === ' ') { continue; } if (nl) { if (!/[;,{(\[\n]/.test(a)) o += '\n'; continue; } if (W.test(a) && W.test(b) || (a === b && /[+\-]/.test(a)) || (W.test(a) && b === '\\')) o += ' '; else if (b === '.' && /\d/.test(s[j + 1] || '') && W.test(a)) o += ' '; continue; }
-    o += c; i++;
-  } return o.replace(/;}/g, '}');
+    if (c === '}' && last() === ';' && !/[);]/.test(o[o.length - 2])) o = o.slice(0, -1); o += c; i++;
+  } return o;
 }
 const js = readdirSync(new URL('src/', d)).filter(f => /^\d.*\.js$/.test(f)).sort();
 const css = ['style', ...readdirSync(new URL('src/', d)).filter(f => /^style-.*\.css$/.test(f)).sort().map(f => f.slice(0, -4))];
