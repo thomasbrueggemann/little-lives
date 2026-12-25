@@ -44,8 +44,7 @@ addEventListener('resize', () => { setupTargets(); measureHud(); closePie(); });
 
 /** swap clothes and pull up the duvet when an activity calls for it */
 function dressFor(p) {
-  const bed = p._pose === 'sleep' && p._on?.o.type && (OBJ[p._on.o.type].cat === 'bed' || p._on.o.type === 'crib') ? p._on.o : null, w = p.age === 'baby' ? null : ['shower', 'bath', 'soak'].includes(p._pose) ? 'swim' : bed ? 'pj' : wrapUp(p) ? 'warm' : null;
-  if (w !== (p._wear || null)) { const o = p._r; p._wear = w; p._r = buildRig(w === 'warm' ? warmLook(p.look) : w ? { ...p.look, ...OUTFIT[w], outfit: w } : p.look, p.age, p.g); for (const k of ['elder', 'phase', 'cur', 'y', 'lay', 'tt', 'fNow']) p._r[k] = o[k]; if (o.propName) setProp(p._r, o.propName); dropRig(o); peopleG.add(p._r.g); }
+  const bed = p._pose === 'sleep' && p._on?.o.type && (OBJ[p._on.o.type].cat === 'bed' || p._on.o.type === 'crib') ? p._on.o : null; changeFor(p, bed);
   const cov = bed && OBJ[bed.type].cat === 'bed' && p._r.lay > .5; if (cov && !p._cov) { const c = OBJ[bed.type].cols[bed.c || 0], P = p._r.P; p._cov = geoObj(['duvet', c, P.q, P.tall].join(), () => duvet(P, c)); peopleG.add(p._cov); } if (!cov && p._cov) { peopleG.remove(p._cov); p._cov = null; }
   if (cov) { const s = OBJ[bed.type].slots[p._on.si[0]], [x, z] = toWorld(bed, s.on[0], 0); p._cov.position.set(x, s.on[1] + .045, z); p._cov.rotation.y = bed.r * Math.PI / 2; p._cov.scale.y = clamp(p._r.lay * 2 - 1, .05, 1) * (1 + Math.sin(performance.now() / 900 + p.id) * .012); }
 }
