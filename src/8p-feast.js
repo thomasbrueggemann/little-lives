@@ -12,7 +12,7 @@ Object.assign(FX, {
   timer: (t, o) => tune('glock', [[96, 0, .1], [96, .12, .1], [96, .24, .3]], t, .12, o),
   kettle: (t, o, k) => emit(wave('kettle', () => D.ends(D.env(D.sweep(1.5, 1500, 2350, .4), t => Math.sin(Math.min(1, t / 1.5) * Math.PI)))), { t, v: .03 * k, out: o }),
 });
-const dishImg = i => { const m = el('img', 'dishp'); m.alt = ''; homeEye(m, () => thumb('platter', i)); return m; };
+const dishPics = {}, dishImg = i => { const m = el('img', 'dishp'); m.alt = ''; homeEye(m, () => dishPics[i] ||= snap(foodModel(i, 1).clone(), [.44, .62, .7], [0, .06, 0])); return m; };
 const BOOKPARTS = [['b', 'Breakfast'], ['ld', 'Lunch and dinner'], ['st', 'Small and sweet'], ['k', 'Baking']];
 /** why p cannot cook it now, or '' */
 const dishLack = (p, i, all) => !canDish(p, i) ? `Cooking level ${FOOD[i].R[2]}` : dishCost(i, all) > G.stock ? 'Not enough groceries' : !FOOD[i].raw && !stoveReady() ? 'A stove is missing' : '';
@@ -43,7 +43,7 @@ function openPartyPlan(p, k0) {
 TOWN.year = ['Year', (c, done) => {
   const S = seasonNow(), n = nextFeast(), F = FG(), W = WXK[wxOf().k]; c.append(el('div', 'tline', `<b>${W.ic} ${SEASN[S][0]}, ${wxTemp()}°</b><small>${G.opts.season === 'cycle' ? `Day ${seasonDay() + 1} of ${WXD}` : 'The season stays as it is. It can be changed in the options'}</small>`));
   const r = el('div', 'fcast'); for (let i = 0; i < 5; i++) { const w = wxOf(day() + i); r.append(el('div', 'fc', `<small>${i ? DAYS[(weekday() + i) % 7] : 'Today'}</small><i>${WXK[w.k].ic}</i><small>${WXK[w.k].n}</small>`)); } c.append(r);
-  if (n) { const [k, i] = n, e = el('div', 'home', `<i class="big">${EVENTS[k].ic}</i><div><b>${EVENTS[k].n}</b><small>${i ? i === 1 ? 'Tomorrow' : `In ${i} days` : 'Today'}</small><small>${YEARTX[k]}</small></div>`); if (!i && !G.event && !G.out && !F.done[k + day()]) e.append(btn('Celebrate', () => { done(); const p = selP(); openPartyPlan(p, k); }, 'mini')); c.append(e); }
-  const crops = Object.keys(F.crop).filter(k => F.crop[k] > 0).map(k => cropN(F.crop[k], k)); if (F.honey) crops.push(F.honey === 1 ? 'a jar of honey' : `${F.honey} jars of honey`); if (F.jam) crops.push(F.jam === 1 ? 'a jar of jam' : `${F.jam} jars of jam`); c.append(el('h3', '', 'From the garden')); c.append(el('p', 'hint', crops.length ? crops.join(', ') : 'Nothing in the larder yet. Beds, trees and hives are under Buy, Garden'));
+  if (n) { const [k, i] = n, e = el('div', 'yrow', `<i class="big">${EVENTS[k].ic}</i><div><b>${EVENTS[k].n}</b><small>${i ? i === 1 ? 'Tomorrow' : `In ${i} days` : 'Today'}</small><small>${YEARTX[k]}</small></div>`); if (!i && !G.event && !G.out && !F.done[k + day()]) e.append(btn('Celebrate', () => { done(); const p = selP(); openPartyPlan(p, k); }, 'mini')); c.append(e); }
+  const crops = Object.keys(F.crop).filter(k => F.crop[k] > 0).map(k => [F.crop[k], cropInfo(k)[F.crop[k] === 1 ? 0 : 1], cropInfo(k)[2]]); if (F.honey) crops.push([F.honey, F.honey === 1 ? 'jar of honey' : 'jars of honey', '🍯']); if (F.jam) crops.push([F.jam, F.jam === 1 ? 'jar of jam' : 'jars of jam', '🍯']); c.append(el('h3', '', 'From the garden')); c.append(crops.length ? el('div', 'larder', crops.map(([n, t, ic]) => `<span><i>${ic}</i> <b>${n}</b> <em>${t}</em></span>`).join('')) : el('p', 'hint', 'Nothing in the larder yet. Beds, trees and hives are under Buy, Garden'));
   const m = Object.keys(EVENTS).filter(k => isYear(k) && F.done[k] != null); if (m.length) { c.append(el('h3', '', 'Celebrated')); for (const k of m) c.append(el('div', 'mem', `<i>${EVENTS[k].ic}</i><span>${EVENTS[k].n}</span><small>Day ${F.done[k] + 1}</small>`)); }
 }];
