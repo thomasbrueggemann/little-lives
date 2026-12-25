@@ -14,7 +14,7 @@ const edgeTo = (x, z, dx, dz) => dx === 1 ? wk('v', x + 1, z) : dx === -1 ? wk('
 /** a group with one layer for each storey: things are added with the z of the simulation, and their layer lifts them into place */
 function layered() {
   const g = new THREE.Group(); g.tier = []; for (let n = 0; n < NLV; n++) { const t = new THREE.Group(); g.tier.push(t); g.add(t); }
-  g.add = m => { g.tier[Math.min(NLV - 1, lvl(m.position.z))].add(m); return g; }; g.remove = m => { m.removeFromParent(); return g; }; g.clear = () => { g.tier.forEach(t => t.clear()); return g; }; g.lift = on => g.tier.forEach((t, n) => t.position.set(0, on ? n * FLOORH : 0, on ? -n * STOREY : 0)); g.lift(1);
+  g.add = m => { g.tier[Math.min(NLV - 1, lvl(m.position.z))].add(m); return g; }; g.remove = m => { m?.removeFromParent(); return g; }; g.clear = () => { g.tier.forEach(t => t.clear()); return g; }; g.lift = on => g.tier.forEach((t, n) => t.position.set(0, on ? n * FLOORH : 0, on ? -n * STOREY : 0)); g.lift(1);
   g.sort = () => g.tier.forEach((t, n) => { for (let i = t.children.length; i--;) if (lvl(t.children[i].position.z) !== n) g.add(t.children[i]); }); return g;
 }
 const lotG = new THREE.Group(), objG = layered(), wallG = layered(), roofG = layered(), shadowG = layered(), peopleG = layered();
