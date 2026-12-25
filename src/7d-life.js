@@ -58,12 +58,12 @@ const Life = (() => {
   function things(l) {
     const add = (k, n, x, z, v, r) => { const h = hear(x, z); l.push([k, n, h.k * v, h.p, h.w ? 1 : 0, r]); }; let smoke = 0;
     for (const o of L.objs) {
-      if (o._cat) { const c = o._cat; if (!c.hold && after('meow' + o.id, 18, 60)) snd('meow', c); } if (!o.fire && !o.broken && !o.on && !HUM[o.type]) continue; const [x, z] = center(o);
-      if (o.fire) { add(o, 'fire', x, z, .75); smoke = 1; } else if (o.broken) { if (!WET.test(o.type)) add(o, 'buzz', x, z, .09); else if (after('leak' + o.id, .5, 1.4, .2)) snd('drip', { x, z }); } else if (isA(o, 'tv') && G.t - (o.on ?? -99) < .6) add(o, 'tv', x, z, .26); else if (HUM[o.type]) add(o, ...[HUM[o.type][0], x, z, HUM[o.type][1]]);
+      if (o._cat) { const c = o._cat; if (!c.hold && after('meow' + o.id, 18, 60)) snd('meow', c); } if (!o.fire && !o.broken && !o.on && !HUM[asT(o)]) continue; const [x, z] = center(o);
+      if (o.fire) { add(o, 'fire', x, z, .75); smoke = 1; } else if (o.broken) { if (!WET.test(asT(o))) add(o, 'buzz', x, z, .09); else if (after('leak' + o.id, .5, 1.4, .2)) snd('drip', { x, z }); } else if (isA(o, 'tv') && G.t - (o.on ?? -99) < .6) add(o, 'tv', x, z, .26); else if (HUM[asT(o)]) add(o, ...[HUM[asT(o)][0], x, z, HUM[asT(o)][1]]);
     }
     if (smoke) for (const o of L.objs) if (o.type === 'smoke') { const [x, z] = center(o); add(o, 'smoke', x, z, .12); }
     for (const c of cars) { const go = !(c.here && !c.left && c.wait > 0); add(c, 'engine', c.x, LD + 3.5, go ? .34 : .16, go ? 1.7 + Math.min(1, Math.abs(c.x - c.stop || 9) / 20) * .5 : 1); if (c.here && !c.heard) { c.heard = 1; snd('doorshut', { x: c.x, z: LD + 3.5 }); } }
-    for (const p of G.people) { if (p.away || !p._r) continue; const q = p._pose, u = p._on?.o || p._use, ty = u?.type || '', n = q === 'shower' ? ['shower', .24] : q === 'cook' && p._r.propName === 'pan' ? ['sizzle', .15] : q === 'cook' && ty === 'wheel' ? ['belt', .1] : q === 'cook' && ty === 'lab' ? ['lab', .2] : q === 'scrub' && /ksink|basin/.test(ty) ? ['tap', .15] : q === 'scrub' && p._rush && !p._r.propName ? ['spray', .28] : q === 'soak' ? ['jets', .3] : q === 'run' && ty === 'treadmill' ? ['belt', .13] : q === 'pour' && p._r.propName === 'can' ? ['pour', .15] : 0; if (n) add(p, n[0], p.x, p.z, n[1]); }
+    for (const p of G.people) { if (p.away || !p._r) continue; const q = p._pose, u = p._on?.o || p._use, ty = u?.type ? asT(u) : '', n = q === 'shower' ? ['shower', .24] : q === 'cook' && p._r.propName === 'pan' ? ['sizzle', .15] : q === 'cook' && ty === 'wheel' ? ['belt', .1] : q === 'cook' && ty === 'lab' ? ['lab', .2] : q === 'scrub' && /ksink|basin/.test(ty) ? ['tap', .15] : q === 'scrub' && p._rush && !p._r.propName ? ['spray', .28] : q === 'soak' ? ['jets', .3] : q === 'run' && ty === 'treadmill' ? ['belt', .13] : q === 'pour' && p._r.propName === 'can' ? ['pour', .15] : 0; if (n) add(p, n[0], p.x, p.z, n[1]); }
   }
   const HUM = { fireplace: ['hearth', .3], fountain: ['fountain', .24], aquarium: ['tank', .12] };
 
@@ -71,7 +71,7 @@ const Life = (() => {
   const memo = new WeakMap(), rugs = o => OBJ[o.type].layer === 'rug';
   function ground(p) {
     const x = Math.floor(p.x), z = Math.floor(p.z); if (p._v?.cl) return 'wood'; if (!inLot(x, z)) return z > LD ? 'stone' : isWinter() ? 'snow' : 'grass'; if (L.objs.some(o => rugs(o) && x >= o.x && z >= o.z && x < o.x + foot(o)[0] && z < o.z + foot(o)[1])) return 'carpet';
-    const f = FLOORS[L.floor[idx(x, z)]]; return f ? { check: 'tile', tile: 'tile', carpet: 'carpet', stone: 'stone', wood: 'wood' }[f[2]] || 'wood' : z >= STOREY ? 'wood' : isWinter() ? 'snow' : 'grass';
+    const f = FLOORS[L.floor[idx(x, z)]]; return f ? { check: 'tile', tile: 'tile', carpet: 'carpet', stone: 'stone', wood: 'wood', patt: 'tile', terr: 'tile', conc: 'tile', big: 'tile', octa: 'tile', star: 'tile', hexa: 'tile', penny: 'tile', steel: 'tile', stud: 'carpet', cork: 'carpet', shag: 'carpet', flor: 'carpet', loz: 'carpet', sisal: 'carpet', road: 'carpet', clink: 'stone', grav: 'stone', cobb: 'stone', step: 'stone' }[f[2]] || 'wood' : z >= STOREY ? 'wood' : isWinter() ? 'snow' : 'grass';
   }
   const TREAD = { baby: 0, toddler: .35, child: .7, teen: .95, elder: .75 };
   function body(p) {
