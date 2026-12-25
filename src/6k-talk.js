@@ -252,11 +252,13 @@ b.fair=Math.min(200,(b.fair||0)+6);const P=b[f+'P'];if(P<110){const s=Math.floor
 b[f]=true;mvStart(p,b,'songplay');snd('skill');sparkle(b);note(FIRSTS[f](b),c.ic,b);remember(p,c.ic,`Taught ${b.first}: ${{talks:'learned to talk',walks:'took a first step',potty:'is potty trained'}[f]}`,1);p.aspPts+=500;ev(p,'teach',b.id);yield*wait(p,4)
 }
 {const f=doCare;doCare=function*(p,b,key){const c=CARE[key];if(!c.run&&!(c.teach&&STEPS3[key]))return yield*f(p,b,key);yield*withPerson(p,b,function*(){if(c.teach){if(b[c.teach])return;b._les=G.t}else b._ply=G.t;yield*(c.run?c.run(p,b):lesson(p,b,key));if(c.teach)b._les=G.t;else b._ply=G.t;changeRel(p,b,6,3);ev(p,'care')})}}
+/** free will looks at a random half of what is possible (talkWorth sets it), the menu always at everything */
+let half=0;const ALWAYS={comfort:1,dryeyes:1,homework2:1,missing:1};
 let kinM=null;{const f=related;related=function(a,b){if(!kinM)return f(a,b);const k=a.id*1e6+b.id;if(!kinM.has(k))kinM.set(k,f(a,b));return kinM.get(k)}} // one question to the family tree for one list
 {const f=socialOptions;socialOptions=function(p,q){const m=kinM;kinM=m||new Map();try{return socialList(f,p,q)}finally{kinM=m}};
 function socialList(f,p,q){
 let l=f(p,q);if(little(q)){if(!homely(p,q))return l.filter(([,k])=>k==='peek');const o=[];if(grown(p)||p.age==='teen')for(const k of['toss','plane','ride','carry','sing','splash'])if(!(CARE[k].tod&&q.age==='baby')&&!(p.preg&&k!=='sing'&&k!=='splash')&&!(p.age==='elder'&&['ride','plane','toss'].includes(k)))o.push(['care',k]);if(p.age==='child')o.push(['care','sing']);if(q._tan)o.unshift(['care','soothe']);return l.concat(o)}
-return l.filter(([t,k])=>{const v=t!=='soc'||!SOCIAL[k].ok||SOCIAL[k].ok(p,q);return v&&typeof v!=='string'})
+const h=half;half=0;return l.filter(([t,k])=>{if(h&&t==='soc'&&!ALWAYS[k]&&!SOCIAL[k].peace&&Math.random()<.5)return false;const v=t!=='soc'||!SOCIAL[k].ok||SOCIAL[k].ok(p,q);return v&&typeof v!=='string'})
 }}
 /** crawls until somebody has taught it to walk */
 {const f=POSE.walk;POSE.walk=(T,t,r)=>{const p=r.who;if(p?.age==='toddler'&&!p.walks&&!r.st){POSE.crawl(T,t,{...r,st:{a:r.phase*.55},set drop(v){r.drop=v},set gait(v){r.gait=v}});T.root[0]=1.1;T.head[0]=-.75;T.legL[0]-=.1;T.legR[0]-=.1;r.drop=.38*r.P.q;return}f(T,t,r);if(p?.age==='toddler'&&r.P.q<.5){T.armL[2]=.8;T.armR[2]=-.8;T.root[2]=cos(r.phase)*.09}}}
@@ -403,7 +405,7 @@ let s=f(p,q,S,key)+(S.fit?S.fit(p,q):0);const Q=rel(q,p);if(Q.sil>G.t)s-=S.peace
 /** a push for what really matters now: tears, an olive branch, sums */
 /** could anything said to q come near what p has in mind already? If not, nobody has to look at the whole list. The numbers are the most that decide() can give */
 let crowd=0,crowdT=-1;const talkWorth=(p,q,near,c)=>{if(crowdT!==G.t){crowdT=G.t;crowd=present().length}if(q._res>G.t||p._res>G.t)return false;const sad=sadness(q),mad=isMad(p,q),own=couple(p,q);if(!G.event&&!sad&&!own&&!mad&&crowd>4&&!chance(3/(crowd-1)))return false; // in a full room nobody weighs up everybody
- let t=0;for(const x of c)if(x[0]>t)t=x[0];if(!t)return true;let m=mad?12:42*pull(p.needs.social)+6+talkMore()+(own?3:0)+(G.event?3:0)+sad*7+(q.hw?7:0)+(mourning()?5:0)+Math.max(0,-trait(p,'nice'))*7+6*pull(p.needs.fun);if(!G.event&&p.hh&&q.hh&&p.needs.social>0)m*=clamp((G.t-(p._soc??-99))/75,.1,1);return m*near*(typeof bentSoc==='function'?2:1.3)>t*.72},talkMore=()=>1+Math.min(3,crowd*.4);
+ let t=0;for(const x of c)if(x[0]>t)t=x[0];if(!t)return!!(half=1);let m=mad?12:42*pull(p.needs.social)+6+talkMore()+(own?3:0)+(G.event?3:0)+sad*7+(q.hw?7:0)+(mourning()?5:0)+Math.max(0,-trait(p,'nice'))*7+6*pull(p.needs.fun);if(!G.event&&p.hh&&q.hh&&p.needs.social>0)m*=clamp((G.t-(p._soc??-99))/75,.1,1);half=+(m*near*(typeof bentSoc==='function'?2:1.3)>t*.72);return!!half},talkMore=()=>1+Math.min(3,crowd*.4);
 const talkPull=(p,q,k)=>talkMore()+(SOCIAL[k].tr?(5-p.pers[SOCIAL[k].tr])*.7:0)+(k==='comfort'||k==='dryeyes'?sadness(q)*7:SOCIAL[k].peace?p._pc?.[q.id]>G.t-240?-40:suits(p,q,k)?6:0:k==='homework2'?7:k==='missing'?5:SOCIAL[k].mean?Math.max(0,-trait(p,'nice'))*7:0);
 
 /* ---------- The menu: the groups that fit, the best first, and how risky it looks */
