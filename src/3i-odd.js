@@ -42,7 +42,7 @@ OBJKIND.oddchair = 'fab'; Object.assign(OBJKIND, { odddoor: 'paint', oddclock: '
   const leg = (x, z, h, c) => C(.022, h, c, x, 0, z, .03), G0 = '#d9b25e';
   Object.assign(MODEL, {
     odddoor: c => [B(.92, .06, .3, 'wood:#6b4a30', 0, 0, 0), B(.09, 2.06, .13, c, -.4, .05, 0), B(.09, 2.06, .13, c, .4, .05, 0), B(.96, .1, .17, c, 0, 2.08, 0), B(1.02, .035, .2, c, 0, 2.18, 0), B(.7, 1.98, .045, c, 0, .07, -.01), [[-.17, 1.2], [.17, 1.2], [-.17, .3], [.17, .3]].map(([x, y]) => B(.23, .68, .062, shade(bare(c), .84), x, y, -.01)), S(.035, 'metal:' + G0, .27, 1.02, .045), B(.04, .1, .055, 'metal:' + G0, .27, .97, -.01), B(.66, .012, .02, glow('#ffe2a0', 1), 0, .062, .03), rot(B(.13, .19, .012, 'paint:#fff6df', -.02, 1.45, .03), 0, 0, -.06)],
-    oddclock: c => [R(.5, .1, .34, c, 0, 0, 0, .02), B(.36, 1.12, .24, c, 0, .1, 0), B(.24, .86, .02, glass('#e8f1ea', .35), 0, .22, .125), R(.52, .5, .32, c, 0, 1.2, 0, .06), rot(C(.19, .02, 'cer:#fbf3dd', 0, 1.45, .165), 0), rot(cone(.2, .2, c, 0, 1.68, 0, 4), 0, Math.PI / 4), Array.from({ length: 13 }, (_, i) => B(i % 3 ? .008 : .014, .03, .006, i === 12 ? '#c9402e' : INK, Math.sin(i / 13 * 6.283) * .155, 1.435 + Math.cos(i / 13 * 6.283) * .155, .18)), rot(B(.014, .12, .006, INK, .035, 1.46, .185), 0, 0, -.7), rot(B(.01, .15, .006, INK, -.04, 1.45, .188), 0, 0, .5), S(.014, 'metal:' + G0, 0, 1.45, .19), C(.006, .5, 'metal:' + G0, .05, .56, .06), rot(C(.075, .016, 'metal:' + G0, .05, .5, .06), Math.PI / 2)].map(m => m),
+    oddclock: c => [R(.5, .1, .34, c, 0, 0, 0, .02), B(.36, 1.12, .24, c, 0, .1, 0), B(.24, .86, .02, glass('#e8f1ea', .35), 0, .22, .125), R(.52, .5, .32, c, 0, 1.2, 0, .06), rot(C(.19, .02, 'cer:#fbf3dd', 0, 1.45, .165), Math.PI / 2), rot(cone(.2, .2, c, 0, 1.68, 0, 4), 0, Math.PI / 4), Array.from({ length: 13 }, (_, i) => B(i % 3 ? .008 : .014, .03, .006, i === 12 ? '#c9402e' : INK, Math.sin(i / 13 * 6.283) * .155, 1.435 + Math.cos(i / 13 * 6.283) * .155, .18)), rot(B(.014, .12, .006, INK, .035, 1.46, .185), 0, 0, -.7), rot(B(.01, .15, .006, INK, -.04, 1.45, .188), 0, 0, .5), S(.014, 'metal:' + G0, 0, 1.45, .19), C(.006, .5, 'metal:' + G0, .05, .56, .06), rot(C(.075, .016, 'metal:' + G0, .05, .5, .06), Math.PI / 2)].map(m => m),
     oddpic: c => [B(1.02, .78, .04, 'wood:#5b3a26', 0, 1.15, -.44), B(.96, .72, .045, 'metal:#c9a24e', 0, 1.18, -.44), B(.84, .6, .05, 'paint:#8fa8b4', 0, 1.24, -.44), B(.84, .22, .052, 'paint:#6f8f74', 0, 1.24, -.44), B(.16, .2, .054, 'paint:#e9dcc0', -.18, 1.36, -.44), rot(cone(.13, .11, 'paint:#b0583e', -.18, 1.56, -.428, 4), 0, Math.PI / 4), B(.05, .07, .058, glow('#ffd98a', .8), -.18, 1.4, -.44), C(.012, .14, 'paint:#5a4534', .2, 1.4, -.412), S(.075, 'paint:#4d7a55', .2, 1.58, -.414, 1, 1.1, .1), B(.3, .05, .004, 'metal:' + G0, 0, 1.1, -.415)],
     odddraw: c => [leg(-.36, -.2, .3, c), leg(.36, -.2, .3, c), leg(-.36, .2, .3, c), leg(.36, .2, .3, c), R(.86, .5, .5, c, 0, .28, 0, .03), B(.9, .035, .54, c, 0, .77, 0), B(.74, .15, .02, shade(bare(c), 1.12), 0, .58, .25), B(.74, .15, .02, shade(bare(c), 1.12), 0, .33, .25), B(.7, .13, .24, shade(bare(c), 1.16), 0, .585, .32), B(.64, .02, .2, '#2a211c', 0, .7, .32), S(.025, 'metal:' + G0, 0, .65, .455), S(.02, 'metal:' + G0, 0, .41, .27), S(.03, glow('#ffe2a0', 1), -.18, .72, .33), rot(B(.12, .08, .004, '#f7ecd2', .16, .72, .33), -.3, .3, .1), C(.05, .05, 'cer:#e9d9b8', -.25, .8, 0), S(.05, 'fab:#d9486b', -.25, .89, 0)],
     oddchair: c => [leg(-.3, -.28, .16, '#5b3a26'), leg(.3, -.28, .16, '#5b3a26'), leg(-.3, .28, .16, '#5b3a26'), leg(.3, .28, .16, '#5b3a26'), Q(.74, .28, .7, c, 0, .16, .02), Q(.7, .8, .2, c, 0, .4, -.27), rot(Q(.17, .3, .62, c, -.38, .38, .06), 0, .12, 0), rot(Q(.17, .3, .62, c, .38, .38, .06), 0, -.12, 0), S(.1, c, -.36, .7, .36), S(.1, c, .36, .7, .36), S(.022, 'metal:' + G0, -.16, .95, -.16), S(.022, 'metal:' + G0, .16, .95, -.16), rot(B(.2, .012, .012, 'fab:#4a2f2a', 0, .8, -.158), 0, 0, 0), B(.5, .02, .012, 'fab:' + G0, 0, .3, .375)],
@@ -71,10 +71,10 @@ const ODDG = {
   tome: () => [B(.1, .14, .035, 'paint:#2f8f83', 0, 0, 0), B(.095, .13, .037, '#fff6df', .004, .005, 0)],
   key: () => [put(geo('oddkey', () => new THREE.TorusGeometry(.026, .007, 8, 16)), 'metal:#d9b25e', 0, .115, 0), B(.012, .085, .008, 'metal:#d9b25e', 0, .01, 0), B(.03, .012, .008, 'metal:#d9b25e', .015, .015, 0)],
   sock: () => [Q(.055, .12, .05, 'fab:#4aa3d8', 0, .02, 0), Q(.055, .045, .11, 'fab:#4aa3d8', 0, 0, .03), B(.058, .02, .052, 'fab:#fff6df', 0, .11, 0)],
-  note: () => [S(.028, INK, 0, 0, 0, 1.25, .85, .6), C(.005, .13, INK, .03, .005, 0), rot(B(.045, .014, .006, INK, .048, .112, 0), 0, 0, -.5)],
+  note: () => { const c = glow('#e8a33c', .5); return [S(.05, c, 0, 0, 0, 1.25, .85, .6), C(.009, .22, c, .053, .01, 0), rot(B(.08, .026, .012, c, .088, .19, 0), 0, 0, -.5)]; },
   moth: () => [rot(B(.036, .002, .028, '#f0e2c4', .018, 0, 0), 0, 0, .5), rot(B(.036, .002, .028, '#f0e2c4', -.018, 0, 0), 0, 0, -.5), S(.007, '#6b5a44', 0, 0, 0, 1, 1, 2)],
-  hour: () => [B(.022, .075, .008, 'metal:#d9b25e', 0, -.037, 0)],
-  hand: () => [B(.012, .3, .008, 'metal:#e8c878', 0, 0, 0), S(.018, 'metal:#d9b25e', 0, 0, 0)],
+  hour: () => [B(.034, .12, .014, glow('#e0a94a', .35), 0, -.06, 0)],
+  hand: () => [B(.022, .36, .012, glow('#e0a94a', .35), 0, 0, 0)],
   nightcap: () => [Lt([[.052, 0], [.054, .02], [.046, .06], [.02, .12], [0, .135]], 'fab:#5a7fb8', 0, 0, 0, 14), put(geo('oddcuff', () => new THREE.TorusGeometry(.05, .012, 8, 18).rotateX(Math.PI / 2)), 'fab:#fff6df', 0, .008, 0), S(.018, 'fab:#fff6df', 0, .145, 0), B(.1, .008, .012, 'fab:#fff6df', 0, .05, .035)],
   pebble: () => [C(.004, .5, 'fab:#c9402e', 0, -.5, 0), S(.05, 'stone:#8f8a80', 0, -.52, 0, 1.2, .8, 1)],
   organ: () => [R(.62, .4, .36, 'wood:#8a3f34', 0, .62, 0, .03), B(.66, .03, .4, 'metal:#d9b25e', 0, 1.0, 0), B(.66, .03, .4, 'metal:#d9b25e', 0, .61, 0), Array.from({ length: 9 }, (_, i) => C(.022, .16 + Math.abs(i - 4) * .03, 'metal:#e8c878', -.24 + i * .06, .72, .185)), B(.6, .3, .02, 'paint:#f3e2b8', 0, .66, .17), [[-.24, .2], [.24, .2]].map(([x, z]) => rot(C(.2, .035, 'wood:#5b3a26', x * 1.35, .22, 0), 0, 0, Math.PI / 2)), C(.018, .36, 'wood:#5b3a26', -.2, .25, .1), C(.018, .36, 'wood:#5b3a26', .2, .25, .1), rot(C(.014, .16, 'metal:#5a4a36', .33, .8, -.05), 0, 0, -Math.PI / 2), S(.03, 'wood:#5b3a26', .48, .86, -.05), S(.05, 'fab:#6b4a30', -.12, 1.06, 0, 1, 1.1, 1), S(.035, 'fab:#6b4a30', -.12, 1.15, .02), B(.05, .02, .05, 'fab:#c9402e', -.12, 1.175, .02)],
@@ -87,14 +87,14 @@ const ODDG = {
 const oddGeo = k => geoObj('odd' + k, ODDG[k]);
 
 /* ---------- colour, glow and thin air on somebody's body ---------- */
-/** r.odu = (colour lost 0-1, glow 0-1, how far gone 0-1, -). Materials are shared between people, so whoever is odd gets copies */
+/** r.odu = (colour lost 0-1, glow 0-1, how far gone 0-1, height of the heart). Materials are shared between people, so whoever is odd gets copies */
 function oddSkin(r) {
   if (r._odT > frameNo) return; r._odT = frameNo + 40; const u = r.odu || (r.odu = { value: new THREE.Vector4() });
   const own = m => { if (m.userData.odd || !m.isMeshStandardMaterial) return m; const n = m.clone(), f = m.onBeforeCompile, k = m.customProgramCacheKey; n.userData = { ...m.userData, odd: 1 };
     n.onBeforeCompile = function (s, q) { f.call(m, s, q); s.uniforms.uOdd = u; s.fragmentShader = 'uniform vec4 uOdd;\n' + s.fragmentShader.replace('#include <output_fragment>', `#include <output_fragment>
       { if(uOdd.z>.01){ vec2 q=mod(floor(gl_FragCoord.xy),4.); float d=mod(q.x*2.+q.y*3.+floor(q.y*.5)*q.x,4.)*.25+mod(q.x+q.y*2.,4.)*.0625; if(d<uOdd.z) discard; }
         float g=dot(gl_FragColor.rgb,vec3(.3,.59,.11)); gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(g)*vec3(.97,1.,1.05),uOdd.x);
-        float nv=saturate(dot(normal,normalize(vViewPosition))); gl_FragColor.rgb+=(vec3(1.,.62,.24)*(.25+.6*nv*nv)+diffuseColor.rgb*.5)*uOdd.y; }`); };
+        float nv=saturate(dot(normal,normalize(vViewPosition))); float h=exp(-2.6*abs(vWP.y-uOdd.w)); gl_FragColor.rgb+=(vec3(1.,.5,.13)*(.05+1.15*h*nv*nv)+diffuseColor.rgb*(.25+.6*h))*uOdd.y; }`); };
     n.customProgramCacheKey = () => 'odd' + k.call(m); return n; };
   r.g.traverse(o => { if (o.isMesh && !o.userData.oddx) o.material = Array.isArray(o.material) ? o.material.map(own) : own(o.material); });
 }
@@ -119,7 +119,7 @@ const ODDV = {
   night: { make: () => ({}), move(p, o, dt, t) { const h = p._r.b.handR, on = p._cur?.a.key !== 'oddnight'; if (o.r !== p._r) { o.r = p._r; o.cap = oddGeo('nightcap'); o.cap.traverse(m => m.userData.oddx = 1); h.add(o.cap); } o.cap.visible = on; o.cap.scale.setScalar(.55 + .5 * p._r.P.q); o.cap.position.set(0, -.12 * p._r.P.q - .06, .0); o.cap.rotation.set(Math.PI - .12 + sin(t * 1.1) * .06, 0, 0); } },
   lamp: { make: () => ({ a: oddGeo('moth'), b: oddGeo('moth'), c: oddGeo('moth') }), move(p, o, dt, t) { const on = dark > .25 && !p._blend; [o.a, o.b, o.c].forEach((s, i) => { s.visible = on; const a = t * (1.6 + i * .5) + i * 2, r = .42 + .16 * sin(t * 2.3 + i * 4); s.position.set(p._v.x + sin(a) * r, (LIE[p._show] ? .9 : 1.25 * p._r.P.q) + sin(t * 3.1 + i * 2) * .25, p._v.z + cos(a) * r); s.rotation.set(.3, a + 1.57, sin(t * 26 + i) * .5); }); } },
   size: { make: () => ({}), move() { } },
-  slow: { make: () => { const g = new THREE.Group(); for (let i = 0; i < 12; i++) { const s = oddGeo('hour'); s.position.set(sin(i / 12 * 6.283) * .52, 0, cos(i / 12 * 6.283) * .52); s.rotation.set(Math.PI / 2, 0, 0); s.rotation.order = 'YXZ'; s.rotation.y = i / 12 * 6.283; g.add(s); } const h = oddGeo('hand'); h.rotation.set(Math.PI / 2, 0, 0); h.rotation.order = 'YXZ'; g.add(h); g.userData.h = h; return { s: g }; }, move(p, o, dt, t) { const h = o.s.userData.h, low = LIE[p._show]; o.s.position.set(p._v.x, low ? 1.05 : .16 + p._sy * .4, p._v.z); o.s.rotation.y = -t * .12; h.rotation.y = Math.floor(t * .7) * .5236; h.position.set(sin(h.rotation.y) * .2, 0, cos(h.rotation.y) * .2); } },
+  slow: { make: () => { const g = new THREE.Group(); for (let i = 0; i < 12; i++) { const s = oddGeo('hour'); s.position.set(sin(i / 12 * 6.283) * .52, 0, cos(i / 12 * 6.283) * .52); s.rotation.set(Math.PI / 2, 0, 0); s.rotation.order = 'YXZ'; s.rotation.y = i / 12 * 6.283; g.add(s); } const h = oddGeo('hand'); h.rotation.set(Math.PI / 2, 0, 0); h.rotation.order = 'YXZ'; g.add(h); g.userData.h = h; return { s: g }; }, move(p, o, dt, t) { const h = o.s.userData.h, low = LIE[p._show]; o.s.position.set(p._v.x, low ? 1.05 : .62 * p._r.P.q + p._sy * .5, p._v.z); o.s.rotation.y = -t * .12; h.rotation.y = Math.floor(t * .7) * .5236; h.position.set(sin(h.rotation.y) * .32, 0, cos(h.rotation.y) * .32); } },
 };
 /** the visitors' things */
 const ODDS = {
@@ -139,6 +139,8 @@ function oddView(dt, t) {
   oddThings(dt, t);
 }
 buildHook('syncView', (g, dt, t) => { g(dt, t); oddView(dt, t); });
+/** the sign above the selected person rises and shrinks with them */
+buildHook('showMarker', (g, p, t) => { g(p, t); if (marker.visible && p._od && p._r) marker.position.y += p._r.g.position.y + (p._r.g.scale.y - 1) * 1.62 * p._r.P.q; });
 
 /** height, size, colour and glow; after bodyTo and before the bones */
 buildHook('bodyTo', (g, p, dt) => {
@@ -149,7 +151,7 @@ buildHook('bodyTo', (g, p, dt) => {
   if (k === 'tune' && p._show === 'walk' && !p._rush && !(c.hush > G.t)) p._show = 'oddwaltz';
   if (k === 'night' && p._cur?.a.key === 'oddnight' && p._show === 'walk') p._show = 'oddsleep';
   if (k !== 'light' && (p._up || o.up > .01)) r.g.position.y += oddEase(o, 'up', p._up || 0, dt, 3);
-  if (k === 'grey' || k === 'lamp' || p._blend || o.b > .01) { oddSkin(r); const u = r.odu.value; u.x = k === 'grey' ? oddEase(o, 'g', (1 - (c.got?.length || 0) / 3) * (c.kept ? .55 : .94), dt) : 0; u.y = k === 'lamp' ? oddEase(o, 'l', dark * .62 * m * (asleep(p) ? .45 : 1) * (p._blink ? .5 + .5 * Math.sign(sin(performance.now() / 160)) : 1), dt, 5) : 0; u.z = oddEase(o, 'b', p._blend ? .72 * p._blend : 0, dt, 2); }
+  if (k === 'grey' || k === 'lamp' || p._blend || o.b > .01 || r.odu && r.odu.value.x + r.odu.value.y > .01) { oddSkin(r); const u = r.odu.value; u.w = wyOf(p.z) + r.g.position.y + (LIE[p._show] ? .6 : 1.12 * r.P.q); u.x = k === 'grey' ? oddEase(o, 'g', (1 - (c.got?.length || 0) / 3) * (c.kept ? .55 : .94), dt) : 0; u.y = k === 'lamp' ? oddEase(o, 'l', dark * .62 * m * (asleep(p) ? .45 : 1) * (p._blink ? .5 + .5 * Math.sign(sin(performance.now() / 160)) : 1), dt, 5) : 0; u.z = oddEase(o, 'b', p._blend ? .72 * p._blend : 0, dt, 2); }
   if (!c && !p._blend && !p._up && !(o.b > .01) && !(o.up > .01)) { p._od = null; if (r.odu) r.odu.value.set(0, 0, 0, 0); }
 });
 /** somebody who glows takes the last of the lamp lights; a new light would mean new shaders for everything */
