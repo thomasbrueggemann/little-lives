@@ -29,7 +29,8 @@ No way to the street: {o} = {o.Der} versperrt den Weg zur Straße
 {x} and {y} for the driveway = {x} und {y} für die Einfahrt
 The day the {o} came home = Der Tag, an dem {o.der} nach Hause kam
 Click the wreck to work on its body and its engine. Two people get on faster than one = Klick auf das Wrack, um an Karosserie und Motor zu arbeiten. Zu zweit geht es schneller
-The car takes you to work and into town from now on. Click it for everything else = Ab jetzt geht es mit dem Auto zur Arbeit und in die Stadt. Alles andere steht im Menü, wenn du es anklickst
+The car takes you to work and into town now. Click it for more = Zur Arbeit und in die Stadt geht es jetzt mit dem Auto. Klick es an für mehr
+A car needs a paved way to the street. It is laid when you put the car down. = Ein Auto braucht einen gepflasterten Weg zur Straße. Der wird beim Hinstellen gleich mitgebaut.
 
 # ---------- on the road ----------
 {p} cannot get to the car = {p} kommt nicht zum Auto

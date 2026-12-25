@@ -59,7 +59,7 @@ carHook('refreshBlock', g => { g(); for (const o of L.objs) if (isCar(o) && o.ou
 carHook('placeCell', (g, at) => { const c = g(at), t = tool.t; if (!OBJ[t]?.car || canPlace(t, ...c, tool.r)) return c; let best = null, bd = 6.5; for (let a = -5; a < 6; a++) for (let b = -6; b < 7; b++) { const D = Math.hypot(a, b); if (D < bd && canPlace(t, c[0] + a, c[1] + b, tool.r)) { bd = D; best = [c[0] + a, c[1] + b]; } } return best || c; });
 carHook('rotateHeld', (g, d) => g(OBJ[tool?.t]?.car ? 2 : d));
 carHook('hoverTool', (g, ...a) => {
-  const t = tool, D = OBJ[t?.t]; if (!D?.car || t.k !== 'place') return g(...a); if (!t._drive) { t._drive = 1; if (!t.moving) { t.r = 2; makeGhost(); } } g(...a); if (tool !== t || !t.at) return; const W = wayOf(t.t, ...t.at, t.r); if (t.ok) for (const i of W.bare) showCells(i % LW, Math.floor(i / LW), i % LW, Math.floor(i / LW));
+  const t = tool, D = OBJ[t?.t]; if (!D?.car || t.k !== 'place') return g(...a); if (!t._drive) { t._drive = 1; if (!t.moving) { t.r = 2; makeGhost(); $('#info').textContent = 'A car needs a paved way to the street. It is laid when you put the car down.'; } } g(...a); if (tool !== t || !t.at) return; const W = wayOf(t.t, ...t.at, t.r); if (t.ok) for (const i of W.bare) showCells(i % LW, Math.floor(i / LW), i % LW, Math.floor(i / LW));
   if (t.ok && W.cost) { const all = W.cost + (t.moving ? 0 : D.p); costAt(all > G.money ? `Not enough money: ${money(all)}` : t.moving ? `${money(W.cost)} for the driveway` : `${money(D.p)} and ${money(W.cost)} for the driveway`, all > G.money); }
 });
 carHook('toolUp', (g, ...a) => {
@@ -68,7 +68,7 @@ carHook('toolUp', (g, ...a) => {
 });
 function newCar(o) {
   o.born = day(); o.km = 0; o.wear = o.type === 'carpip' ? 42 : 0; o.dirt = o.type === 'carpip' ? 30 : o.type === 'carwreck' ? 70 : 0; const n = OBJ[o.type].n; for (const p of fam()) if (big(p) && !p.away) remember(p, '🚗', `The day the ${n} came home`, 1);
-  if (o.type === 'carwreck') note('Click the wreck to work on its body and its engine. Two people get on faster than one', '🔧'); else if (!G.st.car) note('The car takes you to work and into town from now on. Click it for everything else', '🚗'); G.st.car = 1;
+  if (o.type === 'carwreck') note('Click the wreck to work on its body and its engine. Two people get on faster than one', '🔧'); else if (!G.st.car) note('The car takes you to work and into town now. Click it for more', '🚗'); G.st.car = 1;
 }
 
 /* ---------- what stands and moves on the screen ---------- */
@@ -82,13 +82,15 @@ function ownIn(o) { const c = ownEntity(o, -45); Object.assign(c, { dir: -1, ph:
 function dropRun(o) { const c = o._run; o._run = null; if (!c) return; freeLane(c); scene.remove(c.g); const i = cars.indexOf(c); if (i >= 0) cars.splice(i, 1); }
 const TOWNX = 4;
 function kerbCar(k, color, x, more) { const g = buildCar(k, color, more.low); carStand(g, x, KERBSIDE, Math.PI / 2); scene.add(g); const c = { g, k, x, len: CARS[k].L, v: 0, ...more }; kerbCars.push(c); return c; }
+/** nobody is passing just now */
+const roadFree = x => !cars.some(c => (c.on ?? 1) && c.x > x - 13 && c.x < x + 6.5);
 /** leaves the kerb and joins the traffic */
 function kerbOff(c) { const i = kerbCars.indexOf(c); if (i >= 0) kerbCars.splice(i, 1); Object.assign(c, { stop: c.x, left: true, here: true, park: 0, on: 1 }); cars.push(c); return c; }
 /** once a frame: parked cars, their doors and lamps, and the drives that lead to them */
 function tendCars(dt) {
   if (!G || !L) return; for (const o of L.objs) if (isCar(o) && o._m) { const c = o._run; dressCar(o._m, o); if (c) dressCar(c.g, o); o._m.visible = !o.out && !c; if (c && c.dir > 0 && c.x > 69) { o._run = null; for (const p of G.people) if (p._ride?.o === o) p._ride = null; } carDoors(c ? c.g : o._m, o, dt); if (!c) carLights(o._m, o._go && dark > .35 ? 1 : o._blink > 0 && (o._blink -= dt) % .7 > .35 ? 2 : 0); if (speed && !o.out && o.music && G.t - (o.on || -99) < 1 && chance(dt * 1.4)) { const [x, z] = center(o); burst(x, 1.4, z, 1, ['#ffd36b', '#ff8fa8', '#8fd3ff'], { v: .3, up: .8, g: -.1, size: .09 }); } }
   if (G.out?.car) { const o = carById(G.out.car); if (o && !o._kerb && !o._run) o._kerb = kerbCar(carKind(o.type), carColor(o), TOWNX, { o }); if (o?._kerb) { dressCar(o._kerb.g, o); carDoors(o._kerb.g, o, dt); } }
-  for (const c of [...kerbCars]) if (c.who) { const q = byId(c.who); carDoors(c.g, c, dt); if ((!q || q.away || q.hh) && !(q && q._ride?.c === c)) { if (q) q.kx = null; kerbOff(c); } }
+  for (const c of [...kerbCars]) if (c.who) { const q = byId(c.who); carDoors(c.g, c, dt); if ((!q || q.away || q.hh) && !(q?._ride?.c === c && q._ride.t < 1) && roadFree(c.x)) { if (q) q.kx = null; kerbOff(c); snd('cardrive', c.g.position); } }
   if (aprons.n !== apronKey()) drawAprons();
 }
 /** the doors open while somebody gets in or out */
@@ -127,14 +129,14 @@ function carDoorCells(o) {
 }
 /** walks to the car, opens the door and sits down. R: { k, by, until, n, l lesson, each: { id: [k, until] } } */
 function* boardCar(p, o, R) {
-  p._rush = 1; let ok; try { ok = yield* goto(p, carDoorCells(o), 0, 1); } finally { p._rush = 0; } const g = carHostOf(o); if (!ok || !g || (R !== o._go && R.k !== 'car')) { if (!ok) note(`${p.first} cannot get to the car`, '🚧', p, 1); return false; }
+  p._rush = 1; let ok; try { ok = yield* goto(p, carDoorCells(o), 0, 1); } finally { p._rush = 0; } const g = carHostOf(o); if (!ok || !g || (R !== o._go && R.k !== 'car')) { (R.miss ||= []).push(p.id); if (!ok) note(`${p.first} cannot get to the car`, '🚧', p, 1); return false; }
   const k = carKind(o.type), S = CARS[k], a = g.rotation.y, lx = (p.x - g.position.x) * Math.cos(a) - (p.z - g.position.z) * Math.sin(a), s = lx < 0 ? -1 : 1, pt = carAtLocal(g, s * (S.W + .27), carDoorZ(k)); p.face = angTo(p, ...pt); if (p._v) { p._v.path = [{ x: pt[0], z: pt[1], walk: 1, f: a - s * Math.PI / 2 }]; p._v.t = 0; for (let w = 0; p._v?.path?.length && w < 1.6; w += yield) pose(p, 'idle'); }
   const used = G.people.filter(q => q !== p && q._ride?.o === o).map(q => q._ride.i), i = p.id === R.by ? 0 : OBJ[o.type].slots.findIndex((x, j) => j && !used.includes(j)); if (i < 0) return false; const e = R.each?.[p.id] || [R.k, R.until];
   p._ride = { o, i, s, from: pt, t: 0 }; p.away = { k: e[0], until: e[1], n: R.n, car: o.id }; o.music = 0; return true;
 }
 /** out of the car, next to the door, not into somebody */
 function stepOut(p, o, i = 0) {
-  const g = carHostOf(o) || o._m, k = carKind(o.type), S = CARS[k], s = o._kerb ? 1 : (S.seats[i]?.[0] || -1) < 0 ? -1 : 1, t = taken(p), l = carDoorCells(o).sort((a, b) => { const q = carAtLocal(g, s * (S.W + .5), carDoorZ(k)); return Math.hypot(a[0] + .5 - q[0], a[1] + .5 - q[1]) - Math.hypot(b[0] + .5 - q[0], b[1] + .5 - q[1]); }), c = l.find(c => !t.has(pi(...c))) || cellsAround(o).find(c => !t.has(pi(...c))); if (c) { p.x = c[0] + .5; p.z = c[1] + .5; } else toKerb(p);
+  const g = carHostOf(o) || o._m, k = carKind(o.type), S = CARS[k], s = o._kerb ? 1 : (S.seats[i]?.[0] || -1) < 0 ? -1 : 1, t = taken(p), l = carDoorCells(o).sort((a, b) => { const q = carAtLocal(g, s * (S.W + .5), carDoorZ(k)); return Math.hypot(a[0] + .5 - q[0], a[1] + .5 - q[1]) - Math.hypot(b[0] + .5 - q[0], b[1] + .5 - q[1]); }), c = l.find(c => !t.has(pi(...c))) || !o._kerb && cellsAround(o).find(c => !t.has(pi(...c))); if (c) { p.x = c[0] + .5; p.z = c[1] + .5; } else toKerb(p);
   const sd = (p.x - g.position.x) * Math.cos(g.rotation.y) - (p.z - g.position.z) * Math.sin(g.rotation.y) < 0 ? -1 : 1, seat = carAtLocal(g, S.seats[i]?.[0] || 0, S.seats[i]?.[2] || 0), [x, z] = carAtLocal(g, sd * (S.W + .27), carDoorZ(k)); p._ride = null; if (!p._r) freshRig(p); p._f = g.rotation.y; p.face = angTo({ x, z }, p.x, p.z); if (speed < 3) p._v = { x: seat[0], z: seat[1], car: o, path: [{ x, z, dur: .55, pose: 'idle', y: 0 }, { x: p.x, z: p.z, walk: 1, f: p.face }], key: 0, back: null, t: 0, ox: 0, oz: 0, n: frameNo };
 }
 /** several people are to leave with the car. each: { id: [away.k, until] } */
@@ -147,13 +149,14 @@ RESUME.carparty = (p, id, by, ids, k, until, n, each, ic) => { const o = carById
 function carFails(o, p) { if (!chance(Math.max(0, ((o.wear || 0) - 38) / 62) * .2)) return false; o.broken = true; snd('carfail', o); note(`The ${OBJ[o.type].n} will not start. It sounds like an offended duck`, '🔧', p, 1); return true; }
 /** a minute later: is everybody in? Then off, or out again */
 function carGo(o) {
-  const R0 = o._go, l = R0.ids.map(byId).filter(Boolean), inn = l.filter(q => inCar(q, o)), wait = l.some(q => !q.away && (q._cur?.a.run === R0 || q._q.some(a => a.run === R0))); if (wait && G.t < R0.t + 45) return; if (!inn.length) { o._go = null; return; }
+  const lift = q => { const k = o._go.each?.[q.id]?.[0] || o._go.k; if (k === 'work') q.jDay = day() - 1; if (k === 'school') q.wDay = day() - 1; };
+  const R0 = o._go, l = R0.ids.map(byId).filter(Boolean), inn = l.filter(q => inCar(q, o)), wait = l.some(q => !q.away && (q._cur?.a.run === R0 || q._q.some(a => a.run === R0))); if (wait && G.t < R0.t + 45) return; for (const q of l) if (R0.miss?.includes(q.id)) lift(q); if (R0.miss) o._no = G.t; if (!inn.length) { o._go = null; return; }
   const d = inn.find(q => q.id === R0.by) || inn.find(canDrive); if (!d || (R0.l && inn.length < 2) || (R0.k !== 'lesson' && !canDrive(d)) || wayOf(o.type, o.x, o.z, o.r, o).block || carFails(o, d)) { carOff(o, inn); return; }
   for (const q of inn) if (q._ride) q._ride.i = q === d ? 0 : q._ride.i || 1; for (const q of inn) if (q !== d) { if (q.away.k === d.away.k && Math.abs(q.away.until - d.away.until) < 50) q.away.until = d.away.until; else delete q.away.car; }
   for (const q of G.people) if (q._on?.o === o) { stopAll(q); release(q); } o.out = { k: R0.k, by: d.id, until: d.away.until }; o.music = 0; snd('carstart', o); if (speed < 3) ownOut(o); else for (const q of inn) q._ride = null; o._go = null; blockDirty = true; lotVer++;
 }
 /** everybody out again; whoever has to be somewhere takes the lift */
-function carOff(o, inn) { o._go = null; const D = day(); for (const q of inn) { const k = q.away.k, i = q._ride?.i || 0; q.away = null; stepOut(q, o, i); if (k === 'work') q.jDay = D - 1; if (k === 'school') q.wDay = D - 1; } if (o.broken) for (const q of inn) if (grown(q)) { bubble(q, '😤'); break; } }
+function carOff(o, inn) { o._go = null; o._no = G.t; const D = day(); for (const q of inn) { const k = q.away.k, i = q._ride?.i || 0; q.away = null; stepOut(q, o, i); if (k === 'work') q.jDay = D - 1; if (k === 'school') q.wDay = D - 1; } if (o.broken) for (const q of inn) if (grown(q)) { bubble(q, '😤'); break; } }
 /** the car is back in its place */
 function carParked(o) { const k = o.out?.k; dropRun(o); o.out = null; blockDirty = true; lotVer++; if (o._m) o._m.visible = true; if (k !== 'found') { o.km = (o.km || 0) + 1; o.wear = Math.min(100, (o.wear || 0) + rnd(1, 2.2) * (o.type === 'carpip' ? 1.3 : o.type === 'carvesper' ? .8 : 1)); o.dirt = Math.min(100, (o.dirt || 0) + rnd(4, 9) * (isWinter() ? 1.5 : 1)); } if (L.objs.includes(o)) { refreshBlock(); const [w, d] = foot(o), a = cellsAround(o); for (const p of present()) if (!p._on && !p._carried && p.x > o.x && p.x < o.x + w && p.z > o.z && p.z < o.z + d && a.length) { const c = a.sort((x, y) => Math.hypot(x[0] + .5 - p.x, x[1] + .5 - p.z) - Math.hypot(y[0] + .5 - p.x, y[1] + .5 - p.z))[0]; p.x = c[0] + .5; p.z = c[1] + .5; } } }
 /** somebody is out with the family car: true when the usual rules for coming home have to wait */
@@ -172,7 +175,7 @@ function backFrom(p, o, i, l) {
 /* ---------- to work and to school ---------- */
 carHook('dailyRoutine', (g, p) => { if (p.hh && !p.brk && !p.away && p.job && !G.out && !G.trip && p.jDay !== day() && workday(p) && canDrive(p)) workByCar(p); return g(p); });
 function workByCar(p) {
-  const h = hour(), D = day(), [s, e] = jobH(p); if (h < s - .7 || h >= s + 1) return; const o = bestCar(1); if (!o || leavesKids([p.id]) && fam().some(q => q.age === 'child' && !q.away && isSchoolDay() && q.wDay !== D && h < 7)) return; const at = v => D * 1440 + v * 60, n = OBJ[o.type].slots.length, each = { [p.id]: ['work', at(e)] }, kids = [], mates = [];
+  const h = hour(), D = day(), [s, e] = jobH(p); if (h < s - .7 || h >= s + 1) return; const o = bestCar(1); if (!o || o._no > G.t - 180 || leavesKids([p.id]) && fam().some(q => q.age === 'child' && !q.away && isSchoolDay() && q.wDay !== D && h < 7)) return; const at = v => D * 1440 + v * 60, n = OBJ[o.type].slots.length, each = { [p.id]: ['work', at(e)] }, kids = [], mates = [];
   for (const q of fam()) { if (q === p || q.away || q.brk || Object.keys(each).length >= n) continue; if (schoolAge(q) && isSchoolDay() && q.wDay !== D && h >= 7 && h < 8.7) { q.wDay = D; each[q.id] = ['school', at(14.5)]; kids.push(q); } else if (q.job && workday(q) && q.jDay !== D && Math.abs(jobH(q)[0] - s) <= 1 && !(canDrive(q) && carsHome().filter(carFine).length > 1)) { q.jDay = D; each[q.id] = ['work', at(jobH(q)[1])]; mates.push(q); } }
   p.jDay = D; const who = [...kids, ...mates]; note(mates.length ? `${p.first} drives to work and takes ${who.map(q => q.first).join(' and ')} along` : kids.length ? `${p.first} drives to work and drops ${kids.map(q => q.first).join(' and ')} at school` : `${p.first} drives to work`, '🚗', p); carParty(o, p.id, [p.id, ...who.map(q => q.id)], 'work', at(e), 'Drive to work', '🚗', each); }
 
@@ -190,7 +193,7 @@ carHook('tickTrip', g => {
 carHook('travelNow', g => {
   const T = G.trip, o = T?.fit && carById(T.car), inn = o ? T.fit.map(byId).filter(p => p && inCar(p, o)) : [], d = inn.find(p => p.id === T.by) || inn.find(canDrive);
   if (d && !T._gone) {
-    if (!T.off) { if (!G.out && carFails(o, d)) { tripTaxi(T, o); return; } T.off = G.t; chipSig = ''; d._ride && (d._ride.i = 0); snd('carstart', G.out ? { x: TOWNX, z: LD + 3 } : o); if (speed < 3) { if (G.out) { const c = o._kerb; o._kerb = null; if (c) { o._run = kerbOff(c); c.own = o.id; c.o = o; c.dir = 1; c.ph = 'lane'; } } } if (!G.out) { o._go = null; o.out = { k: 'trip', by: d.id }; if (speed < 3) ownOut(o); } }
+    if (!T.off) { if (G.out && speed < 3 && o._kerb && !roadFree(TOWNX)) return; if (!G.out && carFails(o, d)) { tripTaxi(T, o); return; } T.off = G.t; chipSig = ''; d._ride && (d._ride.i = 0); snd('carstart', G.out ? { x: TOWNX, z: LD + 3 } : o); if (speed < 3) { if (G.out) { const c = o._kerb; o._kerb = null; if (c) { o._run = kerbOff(c); c.own = o.id; c.o = o; c.dir = 1; c.ph = 'lane'; } } } if (!G.out) { o._go = null; o.out = { k: 'trip', by: d.id }; if (speed < 3) ownOut(o); } }
     if (speed < 3 && o._run && o._run.x < LW + 4 && G.t - T.off < 60) return; T._gone = 1; }
   const lost = inn.length && !d, out0 = G.out?.car; g(); for (const p of G.people) p._ride = null; for (const q of carsHome()) q._run = q._kerb = null;
   if (G.out) { const c = d ? o.id : null; if (out0 && out0 !== c) { const q = carById(out0); if (q) q.out = null; } if (lost && o) o.out = null; if (c) { G.out.car = c; tendCars(0); for (const p of inn) if (!p.away) stepOut(p, o, T.fit.indexOf(p.id)); } autosave(); return; }
@@ -279,9 +282,9 @@ function carFound(o) { if (o.out.back) { o.out = { k: 'found' }; o.dirt = Math.m
 const hasCar = q => grown(q) && !q.svc && !q.ghost && !q.head && (q.id * 37 + 11) % 10 < 4, carLookOf = q => [['carpip', 'carjun', 'carbarge', 'carjun'][q.id % 4], ['#6a8f7a', '#7f8a94', '#a8553f', '#d8d2c2', '#50648a'][q.id % 5]];
 /** a free piece of kerb, away from drives, bus stop and other cars */
 const kerbSpot = () => [23.5, 3, 31.5, -5, -13].find(x => !kerbCars.some(k => Math.abs(k.x - x) < 7.9) && !cars.some(c => c.park && Math.abs(c.stop - x) < 7.9) && !L.objs.some(o => { if (!isCar(o)) return false; const z = carPath(o).zone; return x > z[0] - 4.8 && x < z[1] + 4.8; }));
-carHook('invite', (g, q, ...a) => { const was = q.away; g(q, ...a); if (!was || q.away || G.out || speed > 2 || !hasCar(q) || kerbCars.filter(c => c.who).length + cars.filter(c => c.park).length > 1) return; const x = kerbSpot(); if (x === undefined) return; const [k, col] = carLookOf(q), c = sendCar(col, x, 0, k); c.park = 1; c.who = q.id; c.x = -30; q.kx = x; q.x = Math.floor(x) + .5; q.z = LD + 1.5; q._ride = { c, i: 0, t: 1 }; q._q.unshift({ n: 'On the way', ic: '🚗', auto: false, gen: function* (p) { for (let w = 0; w < 30 && !c.here && p._ride; w += yield) pose(p, 'idle'); if (p._ride) visitorOut(p, c); } }); });
+carHook('invite', (g, q, ...a) => { const was = q.away; g(q, ...a); if (!was || q.away || G.out || speed > 2 || !hasCar(q) || kerbCars.filter(c => c.who).length + cars.filter(c => c.park).length > 1) return; const x = kerbSpot(); if (x === undefined) return; const [k, col] = carLookOf(q), c = sendCar(col, x, 0, k); c.park = 1; c.who = q.id; c.x = Math.min(-30, ...cars.filter(o => o !== c && o.x < -15).map(o => o.x - 8)); q.kx = x; q.x = Math.floor(x) + .5; q.z = LD + 1.5; q._ride = { c, i: 0, t: 1 }; q._q.unshift({ n: 'On the way', ic: '🚗', auto: false, gen: function* (p) { for (let w = 0; w < 30 && !c.here && p._ride; w += yield) pose(p, 'idle'); if (p._ride) visitorOut(p, c); } }); });
 function visitorOut(p, c) { const S = CARS[c.k], z = carDoorZ(c.k), s = S.seats[0], a = carAtLocal(c.g, s[0], s[2]), b = carAtLocal(c.g, S.W + .27, z); p._ride = null; const t = taken(p), l = [0, 1, -1, 2].map(i => [Math.floor(c.x) + i, LD + 1]), at = l.find(q => !t.has(pi(...q))) || l[0]; p.x = at[0] + .5; p.z = at[1] + .5; p._v = { x: a[0], z: a[1], car: c, path: [{ x: b[0], z: b[1], dur: .55, pose: 'idle', y: 0 }, { x: p.x, z: p.z, walk: 1, f: Math.PI }], key: 0, back: null, t: 0, ox: 0, oz: 0, n: frameNo }; }
-carHook('goHome', (g, q) => { const c = kerbCars.find(c => c.who === q.id); if (!c || G.out) { q.kx = null; return g(q); } q.visit = null; stopAll(q); enqueue(q, { n: 'Go home', ic: '🏠', auto: false, gen: function* (p) { bubble(p, '👋'); if (p.hh) return; const x = Math.floor(c.x); yield* goto(p, [[x, LD + 1], [x + 1, LD + 1], [x - 1, LD + 1]]); if (p.hh) return; p.kx = null; if (kerbCars.includes(c)) { p._ride = { c, i: 0, s: 1, from: [p.x, p.z], t: 0 }; p.away = { k: 'off' }; snd('carstart', p); kerbOff(c); } else p.away = { k: 'off' }; } }); });
+carHook('goHome', (g, q) => { const c = kerbCars.find(c => c.who === q.id); if (!c || G.out) { q.kx = null; return g(q); } q.visit = null; stopAll(q); enqueue(q, { n: 'Go home', ic: '🏠', auto: false, gen: function* (p) { bubble(p, '👋'); if (p.hh) return; const x = Math.floor(c.x); yield* goto(p, [[x, LD + 1], [x + 1, LD + 1], [x - 1, LD + 1]]); if (p.hh) return; if (!kerbCars.includes(c)) p.kx = null; if (kerbCars.includes(c)) { p._ride = { c, i: 0, s: 1, from: [p.x, p.z], t: 0 }; p.away = { k: 'off' }; snd('carstart', p); } else p.away = { k: 'off' }; } }); });
 /** after loading, visitors who came by car find it where they left it */
 carHook('wakeUp', (g, run) => { g(run); if (!G.out) for (const q of G.people) if (q.kx != null) { if (q.away || q.hh || !hasCar(q)) q.kx = null; else kerbCar(...carLookOf(q), q.kx, { who: q.id, low: 1 }); } });
 
