@@ -62,3 +62,52 @@ BUILDERS.pool = {
     if (!tool.f) for (const o of poolStuff(l)) { pay(Math.round(OBJ[o.type].p * .8)); removeObj(o); } for (const [x, z] of l) { setFloor(idx(x, z), tool.f || (roomAt(x, z) ? 'oak' : 0)); if (L.fence) for (const [a, b] of PSIDES) if (tool.f && poolAt(x + a, z + b)) delete L.fence[edgeTo(x, z, a, b)]; } buildDone(tool.f ? 'splash' : 'place'); if (tool.f && !G.st.pool) { G.st.pool = 1; note('A pool. Put a ladder or steps in, so that people can leave it again', '🏊'); }
   },
 };
+
+/* ---------- fences and gates ---------- */
+/** a picture of something that is no object: fences, roofs, houses */
+const buildThumb = (key, f, r = .85, y = .5) => thumbs[key] || (thumbs[key] = snap(f(), [r * 1.15, y + r * .8, r * 2.2], [0, y, 0]));
+/** the cards of a shelf get their pictures one after the other */
+const buildLazy = (g, e, key, f, r, y) => { if (thumbs[key]) return; setTimeout(() => { if (!e.isConnected) return; const i = el('img'); i.alt = ''; i.src = buildThumb(key, f, r, y); e.firstChild.replaceWith(i); }, 14 * g.children.length); };
+/** the edge of a cell that is nearest to the pointer */
+const buildEdge = q => { const x = Math.floor(q[0]), z = Math.floor(q[1]), fx = q[0] - x, fz = q[1] - z; return [[fz, wk('h', x, z)], [1 - fz, wk('h', x, z + 1)], [fx, wk('v', x, z)], [1 - fx, wk('v', x + 1, z)]].sort((a, b) => a[0] - b[0])[0][1]; };
+const buildColours = (cols, c, f) => { const s = el('div', 'cols'); cols.forEach((k, i) => { const e = btn('', () => f(i), c === i ? 'on' : ''); e.style.background = bare(k); e.setAttribute('aria-label', 'Colour ' + (i + 1)); s.append(e); }); return s; };
+/** why no fence can stand on this edge */
+function fenceStop(k) {
+  if (L.walls[k]) return 'There is a wall already'; if (!edgeFree(k)) return stairEdge(k) ? 'The stairs need this way' : 'Something is in the way'; const [a, b] = sides(k); if (waterAt(...a) && waterAt(...b)) return 'Not in the water'; if (seen && !solid(...a) && !solid(...b)) return 'There is no floor to stand on';
+  if (!seen && L.objs.some(o => isCar(o) && [a, b].some(c => c[1] >= o.z && c[0] >= o.x && c[0] < o.x + foot(o)[0]) && (k[0] === 'h' ? 1 : [a, b].every(c => c[0] >= o.x && c[0] < o.x + foot(o)[0])))) return 'The car needs this way to the street'; return '';
+}
+const fenceCost = (f, gate) => gate ? FENCES[f].p * 2 + 30 : FENCES[f].p, fenceWorth = f => Math.round(fenceCost(f.k, f.g) * .5);
+/** can somebody still come from the street to the front door? */
+const buildShut = () => { refreshBlock(); const d = Object.keys(L.walls).filter(k => L.walls[k].t === 1 && +k.split(',')[1] < STOREY).flatMap(k => sides(k)).filter(c => !roomAt(...c)); return d.length > 0 && !findPath(CURB[0], CURB[1], d); };
+BUILDERS.fence = {
+  n: 'Fences', h: 'Drag along the ground. Then choose “Gate” and click a piece of the fence.', line: 1, fresh: () => ({ k: 'fence', f: 'picket', c: 0 }),
+  goods(g) {
+    const use = o => { Object.assign(tool, { rm: 0, gate: 0, all: undefined }, o); drawCatalog(); }; for (const k in FENCES) { const F = FENCES[k], e = buildCard(F.n, money(F.p), thumbs['fence' + k] || 'opacity:.2', tool.f === k && !tool.rm, () => use({ f: k, c: tool.f === k ? tool.c : 0 }), F.d); g.append(e); buildLazy(g, e, 'fence' + k, () => { const c = F.cols[0], a = G3(F.p1(c)), p = [-.5, .5].map(x => { const m = G3(F.post(c)); m.position.x = x; return m; }); return G3(a, ...p); }, .95, F.h * .5); }
+    g.append(buildCard('Take it away', 'half back', 'background:repeating-linear-gradient(90deg,#c65b4c 0 5px,#0000 5px 12px)', !!tool.rm, () => use({ rm: 1 }))); $('#info').textContent = tool.rm ? 'Drag along the fence.' : tool.gate ? 'Click a piece of fence, or any free edge. Click a gate to close it for good.' : `${FENCES[tool.f].d} ${this.h}`;
+  },
+  bar(t) { if (tool.rm) return; const F = FENCES[tool.f], b2 = btn(icon.build + '<span>Gate</span>', () => { tool.gate = tool.gate ? 0 : 1; drawCatalog(); }, tool.gate ? 'on' : ''); b2.setAttribute('aria-pressed', !!tool.gate); t.append(b2, buildColours(F.cols, tool.c, i => { tool.c = i; drawToolbar(); })); },
+  hover(q) {
+    const v = vert(q), a = drag || v, one = tool.gate || a[0] === v[0] && a[1] === v[1], ks = tool.gate || tool.rm && one ? [buildEdge(q)] : line(a, v); tool.ks = []; let cst = 0, why = ''; if (!ks.length) { const m = new THREE.Mesh(geo('vtx', () => new THREE.CylinderGeometry(.13, .13, .6, 14)), okM); m.position.set(v[0], .3, v[1]); tileG.add(m); return [0]; }
+    for (const k of ks) { const f = L.fence?.[k]; if (tool.rm) { if (f) { tool.ks.push(k); cst -= fenceWorth(f); showEdges([k], 1); } continue; } if (tool.gate && f) { tool.ks.push(k); showEdges([k]); cst += f.g ? 0 : fenceCost(f.k, 1) - fenceWorth(f); continue; } const w = fenceStop(k); if (w) { why = w; showEdges([k], 1); continue; } showEdges([k]); if (f && f.k === tool.f && !!f.g === !!tool.gate && (f.c || 0) === tool.c) continue; tool.ks.push(k); cst += fenceCost(tool.f, tool.gate) - (f ? fenceWorth(f) : 0); }
+    if (!one) buildSize = '' + ks.length; return [Math.round(cst), tool.ks.length ? '' : why];
+  },
+  up(q) {
+    const [cst, why] = this.hover(q); if (why) return why; if (!tool.ks.length) return; if (cst > G.money) return 'Not enough money'; const shut = buildShut(); pushUndo(); if (cst) pay(-cst); L.fence ||= {};
+    for (const k of tool.ks) { const f = L.fence[k]; if (tool.rm) delete L.fence[k]; else if (tool.gate && f) f.g ? delete f.g : f.g = 1; else L.fence[k] = { k: tool.f, c: tool.c, ...tool.gate ? { g: 1 } : {} }; } if (!Object.keys(L.fence).length) delete L.fence; buildDone(tool.rm ? 'raze' : tool.gate ? 'latch' : 'hammer'); if (!shut && buildShut()) note('Nobody can get from the street to the front door any more. Put a gate in', '🚧');
+  },
+};
+buildHook('drawToolbar', g => { g(); const B2 = mode === 'build' && tool && BUILDERS[tool.k]; if (!B2?.bar) return; const t = $('#tbar'), d = t.lastChild; B2.bar(t); if (d) t.append(d); });
+
+/* ---------- garage doors, columns, arches ---------- */
+OPENING.garage = [4, 340];
+BUILDERS.garden = {
+  n: 'Garage & garden', h: 'A garage door needs two pieces of wall side by side.', own: t => ['column', 'rosearch', 'pergola', 'awning', 'hedge', 'lantern'].includes(t), fresh: () => ({ k: 'garden', f: 0 }),
+  goods(g) { GARAGES.forEach(([n, c], i) => { const e = buildCard(n, money(OPENING.garage[1]), thumbs['garage' + i] || `background:${bare(c)}`, tool.k === 'garden' && tool.f === i, () => { if (tool.k !== 'garden') buildUse({ k: 'garden', f: i }); else { tool.f = i; drawCatalog(); } }, 'Garage door'); g.append(e); }); buildThings(g, ['awning', 'column', 'rosearch', 'pergola']); },
+  hover(q) {
+    const k = nearEdge(q); tool.ks = null; if (!k) return [0]; const [h, x, z] = fenceXZ(k), w = L.walls[k], along = h ? q[0] - x : q[1] - z; if (w.t === 4) { const m = L.walls[garageMate(k)]?.t === 4 ? garageMate(k) : h ? wk('h', x - 1, z) : wk('v', x, z - 1); tool.ks = [k, m]; showEdges(tool.ks, 1); return [-Math.round(OPENING.garage[1] * .8)]; }
+    const before = h ? wk('h', x - 1, z) : wk('v', x, z - 1), after = garageMate(k), m = L.walls[along < .5 ? before : after] ? along < .5 ? before : after : L.walls[before] ? before : after, ks = [k, m]; if (!L.walls[m]) { showEdges([k], 1); return [0, 'A garage door needs two pieces of wall side by side']; }
+    let why = ''; for (const e of ks) { const ew = L.walls[e]; if (ew.t) why = 'There is a door or a window already'; else if (stairEdge(e)) why = 'The stairs need this way'; else if (seen) why = 'Cars do not climb stairs'; else if (L.objs.some(o => OBJ[o.type].layer === 'wall' && backEdge(o) === e)) why = 'A picture hangs there'; else if (L.objs.some(o => !OBJ[o.type].layer && !isCar(o) && cellsOf(o).some(c => sides(e).some(s => s[0] === c[0] && s[1] === c[1]))) || sides(e).some(c => poolAt(...c))) why = 'Something is in the way'; }
+    showEdges(ks, !!why); tool.ks = ks; return [OPENING.garage[1], why];
+  },
+  up(q) { const [cst, why] = this.hover(q); if (why) return why; if (!tool.ks) return 'Point at a wall'; if (cst > G.money) return 'Not enough money'; pushUndo(); pay(-cst); for (const k of tool.ks) { L.walls[k].t = cst < 0 ? 0 : 4; if (cst > 0 && tool.f) L.walls[k].gd = tool.f; else delete L.walls[k].gd; } buildDone('hammer'); },
+};

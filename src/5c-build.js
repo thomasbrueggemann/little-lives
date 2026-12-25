@@ -143,7 +143,3 @@ buildHook('placeCell', (g, at) => { const K = OBJ[tool.t]?.pool; if (K === 'edge
 buildHook('pickAt', (g, px, py, own) => { const h = g(px, py, own); if (h || own || !pools.length) return h; const at = floorAt(px, py); if (!at || at[1] >= STOREY) return h; const P = poolOf(Math.floor(at[0]), Math.floor(at[1])); return P ? { o: P.o } : h; });
 /** nobody is lifted out of the water because the player had a look at the catalogue */
 buildHook('setMode', (g, m) => { const l = G && m === 'live' ? present().filter(p => !p._on && waterAt(Math.floor(p.x), Math.floor(p.z))).map(p => [p, p.x, p.z]) : []; g(m); for (const [p, x, z] of l) if (waterAt(Math.floor(x), Math.floor(z))) { p.x = x; p.z = z; } });
-
-/* ---------- fences ---------- */
-const fenceShut = k => { const f = L.fence[k]; return !!f && !f.g; };
-buildHook('syncView', (g, dt, t) => { if (G && L) poolFrame(); g(dt, t); });
