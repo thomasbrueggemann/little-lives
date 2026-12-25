@@ -24,7 +24,7 @@ Under Buy there is a counter for a shop of your own. The family book under Story
 @Place in the garden = der Platz im Garten
 @Present from the cat = das Geschenk der Katze
 @Picture = das Bild
-@Home-made pot = der selbst gemachte Topf
+@Home-made pot = der selbstgemachte Topf
 @Small machine = die kleine Maschine
 @Something sewn = das Genähte
 # ---------- a ghost whose life goal was friends ----------
