@@ -137,6 +137,13 @@ function clipCloth(g, keep, depth) {
 }
 /** a garment as a mesh */
 const meshCloth = (f, lo, hi, h, sym) => f.solid ? clipCloth(meshSDF(f.solid, lo, hi, h, null, sym), f.keep, .007) : meshSDF(f, lo, hi, h, null, sym);
+/** cloth does not cling to the small of the waist: it falls from the chest to the hips. k = how loose */
+function drapeOf(P) {
+  const { q, t, f, bu } = P, m = t * (1 + bu * .085), [Wh, Dh, Wc, Dc] = f ? [.164, .113, .13, .093] : [.152, .11, .156, .11];
+  return (d, x, y, z, k) => { const Y = y / q; if (Y < .86 || Y > 1.26) return d; const s = sstep(.9, 1.22, Y), W = lerp(Wh, Wc, s) * m, D = lerp(Dh, Dc, s) * m, h = (Math.hypot(x / W, (z - lerp(-.01, .002, s) * t) / D) - 1) * Math.min(W, D); return d - k * sstep(.86, .93, Y) * sstep(1.26, 1.17, Y) * Math.max(0, d - h); };
+}
+/** below the waist a skirt is never narrower than the hips it hangs from */
+const hipR = (P, y) => (P.f ? .149 : .14) * (1 + .085 * Math.max(0, P.bu)) * sstep(1.04 * P.q, .88 * P.q, y);
 /** collars are cut from a strip that is laid round the neck and down onto the cloth: [width, point, half gap at the neck, height, standing] */
 const COLLAR = { shirt: [.019, .018, .005, 1.446], suit: [.017, .009, .004, 1.449], jacket: [.028, .015, .016, 1.445], lapel: [.033, .014, .022, 1.447], round: [.028, 0, .004, 1.444], shawl: [.032, 0, .03, 1.44], stand: [0, 0, .008, 1.452, 1], puff: [0, 0, .01, 1.458, 1.5] };
 function collarMesh(P, F, K, kind) {
@@ -172,11 +179,11 @@ function clothFns(P, F, top, bottom) {
   const neckCut = (x, y, z, r, dy) => sdE(x, y - (1.47 * q + dy * q), z - .02, r * t, .075 * t, r * 1.05 * t);
   /** o = how far the cloth stands off, sl = sleeve length, so = extra sleeve width */
   const cuffKeep = (sl, room) => (x, y, z) => { const al = along(x, y); return al > sl - .05 && F.arm(x, y, z) < room * t ? sl - al : 1; };
-  const mk = ({ o, loose, sl, so = 0, hem, nk, nd = 0, k = .03, nape = 0 }) => { const T1 = F.torsoOf(f ? loose * .6 : loose), cuff = sl && cuffKeep(sl, o + so + .02); return cutCloth((x, y, z) => {
-    let d = T1(x, y, z) - (o + nape * sstep(1.3 * q, 1.37 * q, y)) * t; if (y < 1.0 * q) d = smin(d, F.leg(x, y, z) - (o + .002) * t, .05 * t);
+  const mk = ({ o, loose, sl, so = 0, hem, nk, nd = 0, k = .03, nape = 0 }) => { const T1 = F.torsoOf(f ? loose * .6 : loose), cuff = sl && cuffKeep(sl, o + so + .02), drape = drapeOf(P); return cutCloth((x, y, z) => {
+    let d = drape(T1(x, y, z), x, y, z, loose) - (o + nape * sstep(1.3 * q, 1.37 * q, y)) * t; if (y < 1.0 * q) d = smin(d, F.leg(x, y, z) - (o + .002) * t, .05 * t);
     if (sl) { const al = along(x, y); d = smin(d, smax(F.arm(x, y, z) - (o * .8 + so * sstep(.02 * q, .12 * q, al)) * t, al - sl - .03, .006), k * t); }
     return smax(d, hem * q - .03 - y, .006); }, (x, y, z) => Math.min(y - hem * q, nk ? neckCut(x, y, z, nk, nd) : 1, sl ? cuff(x, y, z) : 1)); };
-  const cone = (x, y, z, s0, s1, r0, r1, wav, n, dep) => { const s = sstep(s0 * q, s1 * q, y), R1 = (r0 + (r1 - r0) * s) * t + wav * t * s * Math.sin(Math.atan2(x, z) * n + Math.PI / 2); return (Math.hypot(x * .92, z / dep) - R1) * .75; };
+  const cone = (x, y, z, s0, s1, r0, r1, wav, n, dep) => { const s = sstep(s0 * q, s1 * q, y), R1 = Math.max(r0 + (r1 - r0) * s, hipR(P, y)) * t + wav * t * s * Math.sin(Math.atan2(x, z) * n + Math.PI / 2); return (Math.hypot(x * .92, (z + .013 * t) / dep) - R1) * .75 + .55 * Math.max(0, y - .9 * q); };
   const armhole = (x, y, z, r) => sdE(Math.abs(x) - P.shx - .012 * t, y - P.shy + .02 * q, z, r * t, .085 * t, .12 * t);
   /** the same garment with more cloth, or one more cut */
   const also = (m, solid, keep) => cutCloth(solid ? solid(m.solid) : m.solid, keep ? (x, y, z) => Math.min(m.keep(x, y, z), keep(x, y, z)) : m.keep);
@@ -203,7 +210,7 @@ function clothFns(P, F, top, bottom) {
     trousers: () => legs(.015, .095, .011), jeans: () => legs(.011, .095, .009), shorts: () => legs(.02, .56, 0), leggings: () => legs(.0035, .135, 0, .0045),
     joggers: () => also(legs(.018, .1, .004, .0075), s => (x, y, z) => s(x, y, z) + .008 * t * sstep(.17 * q, .125 * q, y)),
     skirt: () => { const T1 = seat(); return band2(.6, (x, y, z) => smin(Math.max(cone(x, y, z, .9, .6, .12, .225, .013, 11, .86), y - .9 * q), T1(x, y, z) - .0065 * t, .045 * t)); },
-    'pencil skirt': () => { const T1 = seat(); return band2(.56, (x, y, z) => { let d = Math.max((Math.hypot(x / 1.32, z) - (.112 - .012 * sstep(.75 * q, .56 * q, y)) * t * (1 + .08 * P.bu)) * .8, y - .84 * q); d = smin(d, T1(x, y, z) - .0075 * t, .03 * t); if (y < .8 * q) d = smin(d, F.leg(x, y, z) - .008 * t, .05 * t); return d; }); },
+    'pencil skirt': () => { const T1 = seat(); return band2(.56, (x, y, z) => { let d = Math.max((Math.hypot(x / 1.32, z) - Math.max(.112 - .012 * sstep(.75 * q, .56 * q, y), hipR(P, y) * .74) * t * (1 + .08 * P.bu)) * .8, y - .84 * q); d = smin(d, T1(x, y, z) - .0075 * t, .03 * t); if (y < .8 * q) d = smin(d, F.leg(x, y, z) - .008 * t, .05 * t); return d; }); },
   };
   // folded collars: thin bands around the neck, open at the front
   const band = (r0, r1, yT, yB, gap, th, tilt = .2) => (x, y, z) => { const zz = z + .008 * t, u = clamp((y + zz * tilt - yB * q) / ((yT - yB) * q), 0, 1), R1 = lerp(r1, r0, u) * t, r = Math.hypot(x, zz / 1.04); let d = Math.abs(r - R1) * .82 - th * t; d = smax(d, y + zz * tilt - yT * q, .003); d = smax(d, yB * q - y - zz * tilt + .5 * Math.max(0, zz) * Math.exp(-(((Math.abs(x) - .035 * t) / (.022 * t)) ** 2)) * -.35, .003); return smax(d, -Math.max(Math.abs(x) - gap * t - (1 - u) * .022 * t, -zz), .003); };
