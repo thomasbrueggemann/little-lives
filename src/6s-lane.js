@@ -7,8 +7,7 @@
           tie  what two have        { 'id:id': { k: pals feud steady engaged married affair hurt, d: since, c: cause } }
           plan what comes today     [[hour, kind, id, id, more]], drawn up at midnight; most of it can be seen (8o-lane.js)
           gos  rumours              { i, k, a: ids, d, w: whom they mix it up with, kn: { id: [how far from the truth 0-2, from whom] } }
-          ears what we have heard   { g, by, t, d, v: 1 true, -1 nonsense }
-          gone who left, and why    { n, d, t }
+          gone who left, and why    { n, d, t }   (the rest is explained in 6t-lane.js)
    home   lv   { w: wish, d: since, n: how often tried }, hol: back from the holiday on this day
    person idle without work until this day
    Households whose written story has not begun yet, and everybody who is busy
@@ -96,7 +95,7 @@ function laneCouples(folk) {
     if (T.k === 'hurt') { if (v > 22) { laneBond(a, b, S, T.c); laneTell('mend', T.w === b.id ? [b, a] : [a, b]); } else if (v < -12 || n > 6 && chance(.12)) lanePart(a, b, 'affair'); continue; }
     if (S === 'steady' && n > 2 && v > 25 && chance(.26)) { A.s = B.s = 'engaged'; A.c = B.c = 2; laneBond(a, b, 'engaged'); laneTell('engaged', [a, b]); } else if (S === 'engaged' && n > 1 && chance(.4)) laneState().plan.push([irnd(12, 16), 'wed', a.id, b.id]);
     else if (v < (S === 'married' ? -14 : 2) && chance(.45)) lanePart(a, b, f < -.2 ? 'taste' : 'row'); else if (S !== 'married' && chance(.012)) lanePart(a, b, 'drift');
-    else if (S === 'married' && a.hid === b.hid && membersOf(homeOf(a)).length < 6 && a.days < 24 && b.days < 24 && a.age === 'adult' && b.age === 'adult' && towns().length < 32 && v > 15 && chance((homeOf(a).lv?.w === 'child' ? .28 : .15) * (small < 6 ? 1.7 : small > 9 ? .4 : 1))) { const m = [a, b].find(p => p.g === 'f' && !p.preg); if (m && a.g !== b.g) { if (!a.preg && !b.preg) { expect(m, m === a ? b : a); laneRumour('baby', [m]); } } else if (a.g === b.g) offBirth(a, b); }
+    else if (S === 'married' && a.hid === b.hid && membersOf(homeOf(a)).length < 6 && a.days < 24 && b.days < 24 && a.age === 'adult' && b.age === 'adult' && small < 11 && G.people.length < 48 && v > 15 && chance((homeOf(a).lv?.w === 'child' ? .28 : .15) * (small < 6 ? 1.7 : small > 9 ? .4 : 1))) { const m = [a, b].find(p => p.g === 'f' && !p.preg); if (m && a.g !== b.g) { if (!a.preg && !b.preg) { expect(m, m === a ? b : a); laneRumour('baby', [m]); } } else if (a.g === b.g) offBirth(a, b); }
   }
 }
 /** who moves where when two marry: only the couple and the children who are not grown up, the others stay */
@@ -158,7 +157,7 @@ const laneCup = () => LANECUP[Math.floor((day() + 1) / 7) % LANECUP.length];
 /** Saturday, three o'clock: a prize, one winner, and one who sees it differently */
 function laneContest() {
   const S = laneState(), [k, s] = laneCup(), l = towns().filter(p => laneLives(p) && big(p)).map(p => [p.skills[s] + rnd(3) + (homeOf(p).lv?.w === 'cup' ? 1 : 0), p]).sort((a, b) => b[0] - a[0]), me = byId(S.cup); S.cup = 0; if (l.length < 2) return; const mine = me?.hh && !me.away ? me.skills[s] + rnd(3) + .8 : -1;
-  if (mine > l[0][0]) { const v = 120; pay(v); laneTell('cup', [me, l[0][1]], { t: laneTx('cup ' + k), $: money(v) }); remember(me, '🏆', laneTx('cup ' + k), 1); me.aspS = clamp(me.aspS + 20); laneRep(k === 'cake' ? 'cook' : 'famous', 25); note(`${me.first} has won. There is a cup, and ${money(v)}`, '🏆', me); snd('fanfare'); return; }
+  if (mine > l[0][0]) { const v = 120; pay(v); laneTell('cup', [me, l[0][1]], { t: laneTx('cup ' + k), $: money(v) }); remember(me, '🏆', laneTx('cup ' + k), 1); me.aspS = clamp(me.aspS + 20); laneRep(k === 'cake' ? 'cook' : 'famous', 25, 'cup'); note(`${me.first} has won. There is a cup, and ${money(v)}`, '🏆', me); snd('fanfare'); return; }
   const [a, b] = [l[0][1], mine > l[1][0] ? me : l[1][1]]; laneTell('cup', [a, b], { t: laneTx('cup ' + k) }); if (homeOf(a).lv) homeOf(a).lv.won = 1; if (mine >= 0) { note(mine > l[1][0] ? `${me.first} came second. ${a.first} won, by a crumb` : `${me.first} took part. ${a.first} won`, '🥈', me); me.needs.fun = clamp(me.needs.fun + 15); return; } if (b.pers.nice < 7 && b.hid !== a.hid && !laneSoft(a) && !laneSoft(b)) { feel(a, b, -14, -5); if (!laneTie(a, b) && Math.min(rel(a, b).d, rel(b, a).d) < -12) { laneBond(a, b, 'feud', 'cup'); laneTell('feud', [b, a], { t: laneWhy('cup') }); } }
 }
 
@@ -247,9 +246,6 @@ function laneHand(g, p, q) { let n = g.kn[p.id][0]; if (n < 2 && chance(.3)) n++
 /** what q would say about it */
 function laneTale(g, q) { const [n] = g.kn[q.id] || [0], [a, b] = g.a.map(info); if (!a) return ''; const wrong = n > 1 && g.w && byId(g.w); return laneTx(`g ${g.k} ${n > 0 ? 1 : 0}`, { p: wrong || a, q: b && b === wrong ? a : b, f: homeOf(a)?.n || G.fam }, g.i + n); }
 
-/* ---------- what they say about us ---------- */
-Object.assign(HF, { rep: {}, owe: [] });
-function laneRep(k, n) { const R = G.rep || (G.rep = {}), was = R[k] || 0; R[k] = clamp(was + n, 0, 100); if (R[k] < .5) delete R[k]; if (was < 30 && R[k] >= 30 && G.lv) { const p = fam().find(grown) || fam()[0]; if (p) laneRumour('us ' + k, [p]); } }
-listen('fillDefaults', () => { laneState(); G.rep = G.rep || {}; G.owe = G.owe || []; });
+listen('fillDefaults', () => { laneState(); });
 buildHook('townDay', g => { g(); if (G.plot) laneDay(); });
 listen('hourly', (_, H) => { const S = laneState(); if (!H) return; for (const x of S.plan.filter(x => x[0] <= H && !x[5])) { x[5] = 1; laneDo(x); } });
