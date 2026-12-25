@@ -250,12 +250,13 @@ const SHOE2 = {},shoeMat = (P,c,k,c2 = '#efe9dc') => wearMat(P,c,41,k,c2,0,0,[.0
   const F3 = shoeF(3),mesh = (k,f,top = .06,h = .0066) => geo('footwear' + k,() => meshSDF(f,[-.075,-.1,-.105],[.075,top,.175],h));
   /** a flat sole under a bare foot */
   const sole = (x,y,z,o,up,dn = .086) => smax(smax(F3(x,y,z) - o,-dn - y,.003),y + up,.003);
+  const Fc = (x,y,z) => smin(F3(x,y,z),sdE(x - .006,y + .073,z - .09,.038,.0135,.053),.008); // closed in front: leather over the toes, not over every one of them
   const heelY = z => -.086 + .027*sstep(.05,-.045,z);
   const open = (k,f,top) => ({ feet,add,P,smk,shc }) => { add(feet('bare',shoeGeo(3,0)),smk);add(feet('open',mesh(k,f,top)),shoeMat(P,shc,k));};
-  SHOE2[4] = open(4,(x,y,z) => smax(smax(F3(x,y,z) - .0042,-.086 - y,.003),y + .05 - .016*sstep(.0,-.05,z) - .01*sstep(.075,.115,z),.004));
+  SHOE2[4] = open(4,(x,y,z) => smax(smax(Fc(x,y,z) - .0042,-.086 - y,.003),y + .05 - .016*sstep(.0,-.05,z) - .01*sstep(.075,.115,z),.004));
   SHOE2[5] = ({ feet,add,P,smk,shc }) => {
     add(feet('bare',geo('heelfoot',() => meshSDF((x,y,z) => smax(smax(F3(x,y,z),heelY(z) + .003 - y,.005),y - .04,.005),[-.07,-.1,-.1],[.07,.07,.17],.0068))),smk);
-    add(feet('open',mesh(5,(x,y,z) => { let d = smax(smax(F3(x,y,z) - .0042,heelY(z) - y,.003),y + .046 - .016*sstep(.0,-.05,z) - .004*sstep(.075,.115,z),.004);return smin(d,sdC(x,y,z,0,-.066,-.052,0,-.08,-.054,.013,.0085),.006);})),shoeMat(P,shc,5));
+    add(feet('open',mesh(5,(x,y,z) => { let d = smax(smax(Fc(x,y,z) - .0042,heelY(z) - y,.003),y + .046 - .016*sstep(.0,-.05,z) - .004*sstep(.075,.115,z),.004);return smin(d,sdC(x,y,z,0,-.066,-.052,0,-.08,-.054,.013,.0085),.006);})),shoeMat(P,shc,5));
   };
   SHOE2[6] = open(6,(x,y,z) => { const s = F3(x,y,z);let d = sole(x,y,z,.005,.07);const st = MN(AB(z - .072) - .01,AB(z - .028) - .007,MX(AB(y + .008 + z*.15) - .006,z - .03));return smin(d,MX(s - .0045,-s - .004,st,-.075 - y),.003);});
   SHOE2[7] = open(7,(x,y,z) => { const s = F3(x,y,z),d = sole(x,y,z,.006,.071),v = AB(AB(x) - .034*sstep(.085,.02,z)) - .0045;return smin(d,MX(s - .005,-s - .004,v,-.02 - z + .0,z - .09,-.078 - y),.003);});
