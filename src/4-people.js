@@ -123,12 +123,12 @@ function clothFns(P, F, top, bottom) {
   const N = { tee: [.078, 0], 'long sleeve': [.074, .003], hoodie: [.066, .02], suit: [.074, 0], dress: [.092, -.012], shirt: [.06, .012], polo: [.06, .012], tank: [.092, -.02], jacket: [.062, .012], turtleneck: [0, 0], sundress: [.1, -.028], swimsuit: [.09, -.03] }[top] || [.07, 0], [nk, nd] = N;
   const hoodPile = (d, x, y, z) => { d = smin(d, sdE(x, y - 1.425 * q, z + .085 * t, .1 * t, .05 * t, .055 * t), .035 * t); return smin(d, Math.hypot(Math.hypot(x, z + .006) - .082 * t, y - 1.42 * q + z * .35) - .02 * t, .025 * t); };
   const make = {
-    tee: () => mk({ o: .011, loose: .55, sl: .155 * q, so: .012, hem: .9, nk, nd }),
+    tee: () => mk({ o: .0125, loose: .55, sl: .155 * q, so: .012, hem: .9, nk, nd }),
     'long sleeve': () => mk({ o: .0115, loose: .4, sl: full - .012, so: .005, hem: .905, nk, nd }),
     hoodie: () => { const m = mk({ o: .019, loose: .75, sl: full - .008, so: .011, hem: .89, k: .04 }); return (x, y, z) => smax(hoodPile(m(x, y, z), x, y, z), -sdE(x, y - 1.49 * q, z - .012, nk * t, .085 * t, .068 * t), .01); },
     suit: () => { const m = mk({ o: .015, loose: .45, sl: full - .02, so: .006, hem: .83, nk, nd }); return (x, y, z) => { const v = Math.abs(x) - (y - 1.13 * q) * .3; return smax(m(x, y, z), -Math.max(v, .02 - z, 1.13 * q - y), .005); }; },
-    shirt: () => mk({ o: .011, loose: .5, sl: full - .014, so: .009, hem: .845, nk, nd }),
-    polo: () => mk({ o: .011, loose: .5, sl: .155 * q, so: .009, hem: .9, nk, nd }),
+    shirt: () => mk({ o: .0125, loose: .5, sl: full - .014, so: .009, hem: .845, nk, nd }),
+    polo: () => mk({ o: .0125, loose: .5, sl: .155 * q, so: .009, hem: .9, nk, nd }),
     tank: () => { const m = mk({ o: .0115, loose: .35, hem: .9, nk, nd }); return (x, y, z) => hole(m(x, y, z), x, y, z, .062); },
     swimsuit: () => { const T1 = F.torsoOf(0); return (x, y, z) => { let d = T1(x, y, z) - .004 * t; d = smax(d, -neckCut(x, y, z, nk, nd), .006); d = hole(d, x, y, z, .066); return smax(d, (.835 * q + Math.max(0, Math.abs(x) - .03 * w) * .9) - y, .006); }; },
     jacket: () => mk({ o: .017, loose: .55, sl: full - .01, so: .01, hem: .93, nk, nd }),
