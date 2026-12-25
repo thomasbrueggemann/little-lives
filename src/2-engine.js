@@ -418,9 +418,10 @@ function bakeDay() { const h = lastSky; setSky(11, false, true); skyU.uCloud.val
 {
   let t = 0, shut = null;
   canvas3d.addEventListener('webglcontextlost', () => { autosave(true); clearTimeout(t); t = setTimeout(() => { shut = dialog({ ic: '🖥️', title: 'The picture is gone', text: 'The graphics card has let go of the game. The picture usually comes back by itself. If it stays away, load the page again. Your family is saved.', esc: NIL, buttons: [['Load the page again', () => location.reload()]] }); }, 1200); });
-  canvas3d.addEventListener('webglcontextrestored', () => { clearTimeout(t); shut?.(); shut = null; if (tmap) closeMap(); lastEnv = -99; bakeDay(); setupTargets(); });
+  canvas3d.addEventListener('webglcontextrestored', () => { clearTimeout(t); shut?.(); shut = null; if (tmap) closeMap(); lastEnv = -99; bakeDay(); setupTargets(); if (G) ui('all'); if (mode === 'buy' || mode === 'build') drawCatalog(); });
 }
 function snap(obj, from, look, bg, gain = 1.15) {
+  if (renderer.getContext().isContextLost()) return ''; // nobody keeps '', so it is taken again later
   if (!dayEnv) bakeDay();
   thumbScene.environment = dayEnv.texture;
   const sn = U.uSnow.value, uo = U.uOut.value.clone(), lf = LEAFFALL.visible; U.uSnow.value = 0; LEAFFALL.visible = true; U.uOut.value.setScalar(1.15);
