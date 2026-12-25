@@ -48,7 +48,7 @@ function checkSave(d) {
   const ok = v => typeof v === 'number' && isFinite(v), no = t => { throw new Error(t); }, list = v => Array.isArray(v) ? v : [];
   if (!d || !Array.isArray(d.people) || !d.lot || !Array.isArray(d.lot.objs) || !d.lot.walls) no('That is not a Little Lives save');
   d.v = d.v || 1; if (d.v > SAVE_V) { const e = new Error('This family was saved by a newer version of the game'); e.newer = 1; throw e; } while (d.v < SAVE_V) { MIGRATE[d.v]?.(d); d.v++; }
-  if (!ok(d.t) || !Array.isArray(d.lot.floor) || d.lot.floor.length !== LW * LD) no('This save is damaged');
+  if (!ok(d.t) || !Array.isArray(d.lot.floor) || d.lot.floor.length < LW * LD || d.lot.floor.length > LW * ROWS) no('This save is damaged');
   const seen = new Set(); d.people = d.people.filter(p => p && ok(p.id) && !seen.has(p.id) && seen.add(p.id) && STAGES.includes(p.age) && p.look && p.needs); if (!d.people.some(p => p.hh)) no('Nobody lives in this save any more');
   d.lot.objs = d.lot.objs.filter(o => o && OBJ[o.type] && ok(o.id) && ok(o.x) && ok(o.z)); d.lot.nid = Math.max(d.lot.nid || 1, ...d.lot.objs.map(o => o.id + 1)); d.nid = Math.max(d.nid || 1, ...d.people.map(p => p.id + 1));
   for (const p of d.people) {
@@ -71,12 +71,12 @@ const openQuestions = () => [...document.querySelectorAll('.dlg[data-ask]')].map
 const plain = v => Array.isArray(v) ? v.map(plain) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(e => e[0][0] !== '_').map(e => [e[0], plain(e[1])])) : v;
 /** the whole game as plain data */
 function snapshot() {
-  G.people.forEach(p => { p.crib = p.age === 'baby' && p._on?.o.id || null; }); const d = plain(G), r2 = v => Math.round(v * 100) / 100; d.v = SAVE_V;
-  for (const q of d.people) { const p = byId(q.id); if (p._on?.exit) { q.x = p._on.exit[0] + .5; q.z = p._on.exit[1] + .5; } else if (p._carried && p.age !== 'baby') { q.x = p._carried.x; q.z = p._carried.z; } }
+  G.people.forEach(p => { p.crib = p.age === 'baby' && p._on?.o.id || null; }); const d = plain(G), r2 = v => Math.round(v * 100) / 100; d.v = SAVE_V; d.lot = trimLot(d.lot);
+  for (const q of d.people) { const p = byId(q.id); if (p._on?.exit) { q.x = p._on.exit[0] + .5; q.z = p._on.exit[1] + .5; } else if (p._carried && p.age !== 'baby') { q.x = p._carried.x; q.z = p._carried.z; } if (p._st) { const c = footing(p); q.x = c[0] + .5; q.z = c[1] + .5; } }
   if (tool?.moving) d.lot.objs.push(plain(tool.moving)); // furniture in the hand goes back to where it stood
-  const run = d.run = { ui: { cam: [cam.tx, cam.tz, cam.tyaw, cam.tpitch, cam.tdist].map(r2), speed: speed || lastSpeed || 1, mode: mode === 'buy' || mode === 'build' ? mode : 'live', tab, cat: buyCat, follow: follow?.id }, here: [], nap: [], acts: {}, cats: {}, ask: openQuestions() };
+  const run = d.run = { ui: { cam: [cam.tx, cam.tz, cam.tyaw, cam.tpitch, cam.tdist].map(r2), speed: speed || lastSpeed || 1, mode: mode === 'buy' || mode === 'build' ? mode : 'live', tab, cat: buyCat, follow: follow?.id, lvl: seen }, here: [], nap: [], acts: {}, cats: {}, ask: openQuestions() };
   for (const p of G.people) { if (p.away) continue; if (!p.hh) run.here.push(p.id); if (p._bs) run.nap.push(p.id); const l = [...(p._cur ? [noteAct(p, p._cur.a, 1)] : []), ...(p._q || []).map(a => noteAct(p, a))]; if (l.length) run.acts[p.id] = l; }
-  for (const o of L.objs) if (o._cat) run.cats[o.id] = { x: r2(o._cat.x), z: r2(o._cat.z), f: r2(o._cat.f), s: o._cat.s === 'walk' ? 'sit' : o._cat.s, t: r2(o._cat.t) }; return d;
+  for (const o of L.objs) if (o._cat) run.cats[o.id] = { x: r2(o._cat.st ? stairEnds(o._cat.st.o)[0][0] + .5 : o._cat.x), z: r2(o._cat.st ? stairEnds(o._cat.st.o)[0][1] + .5 : o._cat.z), f: r2(o._cat.f), s: o._cat.s === 'walk' ? 'sit' : o._cat.s, t: r2(o._cat.t) }; return d;
 }
 
 /* ---------- starting again ---------- */

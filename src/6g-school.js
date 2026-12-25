@@ -18,7 +18,7 @@ function schoolRules() {
 function headAct(q) {
   const E = G.event; if (E?.k !== 'school' || !E.ids.includes(q.id)) return null; const saw = q._saw || (q._saw = []);
   if (G.food?.n > 0 && G.t < G.food.until && !E.fed) { const v = G.food.q; return { n: 'Eat', ic: '🍽️', key: 'eatserved', auto: true, gen: function* (a) { E.fed = 1; yield* grabFood(a); if (G.event !== E) return; score(clamp(v * 3.4, 4, 30)); bubble(a, v > 6 ? '🤩' : v > 3 ? '😋' : '😕'); } }; }
-  const l = rooms.map((r, i) => i).filter(i => i && rooms[i] && !saw.includes(i)); if (!l.length || chance(.2)) return null; const r = pick(l), cs = []; for (let z = 0; z < LD; z++) for (let x = 0; x < LW; x++) if (roomOf[idx(x, z)] === r && walkable(x, z)) cs.push([x, z]); saw.push(r); if (!cs.length) return null;
+  const l = rooms.map((r, i) => i).filter(i => i && rooms[i] && !saw.includes(i)); if (!l.length || chance(.2)) return null; const r = pick(l), cs = []; for (let z = 0; z < ROWS; z++) for (let x = 0; x < LW; x++) if (roomOf[idx(x, z)] === r && walkable(x, z)) cs.push([x, z]); saw.push(r); if (!cs.length) return null;
   return { n: 'Look around', ic: '🔍', auto: true, gen: function* (a) {
     if (!(yield* goto(a, [pick(cs)]))) return; yield* wait(a, 7, { pose: 'think', tick: dt => { if (chance(dt * .2)) bubble(a, '🔍'); } }); if (G.event !== E) return;
     const here = L.objs.filter(o => roomOf[idx(o.x, o.z)] === r), mess = here.filter(o => o.type === 'dish' || o.type === 'puddle' || o.broken || (o.dirt || 0) > 50).length, v = clamp(roomScore(a.x, a.z) * .09, -8, 8) - Math.min(9, mess * 3); score(v); bubble(a, mess ? '🧹' : v > 3 ? '😍' : v > 0 ? '🙂' : '😒');

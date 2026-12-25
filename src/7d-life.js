@@ -46,7 +46,7 @@ const Life = (() => {
   const near = {}, after = (k, a, b, first) => { const t = A.c.currentTime; if (near[k] === undefined) near[k] = t + rnd(first ?? a * .4, first ?? b); if (t < near[k]) return false; const late = t - near[k] > 8; near[k] = t + rnd(a, b); return !late; };
   function call(n, v) { const b = wave(n + irnd(0, 3), BIRD[n]), s = spot(v * rnd(.45, 1), rnd(-.85, .85), 0, A.amb); if (chance(.5)) s.lp.value = 2600; emit(b, { out: s.in, r: rnd(.94, 1.06) }); }
   function ambience(l, run) {
-    const home = !G.out, pl = G.out?.pl, inn = roomAt(cam.x, cam.z) > 0, far = clamp((cam.dist - 12) / 20, 0, 1), out = (inn ? .28 + .4 * far : 1) * (run ? 1 : .5), q = inn ? 1 : 0, h = hour(), W = isWinter(), night = h < 5.4 || h > 20.6, amb = (n, v, dull = 0) => l.push(['amb' + n, n, v, n === 'crickets' ? .25 : 0, dull, 1, A.amb]);
+    const home = !G.out, pl = G.out?.pl, inn = roomAt(cam.x, cam.z + seen * STOREY) > 0, far = clamp((cam.dist - 12) / 20, 0, 1), out = (inn ? .28 + .4 * far : 1) * (run ? 1 : .5), q = inn ? 1 : 0, h = hour(), W = isWinter(), night = h < 5.4 || h > 20.6, amb = (n, v, dull = 0) => l.push(['amb' + n, n, v, n === 'crickets' ? .25 : 0, dull, 1, A.amb]);
     if (W) amb('wind', .1 * out, q); else amb('air', .085 * out, q); if (night && !W) amb('crickets', .06 * out, q); if (inn) amb('room', .035 * (run ? 1 : .6));
     if (!home && ['cafe', 'club', 'market', 'gym'].includes(pl)) amb('crowd', { cafe: .13, club: .14, market: .12, gym: .05 }[pl] * clamp(present().length / 8, .3, 1.2) * (run ? 1 : .4), inn ? 0 : 1); if (!run) return;
     if (!night) { const dawn = h < 8 ? 1 : h > 18 ? .7 : 0; if (W) { if (after('bird', 16, 40)) call(pick(['robin', 'crow']), .06 * out); } else { if (after('bird', dawn ? 1.2 : 3.5, dawn ? 4 : 11, 1)) call(dawn ? pick(['blackbird', 'blackbird', 'robin', 'tit', 'finch', 'sparrow']) : pick(['tit', 'sparrow', 'finch', 'robin', 'blackbird']), .065 * out); if (after('dove', 14, 45)) call('dove', .08 * out); } } else if (after('owl', W ? 40 : 18, W ? 110 : 60)) call('owl', .09 * out); if (after('dog', 40, 130)) call('dog', .06 * out);
@@ -70,8 +70,8 @@ const Life = (() => {
   /* ---------- what people do; sounds follow the movement of the body ---------- */
   const memo = new WeakMap(), rugs = o => OBJ[o.type].layer === 'rug';
   function ground(p) {
-    const x = Math.floor(p.x), z = Math.floor(p.z); if (!inLot(x, z)) return z > LD ? 'stone' : isWinter() ? 'snow' : 'grass'; if (L.objs.some(o => rugs(o) && x >= o.x && z >= o.z && x < o.x + foot(o)[0] && z < o.z + foot(o)[1])) return 'carpet';
-    const f = FLOORS[L.floor[idx(x, z)]]; return f ? { check: 'tile', tile: 'tile', carpet: 'carpet', stone: 'stone', wood: 'wood' }[f[2]] || 'wood' : isWinter() ? 'snow' : 'grass';
+    const x = Math.floor(p.x), z = Math.floor(p.z); if (p._v?.cl) return 'wood'; if (!inLot(x, z)) return z > LD ? 'stone' : isWinter() ? 'snow' : 'grass'; if (L.objs.some(o => rugs(o) && x >= o.x && z >= o.z && x < o.x + foot(o)[0] && z < o.z + foot(o)[1])) return 'carpet';
+    const f = FLOORS[L.floor[idx(x, z)]]; return f ? { check: 'tile', tile: 'tile', carpet: 'carpet', stone: 'stone', wood: 'wood' }[f[2]] || 'wood' : z >= STOREY ? 'wood' : isWinter() ? 'snow' : 'grass';
   }
   const TREAD = { baby: 0, toddler: .35, child: .7, teen: .95, elder: .75 };
   function body(p) {

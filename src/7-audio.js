@@ -82,9 +82,9 @@ function emit(b, o = {}) {
   s.connect(g); g.connect(o.out || A.fx); s.start(t, o.at || 0); if (o.d) { g.gain.setTargetAtTime(0, t + o.d, (o.z || .06) / 2); s.stop(t + o.d + (o.z || .06) * 3); } A.live++; s.onended = () => { A.live--; g.disconnect(); }; return { s, g };
 }
 /** where is x,z for somebody looking through the camera? k loudness, p left and right, w is there a wall between */
-function hear(x, z) {
-  const c = Math.cos(cam.yaw), s = Math.sin(cam.yaw), dx = x - cam.x, dz = z - cam.z, h = Math.cos(cam.pitch) * cam.dist, d = Math.hypot(dx - s * h, Math.sin(cam.pitch) * cam.dist, dz - c * h), side = dx * c - dz * s;
-  const k = Math.pow(Math.min(1, 9 / d), 1.5), w = d < 60 && roomAt(x, z) !== roomAt(cam.x, cam.z); return { k: k * (w ? .72 : 1), p: clamp(side / (3 + d * .55), -.85, .85), w };
+function hear(x, vz) {
+  const c = Math.cos(cam.yaw), s = Math.sin(cam.yaw), z = wzOf(vz), dx = x - cam.x, dz = z - cam.z, h = Math.cos(cam.pitch) * cam.dist, d = Math.hypot(dx - s * h, Math.sin(cam.pitch) * cam.dist + eyeY - wyOf(vz), dz - c * h), side = dx * c - dz * s;
+  const k = Math.pow(Math.min(1, 9 / d), 1.5), w = d < 60 && roomAt(x, vz) !== roomAt(cam.x, cam.z + seen * STOREY); return { k: k * (lvl(vz) !== seen ? .45 : w ? .72 : 1), p: clamp(side / (3 + d * .55), -.85, .85), w };
 }
 /** a place to play into: loudness, side and, behind a wall, a duller tone */
 function spot(k, p = 0, dull = 0, out = A.wld) {
