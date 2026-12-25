@@ -40,7 +40,7 @@ function mkPerson(o) {
 function initRun(p) { p._q = []; p._cur = null; p._pose = 'idle'; p._y = 0; p._idle = 0; p._bad = {}; p._f = p.face || 0; p._on = p._hold = p._to = p._st = p._seat = p._use = null; p._mood = 50; p._carried = p._carry = null; p._busySoc = p._rush = p._dying = 0; }
 /** takes a body off the stage and frees what only it used; shared shapes stay in the cache */
 function dropRig(r) { if (!r) return; peopleG.remove(r.g); const keep = new Set(Object.values(geoCache).flat()); r.g.traverse(o => { o.skeleton?.dispose(); o.userData.own?.dispose(); if (o.geometry && !keep.has(o.geometry)) o.geometry.dispose(); }); }
-function freshRig(p) { dropRig(p._r); p._wear = null; p._r = buildRig(p.look, p.age, p.g); p._r.elder = p.age === 'elder'; p._r.phase = 0; peopleG.add(p._r.g); const k = JSON.stringify([p.look, p.age]); if (k !== p._seen) p._pic = null; p._seen = k; }
+function freshRig(p) { dropRig(p._r); p._wear = p._sew = p._turn = null; /* an outfit being sewn or put on belongs to the old body */ p._r = buildRig(p.look, p.age, p.g); p._r.elder = p.age === 'elder'; p._r.phase = 0; peopleG.add(p._r.g); const k = JSON.stringify([p.look, p.age]); if (k !== p._seen) p._pic = null; p._seen = k; }
 const rel = (a, b) => a.rel[b.id] || (a.rel[b.id] = { d: 0, l: 0 });
 /** friendship needs two: enough of it together, and neither side may be missing (o: friends since an older save) */
 const isFriend = (a, b) => { const r = a.rel[b.id], s = b.rel[a.id]; if (!r || !s) return false; const m = r.d + r.l, n = s.d + s.l; return r.o ? m >= 76 : m + n >= 152 && Math.min(m, n) >= 44; };
