@@ -59,7 +59,10 @@ function boardFor(p, st) {
   const free = o => !L.objs.some(q => q.type === 'platter' && cellsOf(o).some(c => c[0] === q.x && c[1] === q.z)), near = l => l.filter(o => free(o) && lvl(o.z) === lvl(p.z) && way(p, o) < 26).sort((a, b) => way(p, a) - way(p, b))[0], out = st && !roomAt(st.x, st.z), T = L.objs.filter(o => ['table', 'desk'].includes(asT(o)) && o.type !== 'desk' && (!out || !roomAt(o.x, o.z)));
   const o = near(T.filter(o => L.objs.some(c => isA(c, 'chair') && Math.abs(c.x - o.x) < 3 && Math.abs(c.z - o.z) < 3))) || near(T) || near(L.objs.filter(o => isA(o, 'counter') && !L.objs.some(q => q.y && q.x === o.x && q.z === o.z))); if (o) return [o, isA(o, 'counter') ? .9 : .77]; return st ? [st, isA(st, 'grill') ? .82 : .94] : null;
 }
-function putPlatter(o, y, i, n, q, x) { const [cx, cz] = center(o), c = cellsOf(o).sort((a, b) => Math.hypot(a[0] + .5 - cx, a[1] + .5 - cz) - Math.hypot(b[0] + .5 - cx, b[1] + .5 - cz))[0]; return addObj('platter', c[0], c[1], o.r, i, { y, ox: cx - c[0] - .5, oz: cz - c[1] - .5, n, q, u: G.t + 1300, ...x }); }
+function putPlatter(o, y, i, n, q, x) {
+  const [cx, cz] = center(o), l = cellsOf(o), on = L.objs.filter(q => q.y && l.some(c => c[0] === q.x && c[1] === q.z)).map(q => [q.x + .5 + (q.ox || 0), q.z + .5 + (q.oz || 0)]), far = p => Math.min(9, ...on.map(e => Math.hypot(e[0] - p[0], e[1] - p[1])));
+  const [px, pz] = [[cx, cz], ...l.map(c => [cx + (c[0] + .5 - cx) * .9, cz + (c[1] + .5 - cz) * .9])].sort((a, b) => far(b) - far(a))[0], c = l.sort((a, b) => Math.hypot(a[0] + .5 - px, a[1] + .5 - pz) - Math.hypot(b[0] + .5 - px, b[1] + .5 - pz))[0]; return addObj('platter', c[0], c[1], o.r, i, { y, ox: px - c[0] - .5, oz: pz - c[1] - .5, n, q, u: G.t + 1300, ...x });
+}
 { // every meal for several people stands somewhere, and knows what it is
   const f = serveFood; serveFood = function* (p, at, amt, q, n, label, ic) {
     let i = dishOf(label), b = null; if (i >= 0 && !G.out && p) { b = boardFor(p, L.objs.find(o => at.length && cellsAround(o).some(c => c[0] === at[0][0] && c[1] === at[0][1]) && (isA(o, 'stove') || isA(o, 'grill')))); if (b && !isA(b[0], 'stove') && !isA(b[0], 'grill')) { p._dish = i; p._carry = 'plate'; const ok = yield* goto(p, cellsAround(b[0])); p._carry = null; if (ok) { p.face = angTo(p, ...center(b[0])); yield* wait(p, 1, { pose: 'cook' }); } } p._dish = null; }
