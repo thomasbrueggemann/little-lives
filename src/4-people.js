@@ -393,7 +393,7 @@ function buildRig(l0, age, g) {
   const collar = K.collar && shape('collar' + key, () => rigidTo(meshSDF(K.collar, [-.12 * P.t, 1.37 * q, -.12 * P.t], [.12 * P.t, 1.52 * q, .12 * P.t], .0046 * Math.max(.7, P.t), null, 1), BI.chest));
   const sk0 = l.outfit || age === 'baby' ? 3 : l.shoes, low = sk0 === 2 && !one && !/skirt|shorts/.test(T.bottom) ? 1 : 0, feet = (n, G) => geo(n + sk0 + low + [age, P.f].join(), () => joinRigid([1, -1].map(s => [G, new THREE.Matrix4().makeTranslation(s * .094 * P.w, P.ank, 0).multiply(new THREE.Matrix4().makeRotationY(s * .12)).multiply(new THREE.Matrix4().makeScale(s * P.t * (P.f ? .92 : 1), P.ank / .086, P.t * (P.f ? .93 : 1))), s > 0 ? BI.footL : BI.footR])));
 
-  const root = new THREE.Group(), bodyG = new THREE.Group(); root.add(bodyG);
+  const root = new THREE.Group(), bodyG = new THREE.Group(); root.add(bodyG); root.userData.rig = 1;
   const b = {}; BONES.forEach(n => { b[n] = new THREE.Bone(); b[n].name = n; });
   const link = (p, c, x, y, z = 0) => { b[c].position.set(x, y, z); p.add(b[c]); };
   link(bodyG, 'root', 0, P.hip); link(b.root, 'spine', 0, P.waist - .06 * q - P.hip); link(b.spine, 'chest', 0, P.chest - P.waist + .06 * q); link(b.chest, 'neck', 0, P.neck - P.chest); link(b.neck, 'head', 0, P.head - P.neck);
