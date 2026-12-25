@@ -148,5 +148,5 @@ The old school on the hill takes {P}. It expects homework = Die alte Schule auf 
 The old school sends {p} back to the ordinary one = Die alte Schule schickt {p} zurück auf die normale
 Had to leave the old school = Musste die alte Schule verlassen
 See {p} get into the old school = {p} an der alten Schule sehen
-{p} cannot get there: {t} = {p} kommt dort nicht hin: {t}
+{p} cannot get there: {o} = {p} kommt dort nicht hin: {o}
 `);

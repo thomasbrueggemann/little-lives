@@ -1379,7 +1379,7 @@ Bath tile = Badfliesen
 Garden print = Gartenmuster
 
 # ---------- furniture ----------
-[.good,.ptitle] Dishwasher = Geschirrspüler
+[#goodcard,.good,.ptitle] Dishwasher = Geschirrspüler
 @Beechwood chair = der Buchenstuhl
 Four legs, no complaints. Put it at a table. = Vier Beine, keine Klagen. Gehört an einen Tisch.
 @Sunday armchair = der Sonntagssessel
@@ -1502,6 +1502,7 @@ Cooks faster, tastes better, rarely burns. = Kocht schneller, schmeckt besser, b
 Holds twice the groceries. Lights up inside. = Doppelt so viel Platz. Innen geht ein Licht an.
 @Dishwasher = der Geschirrspüler
 Ends more arguments than any therapist. = Beendet mehr Streit als jede Therapie.
+Dishwasher. Ends more arguments than any therapist. = Geschirrspüler. Beendet mehr Streit als jede Therapie.
 @Juice bar = die Saftbar
 Tiny umbrellas, big ideas. = Kleine Schirmchen, große Ideen.
 @Crate of old books = die Bücherkiste
