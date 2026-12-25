@@ -37,7 +37,7 @@ function treatTime() {
 }
 listen('hourly', (_, H) => {
   if (H === 17) treatTime();
-  if (H === 12 && day() % 7 === 5 && G.money > 7000 && !G.out && fam().some(p => grown(p))) note('There is money in the tin and a suitcase under the bed. Town has holidays', '🧳');
+  if (H === 12 && day() % 7 === 5 && G.money > 7000 && !G.out && fam().some(p => grown(p))) note('There is money in the tin and a suitcase under the bed. Holidays begin at the counter in Marrow Junction', '🧳');
 });
 PHONE.treat = { n: 'Money for treats', nm: () => G.treat ? `Treats: up to ${money(G.treat)} a day` : 'Treats: none', ic: '👛', ok: p => grown(p), f: p => { G.treat = TREATCAPS[(TREATCAPS.indexOf(G.treat) + 1) % TREATCAPS.length]; note(G.treat ? `Everybody may now spend up to ${money(G.treat)} a day on small joys` : 'No more small joys. The purse is shut', '👛', p); } };
 
