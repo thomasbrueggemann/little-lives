@@ -388,7 +388,7 @@ function buildRig(l0, age, g) {
     for (const [sx, b] of [[1, BI.handL], [-1, BI.handR]]) parts.push([hand, new THREE.Matrix4().makeTranslation(sx * P.wr[0], P.wr[1], 0).multiply(new THREE.Matrix4().makeRotationZ(sx * APOSE)).multiply(new THREE.Matrix4().makeScale(s * sx, s, s)), b]);
     return joinRigid(parts);
   });
-  const top = K.top && shape('top' + key, () => skin(meshSDF(K.top, [lo[0], (K.y0 ?? (K.dress ? .4 : .75)) * q, lo[2] - (K.wd ?? (K.dress ? .04 : 0))], [hi[0], 1.55 * q, hi[2] + (K.wd ?? (K.dress ? .03 : 0))], hh * .88, null, 1), P, K.skin ?? (K.dress ? 'skirt' : '')));
+  const top = K.top && shape('top' + key, () => skin(meshSDF(K.top, [lo[0], (K.y0 ?? (K.dress ? .4 : .75)) * q, lo[2] - (K.wd ?? (K.dress ? .04 : 0))], [hi[0], 1.55 * q, hi[2] + (K.wd ?? (K.dress ? .03 : 0))], hh * (K.fine || .88), null, 1), P, K.skin ?? (K.dress ? 'skirt' : '')));
   const bw = K.bw || (K.skirt ? .28 : .22 * wx), bot = K.bottom && shape('bot' + key, () => skin(meshSDF(K.bottom, [-bw * P.t, .05 * q, lo[2] - (K.bz || 0)], [bw * P.t, 1.05 * q, hi[2] + (K.bz || 0)], hh, null, 1), P, K.bskin ?? (K.skirt ? 'skirt' : '')));
   const rigidTo = (g1, b) => { const n = g1.attributes.position.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = b; sw[i * 4] = 1; } g1.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g1.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); return g1; };
   const shirt = K.shirt && shape('shirt' + key, () => skin(meshSDF(K.shirt, [-.15, (K.sy || 1) * q, -.02], [.15, 1.55 * q, .22], .009, null, 1), P));
