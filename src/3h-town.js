@@ -97,7 +97,7 @@ const TT={
  dinetab:T('Laid table',2,1,['#fbf8f0','#8c2f39'],'fab',[],[],{env:7,as:'table',light:[0,1.1,0]}),
  hostdesk:T('Host’s desk',1,1,['#5b3a26'],'wood',['dine'],st([0,1]),{light:[0,1.4,0]}),
  dessert:T('Dessert trolley',1,1,['#f3efe6'],'paint',['sweet'],st([0,1],[1,0]),{env:6}),
- crail:T('Rack of clothes',2,1,['#c98f55'],'wood',['windowshop'],st([-.5,1],[.5,1]),{env:5}),
+ crail:T('Rack of clothes',2,1,['#c98f55'],'wood',['windowshop','tryon','dress'],st([-.5,1],[.5,1]),{env:5}),
  cabin:T('Fitting room',1,1,['#8c2f39','#2f6b57'],'fab',['fitting'],st([0,1])),
  dummy:T('Tailor’s dummy',1,1,['#2f8f83','#e8604c','#8661b0','#f2c14e'],'fab',['windowshop'],st([0,1]),{env:5}),
  hatstand:T('Hat stand',1,1,['#5b3a26'],'wood',['hats'],st([0,1],[1,0]),{env:4}),

@@ -18,8 +18,8 @@ function twBill(p, v) {
 TWASK.bill = (p, v) => twD() && twBill(p, v);
 
 /* ---------- clothes, purse, notes, old things ---------- */
-function twFitting(p, l, cb) { const b = el('div', 'cards'); let close; for (const [f, i] of l) b.append(btn(`<i>${f[1]}</i><b>${f[0]}</b><small>${money(f[3])}</small>`, () => { if (G.money < f[3]) { snd('deny'); return; } close(); cb(i); }, 'card' + (G.money < f[3] ? ' off' : ''))); close = dialog({ ic: '🪞', title: `What does ${p.first} try on?`, body: b, wide: 1, buttons: [['Nothing after all', NIL]] }); }
-function twAsk(p, i, l, q, cb) { const F = TWFITS[i]; dialog({ ic: F[1], title: F[0], text: twSay(`mirror-${q ? 'q-' : ''}${l}`, { p: p.first, q: q?.first || '' }), buttons: [[`Take it (${money(F[3])})`, () => cb(true)], ['Back on the rail', NIL]], esc: () => cb(false) }); }
+function twFitting(p, l, cb) { const b = el('div', 'cards'); let close; for (const [f, i] of l) b.append(btn(`<i>${f[1]}</i><b>${f[0]}</b><small>${money(twCost(f))}</small>`, () => { if (G.money < twCost(f)) { snd('deny'); return; } close(); cb(i); }, 'card' + (G.money < twCost(f) ? ' off' : ''))); close = dialog({ ic: '🪞', title: `What does ${p.first} try on?`, body: b, wide: 1, buttons: [['Nothing after all', NIL]] }); }
+function twAsk(p, i, l, q, cb) { const F = TWFITS[i]; dialog({ ic: F[1], title: F[0], text: twSay(`mirror-${q ? 'q-' : ''}${l}`, { p: p.first, q: q?.first || '' }), buttons: [[`Take it (${money(twCost(F))})`, () => cb(true)], ['Back on the rail', NIL]], esc: () => cb(false) }); }
 function twPurse(p, v, why, cb) {
   const q = twWith(p).find(q => !q.hh && old1(q) && rel(q, p).l > 20); dialog({ ic: '👛', title: 'The purse is at home', text: `It lies on the kitchen table, next to the shopping list. ${money(v)} are due, and a queue is forming behind ${p.first}.`, esc: () => cb('leave'), buttons: [['Smile and promise', () => { const l = twRoll(p, 'charisma', 3); note(twSay('purse-' + (l > 1 ? 2 : 0), { p: p.first }), '👛', p); learn(p, 'charisma', 8, 1); cb(l > 1 ? 'slate' : 'leave'); }], ...(q ? [[`Look at ${q.first}`, () => { note(twSay('purse-3', { p: p.first, q: q.first }), '👛', p); changeRel(q, p, -4, 0); cb('free'); }]] : []), ['Put everything back', () => cb('leave')]] });
 }
@@ -85,6 +85,7 @@ buildHook('townGround', g => {
   const l = at('lake'), w = stdMat({ color: '#3f8fa8', roughness: .12 }, { snow: false }); P(new THREE.CircleGeometry(4.6, 40), w, l.x * 1.13, l.z * 1.13).scale.x = 1.5; const t = at('station'), f = townParts.loco(0).clone(), c = townParts.wagon(0).clone(); for (const [m, d] of [[f, 2], [c, -1.6]]) { m.scale.setScalar(.42); m.position.set(t.x * 1.13 + Math.cos(t.a) * d, .05, t.z * 1.13 - Math.sin(t.a) * d); m.rotation.y = t.a; r.add(m); } return r;
 });
 
+SPORTY.hike = 1;
 /* ---------- small things on the screen ---------- */
 /** the plan of a family day, and what is on today, in the chip at the top */
 buildHook('drawChip', g => { g(); const c = $('#event'), E = G?.event, P = E?.plan; if (!c || c.hidden || !G.out || c.querySelector('.twplan')) return; const D = twDay(G.out.pl), t = P ? Object.keys(P).map(k => `<span class="${P[k] ? 'ok' : ''}" title="${esc(ACTS[k].n)}">${ACTS[k].ic}</span>`).join('') : D && !E ? `<span title="${esc(twSay(`day-${G.out.pl}-${D.k}`))}">${D.ic}</span>` : ''; if (t) c.insertBefore(el('div', 'twplan', t), c.children[1] || null); });
