@@ -164,7 +164,7 @@ jive:{d:.82,dt:t=>sin(t*2.6)*.16,turn:(t,i)=>i?twirl(t):0,a:(T,t,r)=>jiveP(T,t,r
 sword:{d:1.35,wide:1,dt:t=>sin(t*1.7)*.2,a:(T,t,r)=>swordP(T,t,r,0),b2:(T,t,r)=>swordP(T,t,r,1),pr:['ladle','ladle']},
 pistols:{d:1.6,a(T,t,r){r.free='LR';armP(T,'R',-1.5+moveHump(t%.9,0,.05,.1,.4)*-.3,-.08,-.05);armP(T,'L',-1.35,-.28,-.45);T.legL[0]=-.3;T.shinL[0]=.35;T.legR[0]=.25;T.shinR[0]=.15;T.head[2]=-.1},b2(T,t){T.head[0]=-.06;T.root[2]=sin(t*5)*.04},h:c=>c.i?MVH.up(c):[]},
 count:{solo:1,a(T,t){T.head[0]=.2;T.chest[0]=.12;mvNod(T,t)},h:(c,t,hd)=>MVH.eyes(c,t,hd)},
-throwit:{free:1,show:(c,t)=>{const[,u]=throwAt(t),w=c.v==='water';if(w&&u>.78)return;mvFloat(c.p,w?'ballw':'ballb',()=>S(.07,w?'plas:#4aa3d8':'plas:#e8604c',0,0,0),...ballAt(c,t))},a:(T,t,r,c)=>tossP(T,t,r,c),b2:(T,t,r,c)=>tossP(T,t,r,c),h:(c,t)=>ballH(c,t)},
+throwit:{free:1,show:(c,t)=>{const[,u]=throwAt(t),w=c.v==='water';if(!c.m?._r||w&&u>.78)return;mvFloat(c.p,w?'ballw':'ballb',()=>S(.07,w?'plas:#4aa3d8':'plas:#e8604c',0,0,0),...ballAt(c,t))},a:(T,t,r,c)=>tossP(T,t,r,c),b2:(T,t,r,c)=>tossP(T,t,r,c),h:(c,t)=>ballH(c,t)},
 mirror:{d:.95,...mvBoth((T,t,r)=>{r.free='LR';const n=Math.floor(t/1.6)%4,L=r.mv?.i?'R':'L',R=L==='L'?'R':'L',s=L==='L'?1:-1,k=moveHump(t%1.6,0,.4,1.2,1.6);if(n===0)armP(T,L,-.2,2.3*k,-.2);else if(n===1){armsP(T,-.4,1.2*k,-1.6*k);T.root[2]=.12*s*k}else if(n===2){armP(T,R,-2.4*k,.1,-.3);T['leg'+L][2]=.4*s*k}else{armsP(T,-1.4*k,.1,-1.2*k);T.head[2]=.3*s*k}})},
 faces:{d:.8,a(T,t,r){fwdLean(T,.2);T.head[2]=sin(t*5)*.22;r.bob=abs(sin(t*5))*.02},b2(T,t){T.chest[0]=.04+sin(t*10)*.02;T.head[0]=-.1},h:(c,t,hd)=>c.i?[]:[[hd(.095+sin(t*14)*.012,.03,.03),'fwd'],[hd(-.095-sin(t*14)*.012,.03,.03),'fwd']]},
 });
@@ -318,7 +318,7 @@ spider:()=>[G3(S(.024,'fab:#2c2530',0,.02,0,1,.8,1.2),S(.013,'fab:#2c2530',0,.02
 camera:()=>[G3(R(.12,.075,.045,INK,0,-.03,0,.01),rot(C(.026,.04,STEEL,0,0,0),Math.PI/2),B(.03,.014,.02,STEEL,-.03,.045,0)),'R',[.075,-.09,.02],[0,0,0]],
 ballp:()=>[S(.075,'plas:#e8604c',0,0,0),'R',[.03,-.14,.06]],
 balloonw:()=>[G3(S(.055,'plas:#4aa3d8',0,0,0,1,1.12,1),S(.012,'plas:#4aa3d8',0,.062,0)),'R',[.03,-.13,.05]],
-tray:()=>[G3(R(.42,.02,.28,'wood:#c98f55',0,0,0,.008),Lt([[0,.02],[.07,.02],[.09,.032],[.07,.026],[0,.026]],'cer:#ffffff'),S(.032,'plas:#f5d35e',.01,.036,.01,1,.4,1),C(.028,.07,'cer:#e8a0a8',.14,.02,.05),S(.02,'fab:#d9364f',-.15,.1,-.06),C(.003,.08,'leaf:#4c8a4a',-.15,.02,-.06)),'both',[0,-.2,.42]],
+bedtray:()=>[G3(R(.42,.02,.28,'wood:#c98f55',0,0,0,.008),Lt([[0,.02],[.07,.02],[.09,.032],[.07,.026],[0,.026]],'cer:#ffffff'),S(.032,'plas:#f5d35e',.01,.036,.01,1,.4,1),C(.028,.07,'cer:#e8a0a8',.14,.02,.05),S(.02,'fab:#d9364f',-.15,.1,-.06),C(.003,.08,'leaf:#4c8a4a',-.15,.02,-.06)),'both',[0,-.2,.42]],
 });
 Object.assign(MOVE,{
 reach:{d:.85,a:(T,t)=>{T.chest[0]=.08;T.head[2]=.1},b2:(T,t)=>{const k=moveEase(t,.4,1);T.spine[0]=-.2*k;T.chest[0]=-.08*k;T.head[0]=.12*k;T.head[1]=.25*k},h:(c,t)=>c.i?t>.5?[[c.me(.11,c.ym(1.22),.28*c.w),'fwd'],[c.me(-.11,c.ym(1.22),.28*c.w),'fwd']]:[]:t<2.4?[[c.me(.24,c.ym(1.24),.42),'in'],[c.me(-.24,c.ym(1.24),.42),'in']]:[]},

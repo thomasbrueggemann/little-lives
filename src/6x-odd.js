@@ -173,7 +173,9 @@ const oddOrgan=p=>oddNear(p,o=>['piano','guitar','stereo'].some(k=>isA(o,k))&&!o
 /** a talk of our own: icons for one, icons for the other; true when it took place */
 function*oddTalk(p,q,mins,a,b,pp='talk',qp='listen'){let ok=false;yield*withPerson(p,q,function*(){reactPose(q,qp);yield*wait(p,mins,{pose:p._on?'sittalk':pp,r:{social:1.5},tick:dt=>{oddN(q,'social',1.5*dt);if(chance(dt*.35)){const s=chance(.6);bubble(s?p:q,pick(s?a:b));babble(s?p:q,'');}}});ok=true;});return ok;}
 /** a free tile near somebody, or by the front door */
-function oddPlace(type,p){if(blockDirty)refreshBlock();const at=p&&!p.away?[Math.floor(p.x),Math.floor(p.z)]:insideCell();for(let r=1;r<9;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const x=at[0]+a,z=at[1]+b;if(Math.max(Math.abs(a),Math.abs(b))===r&&lvl(z)===lvl(at[1])&&canPlace(type,x,z,0)&&roomAt(x,z)&&oddRoomy(x,z))return[x,z];}return null;}
+function oddPlace(type,p){if(blockDirty)refreshBlock();const at=p&&!p.away?[Math.floor(p.x),Math.floor(p.z)]:insideCell();for(let r=1;r<9;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const x=at[0]+a,z=at[1]+b;if(Math.max(Math.abs(a),Math.abs(b))===r&&lvl(z)===lvl(at[1])&&canPlace(type,x,z,0)&&roomAt(x,z)&&oddRoomy(x,z)&&oddOpen(type,x,z))return[x,z];}return null;}
+/** everything people use can still be reached with it there: in a small bathroom one tile is the only way to the toilet */
+const oddOpen=(type,x,z)=>{const can=()=>{const s=pocket(...CURB,9999);return L.objs.filter(o=>OBJ[o.type].acts?.length&&cellsAround(o).some(c=>s.has(c+''))).length;},was=can(),[w,d]=foot({type,r:0}),l=[];for(let a=0;a<w;a++)for(let b=0;b<d;b++){const i=pi(x+a,z+b);l.push([i,cost[i]]);cost[i]=0;}try{return can()===was;}finally{for(const[i,c]of l)cost[i]=c;}};
 /** not in a doorway and not where everybody has to pass */
 const oddRoomy=(x,z)=>{let n=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const w=canStep(x,z,a,b)&&roomAt(x+a,z+b)!==roomAt(x,z);if(w)return false;if(walkable(x+a,z+b)&&canStep(x,z,a,b))n++;}return n>1;};
 /** a burglar who meets something like this has other plans */

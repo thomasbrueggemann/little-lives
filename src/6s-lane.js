@@ -82,14 +82,13 @@ function lanePair(a,b,c){const A=rel(a,b),B=rel(b,a),old=laneTie(a,b);A.s=B.s='s
 
 /* ---------- couples ---------- */
 function laneCouples(folk){
-  const small=towns().filter(p=>!grown(p)&&homeOf(p)).length;
   for(const a of folk){const b=partnerOf(a);if(!b||a.id>b.id||!folk.includes(b)||laneSoft(a)||laneSoft(b))continue;const A=rel(a,b),B=rel(b,a),S=A.s,f=(fancy(a,b)+ fancy(b,a)) / 2;let T=laneTie(a,b);if(!T||!['steady','engaged','married','hurt'].includes(T.k)){laneBond(a,b,S);T=laneTie(a,b);}
     const n=day()- T.d,other=[a,b].some(p=>laneTies(p).some(([,t])=>t.k==='affair'));for(const R of[A,B]){R.d=clamp(R.d+5+f*5 -(other?6:0)-(T.k==='hurt'?-2:0));R.l=clamp(R.l+3.5+f*2 -(other?3:0));}
     if(chance(.12-f*.08 +(a.idle||b.idle?.06:0)))laneState().plan.push([irnd(10,20),'row',a.id,b.id]);const v=(A.d+B.d) / 2;
     if(T.k==='hurt'){if(v>22){laneBond(a,b,S,T.c);laneTell('mend',T.w===b.id?[b,a]:[a,b]);}else if(v<-12||n>6&&chance(.12))lanePart(a,b,'affair');continue;}
     if(S==='steady'&&n>2&&v>25&&chance(.26)){A.s=B.s='engaged';A.c=B.c=2;laneBond(a,b,'engaged');laneTell('engaged',[a,b]);}else if(S==='engaged'&&n>1&&chance(.4))laneState().plan.push([irnd(12,16),'wed',a.id,b.id]);
     else if(v<(S==='married'?-14:2)&&chance(.45))lanePart(a,b,f<-.2?'taste':'row');else if(S!=='married'&&chance(.012))lanePart(a,b,'drift');
-    else if(S==='married'&&a.hid===b.hid&&membersOf(homeOf(a)).length<6&&!membersOf(homeOf(a)).some(little)&&a.days<24&&b.days<24&&a.age==='adult'&&b.age==='adult'&&small<11&&G.people.length<48&&v>15&&chance((homeOf(a).lv?.w==='child'?.4:.24)*(small<6?1.7:small>9?.4:1))){const m=[a,b].find(p=>p.g==='f'&&!p.preg);if(m&&a.g!==b.g){if(!a.preg&&!b.preg){expect(m,m===a?b:a);laneRumour('baby',[m]);}}else if(a.g===b.g)offBirth(a,b);}
+    else if(S==='married'&&a.hid===b.hid&&membersOf(homeOf(a)).length<6&&!membersOf(homeOf(a)).some(little)&&a.days<24&&b.days<24&&a.age==='adult'&&b.age==='adult'&&v>15&&chance((homeOf(a).lv?.w==='child'?.4:.22)*streetBaby())){const m=[a,b].find(p=>p.g==='f'&&!p.preg);if(m&&a.g!==b.g){if(!a.preg&&!b.preg){expect(m,m===a?b:a);laneRumour('baby',[m]);const w=streetWhy(['stwhy']);if(w)laneTell('stexpect',[m,m===a?b:a],{t:w[1]});}}else if(a.g===b.g){offBirth(a,b);const w=streetWhy(['stwhy']);if(w)laneTell('stexpect',[a,b],{t:w[1]});}}
   }
 }
 /** who moves where when two marry: only the couple and the children who are not grown up, the others stay */
@@ -101,7 +100,7 @@ function laneWed(a,b){
 }
 function lanePart(a,b,why){
   const A=rel(a,b),B=rel(b,a),was=A.s;a.lvd=b.lvd=day();A.s=B.s=null;A.c=B.c=0;for(const R of[A,B]){R.d=clamp(Math.min(R.d,-10)- 8);R.l=clamp(R.l-25);}laneBond(a,b,why==='affair'?'feud':null,why==='affair'?'heart':undefined);laneTell(was==='married'?'apart':'split',[a,b],{t:laneTx('why ' + why)});
-  if(was!=='married'||a.hid!==b.hid)return;const m=membersOf(homeOf(a)),y=m.some(q=>a.parents.includes(q.id))?b:m.some(q=>b.parents.includes(q.id))?a:pick([a,b]),x=y===a?b:a,kids=m.filter(k=>!grown(k)&&k.parents.includes(y.id)&&(!k.parents.includes(x.id)||rel(k,y).l>rel(k,x).l+5));if(G.homes.length<14){const h=addHome(y.last,[y,...kids],{money:Math.max(500,homeOf(x).st.money>>1)});h.k=pick(['studio','bungalow']);homeOf(x).st.money>>=1;}
+  if(was!=='married'||a.hid!==b.hid)return;const m=membersOf(homeOf(a)),y=m.some(q=>a.parents.includes(q.id))?b:m.some(q=>b.parents.includes(q.id))?a:pick([a,b]),x=y===a?b:a,kids=m.filter(k=>!grown(k)&&k.parents.includes(y.id)&&(!k.parents.includes(x.id)||rel(k,y).l>rel(k,x).l+5));if(G.homes.length<14){const h=addHome(y.last,[y,...kids],{money:Math.max(500,homeOf(x).st.money>>1)});homeOf(x).st.money>>=1;}
 }
 /** w has found out: by whom, and what now */
 function laneFound(w,x,z,by){
@@ -120,7 +119,7 @@ const laneS=p=>{const q=partnerOf(p);return q?rel(p,q).s:'';};
 /** what a household wants: may it be that? · is it done? · what it does for it today */
 const LANEWISH={
   car:{w:2,if:(h,m)=>h.st.money<5000&&!h.car,ok:h=>h.st.money>5500&&(h.st.money -=4200,h.car=irnd(0,9),laneTell('car',[laneHead(h)]),1)},
-  house:{w:2,if:(h,m)=>m.length>2&&['studio','bungalow'].includes(h.k)&&!h.lot,ok:(h,m)=>h.st.money>8500&&(h.st.money -=6500,h.k=h.k==='studio'||m.length<4?'bungalow':'cottage',laneTell('house',[laneHead(h)]),1)},
+  house:{w:2,if:(h,m)=>m.length>2&&STREETL[h.k]?.[1]<=3&&!h.lot,ok:(h,m)=>h.st.money>8500&&(h.st.money -=6500,h.k=streetPick(h,1),h.own=1,laneTell('house',[laneHead(h)]),1)},
   trip:{w:1.4,if:h=>!h.hol,ok:h=>h.st.money>2400&&chance(.3)&&laneTrip(h)},
   child:{w:2,if:(h,m)=>m.length<5&&m.some(p=>p.age==='adult'&&p.days<18&&laneS(p)==='married'&&partnerOf(p).hid===p.hid),ok:(h,m)=>m.some(p=>p.age==='baby')},
   love:{w:2.4,if:(h,m)=>m.some(p=>laneFree(p)&&p.age==='adult'),ok:(h,m)=>m.some(p=>['steady','engaged'].includes(laneS(p))),do:(h,m)=>{const p=m.find(p=>laneFree(p)&&p.age==='adult'),q=p&&laneDraw(towns().filter(q=>laneLives(q)&&laneFree(q)&&canRomance(p,q)&&laneYears(p,q)),q=>Math.max(.05,fancy(p,q)+ fancy(q,p)+ .6 +(rel(p,q).d+rel(q,p).d) / 40));if(q)laneAsk(h,'flowers',p,q);}},
@@ -161,11 +160,11 @@ function laneContest(){
 /* ---------- coming and going ---------- */
 function laneFlow(){
   const S=laneState(),D=day(),n=towns().filter(p=>grown(p)&&homeOf(p)&&!homeOf(p).played&&!laneStays(p)).length,all=towns().filter(p=>homeOf(p)).length,H=laneHomes();
-  if((n>11||all>23)&&G.homes.length>8&&!(S.left>D-9)){
+  if((n>16||all>24||G.homes.length>11)&&G.homes.length>8&&all>18&&!(S.left>D-9)){
     const mine=p=>fam().some(q=>kin(p,q)||rel(p,q).s||q.parents.includes(p.id)||p.parents.includes(q.id)||rel(q,p).c||rel(q,p).l>65),l=H.filter(h=>{const m=membersOf(h);return!h.wait&&!h.hol&&!(D-h.came<30)&&!(D<90&&(h.tale||m.some(laneOurs)))&&m.some(grown)&&!m.some(p=>laneSoft(p)||mine(p)||p.preg||p.mate||!atHome(p)||G.hearts.mail.some(x=>x.a===p.id||x.b===p.id));});
-    const h=chance(.03+Math.max(0,n-11,all-22)*.02 +(G.homes.length>10?.08:0))&&laneDraw(l,h=>1+membersOf(h).filter(p=>laneFeud(p)).length*2 +(membersOf(h).some(p=>laneTies(p).some(([,T])=>T.k==='pals'))?0:1.5)+(h.tale?0:1));if(h)laneLeave(h);
+    const h=chance(.03+Math.max(0,n-16,all-23)*.03 +(G.homes.length>10?.05:0))&&laneDraw(l,h=>(streetMix().kids<.22&&membersOf(h).some(p=>!grown(p))?.1:1)*(1+membersOf(h).filter(p=>laneFeud(p)).length*2 +(membersOf(h).some(p=>laneTies(p).some(([,T])=>T.k==='pals'))?0:1.5)+(h.tale?0:1)));if(h)laneLeave(h);
   }
-  if(all<24&&G.homes.length<12&&(n<8||all<16?chance(.35):n<11?chance(.12):G.homes.length<9?chance(.12):chance(.02))){const m=laneCome(),p=m.find(grown);S.plan.push([irnd(9,13),'van',p.id,0,1]);laneTell('came',[p],{t:laneTx('came why')},0);}
+  const M=streetMix();if((all<24||M.kids<.18&&all<28)&&G.homes.length<12&&chance(all<18||G.homes.length<8?.6:M.kids<.2?.3:all<21?.14:G.homes.length<9?.12:.03)){const m=laneCome(),p=m.find(grown),w=streetWhy([m.some(q=>!grown(q))?'stin_kid':m.length>1?'stin_two':'stin_one','stin_any']);S.plan.push([irnd(9,13),'van',p.id,0,1]);laneTell('came',[p],{t:w?w[1]:''},0);}
   const kn=towns().filter(p=>!grown(p)&&homeOf(p)).length;if(kn<6&&chance(kn<3?.2:.08)){const p=laneDraw(H.map(laneHead).filter(p=>p?.age==='elder'&&!laneSoft(p)&&laneLives(p)&&membersOf(homeOf(p)).length<4),p=>p.pers.nice);if(p){const k=laneKid(p.last,[p],pick(['child','child','teen']),p.hid,[]);laneTell('stay',[p,k]);S.plan.push([irnd(9,13),'van',k.id,0,1]);}}
 }
 /** one more child in a house; without parents it is the grandchild */
@@ -174,12 +173,12 @@ function laneKid(last,l,age,hid,parents){const k=mkPerson({last,age,look:mixLook
 function laneCome(){
   const m=newcomers(),par=m.filter(grown),h=homeOf(m[0]),old=laneState().gone.filter(e=>day()- e.d<90).map(e=>e.n.split(' ').pop());h.came=day();
   if(old.includes(h.n)){h.n=pick(LASTS.filter(l=>!old.includes(l)&&!G.homes.some(x=>x.n===l)))||h.n;for(const p of m)p.last=h.n;}
-  if(m[1]?.first===m[0].first)m[1].first=newName(m[1].g);if(m.some(p=>!grown(p))||towns().filter(p=>!grown(p)).length>5||!chance(.75))return m;const kids=[];
+  if(m[1]?.first===m[0].first)m[1].first=newName(m[1].g);if(m.some(p=>!grown(p))||streetMix().kids>.27||!chance(.85))return m;const kids=[];
   for(let i=chance(.4)?2:1;i--;){const k=laneKid(par[0].last,par,pick(['toddler','child','child','teen']),h.id,par.map(p=>p.id));for(const q of kids)setKin(q,k,'sibling');kids.push(k);}
-  h.k=HOUSES[h.k]&&m.length+kids.length>3&&['studio','bungalow'].includes(h.k)?'cottage':h.k;oneRoof();return[...m,...kids];
+  h.k=streetPick(h);oneRoof();return[...m,...kids];
 }
 function laneLeave(h){
-  const S=laneState(),m=membersOf(h),p=laneHead(h),f=m.map(p=>laneFeud(p)).find(Boolean),c=S.why=f&&chance(.7)?'feud':pick((m.some(p=>p.age==='elder')?['sea','gran','quiet']:['sea','job','gran','quiet','inherit']).filter(x=>x!==S.why)),e=laneTell('leave',[p],{t:laneTx('leave ' + c,{q:f}),f:h.n});S.left=day();laneGone(p,laneTx('leave ' + c,{q:f},0),m.map(p=>p.first).join(', ')+ ' ' + h.n);S.van=[m.map(p=>({first:p.first,last:p.last,g:p.g,age:p.age,look:p.look})),day()];
+  const S=laneState(),m=membersOf(h),p=laneHead(h),f=m.map(p=>laneFeud(p)).find(Boolean),cats=f?['feud']:m.some(p=>p.age==='elder')?['sea','gran','quiet']:['sea','job','gran','quiet','inherit'],w=streetWhy(cats.filter(c=>c!==S.why).map(c=>'stout_'+c),{q:f});if(!w)return;const c=S.why=w[0].slice(6),e=laneTell('leave',[p],{t:w[1],f:h.n});S.left=day();laneGone(p,w[1],m.map(p=>p.first).join(', ')+ ' ' + h.n);S.van=[m.map(p=>({first:p.first,last:p.last,g:p.g,age:p.age,look:p.look})),day()];
   const pal=fam().filter(q=>m.some(p=>rel(q,p).l>25)).length;if(pal)S.card=[day()+ irnd(6,11),p.first,c];for(const p of m)laneGo(p);G.homes=G.homes.filter(x=>x!==h);if(e&&pal)for(const q of fam())if(big(q)&&m.some(p=>rel(q,p).d>45))remember(q,'🚚',`${p.first} moved away`,0);
 }
 /** gone for good, but the family tree keeps whoever still has somebody here */
