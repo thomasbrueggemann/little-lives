@@ -29,7 +29,7 @@ function groundDraw() {
   let sig = ''; const l = [], w = isWinter(); if (!w && L.floor.includes('flowers') || !w && L.floor.includes('meadow')) for (let i = 0; i < LW * LD; i++) { const f = L.floor[i]; if (f === 'flowers' || f === 'meadow') { sig += i + f[0]; l.push([i, f]); } } if (sig === bloomSig) return; bloomSig = sig; wipe(bloomG); if (!l.length) return;
   buildMerge(l.map(([i, f]) => { const x = i % LW, z = i / LW | 0; return [groundBloom(f === 'meadow' ? 1 : 0, (x * 7 + z * 13) % 3), x + .5, .01, z + .5, (x * 3 + z) % 4]; }), bloomG); bloomG.children.forEach(m => m.castShadow = gfx.h > 700);
 }
-buildHook('rebuildFloors', g => { g(); groundDraw(); }); buildHook('clearWorld', g => { g(); bloomSig = ''; wipe(bloomG); });
+buildHook('rebuildFloors', g => { g(); groundDraw(); }); let bloomT = 0; buildHook('syncView', (g, dt, t) => { g(dt, t); if (G && (bloomT -= dt) < 0) { bloomT = 3; groundDraw(); } }); // the flowers come with the spring buildHook('clearWorld', g => { g(); bloomSig = ''; wipe(bloomG); });
 /** nobody walks through the flowers without need */
 buildHook('refreshBlock', g => { g(); for (let i = 0; i < LW * LD; i++) { const f = L.floor[i]; if (f === 'flowers' || f === 'meadow') { const k = pi(i % LW, i / LW | 0); if (cost[k] > 0 && cost[k] < 3) cost[k] = f === 'flowers' ? 3 : 1.35; } } });
 /** the meadow keeps its blades of grass, which are cut wherever there is a floor */

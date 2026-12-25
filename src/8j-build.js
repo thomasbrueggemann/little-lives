@@ -59,7 +59,7 @@ BUILDERS.pool = {
   },
   up(q) {
     const [cst, why] = this.hover(q); if (why) return why; const l = tool.f ? tool.l.filter(([x, z]) => L.floor[idx(x, z)] !== tool.f) : tool.l.filter(c => poolAt(...c)); if (!l.length) return; if (cst > G.money) return 'Not enough money'; if (tool.f && present().some(p => l.some(c => c[0] === Math.floor(p.x) && c[1] === Math.floor(p.z)) && !poolAt(...cellOf(p)))) return 'Somebody is standing there'; pushUndo(); if (cst) pay(-cst);
-    if (!tool.f) for (const o of poolStuff(l)) { pay(Math.round(OBJ[o.type].p * .8)); removeObj(o); } for (const [x, z] of l) { setFloor(idx(x, z), tool.f || (roomAt(x, z) ? 'oak' : 0)); if (L.fence) for (const [a, b] of PSIDES) if (tool.f && poolAt(x + a, z + b)) delete L.fence[edgeTo(x, z, a, b)]; } buildDone(tool.f ? 'splash' : 'place'); if (tool.f && !G.st.pool) { G.st.pool = 1; note('A pool. Put a ladder or steps in, so that people can leave it again', '🏊'); }
+    if (!tool.f) for (const o of poolStuff(l)) { pay(Math.round(OBJ[o.type].p * .8)); removeObj(o); } for (const [x, z] of l) { setFloor(idx(x, z), tool.f || (roomAt(x, z) ? 'oak' : 0)); if (L.fence) for (const [a, b] of PSIDES) if (tool.f && poolAt(x + a, z + b)) delete L.fence[edgeTo(x, z, a, b)]; } buildDone(tool.f ? 'splash' : 'place'); if (tool.f) for (const p of fam()) ev(p, 'pooldug'); if (tool.f && !G.st.pool) { G.st.pool = 1; note('A pool. Put a ladder or steps in, so that people can leave it again', '🏊'); }
   },
 };
 

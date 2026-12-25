@@ -96,7 +96,7 @@ function buildMow() {
 buildHook('rebuildFloors', g => { poolSync(); g(); poolDraw(); buildMow(); });
 buildHook('refreshBlock', g => { g(); for (const P of pools) { const c = P.ice ? 1.6 : WETCOST; for (const [x, z] of P.cells) if (cost[pi(x, z)] > 0) cost[pi(x, z)] = c; } });
 /** water freezes and thaws with the season; once a frame the lamps under water come on at dusk */
-function poolFrame() { if (!pools.length) return; poolU.uPN.value = dark; for (const o of L.objs) if (OBJ[o.type].layer === 'float' && o._m && !o._ride) { o._m.position.y = poolFloat(o); o._m.rotation.y = o.r * Math.PI / 2 + Math.sin(U.uTime.value * .23 + o.id * 2) * .22; } if (pools.some(P => !P.room && P.ice !== isWinter())) { for (const P of pools) P.ice = !P.room && isWinter(); blockDirty = true; lotVer++; poolDraw(); window.onPoolIce?.(); } }
+function poolFrame() { if (!pools.length) return; if (blockDirty) refreshBlock(); poolU.uPN.value = dark; for (const o of L.objs) if (OBJ[o.type].layer === 'float' && o._m && !o._ride) { o._m.position.y = poolFloat(o); o._m.rotation.y = o.r * Math.PI / 2 + Math.sin(U.uTime.value * .23 + o.id * 2) * .22; } if (pools.some(P => !P.room && P.ice !== isWinter())) { for (const P of pools) P.ice = !P.room && isWinter(); blockDirty = true; lotVer++; poolDraw(); window.onPoolIce?.(); } }
 
 /* ---------- pools: ladder, board, lamp and things that float ---------- */
 /** the thing somebody uses when he uses the pool; nobody sees it */
@@ -143,3 +143,5 @@ buildHook('placeCell', (g, at) => { const K = OBJ[tool.t]?.pool; if (K === 'edge
 buildHook('pickAt', (g, px, py, own) => { const h = g(px, py, own); if (h || own || !pools.length) return h; const at = floorAt(px, py); if (!at || at[1] >= STOREY) return h; const P = poolOf(Math.floor(at[0]), Math.floor(at[1])); return P ? { o: P.o } : h; });
 /** nobody is lifted out of the water because the player had a look at the catalogue */
 buildHook('setMode', (g, m) => { const l = G && m === 'live' ? present().filter(p => !p._on && waterAt(Math.floor(p.x), Math.floor(p.z))).map(p => [p, p.x, p.z]) : []; g(m); for (const [p, x, z] of l) if (waterAt(Math.floor(x), Math.floor(z))) { p.x = x; p.z = z; } });
+/** freezing, thawing, bobbing, the lamps in the evening */
+buildHook('syncView', (g, dt, t) => { if (G && L) poolFrame(); g(dt, t); });
