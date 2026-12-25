@@ -33,7 +33,7 @@ synth|der Synthesizer|Vierhundert Klänge. Alle nehmen den mit den Streichern.
 highchair|der Hochstuhl|Hebt Kleinkinder auf die Höhe, in der das Werfen beginnt.
 pottychair|das Töpfchen|Jeder Erfolg wird im ganzen Haus verkündet.
 playmat|der Spielbogen|Ein Elefant, ein Stern und ein Spiegel. Am beliebtesten ist der Spiegel.
-mobile|das Mobile|Gehört neben das Gitterbett. Schläfert Babys ein und alle, die es aufziehen.
+mobile|das Mobile|Gehört neben das Bettchen. Schläfert Babys ein und alle, die es aufziehen.
 pushcart|der Schiebewagen|Trägt Bausteine, Mut und ab und zu die Katze.
 xylo|das Xylofon|Ein Geschenk von Verwandten, die weit weg wohnen.
 picbooks|die Bilderbuchecke|Die Ente findet ihren Hut. Jeden einzelnen Abend.
