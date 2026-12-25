@@ -68,7 +68,7 @@ TOWN.places[1]=(c,done)=>{
 };
 const tr2=t=>Lang.t(t),twDoesC={};
 /** what one can do at a place, by name: for the search and for the card on the map */
-const twDoes=k=>twDoesC[k]||(twDoesC[k]=[...new Set(twHere(k))].map(a=>ACTS[a].n)),twBest=k=>TWPLAN[k].split(',').filter(a=>ACTS[a]).slice(0,5).map(a=>ACTS[a].n),twHere=k=>{const m=`; ${TWMORE[k] || ''}; ${twDay(k)?.add || ''}; ${k === 'oyster' ? 'dinetab 1;' : ''}${LOTS[k]}`,l=[];for(const t in OBJ)if(new RegExp(`['; ]${t} \\d`).test(m))l.push(...OBJ[t].acts.filter(a=>ACTS[a]?.n));return l;};
+const twDoes=k=>twDoesC[k]||(twDoesC[k]=[...new Set(twHere(k))].map(a=>ACTS[a].n)),twBest=k=>[...new Set(TWPLAN[k]?.split(',')||twHere(k))].filter(a=>ACTS[a]).slice(0,5).map(a=>ACTS[a].n),twHere=k=>{const m=`; ${TWMORE[k] || ''}; ${twDay(k)?.add || ''}; ${k === 'oyster' ? 'dinetab 1;' : ''}${LOTS[k]}`,l=[];for(const t in OBJ)if(new RegExp(`['; ]${t} \\d`).test(m))l.push(...OBJ[t].acts.filter(a=>ACTS[a]?.n));return l;};
 /** where to go, in groups: fifteen names in one ring are too many */
 const townMenu=(q,kind)=>{const it=k=>({n:PLACES[k].n,ic:PLACES[k].ic,f:()=>goOut(k,q,kind)}),l=Object.values(TOWNG).map(([n,ic,ks])=>({n,ic,sub:ks.split(',').filter(k=>isOpen(k)&&G.out?.pl!==k).map(it)})).filter(e=>e.sub.length).map(e=>e.sub.length===1?e.sub[0]:e);return l;};
 
