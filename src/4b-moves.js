@@ -173,9 +173,9 @@ function grips(p, t, dt) {
     if (o && (o.type === 'armchair' || o.type === 'recliner') && q > .8 && n === 'sit') { L = [ob(.36, .665, .2), 'down']; if (p.id % 3) R = [ob(-.36, .665, .2), 'down']; }
     if (n === 'sittalk') R = null; if (n === 'drum') L = R = null;
     if (o?.type === 'computer' && n !== 'sit' && n !== 'sittalk') { L = [ob(.045 - .06, .8 + Math.max(0, sin(t * 17)) * .012, -.4), 'down']; R = sin(t * .7 + p.id) > .75 ? [ob(-.31, .79, -.42), 'down'] : [ob(-.155, .8 + Math.max(0, sin(t * 15 + 1)) * .012, -.4), 'down']; }
-    if (n === 'piano') { L = [ob(-.24 + sin(t * .9) * .12, .81 + Math.max(0, sin(t * 9)) * .02, -.32), 'down']; R = [ob(.22 + sin(t * .7 + 1) * .16, .81 + Math.max(0, sin(t * 11)) * .02, -.32), 'down']; if (o) [L, R] = [R, L]; }
+    if (n === 'piano' && o) { L = [ob(-.24 + sin(t * .9) * .12, .81 + Math.max(0, sin(t * 9)) * .02, -.32), 'down']; R = [ob(.22 + sin(t * .7 + 1) * .16, .81 + Math.max(0, sin(t * 11)) * .02, -.32), 'down']; if (o) [L, R] = [R, L]; }
     if (n === 'think') { const m = (t * .14 + p.id * .37) % 1; if (o && m > .8) { const s = Math.sign(OBJ[o.type].slots[p._on.si[0]].on[0]) || 1; R = [ob(s * (.12 + .1 * sin(p.id + Math.floor(t * .14))), .87, .12 * sin(p.id * 3 + Math.floor(t * .14))), 'down']; } else R = [hd(-.01, -.125, .1), 'face']; if (o) { const s = Math.sign(OBJ[o.type].slots[p._on.si[0]].on[0]) || 1; L = [ob(s * .34, .745, s * .2), 'down']; } }
-    if (n === 'ride') { L = [ob(.015, 1.2, .06), 'in']; R = [ob(-.015, 1.32, .06), 'in']; }
+    if (n === 'ride' && o) { L = [ob(.015, 1.2, .06), 'in']; R = [ob(-.015, 1.32, .06), 'in']; }
     if (n === 'swing') { const a = r.sway || 0, h = .5 * q + .06, s = x => body(x * .185, hy + h * cos(a), h * sin(a) + .01); L = [s(1), 'in']; R = [s(-1), 'in']; }
   }
   if (n === 'siteat' || n === 'eat') {
