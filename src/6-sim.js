@@ -890,6 +890,7 @@ function tickPerson(p, dt) {
   if (n.energy <= -97 && !sl && !p._hold && !p._on && p._cur?.a.key !== 'faint') { stopAll(p); if (big(p)) { note(`${p.first} fell asleep on the floor`, '😵', p, 1); ev(p, 'faint'); } enqueue(p, { n: 'Collapsed', ic: '😵', key: 'faint', auto: false, gen: function* (a) { const x = a.x, z = a.z; lieAt(a, x, z, .02, a.face); pose(a, 'sleep'); a._on = { o: {}, si: [], exit: [Math.floor(x), Math.floor(z)] }; yield* wait(a, 200, { r: { energy: .3 }, tick: zzz(a), until: () => a.needs.energy > -40 }); } }); }
   if (n.hunger <= -98 && p.hh) { p.starve = (p.starve || 0) + dt; if (p.starve > 300 && !p.warned) { p.warned = 1; note(`${p.first} is starving and needs food now`, '🍽️', p, 1); } if (little(p)) p.starve = 0; if (G.out) p.starve = Math.min(p.starve, 1300); if (p.starve > 1440) { die(p, 'starved', 'hunger'); return; } } else { p.starve = 0; p.warned = 0; }
   if (p._hold) { if (p._hold.away || !p._hold._busySoc) p._hold = null; else return; }
+  if (p._cur?.a.auto && p._q[0] && !p._q[0].auto) finish(p, true); // an order that came while somebody was talking to them
   if (p._cur) { advance(p, dt); return; }
   if (p._q.length) { const a = p._q.shift(); p._cur = { a, it: a.gen(p), t: G.t }; ui('queue'); advance(p, 0); return; }
   if (p._pose !== 'idle' && !POSE_IDLE[p._pose]) pose(p, 'idle'); p._pose = n.bladder < -65 ? 'desperate' : n.energy < -70 ? 'tired' : n.hunger < -75 ? 'hungry' : 'idle';
