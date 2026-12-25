@@ -212,7 +212,7 @@ function petHour(H) {
 /** a year in the life of an animal is a day */
 function petBirthdays() {
   if (G.opts.aging) for (const q of [...G.pets]) { q.d++; if (q.d === 6 && !(q.mum && G.pets.find(w => w.mum === q.mum) !== q)) petSay(q, `${q.name} is grown up now. The basket has become smaller overnight`, '🎂', 1); if (q.d === 26) petSay(q, `${q.name} has a grey chin now and takes the stairs one at a time`, '🐾', 1); if (q.d === q.end - 1) petSay(q, `${q.name} is very old and likes to lie in the sun. A good day to sit down as well`, '🤍', 1); if (q.d >= q.end && petHere(q)) petBye(q); }
-  for (const h of G.homes) if (h.id !== G.home && !h.played && h.st?.pets) { for (const q of [...h.st.pets]) if (!q.vis) { q.d++; if (q.d >= q.end) h.st.pets = h.st.pets.filter(w => w !== q); } if (!h.st.pets.length && chance(.02)) { const q = petMake(pick(['dog', 'cat']), { d: 0 }); h.st.pets.push(q); news(`${petKind(q)} ${q.name} has moved in with the ${h.n} family`, '🐾'); } }
+  for (const h of G.homes) if (h.id !== G.home && !h.played && h.st?.pets) { for (const q of [...h.st.pets]) if (!q.vis) { q.d++; if (q.d >= q.end) h.st.pets = h.st.pets.filter(w => w !== q); } if (!h.st.pets.length && chance(.02)) { const q = petMake(pick(['dog', 'cat']), { d: 0 }); h.st.pets.push(q); news(`${q.name}, ${petKind(q)}, moved in with the ${h.n} family`, '🐾'); } }
 }
 /** goodbye: asleep in the evening sun, a place in the garden, and what one will tell of it */
 function petBye(q) {
@@ -264,7 +264,7 @@ function petSet(p, q, v, side) { q._h = p; p._ph = q; q._path = null; if (q.on) 
 function petLet(p, q) { if (q._h === p) q._h = null; if (p._ph === q) p._ph = null; if (['held', 'fetch', 'course'].includes(q.a?.k) && q.a.p === p.id) q.a = null; }
 const petObey = (p, q) => clamp(.28 + q.tr.cl * .04 + (q.ob || 0) * .005 + (q.like[p.id] || 0) * .003 - q.tr.wi * .02 - (q.k === 'cat' ? .35 : 0) - (petYoung(q) ? .15 : 0), .04, .97);
 const petHearts = (q, dt) => { if (chance(dt * .5)) burst(q.x, (q.on?.y || 0) + petBig(q) + .15, q.z, 1, ['#ff8fa8'], { v: .2, up: .8, g: 0, size: .09 }); };
-const PETTRICK = { sit: ['Sit', '🪑', 'sit'], paw: ['Shake hands', '🤝', 'paw'], roll: ['Roll over', '🔄', 'roll'], dead: ['Play dead', '💀', 'dead'], speak: ['Speak', '💬', 'bark'], fetch: ['Fetch', '🎾', 'greet'] };
+const PETTRICK = { sit: ['Sit', '🪑', 'sit'], paw: ['Give a paw', '🤝', 'paw'], roll: ['Roll over', '🔄', 'roll'], dead: ['Play dead', '💀', 'dead'], speak: ['Speak', '💬', 'bark'], fetch: ['Fetch', '🎾', 'greet'] };
 /** the longest free run from a cell: [cells, dx, dz] */
 function petLane(x, z) { let b = [0, 0, 1]; for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { let n = 0; while (n < 7 && canStep(x + a * n, z + c * n, a, c) && cost[pi(x + a * (n + 1), z + c * (n + 1))] < 4) n++; if (n > b[0]) b = [n, a, c]; } return b; }
 function* petThrow(p, q) {
