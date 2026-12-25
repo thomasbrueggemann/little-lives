@@ -234,7 +234,7 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
   const HINT = ['tap', 'seed', 'list', 'sib', 'ex', 'guest', 'round', 'egg', 'puss'];
   listen('hourly', (_, H) => {
     const S = G.tl, T = TALES(); for (const m of S.mail.filter(m => G.t >= m.t)) { S.mail.splice(S.mail.indexOf(m), 1); letterFrom(null, m.tx); }
-    for (const q of G.people.filter(q => q.far && q.away)) left(q); const c = H === 19 && byId(S.call); if (c?.hh && !c.away && !asleep(c)) { up(c, 14, 'social'); bubble(c, '☎️'); } if (S.fix && H === 18 && weekday() === 4) mend(); if (H === 20 && day() % 7 === 6) chapter();
+    for (const q of G.people.filter(q => q.far && q.away && !q.hh)) left(q); const c = H === 19 && byId(S.call); if (c?.hh && !c.away && !asleep(c)) { up(c, 14, 'social'); bubble(c, '☎️'); } if (S.fix && H === 18 && weekday() === 4) mend(); if (H === 20 && day() % 7 === 6) chapter();
     if (G.out || G.trip || H < 8 || H > 21 || G.t < S.bg) return; S.bg = G.t + rnd(.7, 1.3) * 1440; const a = G.plot.on.find(x => !x.v.hint && HINT.includes(x.k) && x.s > (x.k === 'guest'));
     if (a && chance(.5)) { a.v.hint = 1; return wag(talesFill(T.hint.l[HINT.indexOf(a.k)], a.who.map(byId))); } if (G.t > S.note && chance(.6) && !sky().hush) { S.note = G.t + rnd(3, 5) * 1440; if (gift()) return; }
     const [p, q] = towns().filter(q => atHome(q) && big(q)).sort(() => rnd() - .5); if (!q) return; const d = partnerOf(p) === q || kin(p, q) ? 'one' : chance(.45) ? 'up' : chance(.45) && rel(p, q).l < 50 ? 'down' : 'one'; if (d !== 'one') feel(p, q, d === 'up' ? 16 : -16); wag(talesFill(pick(T[d].l), [p, q]));
