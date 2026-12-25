@@ -156,7 +156,7 @@ const seedsFor = o => SEEDS.filter(([, , k]) => sowable(o, k)), cropN = (n, k) =
 /** puts a harvest away: half of it as groceries, some fresh for the kitchen, the rest is sold */
 function bringIn(p, k, n) {
   const F = FG(), had = F.crop[k] || 0, fresh = Math.min(Math.ceil(n / 2), Math.max(0, 8 - had)), room = Math.floor(foodCap() - G.stock), st = clamp(Math.min(n - fresh, room), 0, 9), rest = n - fresh - st, v = rest * (cropInfo(k)[6] || 6); F.crop[k] = had + fresh; G.stock += st; if (v > 0 && !workSell('veg', v, p)) pay(v);
-  bump(p, 'veg'); ev(p, 'do:veg'); const t = `${p.first} brought in ${cropN(n, k)}`; return v > 0 ? `${t}. What nobody can eat was sold for ${money(v)}` : t;
+  bump(p, 'veg'); ev(p, 'do:veg'); const t = `${p.first} brought in ${n} ${cropInfo(k)[n === 1 ? 0 : 1]}`; return v > 0 ? `${t}. What nobody can eat was sold for ${money(v)}` : t;
 }
 function* carryIn(p) { const f = nearest(p, 'fridge'); p._carry = 'basket'; try { if (f && way(p, f) < 60 && (yield* goto(p, cellsAround(f)))) { snd('open', p); yield* wait(p, 1.5, { pose: 'cook' }); } } finally { p._carry = null; } }
 const digging = (p, r) => ({ pose: 'crouch', r, tick: dt => { if (chance(dt * 1.6)) burst(p.x + Math.sin(p.face) * .6, .3, p.z + Math.cos(p.face) * .6, 1, ['#6b4c39', '#5f8a4a'], { v: .5, up: .8, size: .05, g: 4, life: .6 }); } });
