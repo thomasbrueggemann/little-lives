@@ -24,7 +24,7 @@ function heartSays(p, q, S) { const R = q.rel[p.id] || {}; return (isMad(q, p) ?
 
 /* ---------- two people, two opinions ---------- */
 /** what somebody looks up to in others, by aspiration. 5 is ordinary */
-const ADMIRES = { family: q => q.pers.nice, romance: q => (q.asp === 'romance' ? 6 : 4) + q.skills.charisma * .4, fortune: q => q.job ? 4.5 + q.job.level : 3.5, knowledge: q => 3 + Math.max(q.skills.logic, q.skills.creativity, q.skills.mechanical) * .7, popularity: q => q.pers.outgoing, pleasure: q => q.pers.playful, growup: q => q.pers.playful };
+const ADMIRES = { family: q => q.pers.nice, romance: q => (q.asp === 'romance' ? 6 : 4) + q.skills.charisma * .4, fortune: q => q.job ? 4.5 + q.job.level * .67 : 3.5, knowledge: q => 3 + Math.max(q.skills.logic, q.skills.creativity, q.skills.mechanical) * .7, popularity: q => q.pers.outgoing, pleasure: q => q.pers.playful, growup: q => q.pers.playful };
 /** is b the kind of person a likes? From −1 to 1. What b thinks of a is another matter; a little of it has no reason at all */
 const fancy = (a, b) => clamp(a.likes.filter(k => LIKES[k]?.[1](b)).length * .4 - (LIKES[a.dislike]?.[1](b) ? .5 : 0) + ((ADMIRES[a.asp] || ADMIRES.growup)(b) - 5) * .1 + ((a.id * 73 + b.id * 151) % 97 / 97 - .55) * .7, -1, 1);
 /** how much a makes of something nice (v > 0) or nasty that happened with b. The same joke lands with one and not with the other */
