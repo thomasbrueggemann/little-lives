@@ -13,6 +13,7 @@ const say = (...a) => { console.log(...a); lines.push(a.join(' ')); };
 try {
   for (const sc of scenes.split(',')) for (let sd = 1; sd <= +seeds; sd++) {
     await b.go('http://127.0.0.1:48750/' + dir + '/Little%20Lives.html');
+    await b.ev('localStorage.clear(); 1'); await b.go('http://127.0.0.1:48750/' + dir + '/Little%20Lives.html'); // a fourth family would find all three places taken
     await b.ev(`await new Promise(r=>{const s=document.createElement('script');s.src='/${own}/test/harness.js';s.onload=r;document.head.append(s)}); await T.ready(); slot=1;
       { let a=${sd}*7919; Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}; }
       await T.start(${page}['${sc}'], 'cottage'); G.opts.film=false; G.opts.aging=false; G.sel=0; speed=0; for (const [n,t,l] of [['Bruno','business',1],['Dora','culinary',1]]) { const p=fam().find(p=>p.first===n); if(p) p.job={t,level:l,perf:20}; } gfx.auto=false; gfx.q=0; setupTargets(); window.requestAnimationFrame=()=>0;

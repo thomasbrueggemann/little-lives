@@ -306,7 +306,6 @@ function ownWill(p, c) {
   if (!out && p.pers.active < 4 && H > 12.5 && H < 17 && n.energy < 55 && me.np !== day()) { const o = nearest(p, 'sofa') || objById(p.bed); if (o && freeSlot(p, o) >= 0 && ACTS.nap.ok(p, o)) { me.np = day(); c.push([12, objAct('nap', o, true)]); } }
   if (p.pers.nice > 4) for (const q of present()) if (q !== p && q.hh && big(q) && moodOf(q) === 'grief' && !asleep(q) && !q._hold && (p.rel[q.id]?.l || 0) > 20 && !(p._sooth > G.t - 200)) { p._sooth = G.t; c.push([13, socialAct('hug', q, true)]); break; }
 }
-for (const k in PASTIMES) if (PASTIMES[k].q) { } // quirks are listed below
 
 /* ---------- quirks ----------
    n what the panel says · t what it does · odd: one of the funny ones · w how well it fits (scales, person) · x pull of activities · soc of things to do with others · each: every minute, k = what p is doing, a = asleep */
