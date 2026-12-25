@@ -269,6 +269,12 @@ function casTake(p, m, sum) {
   const l = [...casNew()], K = cas.occ, was = JSON.stringify(p.fits?.[K] || 0); buyWares(l.map(x => x[0])); if (sum) { pay(-sum); snd('cash', p); p.newT = day(); p.needs.fun = clamp(p.needs.fun + 12); ev(p, 'wear:new'); if (l.some(x => x[1][1] === p.eye?.n)) { p.eye = null; p.needs.fun = clamp(p.needs.fun + 15); remember(p, '👗', 'Finally bought what looked so good at the rail', 1); } else if (sum >= 150) remember(p, '🛍️', `Something new to wear for ${money(sum)}`, 1); }
   p.look = { ...m.look }; if (Object.keys(m.fits || {}).length) p.fits = m.fits; else delete p.fits; p._sew = p._turn = null; freshRig(p); if (['out', 'formal', 'sport', 'work'].includes(K) && JSON.stringify(p.fits?.[K] || 0) !== was) dress(p, K, 180, 1); const s = fitScore(p, fitLook(p, K)); setTimeout(() => { if (G && !p.away) { bubble(p, s > 0 ? '😍' : s < 0 ? '🥴' : '✨'); if (s < 0) grimace(p, 'doubt', 4); } }, 500);
 }
+/* ---------- what one falls for ---------- */
+{
+  const on = q => q._r?.look1 || q.look; // counted is what somebody has on at the moment, so dressing up is worth it
+  for (const [k, n, f] of [['beard', 'beards', l => l.beard > 1], ['specs', 'glasses', l => l.glasses > 0], ['hat', 'hats', l => hatName(l) !== 'none'], ['jewel', 'jewellery', l => l.ear > 0 || l.neck > 2 && l.neck < 6], ['freck', 'freckles', l => l.freck > 0], ['chic', 'well-dressed people', l => /smart|romantic/.test(styleOf(l.top))]]) LIKES[k] ??= [n, q => f(on(q))];
+  LIKES.bright[1] = p => [8, 9, 14, 15, 16, 17].includes(p.look.hairc); LIKES.red[1] = p => [3, 6, 13].includes(p.look.hairc); // grey is not dyed
+}
 /* ---------- a few words about somebody ---------- */
 const ABOUT = {
   neat: [['Has a chair for clothes that are neither clean nor dirty.', 'Finds everything. Not where it belongs, but finds it.'], ['Alphabetises the spices. And the neighbours.', 'Irons the tea towels, just to be safe.']], outgoing: [['Practises phone calls beforehand. Then writes a letter.', 'Likes people best through a window.'], ['Has never waited for a bus without making a friend.', 'Says good morning to everybody, twice if necessary.']],
