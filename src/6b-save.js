@@ -46,7 +46,7 @@ const MIGRATE = { // from version n to n + 1. 3 has storeys, cars and illness: t
 };
 const SAVE_OPTS = { aging: true, will: true, music: .5, sound: .7, season: 'auto', gfx: 'auto', walls: 'cut' };
 /** what is called something else today, wherever an old save has written it down: memories, news, the ghosts’ stories */
-const RENAMED = [[/^Lifetime want: /, 'Life wish: '], [/, (\w+) first and last\. /, (m, k) => ASPS[k] ? `, ${ASPS[k].n.toLowerCase()} first and last. ` : m]];
+const RENAMED = [[/\bPenny Market/g, 'Halfpenny Market'], [/^Lifetime want: /, 'Life wish: '], [/, (\w+) first and last\. /, (m, k) => ASPS[k] ? `, ${ASPS[k].n.toLowerCase()} first and last. ` : m]];
 /** throws if d cannot be played; otherwise upgrades it and mends small gaps */
 function checkSave(d) {
   const ok = v => typeof v === 'number' && isFinite(v), no = t => { throw new Error(t); }, list = v => Array.isArray(v) ? v : [];

@@ -157,7 +157,7 @@ const FOODCAP = 40, UNIT = 5;          // room in one fridge, price of one porti
 const PLACES = {
   park: { n: 'Linden Park', ic: '🌳', d: 'Ducks, a pond full of fish, a grill and a chess table. Always free.', h: [6, 23], fee: 0, crowd: [3, 5] },
   cafe: { n: 'The Copper Spoon', ic: '☕', d: 'Eat well and leave the washing-up to somebody else.', h: [8, 23], fee: 0, crowd: [3, 5] },
-  market: { n: 'Penny Market', ic: '🛒', d: 'Cheap groceries, flowers, books of tricks and a raffle.', h: [8, 20], fee: 0, crowd: [2, 4] },
+  market: { n: 'Halfpenny Market', ic: '🛒', d: 'Cheap groceries, flowers, books of tricks and a raffle.', h: [8, 20], fee: 0, crowd: [2, 4] },
   library: { n: 'The Paper Lantern', ic: '📚', d: 'A quiet library. Skills grow half as fast again here.', h: [8, 21], fee: 0, crowd: [2, 4], sk: { cooking: 1.5, mechanical: 1.5, cleaning: 1.5, logic: 1.5, charisma: 1.5, creativity: 1.5 } },
   gym: { n: 'Stretch & Splash', ic: '🏋️', d: 'Machines, hot tubs and showers that somebody else cleans.', h: [7, 22], fee: 15, crowd: [2, 5], sk: { body: 1.6 } },
   club: { n: 'The Velvet Radish', ic: '🪩', d: 'Dancing, pinball and fruit cocktails until four. No children.', h: [18, 28], fee: 20, crowd: [4, 6], old: 1 },
