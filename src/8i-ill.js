@@ -24,17 +24,20 @@ function wellMenu(p) {
 }
 /** what p can do for q */
 function careMenu(p, q) { const l = Object.keys(NURSE).filter(k => NURSE[k].ok(p, q)).map(k => ({ n: nurseName(k, q), ic: NURSE[k].ic, f: () => order(nurseAct(k, q)) })), ph = nearest(p, 'phone'); if (q.hh && !little(q) && q.ill.k !== 'hic' && ph && PHONE.doctor.ok(p)) l.push({ n: phoneName('doctor', p), ic: PHONE.doctor.ic, f: () => order(phoneAct('doctor', ph)) }); return l; }
-{ const f = personMenu; personMenu = function (q, x, y) {
-  const p = selP(), g = pie; if (!p) return; let it = []; if (q.ill?.on && big(p) && !q.svc && !q.ghost) { const l = q === p ? wellMenu(p) : careMenu(p, q); if (l.length) it = [{ n: q === p ? 'Get well' : 'Look after', ic: q === p ? '🩹' : '🩺', sub: l }]; }
-  pie = (a, b, t, l, back) => { const e = l.find(e => e.n === 'Tidy the house'); if (e && L.objs.some(o => o.type === 'bugs')) { const h = e.f; e.f = () => { h(); L.objs.filter(o => o.type === 'bugs').slice(0, 3).forEach(o => order(objAct('stomp', o))); }; } return g(a, b, t, [...it, ...l], back); }; try { f(q, x, y); } finally { pie = g; }
-}; }
+/** the group that comes first in the menu of somebody who is ill */
+function illGroup(p, q) { if (!q.ill?.on || !big(p) || q.svc || q.ghost) return []; const l = q === p ? wellMenu(p) : careMenu(p, q); return l.length ? [{ n: q === p ? 'Get well' : 'Look after', ic: q === p ? '🩹' : '🩺', sub: l }] : []; }
+/** runs f, which opens a menu, and puts it in front of what is in there */
+function withPie(it, f) { const g = pie; pie = (a, b, t, l, back) => g(a, b, t, [...it(l), ...l], back); try { f(); } finally { pie = g; } }
+{ const f = personMenu; personMenu = function (q, x, y) { const p = selP(); if (p) withPie(l => { const e = l.find(e => e.n === 'Tidy the house'); if (e && L.objs.some(o => o.type === 'bugs')) { const h = e.f; e.f = () => { h(); L.objs.filter(o => o.type === 'bugs').slice(0, 3).forEach(o => order(objAct('stomp', o))); }; } return illGroup(p, q); }, () => f(q, x, y)); }; }
+/** a click on the bed is meant for whoever lies in it */
+{ const f = objMenu; objMenu = function (o, x, y) { const p = selP(), q = p && G.people.find(q => q._on?.o === o && q.ill?.on && LIE[q._pose]); if (!q) return f(o, x, y); withPie(() => illGroup(p, q), () => f(o, x, y)); }; }
 
 /* ---------- panel and portraits ---------- */
 listen('drawPanel', () => {
   const p = selP(); if (tab !== 'needs' || !p?.ill?.on) return; const K = ILLS[p.ill.k], e = el('div', 'illrow' + (p.ill.k === 'lungs' ? ' bad' : ''), `<i>${K.ic}</i><div><b></b><div class="meter"><i></i></div><small></small></div>`); const l = wellMenu(p);
   if (l.length) e.append(btn('Get well', ev => { const r = e.getBoundingClientRect(); pie(r.left + r.width / 2, Math.max(120, r.top - 160), { n: K.n, ic: K.ic }, wellMenu(p)); }, 'mini')); $('#pbody').prepend(e); illRow();
 });
-function illRow() { const p = selP(), e = $('#pbody .illrow'); if (!p?.ill?.on) { if (e) ui('all'); return; } if (!e) { if (tab === 'needs') ui('all'); return; } setTx(e.querySelector('b'), `${ILLS[p.ill.k].n}: ${stageOf(p)}`); setTx(e.querySelector('small'), adviceFor(p)); const m = e.querySelector('.meter i'), low = p.ill.k === 'lungs' && (p.ill.st ?? 100) < 70, v = low ? p.ill.st : 100 * (1 - Math.min(1, p.ill.pts / ILLS[p.ill.k].need)); m.style.width = Math.max(3, v) + '%'; m.style.background = low ? moodCol(p.ill.st * 2 - 100) : ''; }
+function illRow() { const p = selP(), e = $('#pbody .illrow'); if (!p?.ill?.on) { if (e) ui('all'); return; } if (!e) { if (tab === 'needs') ui('all'); return; } setTx(e.querySelector('b'), `${ILLS[p.ill.k].n}: ${stageOf(p)}`); setTx(e.querySelector('small'), adviceFor(p)); const m = e.querySelector('.meter i'), low = p.ill.k === 'lungs' && (p.ill.st ?? 100) < 70, v = low ? p.ill.st : 100 * (1 - Math.min(1, p.ill.pts / ILLS[p.ill.k].need)); m.style.width = Math.max(3, v) + '%'; m.style.background = low ? moodCol(p.ill.st * 2 - 100) : 'var(--teal)'; }
 let illT = 0;
 listen('updateUI', () => { const t = performance.now(); if (t < illT || mode === 'title' || mode === 'cas') return; illT = t + 300; document.querySelectorAll('#family .face').forEach(e => { const q = byId(+e.dataset.id), k = q?.ill?.on ? ILLS[q.ill.k].ic : ''; if ((e.dataset.ill || '') !== k) { if (k) e.dataset.ill = k; else delete e.dataset.ill; } }); if (tab === 'needs') illRow(); });
 

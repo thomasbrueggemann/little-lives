@@ -25,7 +25,7 @@ const immuneTo = (p, k) => { const m = p.imm; return !!m && (m.a > G.t || m[k] >
 /** how easily somebody catches things */
 const frailty = p => (['child', 'elder', 'toddler'].includes(p.age) ? 1.35 : 1) * (p.needs.energy < -20 ? 1.4 : 1) * (p.needs.hygiene < -30 ? 1.3 : 1) * (p.skills.cleaning >= 7 ? .8 : 1) * (medic(p) ? .6 : 1) * (p.pers.active > 7 ? .85 : 1) * (p.preg ? .5 : 1);
 /** 0 for some days after an illness in the house, then the odds rise again, up to a good two */
-const illOdds = () => day() < 2 ? 0 : clamp((day() - G.hlth.last - 3.5) / 4, 0, 2.2);
+const illOdds = () => day() < 2 ? 0 : clamp((day() - G.hlth.last - 4.5) / 4.5, 0, 2.2);
 /** unwashed hands do most of the work */
 const grubby = p => (p._foul ? 1.5 : 1) * (G.t - (p._wash ?? -999) < 90 ? .5 : 1) * (p.needs.hygiene < -40 ? 1.3 : 1);
 
@@ -109,7 +109,7 @@ const sickRun = () => ({ n: 'Be sick', ic: '🤮', key: 'illrun', auto: true, ge
 /** from outside: k is where somebody has been */
 function broughtHome(p, k) {
   if (!p.hh || p.ill || !illOn()) return; const o = illOdds(); if (!o) return; const b = { work: .05, school: .058, trip: .05 }[k] || 0; if (!chance(b * o * frailty(p) * wintry() * grubby(p) / Math.pow(Math.max(1, fam().length / 3), .55))) return;
-  const r = rnd(), c = towns().filter(q => unwell(q) && q.rel[p.id]?.met)[0]; catchIll(p, r < .1 && big(p) ? 'hic' : r < .24 && !little(p) ? 'flu' : 'cold', c);
+  const r = rnd(), c = towns().filter(q => unwell(q) && q.rel[p.id]?.met)[0]; catchIll(p, r < .07 && big(p) ? 'hic' : r < .24 && !little(p) ? 'flu' : 'cold', c);
 }
 { const f = comeHome; comeHome = function (p) {
   const k = p.away?.k, I = p.ill, s = I ? sev(p) : 0; if (s > .2 && k === 'work' && p.job) { p.job.perf = clamp(p.job.perf - 14 * s, -99, 120); p.needs.energy = clamp(p.needs.energy - 14 * s); p.needs.comfort = clamp(p.needs.comfort - 12 * s); }
@@ -145,11 +145,11 @@ listen('townDay', () => {
 /* ---------- old food ---------- */
 /** how likely this plate takes its revenge */
 function foodRisk(p, q, key) {
-  if (!illOn() || !p.hh || little(p) || p.preg || day() < 3 || day() - G.hlth.food < 10) return 0; let r = 0; const F = G.food;
+  if (!illOn() || !p.hh || little(p) || p.preg || day() < 3 || day() - G.hlth.food < 13) return 0; let r = 0; const F = G.food;
   if (key === 'ate:out') r = .004; else if (F && key === 'ate:dinner') { const a = 300 - (F.until - G.t); if (a > 170) r += .03; if (a > 235) r += .06; }
   if (key !== 'ate:out') { if (q < 1.7 && key) r += .007; const m = L.objs.filter(o => (o.type === 'dish' || o.type === 'puddle') && G.t - (o.b ?? G.t) > 1300).length; if (m > 4) r += .008; if (L.objs.some(o => o.type === 'bugs')) r += .025; } return r * grubby(p);
 }
-{ const f = eat; eat = function* (p, amt, q, key) { const r = foodRisk(p, q, key), h = p.needs.hunger; yield* f(p, amt, q, key); if (r && chance(r) && catchIll(p, 'belly')) G.hlth.food = day(); if (p.hh && h < -75 && big(p) && illOdds() > .5 && chance(.05)) catchIll(p, 'hic', null, 1); }; }
+{ const f = eat; eat = function* (p, amt, q, key) { const r = foodRisk(p, q, key), h = p.needs.hunger; yield* f(p, amt, q, key); if (r && chance(r) && catchIll(p, 'belly')) G.hlth.food = day(); if (p.hh && h < -75 && big(p) && illOdds() > .5 && chance(.03)) catchIll(p, 'hic', null, 1); }; }
 listen('addObj', (o, type) => { if (type === 'dish' || type === 'puddle') o.b = G.t; });
 const leftAge = o => G.t - (o.b ?? G.t);
 ACTS.scraps = { n: 'Finish the leftovers', ic: '🍝', ad: { hunger: 20 }, auto: p => G.stock < 1 && p.needs.hunger < -35 && p.pers.neat < 7 ? 14 : -99, ok: (p, o) => p.hh && big(p) && o.type === 'dish' && !o.eaten && o.b != null && p.needs.hunger < 80, gen: function* (p, o) {
@@ -182,10 +182,11 @@ SVC.pest = { n: 'the beetle catcher', names: ['Ulla', 'Fitz'], look: { top: 'lon
   task: q => { const o = L.objs.filter(o => o.type === 'bugs').sort((a, b) => dist(a, q) - dist(b, q))[0]; return o && { n: 'Catch beetles', ic: '🪲', gen: p => ACTS.spray.gen(p, o) }; }, bye: () => { for (const o of L.objs) if ((o.dirt || 0) > 60) o.dirt = 40; note('No beetles left. “They send their regards,” says the beetle catcher', '🪲'); } };
 
 /* ---------- lying down ---------- */
+const wideBed = o => OBJ[o.type].cat === 'bed' && OBJ[o.type].slots?.length > 1;
 /** how much an ill person wants to lie down on o by day */
 function restPull(p, o) {
   const s = sev(p); if (s < .18 || p.ill.k === 'hic' || p.needs.hunger < -25 || p.needs.bladder < -25 || (p.needs.hygiene < -60 && p.ill.k !== 'lungs')) return -99; const bed = OBJ[o.type].cat === 'bed', by = (o._u || []).filter(i => i != null && i !== p.id).map(byId).some(q => q && q !== partnerOf(p));
-  return 12 + 32 * s + (bed ? 4 : 0) + (p.bed === o.id ? 8 : bed && fam().some(q => q !== p && q !== partnerOf(p) && q.bed === o.id) ? -7 : 0) - (by ? 20 : 0) - (p.asp === 'fortune' ? 5 : 0) + (p.pers.active > 7 ? -5 : 0);
+  return 12 + 32 * s + (bed ? 4 : 0) + (p.bed === o.id ? 8 : bed && fam().some(q => q !== p && q !== partnerOf(p) && q.bed === o.id) ? -7 : 0) - (by ? 20 : 0) - (wideBed(o) && !partnerOf(p) ? 4 : 0) - (p.asp === 'fortune' ? 5 : 0) + (p.pers.active > 7 ? -5 : 0);
 }
 ACTS.rest = { n: 'Stay in bed', ic: '🛌', nm: (p, o) => OBJ[o.type].cat === 'bed' ? 'Stay in bed' : 'Lie down and rest', ad: { comfort: 20 }, auto: restPull, ok: p => unwell(p) && big(p), gen: function* (p, o) {
   const bed = OBJ[o.type].cat === 'bed'; if (!(yield* use(p, o))) return; if (!bed) { if (o.type !== 'sofa' || o._u.some(i => i && i !== p.id)) { yield* wait(p, 60, { pose: 'sit', r: { comfort: .5 * Qo(o), energy: .1 } }); return; } const [x, z] = toWorld(o, 0, .06); o._u = [p.id, p.id]; p._on.si = [0, 1]; lieAt(p, x, z, .5, o.r * Math.PI / 2 + Math.PI / 2); }
@@ -194,7 +195,7 @@ ACTS.rest = { n: 'Stay in bed', ic: '🛌', nm: (p, o) => OBJ[o.type].cat === 'b
   if (!p.ill) bubble(p, '🌤️');
 } }; for (const t in OBJ) if (OBJ[t].cat === 'bed' && OBJ[t].acts.includes('sleep') || OBJ[t].as === 'sofa' || t === 'sofa') OBJ[t].acts.push('rest');
 /** the best place for p to lie down: their own bed first */
-const sickbed = p => L.objs.filter(o => OBJ[o.type].acts.includes('rest') && !(p._bad[o.id] > G.t - 60) && (p._on?.o === o || freeSlot(p, o) >= 0)).sort((a, b) => bedRank(p, b) - bedRank(p, a))[0], bedRank = (p, o) => (p.bed === o.id ? 9 : 0) + (OBJ[o.type].cat === 'bed' ? 5 : 0) - (fam().some(q => q !== p && q !== partnerOf(p) && q.bed === o.id) ? 4 : 0) - dist(p, o) * .05;
+const sickbed = p => L.objs.filter(o => OBJ[o.type].acts.includes('rest') && !(p._bad[o.id] > G.t - 60) && (p._on?.o === o || freeSlot(p, o) >= 0)).sort((a, b) => bedRank(p, b) - bedRank(p, a))[0], bedRank = (p, o) => (p.bed === o.id ? 9 : 0) + (OBJ[o.type].cat === 'bed' ? 5 : 0) - (wideBed(o) && !partnerOf(p) ? 2 : 0) - (fam().some(q => q !== p && q !== partnerOf(p) && q.bed === o.id) ? 4 : 0) - dist(p, o) * .05;
 /** nobody trains, dances or gives a concert with a fever, unless told to */
 for (const k of ['workout', 'dance', 'train', 'climb', 'swing', 'soak', 'speech', 'drink', 'fish', 'plant', 'water']) if (ACTS[k]) { const f = ACTS[k].auto; ACTS[k].auto = (p, o) => p.ill && sev(p) > .22 ? -99 : f ? f(p, o) : 0; }
 
