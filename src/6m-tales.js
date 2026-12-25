@@ -43,7 +43,7 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
   const alone = p => (p = one(p)) && [p], beside = (f, g) => () => { const p = one(f); return pair(p, p && known(p, g && (q => g(p, q)))); };
   const couple = () => { for (const p of home(grown)) { const q = partnerOf(p); if (q?.hh && !q.away && grown(q)) return chance(.5) ? [p, q] : [q, p]; } return null; };
   const flat = () => { const l = home(p => grown(p) || teen(p)); for (const p of l.sort(() => rnd() - .5)) for (const q of l) if (p !== q && grown(p) && grown(q) && partnerOf(p) !== q && !p.parents.includes(q.id) && !q.parents.includes(p.id)) return [p, q]; return null; };
-  const has = t => L.objs.some(o => o.type === t), room8 = () => famNext() < 8, done = (k, d = 2) => G.plot.done[k] != null && rested1(k, d), after = (k, from, to) => { const d = recent(k, to); return d && d.t < G.t - from * 1440 ? d : null; };
+  const has = t => L.objs.some(o => isA(o, t)), room8 = () => famNext() < 8, done = (k, d = 2) => G.plot.done[k] != null && rested1(k, d), after = (k, from, to) => { const d = recent(k, to); return d && d.t < G.t - from * 1440 ? d : null; };
   const free = (a, b) => canRomance(a, b) && !partnerOf(a) && !partnerOf(b), some = n => G.people.find(p => p.first === n[0] && p.last === n[1]);
 
   /* ---------- things ---------- */
@@ -55,7 +55,7 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
   const inside = type => squeeze(type) || outside(type);
   /** the walls at the back first: the camera stands in front of the house */
   const onWall = (type, p) => { let best, d = 1e9; for (let z = 0; z < topLvl() * STOREY + LD; z++) for (let x = 0; x < LW; x++) { if (!roomAt(x, z)) continue; const e = p && !p.away ? Math.hypot(p.x - x, p.z - z) + rnd(3) : -rooms[roomAt(x, z)].cells + rnd(9); for (let r = 0; r < 4; r++) if (e + (r > 1) * 9 < d && canPlace(type, x, z, r)) { best = [x, z, r]; d = e + (r > 1) * 9; } } return best && lay1(type, ...best); };
-  const drop = (type, x) => { const l = L.objs.filter(o => o.type === type && !o._u?.some(Boolean)), o = l.find(o => o.id === x?.v[type]) || l.at(-1); if (!o) return; const [a, b] = center(o); burst(a, .5, b, 12, ['#e9e2d4', '#ffffff'], { v: .7 }); removeObj(o); lotVer++; refreshRooms(); };
+  const drop = (type, x) => { const l = L.objs.filter(o => isA(o, type) && !o._u?.some(Boolean)), o = l.find(o => o.id === x?.v[type]) || l.at(-1); if (!o) return; const [a, b] = center(o); burst(a, .5, b, 12, ['#e9e2d4', '#ffffff'], { v: .7 }); removeObj(o); lotVer++; refreshRooms(); };
   const tidy = () => { for (const o of L.objs.filter(o => o.type === 'dish' || o.type === 'puddle')) removeObj(o); lotVer++; refreshRooms(); };
   const dress = (p, o) => { Object.assign(p.look, o); p._pic = null; if (p._r && !p.away) freshRig(p); }, hair = (p, bold) => dress(p, { hair: pick((p.g === 'f' ? bold ? ['pixie', 'spiky', 'crop'] : ['bob', 'fringe', 'waves'] : bold ? ['spiky', 'buzz', 'quiff'] : ['side part', 'crop', 'short']).filter(h => h !== p.look.hair)) });
   /** something that comes to pass once while a step is told, not again after loading */
@@ -229,7 +229,7 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
   /** something stands at the door, or somebody remembers a day long ago */
   const gift = () => {
     const l = home(p => grown(p) && !asleep(p)).flatMap(p => p.mem.filter(m => m.day && m.day < day() - 24 && !m.k).map(m => [p, m])), T = TALES(); if (l.length && chance(.5)) { const [p, m] = pick(l); note(talesFill(T.mem.l[m.good ? irnd(0, 1) : 2], [p], { t: m.tx }), m.ic, p); lift1(p, m.good ? 6 : -3); bubble(p, m.ic); return 1; }
-    const p = one(), q = p && near(p, q => rel(p, q).d > 30), i = irnd(0, 4), t = ['vase', 0, 'plant', 'crate', 0][i]; if (!q || t && (L.objs.filter(o => o.type === t).length > 3 || !show(inside(t), 1))) return 0; if (i === 1) G.stock = Math.min(foodCap(), G.stock + 6); if (i > 3) pay(20); feel(p, q, 5); note(talesFill(T.door.l[i], [p, q]), ['💐', '🍲', '🪴', '📦', '💶'][i], p); return 1;
+    const p = one(), q = p && near(p, q => rel(p, q).d > 30), i = irnd(0, 4), t = ['vase', 0, 'plant', 'crate', 0][i]; if (!q || t && (L.objs.filter(o => isA(o, t)).length > 3 || !show(inside(t), 1))) return 0; if (i === 1) G.stock = Math.min(foodCap(), G.stock + 6); if (i > 3) pay(20); feel(p, q, 5); note(talesFill(T.door.l[i], [p, q]), ['💐', '🍲', '🪴', '📦', '💶'][i], p); return 1;
   };
   const HINT = ['tap', 'seed', 'list', 'sib', 'ex', 'guest', 'round', 'egg', 'puss'];
   listen('hourly', (_, H) => {
