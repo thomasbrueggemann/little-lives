@@ -59,11 +59,14 @@ const EDGES = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [
 /** like geo(), for shapes that depend on a person: remembers the last few hundred and lets old ones go */
 const shapeKeys = new Set();
 function shape(k, f) {
+  if (rough && !geoCache[k]) { rough = 2; return standIn(); }
   shapeKeys.delete(k); shapeKeys.add(k);
   if (shapeKeys.size > 360) { const o = shapeKeys.values().next().value, g = geoCache[o]; shapeKeys.delete(o); delete geoCache[o]; if (g) for (const q of [g].flat()) q.dispose(); }
   if (needle && !geoCache[k] && needle.n-- < 1) throw needle; return geo(k, f);
 }
 let needle = null; // {n}: how many new shapes may be made before the tailor puts the work down
+/** 1: whatever is not there yet is left out, a speck of dust stands in for it. 2: something was left out */
+let rough = 0; const standIn = () => geo('standin', () => { const g = new THREE.BufferGeometry(); for (const [n, v] of [['position', 3], ['normal', 3], ['skinIndex', 4], ['skinWeight', 4], ['aE', 1]]) g.setAttribute(n, new THREE.BufferAttribute(n === 'skinIndex' ? new Uint16Array(v * 3) : new Float32Array(v * 3).fill(n === 'normal' || n === 'aE' ? 1 : 0), v)); for (let i = 0; i < 3; i++) g.attributes.skinWeight.array[i * 4] = 1; g.setIndex([0, 1, 2]); g[0] = g[1] = g; return g; });
 
 
 /* ---------- proportions ---------- */
