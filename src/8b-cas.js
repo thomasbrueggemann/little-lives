@@ -2,8 +2,8 @@
    Portraits and the create-a-family screen
    ============================================================ */
 /** the picture of p for lists, signs and bubbles. It is made in the next pictures, a piece at a time: until then an empty one keeps the place, and sewFaces puts the face wherever that one is shown */
-let faceT = 0, faceF = -1; const faceQ = [], faceOf2 = new Map(), FACELESS = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' id='";
-function portrait(p) { if (p._pic && p._picAge === p.age) return p._pic; if (!faceQ.includes(p)) faceQ.push(p); if (!p._pw) p._pw = FACELESS + 'f' + faceOf2.size + "'/%3E"; faceOf2.set(p._pw, p); return p._pw; }
+let faceT = 0, faceF = -1, faceN = 0; const faceQ = [], faceOf2 = new Map(), FACELESS = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' id='";
+function portrait(p) { if (p._pic && p._picAge === p.age) return p._pic; if (!faceQ.includes(p)) faceQ.push(p); if (!p._pw) p._pw = FACELESS + 'f' + faceN++ + "'/%3E"; faceOf2.set(p._pw, p); return p._pw; }
 function sewFaces() {
   const sewn2 = tailorT === frameNo && faceF !== frameNo; faceF = frameNo; if (++faceT % 20 === 0 && faceOf2.size) for (const i of document.images) { const s = i.getAttribute('src'); if (s?.startsWith(FACELESS)) { const p = faceOf2.get(s); if (p?._pic) i.src = p._pic; else if (p && !faceQ.includes(p)) faceQ.push(p); } } // also lists that were put on the page later
   if (!faceQ.length || sewn2) return; const t = performance.now(), n = needle = { n: 1 }, p = faceQ[0];
