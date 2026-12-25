@@ -159,7 +159,7 @@ const SHAME = { accident: ['💦', 'An unfortunate accident'], faint: ['😵', '
 listen('ev', (_, p, k, a) => {
   if (k === 'soc:old' || k === 'soc:secret' || k === 'soc:gossip') { const q = byId(a); if (q && p._oldT !== G.t) { q._oldT = G.t; oldTimes(p, q, k); } }
   if (!p.hh || little(p)) return; if (k === 'soc:kiss' || k === 'soc:flirt' || k === 'soc:serenade') { const c = partnerOf(p), q = byId(a); if (c && q && c !== q) deed('affair', [p.id, q.id, c.id]); }
-  if (SHAME[k] && !p.mem.some(m => m.ic === SHAME[k][0] && m.day > day() - 2)) remember(p, ...SHAME[k], 0); if (LEAFLET[k] || SHAME[k]) deed(k, [p.id]); const M = MOMENTS[k]; if (M) M(p, a);
+  if (SHAME[k] && k !== 'accident' && !p.mem.some(m => m.ic === SHAME[k][0] && m.day > day() - 2)) remember(p, ...SHAME[k], 0); if (LEAFLET[k] || SHAME[k]) deed(k, [p.id]); const M = MOMENTS[k]; if (M) M(p, a);
 });
 /** two people talk about the past: a memory changes hands, and sometimes a clue */
 function oldTimes(p, q, k) {
