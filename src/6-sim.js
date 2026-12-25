@@ -252,7 +252,7 @@ function* use(p, o, only) {
   if (!L.objs.includes(o) || (slotUsed(o, si) && (si = freeSlot(p, o, only)) < 0)) return false; sitOn(p, o, si); yield* wait(p, .3); return true;
 }
 /** false when o was moved while p was on the way to it */
-const isBy = (p, o) => { const [w, d] = foot(o); return p.x > o.x - 1.6 && p.x < o.x + w + 1.6 && p.z > o.z - 1.6 && p.z < o.z + d + 1.6; };
+const isBy = (p, o) => { const [w, d] = foot(o), r = OBJ[o.type].far || 1.6; return p.x > o.x - r && p.x < o.x + w + r && p.z > o.z - r && p.z < o.z + d + r; };
 function sitOn(p, o, si, ps) {
   const s = OBJ[o.type].slots[si], [x, z] = toWorld(o, s.on[0], s.on[2]); o._u[si] = p.id; p._on = { o, si: [si], exit: [Math.floor(p.x), Math.floor(p.z)] }; p.x = x; p.z = z; p._y = s.on[1]; p.face = o.r * Math.PI / 2 + s.on[3] * Math.PI / 2; if (isA(o, 'crib')) lieAt(p, ...toWorld(o, 0, p.age === 'baby' ? .03 : .09), p._y, p.face); pose(p, ps || s.on[4]);
 }
@@ -1032,7 +1032,7 @@ const LOTS = {
   },
   market() {
     hall(5, 5, 21, 15, 'siding', 'check', 'peach', 14); L.walls['h14,15'].t = 1; walls(2, 'h7,15 h9,15 h11,15 h17,15 h19,15 v5,10 v5,12 v21,9 v21,12');
-    lay('stall 11,7; stall 15,7,0,1; stall 7,11,0,2; stall 11,11; stall 17,11,0,1; till 18,7; plant 20,14; plant 5,14; crate 20,10,3; lamp 9,5; lamp 14,5; lamp 20,12; lamp 5,9; bench 8,14,2; vase 13,5; bench 9,17; bench 17,17; veg 5,17; lantern 12,18; lantern 16,18; roses 6,15; roses 8,15; roses 18,15; ' + GREEN);
+    lay('stall 11,7; stall 15,7,0,1; stall 7,11,0,2; stall 11,11; stall 17,11,0,1; till 18,7; plant 20,14; plant 5,14; crate 20,10,3; lamp 9,5; lamp 14,5; lamp 20,12; lamp 5,9; rail 13,14,2; bench 8,14,2; vase 13,5; bench 9,17; bench 17,17; veg 5,17; lantern 12,18; lantern 16,18; roses 6,15; roses 8,15; roses 18,15; ' + GREEN);
   },
   library() {
     hall(4, 4, 22, 15, 'brick', 'dark', 'mocha', 14); walls(2, 'h6,15 h8,15 h10,15 h17,15 h19,15 v4,9 v4,12 v22,9 v22,12');
