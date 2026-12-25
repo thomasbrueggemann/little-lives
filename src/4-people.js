@@ -114,8 +114,8 @@ function clothFns(P, F, top, bottom) {
   const { q, t, w, f } = P, full = P.a + P.fo, sA = Math.sin(APOSE), cA = Math.cos(APOSE), along = (x, y) => (Math.abs(x) - P.shx) * sA + (P.shy - y) * cA;
   const neckCut = (x, y, z, r, dy) => sdE(x, y - (1.47 * q + dy * q), z - .02, r * t, .075 * t, r * 1.05 * t);
   /** o = how far the cloth stands off, sl = sleeve length, so = extra sleeve width */
-  const mk = ({ o, loose, sl, so = 0, hem, nk, nd = 0, k = .03 }) => { const T1 = F.torsoOf(f ? loose * .6 : loose), hr = .012 * t; return (x, y, z) => {
-    let d = T1(x, y, z) - o * t; if (y < 1.0 * q) d = smin(d, F.leg(x, y, z) - (o + .002) * t, .05 * t);
+  const mk = ({ o, loose, sl, so = 0, hem, nk, nd = 0, k = .03, nape = 0 }) => { const T1 = F.torsoOf(f ? loose * .6 : loose), hr = .012 * t; return (x, y, z) => {
+    let d = T1(x, y, z) - (o + nape * sstep(1.3 * q, 1.37 * q, y)) * t; if (y < 1.0 * q) d = smin(d, F.leg(x, y, z) - (o + .002) * t, .05 * t);
     if (sl) { const al = along(x, y); d = smin(d, smax(F.arm(x, y, z) - (o * .8 + so * sstep(.02 * q, .12 * q, al)) * t, al - sl, .006), k * t); }
     d = smax(d, hem * q - y, .006); return nk ? smax(d, -neckCut(x, y, z, nk, nd), .008) : d; }; };
   const cone = (x, y, z, s0, s1, r0, r1, wav, n, dep) => { const s = sstep(s0 * q, s1 * q, y), R1 = (r0 + (r1 - r0) * s) * t + wav * t * s * Math.sin(Math.atan2(x, z) * n + Math.PI / 2); return (Math.hypot(x * .92, z / dep) - R1) * .75; };
@@ -133,8 +133,8 @@ function clothFns(P, F, top, bottom) {
     swimsuit: () => { const T1 = F.torsoOf(0); return (x, y, z) => { let d = T1(x, y, z) - .004 * t; d = smax(d, -neckCut(x, y, z, nk, nd), .006); d = hole(d, x, y, z, .066); return smax(d, (.835 * q + Math.max(0, Math.abs(x) - .03 * w) * .9) - y, .006); }; },
     jacket: () => mk({ o: .017, loose: .55, sl: full - .01, so: .01, hem: .93, nk, nd }),
     turtleneck: () => { const m = mk({ o: .0115, loose: .35, sl: full - .012, so: .004, hem: .905 }); return (x, y, z) => smin(m(x, y, z), smax(F.neck(x, y, z) - .0075 * t, y - 1.468 * q, .008), .02 * t); },
-    dress: () => { const m = mk({ o: .008, loose: 0, sl: .075 * q, so: .008, hem: .5, nk, nd }); return (x, y, z) => smax(smin(m(x, y, z), Math.max(cone(x, y, z, 1.05, .5, .1, .245, .014, 9, .84), y - 1.055 * q), .03 * t), .5 * q - y, .006); },
-    sundress: () => { const m = mk({ o: .007, loose: 0, hem: .595, nk, nd }); return (x, y, z) => smax(hole(smin(m(x, y, z), Math.max(cone(x, y, z, 1.05, .6, .1, .25, .017, 11, .86), y - 1.055 * q), .03 * t), x, y, z, .07), .595 * q - y, .006); },
+    dress: () => { const m = mk({ o: .008, loose: 0, sl: .075 * q, so: .008, hem: .5, nk, nd, nape: .006 }); return (x, y, z) => smax(smin(m(x, y, z), Math.max(cone(x, y, z, 1.05, .5, .1, .245, .014, 9, .84), y - 1.055 * q), .03 * t), .5 * q - y, .006); },
+    sundress: () => { const m = mk({ o: .007, loose: 0, hem: .595, nk, nd, nape: .007 }); return (x, y, z) => smax(hole(smin(m(x, y, z), Math.max(cone(x, y, z, 1.05, .6, .1, .25, .017, 11, .86), y - 1.055 * q), .03 * t), x, y, z, .05), .595 * q - y, .006); },
   };
   const legs = (o, cut, flare = 0, seat = .0065) => { const T1 = F.torsoOf(0); return (x, y, z) => { let d = F.leg(x, y, z) - (.006 + (o - .006) * sstep(.88 * q, .72 * q, y) + flare * sstep(.5 * q, .12 * q, y)) * t; if (y > .7 * q) d = smin(d, T1(x, y, z) - seat * t, .03 * t); d = smax(d, y - 1.0 * q, .006); return smax(d, cut * q - y, .006); }; };
   const seat = () => { const T1 = F.torsoOf(0); return (x, y, z) => smin(T1(x, y, z), Math.max(F.leg(x, y, z), .74 * q - y), .03 * t); };
