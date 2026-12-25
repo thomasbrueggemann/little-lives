@@ -81,11 +81,18 @@ function laneAdvice(){
 /** the question at the door. Asked again after loading */
 function laneAsk1(k,q,p,x){
   const V=LANEVISIT[k],r=V.r||['crush','feud','hurt'].includes(k)?byId(x):null,kn=k==='knock',B=laneBook(),v={p,q,r,...(V.v?.(x,q))},key=kn?'knock ' + x:'v ' + k,T=B[key],tx=l=>laneFill(l,v),O=kn?LANEKNOCK[x]:V.o,bt=kn?[T[2],T[3]]:B[key + ' o'],A=kn?T.slice(4):B[key + ' a'];
-  dialog({ic:`<img class="lport" src="${portrait(q)}" alt="">`,title:tx(T[0]),text:tx(kn?T[1]:T[1+(G.lv.vi?.[k]||0)%(T.length-1)]),ask:['lane',q.id,k,p.id,x],esc:false,buttons:O.map((o,i)=>[tx(bt[i]),()=>{q._asked=1;let e=typeof o==='function'?o(p,q,x):o,n=i;if(Array.isArray(e))[n,e]=e;const t=A[n]&&tx(A[n]);const was=q.visit;laneFx(e,p,q,[t,LANEIC[k]||'🚪']);if(t)note(t,'🚪',q);if(!/\bin\b/.test(e)&&q.visit===was&&!G.trip)goHome(q);ui('all');},i?'ghost':'main'])});
+  dialog({ic:`<img class="lport" src="${portrait(q)}" alt="">`,title:tx(T[0]),text:tx(kn?T[1]:T[1+(G.lv.vi?.[k]||0)%(T.length-1)]),ask:['lane',q.id,k,p.id,x],esc:false,buttons:O.map((o,i)=>[tx(bt[i]),()=>{q._asked=1;let e=typeof o==='function'?o(p,q,x):o,n=i;if(Array.isArray(e))[n,e]=e;const t=A[n]&&tx(A[n]);const was=q.visit;laneFx(e,p,q,[t,LANEIC[k]||'🚪']);if(t)note(t,'🚪',q);const go=!/\bin\b/.test(e)&&q.visit===was&&!G.trip;if(V.prop&&(k==='cake'||!i))laneTake(p,q,V.prop,go);else if(go)goHome(q);ui('all');},i?'ghost':'main'])});
 }
 carHook('askAgain',(g,a)=>{if(a[0]!=='lane')return g(a);const q=byId(a[1]),p=byId(a[3]);if(q&&p&&LANEVISIT[a[2]]){if(q.away){q.away=null;}laneAsk1(a[2],q,p,a[4]);}});
+/** what was brought changes hands at the door, is carried in and put down */
+function laneTake(p,q,pr,go){
+  stopAll(p);enqueue(p,{n:'Take it in',ic:pr==='lanecake'?'🍰':'💐',auto:true,gen:function*(a){
+    stopAll(q);enqueue(q,{n:'Visit',ic:'🚪',auto:true,gen:function*(b){pose(b,'lanehold',pr);let w=0;while(a._cur&&!a._got&&w<40)w+=yield;b.face=angTo(b,a.x,a.z);pose(b,'lanegive',pr);for(w=0;!a._got&&w<6;)w+=yield;pose(b,'lanegive');yield*wait(b,1);pose(b,'idle');}});
+    a._got=0;if(!(yield*goto(a,[doorCell().inn])))return;a.face=angTo(a,q.x,q.z);pose(a,'lanegive');yield*wait(a,1.5);a._got=1;a._carry=pr;pose(a,'lanegive',pr);snd('drop',a);yield*wait(a,1);const t=L.objs.find(o=>isA(o,'table'))||L.objs.find(o=>isA(o,'counter'));if(t)yield*goto(a,cellsAround(t));a._carry=null;if(t)a.face=angTo(a,...center(t));pose(a,'lanegive',pr);yield*wait(a,2);pose(a,'idle');if(go&&!G.trip)goHome(q);
+  }});
+}
 const laneRingAct=(k,pid,x)=>({n:'Visit',ic:'🚪',auto:false,save:['lanering',k,pid,x],gen:function*(a){
-  const d=doorCell(),pr=LANEVISIT[k].prop;if(pr)a._carry=pr;yield*goto(a,[d.out]);pose(a,'wave',pr||null);bubble(a,'👋');snd('bell');yield*wait(a,3);for(let w=0;(modal||G.event)&&w<40;)w +=yield;const p=byId(pid)?.away?fam().find(q=>grown(q)&&!q.away):byId(pid);a._carry=null;if(!p||G.trip||G.event){goHome(a);return;}rel(a,p).met=rel(p,a).met=1;laneAsk1(k,a,p,x);yield*wait(a,1);
+  const d=doorCell(),pr=LANEVISIT[k].prop;if(pr)a._carry=pr;yield*goto(a,[d.out]);pose(a,pr?'lanehold':'wave',pr||null);bubble(a,'👋');snd('bell');yield*wait(a,3);for(let w=0;(modal||G.event)&&w<40;)w +=yield;const p=byId(pid)?.away?fam().find(q=>grown(q)&&!q.away):byId(pid);a._carry=null;if(!p||G.trip||G.event){goHome(a);return;}a.face=angTo(a,p.x,p.z);rel(a,p).met=rel(p,a).met=1;laneAsk1(k,a,p,x);yield*wait(a,1);
 }});
 RESUME.lanering=(p,k,pid,x)=>LANEVISIT[k]?laneRingAct(k,pid,x):null;
 /** may somebody ring now, and who has a reason? */
