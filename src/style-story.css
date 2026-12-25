@@ -7,3 +7,5 @@
 .print{background:#fff;padding:10px 10px 6px;border-radius:4px;box-shadow:0 4px 14px #0c2b2a33;margin-bottom:10px;max-width:420px;margin-inline:auto}.writes textarea{height:84px;font:inherit;font-size:16px;word-break:normal;resize:none}
 .letter{background:#fffdf6;border:1px solid var(--line);border-left:5px solid var(--sun);border-radius:6px;padding:10px 14px;line-height:1.5}.letter.new{border-left-color:var(--coral)}.home.tale{align-items:flex-start;flex-wrap:wrap}.home.tale>div{flex:1 1 260px}.home.tale p{font-size:14px;line-height:1.4;margin-top:2px}.mem.unk{background:var(--paper2);color:var(--soft)}
 @media(max-width:560px){.album{grid-template-columns:1fr 1fr;gap:9px}.intro,.bar1{flex-direction:column;align-items:stretch}.cast .faces img{width:54px;height:54px}}
+/* a phone on its side: answers next to each other, smaller faces, or the question itself has no room */
+@media(max-height:560px) and (min-width:681px){.dlg:has(.tell){width:min(660px,100%)}.row:has(.tell){display:grid;grid-template-columns:1fr 1fr}.cast .faces img{width:46px;height:46px}.cards .fampic{grid-column:auto;width:auto;align-self:center}}
