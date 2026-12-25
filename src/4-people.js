@@ -301,9 +301,11 @@ function seatCloth(m, v) {
 /** how wide what a figure wears is at a height, the sleeves left out: hands keep outside it */
 function widthAt(P, y, list) {
   let w = 0; const s = Math.tan(APOSE);
-  for (const g of list) { if (!g) continue; const A = g.attributes.position.array; for (let i = 0; i < A.length; i += 3) { const x = Math.abs(A[i]); if (x > w && Math.abs(A[i + 1] - y) < .04 && Math.abs(A[i + 2]) < .09 && x < P.shx + (P.shy - A[i + 1]) * s - .05) w = x; } }
+  for (const g of list) { if (!g) continue; const A = g.attributes.position.array; for (let i = 0; i < A.length; i += 3) { const x = Math.abs(A[i]); if (x > w && Math.abs(A[i + 1] - y) < .04 && Math.abs(A[i + 2]) < .09 && x < P.shx + (P.shy - A[i + 1]) * s - .05 - .06 * P.q) w = x; } }
   return w;
 }
+/** and how far it stands out in front there */
+function frontAt(P, y, list) { let w = 0; for (const g of list) { if (!g) continue; const A = g.attributes.position.array; for (let i = 0; i < A.length; i += 3) if (A[i + 2] > w && Math.abs(A[i + 1] - y) < .05 && Math.abs(A[i]) < .09) w = A[i + 2]; } return w; }
 /** moves a rigid part into bind space with full weight on one bone, then joins the lot */
 function joinRigid(parts) {
   const p = [], n = [], ix = [], si = [], sw = [], v = new THREE.Vector3(), nm = new THREE.Matrix3();
@@ -651,7 +653,7 @@ function buildRig(l0, age, g) {
   if (l.glasses && l.glasses < 5 && !tiny) { const gg = shape('specs' + l.glasses + m.ex.toFixed(4) + m.W.toFixed(2), () => glassesGeo(l.glasses, m)); put(gg[0], softMat(l.glasses === 1 ? '#8c7443' : '#231c1a', .28)); const ln2 = put(gg[1], l.glasses === 4 ? softMat('#0d0f12', .08) : charMats.lens || (charMats.lens = stdMat({ color: '#cfdbe2', roughness: .05, transparent: true, opacity: .055, depthWrite: false }, { snow: false })), false); ln2.receiveShadow = false; }
   const more = trimmings({ l, l0, age, g, P, F, K, T, q, m, H, b, sk, d, hs, key, tiny, nr, fu, hc, sc, tc, c2, add, put, rigidTo, body, lo, hi, G0 });
   const cur = {}; BONES.forEach(n => cur[n] = [0, 0, n === 'armL' ? .1 : n === 'armR' ? -.1 : 0]);
-  return { g: root, body: bodyG, b, P, skirt: !!(K.skirt || K.dress), H, eyes, ex: ex.value, cur, y: 0, lay: 0, props: {}, blink: rnd(4), look: [0, 0], glance: rnd(1, 6), seed: rnd(9), mouth: mi, face: { s: .3, o: 0, b: 0 }, fNow: { s: .3, o: 0, b: 0 }, seats: seats.length ? seats : null, hipW: widthAt(P, 1.02 * P.q, [top, bot]), clear: Math.min(.34, Math.asin(clamp((widthAt(P, P.shy - (P.a + P.fo + .02), [top, bot]) + .026 * P.hand - P.shx) / (P.a + P.fo + .03), 0, 1))), ...more };
+  return { g: root, body: bodyG, b, P, skirt: !!(K.skirt || K.dress), H, eyes, ex: ex.value, cur, y: 0, lay: 0, props: {}, blink: rnd(4), look: [0, 0], glance: rnd(1, 6), seed: rnd(9), mouth: mi, face: { s: .3, o: 0, b: 0 }, fNow: { s: .3, o: 0, b: 0 }, seats: seats.length ? seats : null, hipW: widthAt(P, 1.02 * P.q, [top, bot]), seatW: widthAt(P, .9 * P.q, [top, bot]), front: [frontAt(P, .93 * P.q, [top, bot]), frontAt(P, 1.17 * P.q, [top, bot])], clear: Math.min(.34, Math.asin(clamp((widthAt(P, P.shy - (P.a + P.fo + .02), [top, bot]) + .026 * P.hand - P.shx) / (P.a + P.fo + .03), 0, 1))), ...more };
 }
 
 /* ---------- held things ---------- */

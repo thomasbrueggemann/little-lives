@@ -95,16 +95,21 @@ const SELFHAND = {
   // small moments
   yawn: { f: [, [-.01, -.075, .14, 'face']] }, watch: { c: [[-.02, .02, .22, 'back'], null] }, scratch: { f: [, [.06, .13, .03, 'face']] }, chin: { f: [, [-.005, -.12, .11, 'face']] }, dust: { h: [, [.09, -.02, .13, 'down']] }, nose: { f: [, [.0, -.01, .15, 'face']] }, twirl: { f: [, [.1, .0, .06, 'face']] },
 };
+const SELFKEEP = { clasp: 1, hips: 2, fold: 3, pockets: 4 }; // the same ways of standing in idleHands
 const _selfv = new THREE.Vector3();
 { const f = armTo; armTo = function (p, k, to, how, dt, on) {
   const r = p._r, w = p._show, M = r.me; let H = null;
   if (M && !p._v?.path.length && !p._busySoc && !p._hold) { const g = M.g && !(k === 'L' && HELD[r.propName]) ? SELFHAND[M.g.k] : null; H = SELFHAND[w === 'sitread' || w === 'read' ? r.propName : w === 'gaze' && r.propName === 'photo' ? 'photo' : w === 'warm' && r.propName === 'mug' ? 'warm' : w]; if (g && (w === 'idle' || w === 'sit' || w === 'gaze' || w === 'slump') && !r.propName) { const l = (g.c || g.h || g.f)[k === 'L' ? 0 : 1]; if (l) H = g; } if (!H && M.hand && !r.propName && (w === 'idle' || w === 'sit' || w === 'walk')) H = SELFHAND[M.hand]; }
   else if (M?.hand && w === 'walk' && !r.propName && !p._carry && !p._hold && !p._busySoc) H = SELFHAND[M.hand];
+  if (H && (w === 'idle' || w === 'walk') && H === SELFHAND[M.hand] && SELFKEEP[M.hand]) { // where hips, pockets and belly are, idleHands knows
+    const n = SELFKEEP[M.hand], g = r.g.position, cs = cos(p._f), sn = sin(p._f), was = [r.stand, r.side], i = k === 'L' ? 0 : 1; if (w === 'walk' && n === 4 && (/skirt|kilt/.test(p.look.bottom) || isDress(p.look))) return f(p, k, to, how, dt, on);
+    r.stand = n; r.side = n === 2 && i ? -1 : 1; const a = idleHands(r, p, (x, y, z) => new THREE.Vector3(g.x + x * cs + z * sn, y + g.y, g.z - x * sn + z * cs), null)[i]; [r.stand, r.side] = was; return f(p, k, a[0], a[1], dt, a);
+  }
   const l = H && (H.c || H.h || H.f)[k === 'L' ? 0 : 1];
   if (l) {
     const s = k === 'L' ? 1 : -1, q = r.P.q, c = .35 + .65 * q, W = H.wob && k === 'R' ? H.wob : 0, a = r.tt * 5; to = new THREE.Vector3(s * l[0], l[1], l[2]);
     if (H.wob > 1 && k === 'L' && w === 'knit') to.x += sin(a) * .012; if (W) { to.x += sin(a) * .012 * W; to.y += cos(a * .77) * .008 * W; }
-    if (H.f) to.applyMatrix4(r.H.matrixWorld); else if (H.c) { to.multiplyScalar(c); to.applyMatrix4(r.b.chest.matrixWorld); } else { const cs = cos(p._f), sn = sin(p._f), x = to.x * (.45 + .55 * q) * r.P.w, z = to.z * c; to.set(r.g.position.x + x * cs + z * sn, r.y + r.P.hip + to.y * q + r.g.position.y, r.g.position.z - x * sn + z * cs); }
+    if (H.f) to.applyMatrix4(r.H.matrixWorld); else if (H.c) { to.multiplyScalar(c); to.applyMatrix4(r.b.chest.matrixWorld); } else { const cs = cos(p._f), sn = sin(p._f), x = to.x * (.45 + .55 * q) * r.P.w, z = H === SELFHAND.lap ? Math.max(to.z * c, (r.front?.[0] || 0) + .035) : to.z * c; to.set(r.g.position.x + x * cs + z * sn, r.y + r.P.hip + to.y * q + r.g.position.y, r.g.position.z - x * sn + z * cs); }
     how = l[3]; on = 1;
   } return f(p, k, to, how, dt, on);
 }; }
