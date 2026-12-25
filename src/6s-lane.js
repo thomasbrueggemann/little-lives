@@ -168,7 +168,7 @@ function laneFlow(){
   const kn=towns().filter(p=>!grown(p)&&homeOf(p)).length;if(kn<6&&chance(kn<3?.2:.08)){const p=laneDraw(H.map(laneHead).filter(p=>p?.age==='elder'&&!laneSoft(p)&&laneLives(p)&&membersOf(homeOf(p)).length<4),p=>p.pers.nice);if(p){const k=laneKid(p.last,[p],pick(['child','child','teen']),p.hid,[]);laneTell('stay',[p,k]);S.plan.push([irnd(9,13),'van',k.id,0,1]);}}
 }
 /** one more child in a house; without parents it is the grandchild */
-function laneKid(last,l,age,hid,parents){const k=mkPerson({last,age,look:mixLook(l[0],l[1]||l[0],'f'),parents,hid});k.away={k:'off'};k.bio=pick(BIOS);initRun(k);G.people.push(k);for(const p of l){if(parents.length)setKin(p,k,'child','parent');else setKin(p,k,'family');for(const R of[rel(p,k),rel(k,p)]){R.d=R.l=55;R.met=1;}}return k;}
+function laneKid(last,l,age,hid,parents){const k=mkPerson({last,age,look:mixLook(l[0],l[1]||l[0],'f'),parents,hid});k.away={k:'off'};k.bio=pick(BIOS);initRun(k);G.people.push(k);for(const p of l){if(parents.length)setKin(p,k,'child','parent');else{setKin(p,k,'family');const g=pick(['f','m']),m=mkPerson({last,age:'adult',g,look:mixLook(p,p,g),parents:[p.id]});G.tree[m.id]={id:m.id,first:m.first,last,g,age:m.age,look:m.look,parents:m.parents,wed:[],born:day()-20,nice:5,how:'left'};k.parents=[m.id];}for(const R of[rel(p,k),rel(k,p)]){R.d=R.l=55;R.met=1;}}return k;}
 /** new people. While there are few children on the lane, they bring some */
 function laneCome(){
   const m=newcomers(),par=m.filter(grown),h=homeOf(m[0]),old=laneState().gone.filter(e=>day()- e.d<90).map(e=>e.n.split(' ').pop());h.came=day();
