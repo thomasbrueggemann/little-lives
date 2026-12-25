@@ -30,7 +30,7 @@ Fell apart, and was put back together = Zusammengeklappt und wieder aufgerichtet
 The tree felt how {p} is doing. It only grew bills: {$} = Der Baum hat gemerkt, wie es {p} geht. Gewachsen sind nur Rechnungen: {$}
 That went down the wrong way. {p} feels three days older = Das ging nach hinten los. {p} fühlt sich drei Tage älter
 The machine ran backwards. {p} is completely drained = Die Maschine lief rückwärts. {p} ist völlig ausgelaugt
-The cap was hungry. {p} forgot some {t} = Die Kappe hatte Hunger. {p} hat einen Teil vom Können verlernt: {t}
+The cap was hungry. {p} forgot some {t} = Die Kappe hatte Hunger. {p} hat etwas verlernt: {t}
 
 # ---------- birthdays ----------
 That could have gone better. {p} is now a toddler = Das hätte besser laufen können. {p} ist jetzt ein Kleinkind
