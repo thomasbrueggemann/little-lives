@@ -968,7 +968,7 @@ function fillDefaults(G) {
     if (!p.int) { p.int = [0, 1, 2].map(i => T[(p.id * 5 + i * 4) % T.length]); p.ugh = T[(p.id * 5 + 2) % T.length]; } p.st = p.st || {}; p.lw = p.lw || 0; p.born = p.born ?? day() - p.days; p.hid = p.hid ?? 0; if (p.hh) p.hid = G.home; if (p.jDay === undefined && p.job) { p.jDay = p.wDay; p.jBack = p.back; }
     if (!p.wed) { p.wed = Object.keys(p.rel).filter(k => p.rel[k].s === 'married').map(Number); for (const q of G.people) if (q.parents.includes(p.id)) for (const i of q.parents) if (i !== p.id && !p.wed.includes(i)) p.wed.push(i); }
   }
-  for (const p of G.people) for (const i in p.rel) { const R = p.rel[i]; if (R.s && R.c === undefined) R.c = R.l >= 45 ? 2 : 1; }
+  for (const p of G.people) for (const i in p.rel) { const R = p.rel[i]; if (R.s && R.c === undefined) R.c = R.l >= 45 ? 2 : 1; if (R.s === 'married' && !p.wed.includes(+i)) p.wed.push(+i); }
   if (!G.st.root) G.st.root = fam().filter(p => !p.parents.length).map(p => p.id);
   if (old) { G.homes.push({ id: G.home, n: G.fam, k: 'cottage', lot: null, played: 1, st: {} }); const by = {}; for (const p of G.people) if (!p.hh && !p.svc && !p.hid) { (by[p.last] = by[p.last] || []).push(p); if (!p.job) offJob(p); } for (const n in by) addHome(n, by[n]); }
 }
