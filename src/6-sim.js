@@ -848,7 +848,7 @@ function checkGoals() {
 const PHONE = {
   pizza: { n: 'Order pizza ($30)', ic: '🍕', ok: () => G.money >= 30 && !G.out && !G.pizza, f: p => { pay(-30); G.pizza = G.t + 25; note('Pizza is on its way', '🍕', p); } },
   food: { n: 'Order groceries', ic: '🛒', ok: () => !G.deliver && G.stock < foodCap() - 3 && G.money >= UNIT * 5, f: p => orderFood(p) },
-  job: { n: 'Ask about jobs', ic: '💼', ok: p => p.age === 'adult' || p.age === 'teen', f: p => openJobs(p) },
+  job: { n: 'Ask about jobs', ic: '💼', ok: p => big(p) && p.age !== 'child', f: p => openJobs(p) },
   bills: { n: 'Pay bills by phone', ic: '✉️', ok: () => G.bill > 0, f: p => payBills(p) },
   adopt: { n: 'Adopt a child', ic: '🧒', ok: p => grown(p) && famNext() < 8 && !G.adopt, f: p => { G.adopt = { t: G.t + 720 + rnd(200), par: p.id }; note('The agency will bring a child tomorrow', '🧒', p); } },
   party: { sub: 1, n: 'House party ($100)', ic: '🎉', g: 'Throw a party', ok: p => partyOk('party', p), f: p => { pay(-100); startParty(p); } },
@@ -943,7 +943,7 @@ function hourly(H) {
     if (D && D % 3 === 0) { const tax = Math.round(Math.max(0, G.money - 20000) * .05 + Math.max(0, G.money - 60000) * .05); G.bill = (G.bill || 0) + Math.round(40 + lotWorth(homeLot()) * .013 + fam().length * 15) + tax; G.billDay = G.billDay ?? D; note(tax ? `Bills have arrived: ${money(G.bill)}, with ${money(tax)} wealth tax. Click the mailbox to pay` : `Bills have arrived: ${money(G.bill)}. Click the mailbox to pay`, '✉️'); }
     if (G.billDay != null && D - G.billDay === 3) note('The bills are overdue. In two days the bailiff takes something', '✉️', null, 1);
     if (G.billDay != null && D - G.billDay >= 5 && !G.out) { const c = L.objs.filter(o => OBJ[o.type].p > 150 && !OBJ[o.type].stair && !o._u.some(Boolean) && !o.out && !o._run && !o._go).sort((a, b) => OBJ[b.type].p - OBJ[a.type].p)[1]; if (c) { note(`Unpaid bills: the bailiff took the ${thing(c.type)}`, '📦', null, 1); removeObj(c); lotVer++; refreshRooms(); for (const p of fam()) ev(p, 'repo'); } G.bill = 0; G.billDay = null; }
-    for (const p of fam()) { if (p.pension && p.age === 'elder') pay(p.pension); if (p.job && (onLeave(p) || p.offD === D) && !jobOff(p).includes(weekday())) pay(jobPay(p)); }
+    for (const p of fam()) { if (p.pension && (p.age === 'elder' || !p.job)) pay(p.pension); if (p.job && (onLeave(p) || p.offD === D) && !jobOff(p).includes(weekday())) pay(jobPay(p)); }
   }
   if (H === 18 && G.opts.aging) for (const p of fam()) { p.days++; const S = STAGE[p.age]; if (p.age !== 'elder' && !p.preg) { if (p.days >= S.days) growUp(p); else if (p.days === S.days - 1) note(`${p.first} has a birthday tomorrow`, '🎂', p); } }
   if (H === 0) { for (const p of G.people) for (const id in p.rel) { const R = p.rel[id]; if (R.met) drift(p, id, R); if (R.met) R.d = clamp(R.d + (R.l - R.d) * .12 - (R.d > 0 && !kin(p, { id }) ? 1.2 : 0)); } townDay(); }

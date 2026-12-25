@@ -68,7 +68,7 @@ function objMenu(o, x, y) {
   if (o.fire) it.push({ n: 'Put out the fire', ic: '🧯', f: () => order({ n: 'Put out the fire', ic: '🧯', gen: q => extinguish(q, o) }) });
   else for (const k of d.acts) {
     if (k === 'phone') { it.push(...phoneMenu(p, o)); continue; }
-    const A2 = ACTS[k]; if (!A2 || !A2.ok(p, o)) continue; const e = { n: actName(k, p, o) + (k === 'novel' && p.novel ? ` (${Math.round(p.novel)}%)` : ''), ic: A2.icf ? A2.icf(o) : A2.ic, f: () => order(objAct(k, o)) };
+    const A2 = ACTS[k]; if (!A2 || !A2.ok(p, o)) continue; const e = { n: actName(k, p, o) + (k === 'novel' && p.novel ? ` (${Math.round(p.novel)}%)` : ''), ic: A2.icf ? A2.icf(o, p) : A2.ic, f: () => order(objAct(k, o)) };
     if (A2.to) e.sub = A2.to(p, o); if (k === 'dinner' || k === 'meal') { const l = RECIPES.filter(R => R[2] <= p.skills.cooking).reverse(); if (l.length > 1) e.sub = l.map(R => ({ n: R[0], ic: R[1], f: () => order(objAct(k, o, false, R)) })); } if (k === 'order') { e.n = 'Order food'; e.sub = menuOf().filter(m => m[2] <= G.money).map(m => ({ n: `${m[0]} (${money(m[2])})`, ic: m[1], f: () => order(objAct(k, o, false, m)) })); } it.push(e);
   }
   if (o.type === 'catbed') it.push({ n: 'Stroke the cat', ic: '🐈', f: () => order(catAct(o)) });
