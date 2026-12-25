@@ -19,7 +19,7 @@ const seedOf = p => p.sd ?? p.id ?? 3, fitDice = (p, k) => { let i = 0; const s 
 const styOf = p => { if (p.sty) return p.sty; const s = seedOf(p), a = Math.floor(hash1(s * 1.7 + 4) * 7.99), b = Math.floor(hash1(s * 2.3 + 9) * 6.99); return [STYLES[a], STYLES[(a + 1 + b) % 8]]; };
 const styleOf = n => TOPS2[n]?.s ?? BOTTOMS2[n]?.s ?? STYLED[n] ?? '';
 /** how well this suits p's taste, −2 to 2 */
-function fitScore(p, l) { const [a, b] = styOf(p), s = styleOf(l.top) + ' ' + (isDress(l) ? '' : styleOf(l.bottom)) + (l.topd > 1 ? ' colourful' : ''), n = k => Math.min(2, s.split(k).length - 1); return clamp(n(a) - n(b), -2, 2); }
+function fitScore(p, l) { const [a, b] = styOf(p), s = [styleOf(l.top), isDress(l) ? '' : styleOf(l.bottom), l.topd > 1 && 'colourful'].join(' '), n = k => Math.min(2, s.split(k).length - 1); return clamp(n(a) - n(b), -2, 2); }
 const forAge = (n, a) => (TOPS2[n]?.a ?? BOTTOMS2[n]?.a ?? 'bctg').includes(ageKey(a));
 
 /* ---------- what fits an occasion ----------
@@ -86,7 +86,7 @@ function fitNow(p, bed) {
   if (p.age === 'baby' || p.ghost) return null; const s = p._pose, cold = wrapUp(p); if (s === 'shower' || s === 'bath' || s === 'soak') return 'swim'; if (bed) return 'sleep'; if (p._try) return 'try'; if (p.svc) return cold ? 'winter' : null;
   let k = p.fit && G.t < p.fit.t ? p.fit.k : null; if (p.age === 'toddler' && !{ sleep: 1, swim: 1, bath: 1 }[k]) k = null; if (cold && k !== 'swim' && k !== 'bath') return 'winter'; return k === 'day' ? null : k;
 }
-/** every minute: what the day asks for */
+/** every minute: what the day asks for. Whoever lives in the house dresses up for its parties as well */
 function fitRules(p) {
   if (p.fa !== p.age) { if (p.fa) { delete p.fits; p.fit = null; if (p.age === 'toddler') takesAfter(p); growOld(p); } p.fa = p.age; } // everything is too small
   if (p.age === 'baby' || p.ghost || p.svc || !p.away && !p._r) return; const a = p.away, key = p._cur?.a.key, s = p._pose, neat = p.pers.neat, lazy = 10 - neat, h = hour(), E = G.event, h1 = hash1(seedOf(p) + day()), by = p.fit?.by && G.t < p.fit.t;
@@ -95,7 +95,7 @@ function fitRules(p) {
   if (s === 'shower' || s === 'bath') { p.fit = G.out ? null : { k: 'bath', t: G.t + 9 + h1 * 6 + lazy }; return; } if (s === 'soak') { p.fit = { k: isWinter() ? 'bath' : 'swim', t: G.t + 9 }; return; }
   if (little(p)) return; if (SPORTY[key] && s !== 'walk' && s !== 'idle') { if (!by) p.fit = { k: 'sport', t: G.t + 10 + lazy * 3 + h1 * 12 }; return; }
   const wet = p.fit && G.t < p.fit.t && { bath: 1, swim: 1 }[p.fit.k]; if (key === 'soc:marry') { p.fit = { k: 'formal', t: G.t + 240 }; const q = partnerOf(p); if (q && !q.away) q.fit = { k: 'formal', t: G.t + 240 }; return; } if (wet || by) return;
-  if (E && (p.id === E.host || E.ids.includes(p.id))) { const k = E.k === 'wedding' ? 'formal' : E.k === 'date' || E.k === 'party' && (h > 16 || p.pers.outgoing > 6) || E.k === 'birthday' && p.pers.outgoing > 4 ? 'out' : null; if (k) { p.fit = { k, t: G.t + 20 + h1 * 50 }; return; } }
+  if (E && (p.id === E.host || E.ids.includes(p.id) || p.hh && !G.out && !little(p) && { wedding: 1, party: 1, birthday: 1 }[E.k])) { const k = E.k === 'wedding' ? 'formal' : E.k === 'date' || E.k === 'party' && (h > 16 || p.pers.outgoing > 6) || E.k === 'birthday' && p.pers.outgoing > 4 ? 'out' : null; if (k) { p.fit = { k, t: G.t + 20 + h1 * 50 }; return; } }
   if (G.out?.pl === 'club' && p.hh) { p.fit = { k: 'out', t: G.t + 30 }; return; }
   if (p.hh && !G.out && p.job && workday(p) && p.jDay !== day() && h > jobH(p)[0] - 1.1 && h < jobH(p)[0] + 1) { p.fit = { k: 'work', t: G.t + 100 }; return; }
   if (p.hh && !G.out && p.fit?.k === 'sleep' && schoolAge(p) && dueSoon(p)) p.fit = null;
@@ -277,3 +277,4 @@ const ABOUT = {
 const ABOUT_ASP = { family: 'Wants a big table, and somebody on every chair.', romance: 'Falls in love between two bus stops.', fortune: 'Knows what the sofa cost. Will tell you.', knowledge: 'Wants to know why. And why that is.', popularity: 'Knows by name everybody who matters, and their dogs.', pleasure: 'Believes in breakfast at any time of the day.', growup: 'Is going to be an astronaut, or a baker, or a horse.' };
 const ABOUT_STY = { plain: 'Owns the same shirt seven times.', smart: 'Wears a collar to bring out the rubbish.', sporty: 'Dresses as if the starting gun could go off at any moment.', cosy: 'Would marry a jumper.', colourful: 'Can be seen from the next village.', dark: 'Has forty shades of black and tells them apart.', romantic: 'Never leaves the house without something that flutters.', odd: 'Once went to a funeral dressed as a duck. It was the wrong day, too.' };
 function aboutThem(m) { const k = Object.keys(TRAITS).sort((a, b) => Math.abs(m.pers[b] - 5) - Math.abs(m.pers[a] - 5) + rnd(-1.5, 1.5)), a = pick(ABOUT[k[0]][m.pers[k[0]] > 5 ? 1 : 0]), b = pick([ABOUT_STY[styOf(m)[0]], ABOUT_ASP[m.asp] || ABOUT_ASP.growup, pick(ABOUT[k[1]][m.pers[k[1]] > 5 ? 1 : 0])]); return a + ' ' + b; }
+listen('drawPanel', () => { const p = selP(); if (tab === 'story' && p?.bio) $('#pbody .treeb')?.after(el('p', 'hint about', esc(p.bio))); });
