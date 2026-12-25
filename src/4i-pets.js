@@ -122,3 +122,12 @@ buildHook('grips', (g, p, t, dt) => {
   if (p._show === 'petreach') { const G1 = r.g.position, h = R[0], S = P.shy - P.hip, X = Math.hypot(h.x - G1.x, h.z - G1.z), Y = h.y - G1.y - r.y - P.hip; for (let e = 0; e < 1.15; e += .06) { r.lean = e; if (Math.hypot(X - S * sin(e), Y - S * cos(e)) < (P.a + P.fo) * .96) break; } }
   r.b.chest.updateWorldMatrix(true, false); armTo(p, 'L', l?.[0], l?.[1], dt, l); armTo(p, 'R', R?.[0], R?.[1], dt, R);
 });
+/** things people hold */
+Object.assign(PROPS, {
+  petbrush: () => [G3(R(.055, .025, .12, WOOD, 0, -.02, 0, .01), R(.045, .02, .1, 'plas:#3a3f45', 0, -.038, 0, .008)), 'R', [0, -.1, .02]],
+  petball: () => [S(.04, 'plas:#c8d94a'), 'R', [0, -.09, .03]], petstick: () => [rot(C(.013, .3, 'wood:#8a5f3c', 0, 0, 0, .01), 0, 0, 1.57), 'R', [.15, -.08, .03]],
+  petrope: () => [G3(rot(C(.016, .34, 'fab:#4aa3d8', 0, 0, .0), 1.57), S(.032, 'fab:#efe6d6', 0, 0, .34), S(.032, 'fab:#efe6d6')), 'R', [0, -.09, .0]],
+  petwand: () => [G3(C(.005, .55, WOOD, 0, 0, 0), C(.0015, .3, 'fab:#ffffff', 0, .26, .0), S(.03, 'fab:#e8604c', 0, .25, 0, .5, 1.5, .5), S(.02, 'fab:#f2b84b', .02, .27, 0, .5, 1.6, .5)), 'R', [0, -.09, .02], [1.1, 0, 0]],
+  petsponge: () => [R(.11, .05, .07, 'fab:#f2d25a', 0, 0, 0, .015), 'R', [0, -.1, .03]], petbag: () => [G3(R(.2, .32, .1, 'paint:#c9525a', 0, -.3, 0, .03), B(.14, .12, .105, 'paint:#fff6df', 0, -.2, 0)), 'both', [0, .1, .25]],
+  petpaper: () => [G3(B(.22, .3, .004, '#fffaf0'), B(.14, .12, .006, '#8a7a6a', 0, .11, 0)), 'both', [0, -.02, .28]],
+});
