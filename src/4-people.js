@@ -378,7 +378,7 @@ const clothMat = c => charMats['c' + c] || (charMats['c' + c] = stdMat({ color: 
 const softMat = (c, r = .5) => charMats['p' + c + r] || (charMats['p' + c + r] = stdMat({ color: c, roughness: r }, { snow: false }));
 const V4 = (...a) => ({ value: new THREE.Vector4(...a) }), COL = c => ({ value: new THREE.Color(c) });
 /** the hair colours that grow are a little quieter than those out of a bottle */
-const hairTone = i => { const c = new THREE.Color(HAIRC[i]); if (i !== 8 && i !== 9 && !(i > 13)) { const g = c.r * .3 + c.g * .6 + c.b * .1; c.setRGB(lerp(c.r, g, .16), lerp(c.g, g, .16), lerp(c.b, g, .16)); } return '#' + c.getHexString(); };
+const hairTone = i => { const c = new THREE.Color(HAIRC[i]); if (i !== 8 && i !== 9 && !(i > 13)) { const g = c.r * .3 + c.g * .6 + c.b * .1; const k = i === 6 ? .26 : .16; c.setRGB(lerp(c.r, g, k), lerp(c.g, g, k), lerp(c.b, g, k)); } return '#' + c.getHexString(); };
 const hairMat = (c, d, face) => { const mk = () => stdMat({ color: c, side: d.tip[1] < 0 ? THREE.FrontSide : THREE.DoubleSide, transparent: d.tip[1] < 0 }, { kind: 'hair', snow: .05, face: !!face, uniforms: { uFl: V4(...d.fl), uTip: { value: new THREE.Vector2(...d.tip) }, ...face } }); return face ? mk() : charMats['h' + c + d.fl + d.tip] || (charMats['h' + c + d.fl + d.tip] = mk()); };
 /** cloth with seams, prints and folds placed by the wearer's proportions */
 function wearMat(P, c, id, ds = 0, c2 = '#f7f3ea', nk = .078, nd = 0, at = null, ct = [0]) { // ct: which cut, height of the hem, length of the sleeve, extra
