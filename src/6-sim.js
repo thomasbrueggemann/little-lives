@@ -60,8 +60,9 @@ const remember = (p, ic, tx, good) => { p.mem.unshift({ day: day() + 1, ic, tx, 
 function setKin(a, b, k, k2 = k) { rel(a, b).kin = k; rel(b, a).kin = k2; }
 
 /* ---------- mood ---------- */
+const MOODW = { hunger: 1.3, comfort: .7, bladder: 1.1, hygiene: .8, energy: 1.3, fun: 1, social: .9, room: .7 };
 function mood(p) {
-  const n = p.needs, w = { hunger: 1.3, comfort: .7, bladder: 1.1, hygiene: .8, energy: 1.3, fun: 1, social: .9, room: .7 }; let s = 0, t = 0;
+  const n = p.needs, w = MOODW; let s = 0, t = 0;
   for (const k in w) { const v = n[k], q = w[k] * (v < -40 ? 2.2 : 1); s += v * q; t += q; }
   s = clamp(s / t + p.aspS * .22 + (p.lifeDone ? 15 : 0)); return p.aspS >= 75 && big(p) ? Math.max(s, 80) : s;
 }
