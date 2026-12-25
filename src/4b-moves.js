@@ -186,6 +186,7 @@ function grips(p, t, dt) {
   if (n === 'phone') { R = [hd(-.115, -.02, .02), 'ear']; }
   if (n === 'strum') { L = [ch(.36 + sin(t * .8) * .05, .015, .2), 'fret']; R = [ch(-.1, -.14 + sin(t * 9) * .045, .235), 'back']; }
   if (n === 'shake') { const c = ch(0, .02 + sin(t * 13) * .035, .27 * q); L = [c.clone().add(body(.045, 0, 0).sub(body(0, 0, 0))), 'cup']; R = [c.add(body(-.045, 0, 0).sub(body(0, 0, 0))), 'cup']; }
+  const br = prop === 'broom' && n === 'sweep' && [body(-.06, r.y + 1.1 * q, .33 * q), body(sin(t * 3.6) * .24, r.y, .82 * q)]; if (br) { L = [br[0].clone().lerp(br[1], .08), 'in']; R = [br[0].clone().lerp(br[1], .34), 'in']; } // both hands on the stick, the brush on the floor
   const kid = v.pr?.[2] && v.pr[0]._carried === p && v.pr[0]; if (kid && kid.age === 'toddler') { L = [body(.05, .96 * q, .27 * q), 'up']; R = [body(-.04, 1.2 * q, .33 * q), 'back']; } else if (kid || n === 'hold') { L = [body(.17 * q, 1.03 * q, .25), 'up']; R = [body(-.13 * q, 1.0 * q, .23), 'up']; }
   if (v.pr && !v.path.length) [L, R] = pairHands(p, r, v, n, t, body, hd, L, R);
   if (n === 'hug' || n === 'kiss') { const w = v.pr?.[0]; if (w && dist(p, w) < .8) { if (n === 'kiss') { const dy = P.tall - w._r.P.tall; lean = .1 + clamp(dy, 0, .3) * .5; r.b.head.rotation.x += clamp(dy, -.2, .2) * 1.4; } const h = Math.min(1.24 * w._r.P.q, 1.3 * q); L = [body(.1, h + .05, Math.max(.3, Math.hypot(w._r.g.position.x - g.x, w._r.g.position.z - g.z) + .1)), 'back']; R = [body(-.1, h - .1, Math.max(.3, Math.hypot(w._r.g.position.x - g.x, w._r.g.position.z - g.z) + .1)), 'back']; } }
@@ -199,6 +200,7 @@ function grips(p, t, dt) {
   r.lean = LIE[n] || n === 'crouch' ? 0 : lean > .05 ? lean : 0;
   r.b.chest.updateWorldMatrix(false, false); armTo(p, 'L', L?.[0], L?.[1], dt, L); armTo(p, 'R', R?.[0], R?.[1], dt, R);
   if (r.prop && prop === 'plate') { if (v.pl) { r.b.handL.updateWorldMatrix(true, false); r.prop.position.copy(v.pl).applyMatrix4(_im.copy(r.b.handL.matrixWorld).invert()); } else r.prop.position.set(-.035, -.08, .01); }
+  if (br) { _y.copy(br[0]).sub(br[1]).normalize(); _x.set(cs, 0, -sn).addScaledVector(_y, sn * _y.z - cs * _y.x).normalize(); _z.crossVectors(_x, _y); _bm.makeBasis(_x, _y, _z).setPosition(br[1].addScaledVector(_y, .86 * q)); r.b.handR.updateWorldMatrix(true, false); _bm.premultiply(_im.copy(r.b.handR.matrixWorld).invert()).decompose(r.prop.position, r.prop.quaternion, _w); r.prop.scale.setScalar(q); }
 }
 
 /** a duvet that follows the body under it, from the feet to the chest, with the sheet folded over it */
