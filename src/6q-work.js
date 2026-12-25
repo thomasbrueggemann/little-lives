@@ -238,7 +238,7 @@ carHook('dailyRoutine', (g, p) => {
 });
 function classOut(p) {
   const S = p.study; if (!S) return; const J = JOBS[S.t]; S.n++; for (const s of J.sk) learn(p, s, 60); p.needs.fun = clamp(p.needs.fun - 8); p.needs.social = clamp(p.needs.social + 18); p.needs.energy = clamp(p.needs.energy - 12);
-  if (S.n < CLASSES) { note(`${workLine('class')} ${CLASSES - S.n === 1 ? 'The exam is next' : `${CLASSES - S.n} evenings to the exam`}`, '🎓', p); return; }
+  if (S.n < CLASSES) { const left = CLASSES - S.n === 1 ? 'The exam is next' : `${CLASSES - S.n} evenings to the exam`; note(`${workLine('class')} ${left}`, '🎓', p); return; }
   const x = .3 + (S.w || 0) * .07 + (p.skills[J.sk[0]] + p.skills[J.sk[1]]) * .03 + p._mood * .002, ok = chance(clamp(x, .15, .97)); if (!ok) { S.n = CLASSES - 2; note(`${p.first} has failed the exam by a comma. Two more evenings, then again`, '🎓', p, 1); remember(p, '🎓', 'Failed an exam', 0); return; }
   p.deg = { t: S.t, g: x > .8 ? 'A' : x > .55 ? 'B' : 'C' }; p.study = null; if (typeof dress === 'function') dress(p, 'formal', 240); G.unl.diploma = 1; remember(p, '🎓', `Got a diploma: ${J.n}`, 1); ev(p, 'degree'); p.aspPts += 1500; p.aspS = clamp(p.aspS + 30); snd('fanfare'); note(`${p.first} has a diploma: ${J.n}. It opens doors and adds 10% to the pay`, '🎓', p); moment('🎓', `${p.first} graduates`, [p, ...fam().filter(q => q !== p && !q.away).slice(0, 2)], 3, true); note('The frame for the diploma waits under Buy, Decor', '🖼️', p);
   if (!p.away) enqueue(p, { n: 'Celebrate', ic: '🎓', auto: true, gen: function* (a) { yield* wait(a, 8, { pose: 'cheer' }); } }); for (const q of fam()) if (q !== p && !q.away && !asleep(q) && big(q)) bubble(q, '👏');
