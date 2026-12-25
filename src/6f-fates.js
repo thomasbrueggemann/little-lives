@@ -50,7 +50,7 @@ const scared = (q, g) => g.mad > 1 && !G.out && (q.age === 'elder' ? q._mood < 0
 
 /** somebody in another house died: children and close friends get a share */
 function heirs(p) {
-  const l = G.people.filter(q => q !== p && q.hh && big(q) && (q.parents.includes(p.id) || p.wed.includes(q.id) || (rel(q, p).l > 55 && q.rel[p.id]))), h = homeOf(p); if (!l.length) return; const v = Math.round(clamp((h?.st.money || 2000) * .5 / l.length, 200, 4000) / 50) * 50;
+  const l = G.people.filter(q => q !== p && q.hh && big(q) && (q.parents.includes(p.id) || p.wed.includes(q.id) || p.rel[q.id]?.l > 55)), h = homeOf(p); if (!l.length) return; const v = Math.round(clamp((h?.st.money || 2000) * .5 / l.length, 200, 4000) / 50) * 50;
   for (const q of l) { pay(v); note(`${p.first} left ${q.first} ${money(v)}`, '📜', q); }
 }
 

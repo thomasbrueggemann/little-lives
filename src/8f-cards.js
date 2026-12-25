@@ -5,7 +5,7 @@
 const thingFor = { '🍔': 'fridge', '🚽': 'toilet', '🚿': 'shower', '🛏️': 'bed1', '🎮': 'tv', '🛋️': 'sofa' };
 /** the picture that goes with a want: whoever it is about, the thing it is about, or its sign */
 function wishPic(w) { const q = typeof w.a === 'number' && byId(w.a), t = typeof w.a === 'string' && OBJ[w.a] && !OBJ[w.a].layer ? w.a : null; return q ? `<span class="wp who"><img src="${portrait(q)}" alt=""><i>${w.ic}</i></span>` : t ? `<span class="wp who"><img class="thing" src="${thumb(t, 0)}" alt=""><i>${w.ic}</i></span>` : `<span class="wp"><i>${w.ic}</i></span>`; }
-const cardFace = (w, fear) => `${wishPic(w)}<span class="wt">${esc(w.tx)}</span><b>${fear ? '−' : ''}${w.pt}</b>`, cardBack = (w, fear) => `<span class="wback"><i>${fear ? '⛈️' : '⭐'}</i><b>${fear ? '−' : '+'}${w.pt}</b></span>`;
+const cardFace = (w, fear) => `${wishPic(w)}<span class="wt">${esc(w.tx)}</span><b>${fear ? '−' : ''}${w.pt}${sweetsOn(w)}</b>`, cardBack = (w, fear) => `<span class="wback"><i>${fear ? '⛈️' : '⭐'}</i><b>${fear ? '−' : '+'}${w.pt}</b>${sweetsOn(w)}</span>`;
 const TOLD = ['It was about time.', 'One off the list. The list gets longer anyway.', 'Somebody is humming.', 'Told you so.', 'Worth every minute of it.', 'Do not get used to it.'], OHNO = ['Everybody saw it coming. Everybody but one.', 'That one goes into the diary, underlined.', 'It could have been worse. Not by much.', 'Breathe in. Breathe out. Blame the cat.'];
 const wcards = []; let wcard = null;
 /** a want or fear of p has just come true: turns the card over. Gives false when nobody would see it, and the usual message has to do */
@@ -23,7 +23,7 @@ function jar(p) {
 /** the page with the wants of p */
 function drawWants(p, b) {
   const w = el('div', 'wants'), F = p._flip, put = (q, fear, done) => { const e = fear || done ? el('div', 'want') : btn('', () => { const on = !q.lock; p.wants.forEach(z => z.lock = false); q.lock = on; ui('wants'); }, 'want'); if (fear) e.classList.add('fear'); if (q.lock) e.classList.add('lock'); if (done) { e.classList.add('turning'); e.innerHTML = `<span class="wfront">${cardFace(q, fear)}</span>${cardBack(q, fear)}`; } else e.innerHTML = cardFace(q, fear) + (q.lock ? '<em>🔒</em>' : ''); e.title = fear ? 'If this happens, the jar gets emptier' : done ? q.tx : 'Click to keep this want for tomorrow'; if (!fear && !done) e.setAttribute('aria-pressed', !!q.lock); w.append(e); };
-  let l = p.wants; if (F?.good) { l = p.wants.slice(0, 3); l.splice(Math.min(F.i, l.length), 0, null); } l.forEach(q => q ? put(q) : put(F.w, 0, 1)); if (F && !F.good) put(F.w, 1, 1); p.fears.forEach(q => put(q, 1)); b.append(w); const s = el('div', 'asp'); s.append(jar(p), btn('Rewards', () => { setMode('buy'); buyCat = 'reward'; drawCatalog(); }, 'mini')); b.append(s);
+  let l = p.wants; if (F?.good) { l = p.wants.slice(0, 3); l.splice(Math.min(F.i, l.length), 0, null); } l.forEach(q => q ? put(q) : put(F.w, 0, 1)); if (F && !F.good) put(F.w, 1, 1); p.fears.forEach(q => put(q, 1)); b.append(w); const s = el('div', 'asp'); s.append(jar(p), sweetBag(p), btn('Rewards', () => { setMode('buy'); buyCat = 'reward'; drawCatalog(); }, 'mini')); b.append(s);
 }
 
 /* ---------- bubbles ---------- */

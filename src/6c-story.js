@@ -105,7 +105,7 @@ listen('fillDefaults', () => { shots.length = 0; settleTown(); });
 
 /* ---------- telling: small tools for the plots ---------- */
 /** what two people think of each other changes, without anybody waving a plus sign about */
-function feel(a, b, d, l = d / 2) { for (const R of [rel(a, b), rel(b, a)]) { R.d = clamp(R.d + d); R.l = clamp(R.l + l); R.met = 1; } }
+function feel(a, b, d, l = d / 2) { for (const [p, q] of [[a, b], [b, a]]) { const R = rel(p, q), k = takes(p, q, d); R.d = clamp(R.d + d * k); R.l = clamp(R.l + l * k); R.met = 1; } }
 const wag = tx => news(tx, '🗞️'), lift1 = (p, n) => { p.aspS = clamp(p.aspS + n); p.needs.fun = clamp(p.needs.fun + n * 1.5); }, bigs = () => fam().filter(p => big(p)), adultsHome = () => fam().filter(p => grown(p) && !p.away);
 /** the plot x goes on with this step, in so many days */
 const on = (x, step, days) => { x.nx = 1; x.s = step; x.t = G.t + days * 1440; };
@@ -161,7 +161,7 @@ listen('ev', (_, p, k, a) => {
 });
 /** two people talk about the past: a memory changes hands, and sometimes a clue */
 function oldTimes(p, q, k) {
-  const a = p.hh ? p : q.hh ? q : null, b = a === p ? q : p; if (!a) return; const n = laneName(b), h = HOLDS[n]; if (h && !b.hh && rel(a, b).d > (k === 'soc:gossip' ? 12 : 22) && chance(k === 'soc:secret' ? .45 : .22)) clue(h, b);
+  const a = p.hh ? p : q.hh ? q : null, b = a === p ? q : p; if (!a) return; const n = laneName(b), h = HOLDS[n]; if (h && !b.hh && rel(b, a).d > (k === 'soc:gossip' ? 12 : 22) && chance(k === 'soc:secret' ? .45 : .22)) clue(h, b);
   if (k !== 'soc:old') return; const l = q.mem.filter(m => !m.k || G.myst.c[m.k]), m = pick(l.slice(0, 14)); if (!m) return; if (m.good) { lift1(q, 3); lift1(p, 2); } else if (!m.said) { m.said = 1; q.needs.social = clamp(q.needs.social + 15); feel(p, q, 3, 4); if (chance(.25) && q.hh !== p.hh) deed('told', [q.id, p.id]); }
   const R = rel(p, q); if (!(R.old > G.t - 1440)) { R.old = G.t; note(m.good ? `${q.first} tells ${p.first} with some pride: ${m.tx}` : `${q.first} tells ${p.first} what still hurts: ${m.tx}`, m.ic, q); } bubble(q, m.ic);
 }

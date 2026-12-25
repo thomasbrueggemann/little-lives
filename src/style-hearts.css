@@ -1,0 +1,8 @@
+/* feelings in both directions, and the bag of sweets */
+.ways{display:grid;gap:3px;margin-top:3px}.way{display:grid;grid-template-columns:19px 1fr;column-gap:5px;align-items:center}.relc .way img{grid-row:1/3;width:19px;height:19px;box-shadow:0 0 0 1.5px #fff}.way span{font-size:12px;line-height:1.1;color:var(--ink);white-space:nowrap}.way u{text-decoration:none}.way em{font-style:normal;font-size:11px}
+.way>i{height:4px;border-radius:3px;background:linear-gradient(90deg,var(--c) var(--l),color-mix(in srgb,var(--c) 45%,#fff) var(--l) max(var(--l),var(--d)),var(--line) 0)}
+.relc{position:relative}.ways s{position:absolute;left:2px;bottom:4px;width:50px;text-align:center;white-space:nowrap;text-decoration:none;font-size:9.5px;line-height:1;font-weight:700;letter-spacing:-.2px;color:#8a3a12;background:#fbdcb4;border-radius:7px;padding:2px 0 3px}.relc:has(.odd)>img{margin-bottom:10px}
+.want u.sw{all:unset;color:#b03a5f;white-space:nowrap}.wback u.sw{text-decoration:none;font-size:18px;font-weight:700;color:#8a2f4c}
+.asp{position:relative}.asp .jar{margin-right:40px}.bag{position:absolute;right:0;top:32px;width:42px;text-align:center}.bag svg{display:block;width:42px;height:42px;filter:drop-shadow(0 2px 3px #0002)}.bag b{display:block;font-size:11.5px;line-height:1.2;white-space:nowrap}.bag small{display:none}
+@media(max-height:560px) and (min-width:681px){.bag{top:14px}}
+@media(max-width:680px){.want u.sw{display:block;text-align:right;margin-top:2px}.asp .jar{margin-right:0}.bag{position:static;width:auto;display:flex;align-items:center;gap:6px;text-align:left;flex:1}.bag svg{width:38px;height:38px;flex:none}.bag small{display:block;font-size:11.5px;line-height:1.15;color:var(--soft)}.bag div{min-width:0}}

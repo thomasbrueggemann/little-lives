@@ -76,7 +76,7 @@ const LIFEWANTS = {
   romance: [{ t: 'Share a first kiss with four people', f: p => (p.kissed || []).length >= 4 }, { t: 'Go on six great dates', f: p => (p.st.date || 0) >= 6 }, { t: 'Go steady with three people', f: p => (p.st.steady || 0) >= 3 }],
   fortune: [{ t: 'Reach the top of a career', f: p => p.job && !p.job.pt && p.job.level >= 6 }, { t: 'Have $60,000 in the bank', f: () => G.money >= 60000 }, { t: 'Earn $20,000 in wages', f: p => (p.st.earned || 0) >= 20000 }],
   knowledge: [{ t: 'Master three skills', f: p => Object.values(p.skills).filter(s => s >= 10).length >= 3 }, { t: 'Reach level 5 in all seven skills', f: p => Object.values(p.skills).every(s => s >= 5) }, { t: 'Meet a ghost and discover a comet', f: p => p.st.ghost && p.st.comet }],
-  popularity: [{ t: 'Have eight friends at once', f: p => friendsOf(p).length >= 8 }, { t: 'Throw five great parties', f: p => (p.st.party || 0) >= 5 }, { t: 'Have three best friends at once', f: p => G.people.filter(q => q !== p && p.rel[q.id]?.l >= 70 && !p.rel[q.id].kin).length >= 3 }],
+  popularity: [{ t: 'Have eight friends at once', f: p => friendsOf(p).length >= 8 }, { t: 'Throw five great parties', f: p => (p.st.party || 0) >= 5 }, { t: 'Have three best friends at once', f: p => G.people.filter(q => q !== p && isBest(p, q) && !p.rel[q.id].kin).length >= 3 }],
   pleasure: [{ t: 'Make thirty wants come true', f: p => (p.wantsDone || 0) >= 30 }, { t: 'Eat fifteen splendid meals', f: p => (p.st.feast || 0) >= 15 }, { t: 'Have eight wonderful outings', f: p => (p.st.outing || 0) >= 8 }],
 };
 
