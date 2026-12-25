@@ -11,7 +11,7 @@ Object.assign(POSE, {
   /** a slow walk with a bent back, arms around the body */
   drag(T, t, r) { const p = r.phase, c = cos(p); stride(T, r, p, 1.05, .6, .845 - .012 * cos(p * 2), .24, .035, .45); T.spine[0] = .12; T.chest[0] = .2; T.neck[0] = .08; T.head[0] = .06; T.chest[2] = c * .04; T.root[2] = -c * .03; T.armL[0] = -.3 + c * .06; T.foreL[0] = -1.75; T.armL[2] = -.12; T.armR[0] = -.12 - c * .14; T.foreR[0] = -.45; },
   /** bent over somebody who is ill; the hands are put in place by pairHands */
-  care(T, t, r) { const o = r.over || 0; T.spine[0] = o * .3; T.chest[0] = .12 + o * .28; T.head[0] = .3 - o * .35 + sin(t * .9) * .04; T.armL[0] = -.5; T.foreL[0] = -.5; T.armR[0] = -.7; T.foreR[0] = -.7; T.armL[2] = .1; },
+  care(T, t, r) { const o = r.over || 0; if (r.low) { T.legL[0] = T.legR[0] = -.12; T.shinL[0] = T.shinR[0] = 1.69; T.footL[0] = T.footR[0] = .7; r.drop = .415 * r.P.q; } T.spine[0] = o * .3; T.chest[0] = .12 + o * .28; T.head[0] = .3 - o * .35 + sin(t * .9) * .04; T.armL[0] = -.5; T.foreL[0] = -.5; T.armR[0] = -.7; T.foreR[0] = -.7; T.armL[2] = .1; },
   /** standing about, not well */
   unwell(T, t, r) { const s = sin(t * .7 + r.seed); T.spine[0] = .09; T.chest[0] = .17; T.head[0] = .06 + s * .05; T.head[2] = .07 + s * .06; T.root[2] = s * .02; T.armL[0] = T.armR[0] = -.42; T.foreL[0] = T.foreR[0] = -1.8; T.armL[2] = -.2; T.armR[2] = .2; T.legL[0] = T.legR[0] = -.08; T.shinL[0] = T.shinR[0] = .16; },
   /** on the knees in front of the toilet */
@@ -68,9 +68,9 @@ const HELD = { book: 'both', guitar: 'both', cup: 'R', pan: 'R', brush: 'R', pho
   if (F || sh) r.b.root?.updateMatrixWorld?.(true);
   if (!ONTRAY[n]) return f(p, t, dt); LEVEL[n] = 1; r.propName = 'plate'; f(p, t, dt); r.propName = n;
 }; }
-/** next to a double bed the table for the lamp is in the way: the nurse leans over the corner of the mattress until the hand reaches */
+/** next to a double bed the table for the lamp is in the way: the nurse leans over the corner of the mattress until the hand reaches. Little ones on the floor: on the knees */
 { const f = closeUp; closeUp = function (p, v, m, k, first, show) {
-  const o = m._on?.o, r = p._r; r.over = 0; if (!first || show !== 'care' || p._on || !LIE[m._pose] || OBJ[o?.type]?.cat !== 'bed') return f(p, v, m, k, first, show);
+  const o = m._on?.o, r = p._r; r.over = r.low = 0; if (first && show === 'care' && little(m)) { r.low = f(p, v, m, 'feed', first, show) === 'tend' ? 1 : 0; return show; } if (!first || show !== 'care' || p._on || !LIE[m._pose] || OBJ[o?.type]?.cat !== 'bed') return f(p, v, m, k, first, show);
   const f0 = sin(m.face), f1 = cos(m.face), dx = m.x - f0 * 1.25 - p.x, dz = m.z - f1 * 1.25 - p.z, across = dx * f1 - dz * f0, along = -dx * f0 - dz * f1, g = Math.sign(across) * clamp(Math.abs(across) - .6, 0, .45), h = clamp(along - .3, 0, .2);
   v.px = p.x + f1 * g - f0 * h; v.pz = p.z - f0 * g - f1 * h; r.over = clamp((Math.hypot(across - g, along - h) - .8) * 3, 0, 1); return show;
 }; }
