@@ -47,7 +47,9 @@ const workFill = (t, v) => t.replace(/\{(\w)\}/g, (m, k) => v[k] ?? m), workLine
 const isPupil = p => schoolAge(p), workAdult = p => p.age === 'adult' && p.hh;
 
 /* ---------- saves, contracts, pay ---------- */
-Object.assign(HF, { biz: null, bank: null });
+Object.assign(HF, { biz: null, bank: null, bossD: null, bossNo: 0, help: 0 });
+/* the boss was invited by this household: whoever comes back to it finds the invitation for the next evening */
+{ const f = switchHome; switchHome = function (id) { const was = G.home; f(id); if (G.home !== was && G.bossD) G.bossD = { host: G.bossD.host, id: G.bossD.id, t: Math.max(G.bossD.t, (day() + (hour() < 17 ? 0 : 1)) * 1440 + 18.5 * 60) }; }; }
 function workInit(G) {
   if (G.work) return; G.work = { v: 1, seen: [], glut: {}, came: 0 };
   for (const p of G.people) { // seven steps have become ten

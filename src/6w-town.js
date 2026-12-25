@@ -33,6 +33,7 @@ const TWTUNE={oyster:'cafe',thread:'market',baths:'gym',moth:'cafe',lake:'park',
 
 /* ---------- small tools ---------- */
 const twHash=(...a)=>{let h=2166136261;for(const v of a)for(const c of String(v))h=Math.imul(h ^ c.charCodeAt(0),16777619);h ^=h>>>13;h=Math.imul(h,1274126177);return(h ^ h>>>16)>>>0;};
+HF.tw={}; // what was found and bought, the regular places, letters: all of it belongs to the household
 const twS=()=>G.tw||(G.tw={}),twAll=(k,d={})=>{const s=twS();return s[k]??(s[k]=d);};
 /** one unasked message of this file in half a day at most */
 const twMay=()=>{const s=twS();if(s.msg!==undefined&&G.t-s.msg<720&&G.t>=s.msg)return false;s.msg=G.t;return true;};
