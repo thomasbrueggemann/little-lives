@@ -30,7 +30,7 @@ function nursUp(q) { if (!q.ill) return; delete q.ill.bed; delete q.ill.carer; f
 
 /** one look in: bed, medicine, something warm, blanket, and a while beside the bed */
 function* nursVisit(p, id) {
-  const q = byId(id); if (!nursSick(q) || q.away || !p.care) return; p.care.at[id] = G.t;
+  const q = byId(id); if (!nursSick(q) || q.away || !p.care) { bubble(p, '💭'); return; } p.care.at[id] = G.t;
   const step = function* (k, gap) { if (nursSick(q) && !q.away && !nursUrgent(p) && sinceIll(q, k) > gap && NURSE[k].ok(p, q)) yield* NURSE[k].do(p, q); p._carry = null; };
   if (p !== q && !nursInBed(q) && !asleep(q)) { yield* step('bed', -1); for (let w = 0; w < 30 && !inBed(q) && q._cur?.a.key === 'rest'; w += yield) pose(p, 'idle'); }
   if (G.meds < 1 && nursSick(q) && q.ill.k !== 'hic' && PHONE.meds.ok(p)) PHONE.meds.f(p);
@@ -44,6 +44,7 @@ function* nursVisit(p, id) {
     yield* wait(p, asleep(q) ? 8 : 30, { pose: 'read', prop: 'book', r: { fun: .15, social: .5 }, tick: dt => { q.needs.social = clamp(q.needs.social + .9 * dt); if (kid) q.needs.fun = clamp(q.needs.fun + .7 * dt); if (!asleep(q) && chance(dt * .08)) bubble(chance(.6) ? p : q, pick(kid ? ['📖', '🐉', '😊'] : ['📖', '😌', '💬'])); }, until: () => !nursSick(q) || q.away || nursUrgent(p) || dist(p, q) > 3 });
     if (nursSick(q)) nursedBy(p, q, 'sat', 0, 2, 1);
   }
+  if (p !== q) bubble(p, '💞');
   if (p === q && nursSick(q) && !nursInBed(q)) { const o = sickbed(p); if (o) enqueue(p, objAct('rest', o, true)); bubble(p, '🛌'); }
 }
 const nursAct = id => { const q = byId(id); return { n: `Look after ${q?.first || ''}`, ic: '💞', who: q?.first, to: id, key: 'ill:care', save: ['lookafter', id], gen: p => nursVisit(p, id) }; };
