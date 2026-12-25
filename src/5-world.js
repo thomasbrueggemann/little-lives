@@ -160,7 +160,7 @@ function meshObj(o) {
   objG.add(o._m); return o._m;
 }
 function addObj(type, x, z, r = 0, c = 0, extra) { const o = { id: L.nid++, type, x, z, r, c, ...extra }; o._u = []; L.objs.push(o); meshObj(o); blockDirty = true; return o; }
-function removeObj(o) { objG.remove(o._m); L.objs = L.objs.filter(q => q !== o); blockDirty = true; if (o._cat) { peopleG.remove(o._cat.rig.g); } }
+function removeObj(o) { objG.remove(o._m); L.objs = L.objs.filter(q => q !== o); blockDirty = true; if (o._cat) { peopleG.remove(o._cat.rig.g); } if (!OBJ[o.type].layer) for (const q of L.objs) if (q.y && cellsOf(o).some(c => c[0] === q.x && c[1] === q.z)) { q.y = 0; meshObj(q); } }
 const objById = id => L.objs.find(o => o.id === id);
 const tallType = {}; // things that would hide a picture on the wall behind them
 const isTall = t => tallType[t] ??= new THREE.Box3().setFromObject(objModel(t, 0)).max.y > 1.5;
