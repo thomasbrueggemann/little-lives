@@ -669,7 +669,7 @@ function endEvent() {
   if (l >= 3) { const st = isParty(E) ? 'party' : E.k; for (const p of who) { bump(p, st); ev(p, st); } remember(host, D.ic, D.w[l] + (E.k === 'date' ? ` with ${gs[0].first}` : ''), 1); if (gs[0] && !gs[0].hh && !isParty(E) && E.k !== 'school') G.thanks = { id: gs[0].id, day: day() + (hour() < 9 ? 0 : 1), gift: l > 3 && chance(.6) ? irnd(2, 8) * 25 : 0 }; }
   if (l === 0 && E.k === 'date') { ev(host, 'baddate'); remember(host, '🥀', `A dreadful date with ${gs[0].first}`, 0); }
   for (const q of present()) if (!q.hh && E.ids.includes(q.id)) { if (G.out) q.visit = Math.min(q.visit || 0, G.t + 20); else goHome(q); } snd(l > 2 ? 'fanfare' : l ? 'grade' : 'sad'); if (E.k === 'school') schoolDone(E, l); ui('all');
-  dialog({ ic: '★'.repeat(l + 1), title: D.w[l].split('. ')[0], text: `${(D.w[l].split('. ')[1] || '').replace(/([^.!?])$/, '$1.')} ${E.k === 'date' ? `${host.first} and ${gs[0].first}: ${Math.round(E.s)} out of 100.` : `${Math.round(E.s)} out of 100.`}${pts ? ` +${pts.toLocaleString('en-US')} aspiration points.` : ''}`.trim() });
+  dialog({ ic: '★'.repeat(l + 1), body: eventBody(E), title: D.w[l].split('. ')[0], text: `${(D.w[l].split('. ')[1] || '').replace(/([^.!?])$/, '$1.')} ${E.k === 'date' ? `${host.first} and ${gs[0].first}: ${Math.round(E.s)} out of 100.` : `${Math.round(E.s)} out of 100.`}${pts ? ` +${pts.toLocaleString('en-US')} aspiration points.` : ''}`.trim() });
 }
 function tickEvent() {
   const E = G.event, h = byId(E.host); if (!h || !h.hh) { G.event = null; ui('all'); return; }
