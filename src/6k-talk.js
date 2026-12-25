@@ -337,7 +337,6 @@ const trapSpot=(p,k)=>{if(k==='bucket'){const l=[];for(const e in L.walls)if(L.w
 const trapAct=(k,auto)=>({n:TRAPS[k][0],ic:TRAPS[k][1],key:'trap:'+k,auto,save:['trap',k],gen:function*(p){const s=trapSpot(p,k);if(!s||!(yield*goto(p,s.g)))return bubble(p,'🤷');const e=byId(s.o)?null:objById(s.o);if(e)p.face=angTo(p,...center(e));bubble(p,'🤫');yield*wait(p,5,{pose:k==='bucket'?'cook':'crouch'});traps().push({k,o:s.o,by:p.id,d:day()});addN(p,'fun',10);say2(p,'giggle');if(!auto)note({bucket:`The bucket is up. Now ${p.first} only has to remember which door`,flour:`The hairdryer is loaded. ${p.first} is whistling, which is suspicious`,cushion:`The cushion lies in wait. ${p.first} suddenly wants everybody to sit down`}[k],TRAPS[k][1],p)}});
 RESUME.trap=(p,k)=>TRAPS[k]?trapAct(k):null;
 const doorAt=e=>{const[x,z]=e.slice(1).split(',').map(Number);return e[0]==='h'?[x+.5,z]:[x,z+.5]};
-listen('switchHome',(_,id)=>{if(G.home===id)G.traps=[];});
 function trapWatch(){
 if(!G.traps?.length)return;for(const T of[...G.traps]){
 if(T.d<day()-2||(T.k==='bucket'?L.walls[T.o]?.t!==1:!objById(T.o))){G.traps.splice(G.traps.indexOf(T),1);continue}if(G.out)continue;let q=null;
