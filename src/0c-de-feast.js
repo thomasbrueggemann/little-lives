@@ -2,6 +2,8 @@
 DE_MORE.push(String.raw`
 # ---------- weather ----------
 Spring = Frühling
+Autumn = Herbst
+In turn = Im Wechsel
 Sunny = Sonnig
 Cloudy = Wolkig
 Overcast = Bedeckt
