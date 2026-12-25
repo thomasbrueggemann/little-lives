@@ -427,9 +427,9 @@ function beardOf(k, m, nr) {
   const lip = (x, y) => (1 - Math.hypot(x / (mw * 1.02), (y - my + .0012) / .007)) * .007, ear = (x, y, z) => Math.abs(x) < .066 * W ? -1 : (1 - Math.hypot((y + .002) / .037, (z + .012) / .029)) * .031;
   const cut = (x, y, z) => { const a = Math.max(area(x, y, z), ear(x, y, z)); return z > .04 ? Math.max(a, lip(x, y)) : a; };
   // thickness: at the edge, inside, and a little more towards the chin. Kept short, close to the skin
-  const [vol, chin, ramp] = k === 2 ? [.0038, 0, .005] : k === 3 ? [.0028, .0022, .01] : [.0026, .0028, .016];
+  const [vol, chin, ramp] = k === 2 ? [.0038, 0, .005] : k === 3 ? [.0028, .0022, .01] : [.0028, .0043, .016];
   const lobe = (x, y, z) => (nz2(x * 240 + z * 90, y * 150) - .5);
-  return { lo: -.135, soft: k === 2 ? .0068 : k === 3 ? .0095 : .015, cut,
+  return { lo: -.135, soft: k === 2 ? .0068 : k === 3 ? .0095 : .022, cut,
     f: (x, y, z) => { const c = cut(x, y, z), in1 = sstep(.001, ramp, -c), t = .0013 + in1 * (vol + chin * sstep(my - .012, cy, y)) + .0012 * lobe(x, y, z) * in1;
       return smax(H1(x, y, z) - t, c - .0034, .002); } };
 }

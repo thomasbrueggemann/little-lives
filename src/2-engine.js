@@ -143,10 +143,10 @@ const FRAG_HAIR = `if(uTip.y<0.){ // beard: single hairs that thin out at the ed
   vec3 p=vG; float px=length(fwidth(p))+1e-6,ax=abs(p.x),e=vKR.x,f1=smoothstep(.0021,.0005,px),mu=smoothstep(uFl.x-.006,uFl.x+.001,p.y)*smoothstep(uFl.y*1.7,uFl.y,ax);
   vec2 q=vec2(ax-p.z*.55,p.y),d=normalize(mix(vec2(.2,-1.),vec2(1.,-.55),mu)); float u=dot(q,vec2(-d.y,d.x))+(vn(vec3(p.x*190.,p.y*190.,p.z*190.))-.5)*.0021,v=dot(q,d);
   float h=vn(vec3(u*1100.,v*170.,3.))+.5*(vn(vec3(u*420.,v*120.,7.))-.5),g=vn(vec3(u*800.,v*95.,11.)),c=vn(vec3(u*230.,v*60.,5.));
-  float dn=smoothstep(.06,.62,e),cov=smoothstep(-.1,.1,dn*1.4-h-.02),al=max(cov,.5*smoothstep(.02,.4,e)); al=mix(smoothstep(.04,.62,e)*.93,al,f1); if(al<.035) discard;
+  float ck=smoothstep(uFl.x-.004,uFl.x+.018,p.y)*(1.-mu),dn=smoothstep(.06,.62+.36*ck,e),cov=smoothstep(-.1,.1,dn*1.4-h-.02),al=max(cov*(1.-.3*ck*(1.-e)),.5*smoothstep(.02,.4+.4*ck,e)); al=mix(smoothstep(.04,.62+.36*ck,e)*.93,al,f1); if(al<.035) discard;
   diffuseColor.rgb*=mix(1.,.55+.75*g+.5*(c-.5),f1)*mix(.62,1.,mix(1.,cov,f1));
   float wh=clamp(uFl.z*(.6+.8*smoothstep(uFl.x-.012,uFl.x-.04,p.y)),0.,.95); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.29,.28)*(.75+.5*c),mix(wh,smoothstep(.14,-.14,g*.5+c*.5-.22-wh*.55),f1*.7));
-  diffuseColor.a=al; roughnessFactor=.62; kH=(g*.0006+c*.0009)*f1; kHair=.05; kLim=.8;
+  diffuseColor.rgb*=1.+(.2+.9*uFl.z)*mu*(1.-smoothstep(.15,.75,e)); diffuseColor.a=al; roughnessFactor=.62; kH=(g*.0006+c*.0009)*f1; kHair=.05; kLim=.8;
   vec3 A=dFdx(-vViewPosition),B=dFdy(-vViewPosition); kT=normalize(A*dFdy(u)-B*dFdx(u)+1e-9); } else {
   { vec3 p=vG; float px=length(fwidth(p))+1e-6,dx=abs(p.x-uFl.x),s,lng=p.y;
   if(uFl.w>.5&&uFl.w<1.5&&(p.z<-.121||abs(p.x)>.1)){ float tl=clamp((.06-p.y)/.21,0.,1.); vec2 tc=p.z<-.121?vec2(.003+.009*tl,-.184+.026*tl):vec2(sign(p.x)*.108,-.02); s=.026*atan(p.x-tc.x,p.z-tc.y)+.004*sin(p.y*40.); } else if(uFl.w<.5){ float z=p.z+uFl.w*smoothstep(.03,.135,-p.y)*smoothstep(-.11,-.03,p.z); s=z>uFl.z?uFl.z+.08*atan(z-uFl.z,dx):(z<uFl.y?uFl.y-.08*atan(uFl.y-z,dx):z); if(uFl.w>0.) s+=.8*dx*(1.-smoothstep(-.01,.045,p.y))*smoothstep(-.02,.045,z); if(p.x<uFl.x) s=2.*uFl.y-.2513-s; } else if(uFl.w<1.5){ s=.085*atan(p.x,p.y-.042+.11*step(.5,uFl.x)); lng=p.z; } else { s=p.x*.6+p.z*.6+p.y*.5+.010*sin(p.y*110.+p.x*60.); }
