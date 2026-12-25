@@ -69,7 +69,7 @@ function objMenu(o, x, y) {
   else for (const k of d.acts) {
     if (k === 'phone') { it.push(...phoneMenu(p, o)); continue; }
     const A2 = ACTS[k]; if (!A2 || !A2.ok(p, o)) continue; const e = { n: actName(k, p, o) + (k === 'novel' && p.novel ? ` (${Math.round(p.novel)}%)` : ''), ic: A2.icf ? A2.icf(o, p) : A2.ic, f: () => order(objAct(k, o)) };
-    if (A2.to) e.sub = A2.to(p, o); if (k === 'dinner' || k === 'meal') { const l = RECIPES.filter(R => R[2] <= p.skills.cooking).reverse(); if (l.length > 1) e.sub = l.map(R => ({ n: R[0], ic: R[1], f: () => order(objAct(k, o, false, R)) })); } if (k === 'order') { e.n = 'Order food'; e.sub = menuOf().filter(m => m[2] <= G.money).map(m => ({ n: `${m[0]} (${money(m[2])})`, ic: m[1], f: () => order(objAct(k, o, false, m)) })); } it.push(e);
+    if (A2.to) e.sub = A2.to(p, o); if (!A2.to && (k === 'dinner' || k === 'meal')) { const l = RECIPES.filter(R => R[2] <= p.skills.cooking).reverse(); if (l.length > 1) e.sub = l.map(R => ({ n: R[0], ic: R[1], f: () => order(objAct(k, o, false, R)) })); } if (k === 'order') { e.n = 'Order food'; e.sub = menuOf().filter(m => m[2] <= G.money).map(m => ({ n: `${m[0]} (${money(m[2])})`, ic: m[1], f: () => order(objAct(k, o, false, m)) })); } it.push(e);
   }
   if (o.type === 'catbed') it.push({ n: 'Stroke the cat', ic: '🐈', f: () => order(catAct(o)) });
   if (!it.length) { note(o.broken ? 'Broken. An adult or teen can repair it' : `${d.n}. ${d.d1 || ''}`, '👀'); return; } pie(x, y, { n: d.n + (o.broken ? ' (broken)' : isA(o, 'fridge') ? `: ${Math.floor(G.stock)} of ${foodCap()} portions` : o.type === 'veg' && o.g ? (o.g > 4 ? ' (ripe)' : ` (${o.g} of 5${o.wat === day() ? ', watered' : ', thirsty'})`) : ''), ic: '👆' }, it);
