@@ -220,7 +220,7 @@ function sewTop(P,F,c,k) {
     }
     if (K.bottom && K.bottom.keep && top !== 'swimsuit' && !(c?.open?.[2] !== undefined)) {
       const th = c ? c.one ? 9 : c.hem : { tee: .9,'long sleeve': .905,hoodie: .89,suit: .83,dress: 9,shirt: .845,polo: .9,tank: .9,jacket: .93,turtleneck: .905 }[top] ?? 9,m = K.bottom,wt = (th + .048)*q;
-      if (th < .945) K.bottom = cutCloth((x,y,z) => m.solid(x,y,z) + .007*t*sstep(.86*q,.92*q,y),(x,y,z) => MN(m.keep(x,y,z),wt - y));
+      if (th < .945) K.bottom = cutCloth((x,y,z) => m.solid(x,y,z) + .004*t*sstep((th + .005)*q,(th + .025)*q,y),(x,y,z) => MN(m.keep(x,y,z),wt - y));
     }
     if (bottom === 'none') K.bottom = null;
     if (top === 'none') { K.top = null;K.cut = c;} return K;
