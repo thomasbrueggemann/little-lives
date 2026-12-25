@@ -186,8 +186,9 @@ function sewTop(P,F,c,k) {
     if (c.cone && y < MX(ytop,1.0)*q + .06) { const s = sstep(sy0*q,sy1*q,y),r = r0 + (r1 - r0)*s + old*(1 - s*.6),R1 = (c.thin ? r : smax(smax(r,hipR(P,y),.02),thighR(P,y),.04))*t + wav*t*s*SN(Math.atan2(x,z)*wn + Math.PI/2);const cn = (HY(x*.92,(z + .013*t)/dep) - R1)*.75 + .55*MX(0,y - .9*q);d = smin(d,MX(cn,y - MX(ytop,1.0)*q),.05*t);}
     if (sl) { const al = along(x,y),e = c.quilt ? c.quilt[0]*t*(AB(SN(al/q*c.quilt[1])) - .3) : 0,pf = c.puff ? c.puff*sstep(.3,.82,al/full)*sstep(1.0,.93,al/full) : 0;d = smin(d,smax(F.arm(x,y,z) - (o*.8 + (so + pf)*sstep(.02*q,.12*q,al))*t - e,al - sl - .03,.006),hr*t);}
     if (c.roll) d = smin(d,smax(F.neck(x,y,z) - .01*t,y - 1.5*q,.008),.02*t);
+    if (!lg && !c.cone && hem < .89) d = fallOf(P,o,hem)(d,x,y,z);
     if (!lg) d = smax(d,hem*q - .03 - y,.006);
-    if (c.hood) { d = smin(d,sdE(x,y - 1.425*q,z + .085*t,.1*t,.05*t,.055*t),.035*t);d = smin(d,HY(HY(x,z + .006) - .082*t,y - 1.42*q + z*.35) - .02*t,.025*t);}
+    if (c.hood) { d = smin(d,sdE(x,y - 1.425*q,z + .085*t,.1*t,.05*t,.055*t),.035*t);d = smin(d,HY(HY(x,z + .006) - .082*t,y - 1.42*q + z*.35) - .02*t + .3*MX(0,z + .02*t),.025*t);}
     return d;
   };
   const keep = (x,y,z) => {
@@ -216,6 +217,10 @@ function sewTop(P,F,c,k) {
     }
     if (K.skirt && K.bottom && c?.cone && !c.one) { // a coat holds the skirt below it together, further down it swings again
       const m = K.bottom,f = m.solid,[y0,y1,r0,r1,wav,,dep] = c.cone,h = c.hem*q;K.bottom = cutCloth((x,y,z) => { const d = f(x,y,z);return y > .98*q ? d : smax(d,(HY(x*.92,z/dep) - smax(r0 + (r1 - r0)*sstep(y0*q,y1*q,y),thighR(P,y),.04)*t + (.014 + wav)*t - .3*sstep(h,h - .16*q,y))*.75,.01);},m.keep);
+    }
+    if (K.bottom && K.bottom.keep && top !== 'swimsuit' && !(c?.open?.[2] !== undefined)) {
+      const th = c ? c.one ? 9 : c.hem : { tee: .9,'long sleeve': .905,hoodie: .89,suit: .83,dress: 9,shirt: .845,polo: .9,tank: .9,jacket: .93,turtleneck: .905 }[top] ?? 9,m = K.bottom,wt = (th + .048)*q;
+      if (th < .945) K.bottom = cutCloth((x,y,z) => m.solid(x,y,z) + .007*t*sstep(.86*q,.92*q,y),(x,y,z) => MN(m.keep(x,y,z),wt - y));
     }
     if (bottom === 'none') K.bottom = null;
     if (top === 'none') { K.top = null;K.cut = c;} return K;
