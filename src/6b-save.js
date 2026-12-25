@@ -36,6 +36,8 @@ function unpack(raw) {
   if (raw[0] === '{') return JSON.parse(raw);
   let t; try { t = decodeURIComponent(escape(atob(raw.replace(/\s+/g, '')))); } catch (e) { throw new Error('That code is not complete'); } if (t[0] !== '{') throw new Error('That is not a Little Lives save'); return JSON.parse(t);
 }
+/** a save may come from somebody else: no text in it can turn into a part of the page, and a picture is a picture */
+function harmless(v, k) { if (typeof v === 'string') return k === 'u' && !/^data:image\/\w+;base64,[\w+\/=]*$/.test(v) ? '' : v.replace(/<(?=[a-z\/!?])/gi, '‹'); if (v && typeof v === 'object') for (const i in v) v[i] = harmless(v[i], i); return v; }
 const intact = raw => { try { return !!unpack(raw).people; } catch (e) { return false; } };
 
 /* ---------- checking and upgrading ---------- */
@@ -54,7 +56,7 @@ function checkSave(d) {
   for (const p of d.people) {
     for (const n in NEEDS) if (!ok(p.needs[n])) p.needs[n] = 40; p.skills = p.skills || {}; for (const s in SKILLS) if (!ok(p.skills[s])) p.skills[s] = 0; p.pers = p.pers || {}; for (const t in TRAITS) if (!ok(p.pers[t])) p.pers[t] = 5;
     for (const k of ['wants', 'fears', 'mem', 'kissed', 'parents', 'likes']) p[k] = list(p[k]); p.rel = p.rel || {}; for (const k of ['x', 'z', 'face', 'days', 'aspS', 'aspPts', 'wantsDone', 'life']) if (!ok(p[k])) p[k] = { x: 13.5, z: LD + 1.5 }[k] || 0;
-    if (!ASPS[p.asp]) p.asp = grown(p) || p.age === 'teen' ? 'family' : 'growup'; if (p.job && !JOBS[p.job.t]) p.job = null; if (p.job) p.job.level = clamp(p.job.level | 0, 0, JOBS[p.job.t].t.length - 1); p.first = p.first || '?'; p.last = p.last || d.fam || '';
+    if (!ASPS[p.asp]) p.asp = grown(p) || p.age === 'teen' ? 'family' : 'growup'; if (p.job && !JOBS[p.job.t]) p.job = null; if (p.job) p.job.level = clamp(p.job.level | 0, 0, JOBS[p.job.t].t.length - 1); p.first = p.first || '?'; p.last = p.last || d.fam || ''; if (p.grade != null && !ok(p.grade)) p.grade = 70;
   }
   if (!ok(d.money)) d.money = 0; d.fam = String(d.fam || d.people.find(p => p.hh).last); d.opts = { ...SAVE_OPTS, ...d.opts }; if (!d.people.some(p => p.id === d.sel && p.hh)) d.sel = d.people.find(p => p.hh).id; return d;
 }
@@ -110,7 +112,7 @@ function wakeUp(run) {
   if (G.party && G.party.end - G.t > 280) { const n = present().filter(q => q.visit).length, h = byId(G.party.host); if (h) G.people.filter(q => !q.hh && q.away?.k === 'off' && q.age !== 'child' && !little(q)).sort((a, b) => (h.rel[b.id]?.d || 0) - (h.rel[a.id]?.d || 0)).slice(0, Math.max(0, 5 - n)).forEach(q => invite(q, 'came to the party')); }
 }
 /** opens a save: text in any of the formats, or its data. Leaves G._run for restoreView */
-function loadGame(x) { const d = checkSave(typeof x === 'string' ? unpack(x) : x), run = d.run || {}; delete d.run; clearWorld(); G = d; L = G.lot; if (typeof fillDefaults === 'function') fillDefaults(G); startWorld(false); wakeUp(run); G._run = run; }
+function loadGame(x) { const d = harmless(checkSave(typeof x === 'string' ? unpack(x) : x)), run = d.run || {}; delete d.run; clearWorld(); G = d; L = G.lot; if (typeof fillDefaults === 'function') fillDefaults(G); startWorld(false); wakeUp(run); G._run = run; }
 /** opens a slot, and the backup if the newest save is damaged */
 function loadSlot(s) {
   let err = null; for (const k of ['slot', 'bak']) { const raw = store.get(k + s); if (!raw) continue; try { loadGame(raw); SV.stamp = stampOf(store.get('slot' + s)); SV.json = ''; if (k === 'bak') G._old = 1; return; } catch (e) { G = null; if (e.newer) throw e; err = err || e; } } throw err || new Error('There is nothing in this slot');
