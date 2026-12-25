@@ -21,6 +21,7 @@ Dining room = Esszimmer
 What is the room for? = Wofür ist der Raum?
 In which style? = In welchem Stil?
 Everything = Alles
+Shelf = Regal
 How much? = Wie viel?
 Only what one needs = Nur das Nötige
 Everything that makes it cosy = Alles, was es gemütlich macht
