@@ -135,9 +135,9 @@ function goOut(k, with1, kind0) {
 }
 const outMenu = (q, kind) => townMenu(q, kind);
 function openMoveOut() {
-  const set = new Set(), b = el('div', 'trip'), l = fam().filter(p => !p.away), adult = () => [...set].some(i => grown(byId(i))), ok = () => adult() && set.size < fam().length;
+  const set = new Set(), b = el('div', 'trip'), l = fam().filter(p => !p.away), wed = fam().filter(p => { const q = partnerOf(p); return q?.hh && p.id < q.id && rel(p, q).s === 'married'; }), adult = () => [...set].some(i => grown(byId(i))), ok = () => adult() && set.size < fam().length;
   const draw = () => { b.innerHTML = ''; const r = el('div', 'pickf'), n = set.size; for (const p of l) { const e = btn(`<img src="${portrait(p)}" alt=""><span>${esc(p.first)}</span>`, () => { set.has(p.id) ? set.delete(p.id) : set.add(p.id); draw(); }, 'pf' + (set.has(p.id) ? ' on' : '')); e.setAttribute('aria-pressed', set.has(p.id)); r.append(e); }
-    b.append(el('h3', '', 'Who goes?'), r, inTurn(['At least one adult has to go.', 'Somebody has to stay.', `They take ${money(Math.min(20000, Math.max(0, Math.round(G.money * n / fam().length * .6))))} with them.`], !adult() ? 0 : ok() ? 2 : 1, 'fee')); }; draw();
+    b.append(el('h3', '', 'Who goes?'), r, inTurn(['At least one adult has to go.', 'Somebody has to stay.', `They take ${money(Math.min(20000, Math.max(0, Math.round(G.money * n / fam().length * .6))))} with them.`], !adult() ? 0 : ok() ? 2 : 1, 'fee')); if (wed.length) b.append(inTurn([' ', ...wed.map(p => `${p.first} and ${partnerOf(p).first} separate if only one of them goes`)], wed.findIndex(p => set.has(p.id) !== set.has(partnerOf(p).id)) + 1, 'hint')); }; draw();
   dialog({ ic: '📦', title: 'A place of their own', text: 'They move in along the street and stay family. You can play them later: Town, Homes.', body: b, wide: 1, buttons: [['Move out', () => moveOut([...set]), '', ok], ['Everybody stays', NIL]] });
 }
 /** the last of the family is gone: the street goes on */
