@@ -163,7 +163,7 @@ const FRAG_WEAR = `{ vec3 p=vG,C=diffuseColor.rgb; float q=uD.x,t=uD.y,g=uG.x,ds
   // prints
   if(ds>.5&&g<20.&&g!=4.&&g!=3.){ float aB=arm; arm=y>1.2?step(uS.x+.004*t+(1.385-y)*.10*q,ax):step(.5,arm); float sc=mix(p.y,uS.y-al*1.05,arm); vec3 P=uC2; float mk=0.;
    if(ds<1.5) mk=smoothstep(-px,px,sin(sc*82./t)*.018-.004)*.95;
-   else if(ds<2.5){ float u1=mix(au,p.z,arm)*26.,v1=sc*26.; float ga=smoothstep(.3,.36,abs(fract(u1)-.5)),gb=smoothstep(.3,.36,abs(fract(v1)-.5)); mk=(ga+gb)*.38; C=mix(C,vec3(1.)-(1.-C)*.5,ln(fract(u1)-.5,.03,px*26.)*.35+ln(fract(v1)-.5,.03,px*26.)*.35); }
+   else if(ds<2.5){ float u1=mix(au,p.z,arm)*26.,v1=sc*26.; float ec=max(.04,px*30.),ga=smoothstep(.33-ec,.33+ec,abs(fract(u1)-.5)),gb=smoothstep(.33-ec,.33+ec,abs(fract(v1)-.5)); mk=mix(.22,ga*.5+gb*.5,det(.038,px*.6))*.76; C=mix(C,vec3(1.)-(1.-C)*.5,lna(fract(u1)-.5,.04,px*26.)*.22+lna(fract(v1)-.5,.04,px*26.)*.22); }
    else if(ds<3.5) mk=ln(sc-1.235*q,.034*t,px)*(1.-arm)+ln(sc-1.235*q-.045*t,.004*t,px)*(1.-arm);
    else if(ds<4.5){ vec2 uv=vec2(mix(au,p.z,arm),sc)*24./t; vec2 ce=floor(uv); vec2 o=vec2(h31(vec3(ce,1.)),h31(vec3(ce,2.)))*.5-.25; vec2 d=fract(uv)-.5-o; float r=length(d),pt=.17+.07*cos(atan(d.y,d.x)*5.); float e=px*24.; mk=smoothstep(pt+e,pt-e,r); C=mix(C,vec3(.98,.82,.30),0.); if(r<.065){ mk=1.; P=vec3(.92,.62,.12); } }
    else if(ds<5.5) mk=arm; else mk=prn(ds,vec2(arm>.5?atan(p.z,(ax-uS.x)*.8473+(p.y-uS.y)*.5312)*.052*t:mix(atan(p.x,abs(p.z))*.13,p.x*1.1,smoothstep(1.05,1.28,y)*smoothstep(-.01,.03,abs(p.z))),sc)/t,C,P,px/t);
@@ -197,7 +197,7 @@ const FRAG_WEAR = `{ vec3 p=vG,C=diffuseColor.rgb; float q=uD.x,t=uD.y,g=uG.x,ds
    else if(ds<1.5){ rg=.32; seam=max(seam,ln(lz-.070,.0010,px)); seam=max(seam,ln(length(vec2(lx,lz-.050))-.030,.0010,px)*step(-.045,ly)); } else { rg=.55; seam=max(seam,ln(lz-.076,.0011,px)); float ln1=step(abs(lx),.012)*step(-.055,ly); float lc=smoothstep(.0028,.0016,abs(mod(p.y+p.z,.0130)-.0065)); C=mix(C,vec3(.62,.50,.32),ln1*lc*step(.0,lz)); H+=ln1*lc*.002; }
    H*=.5; }
   /*CUT*/ seam=max(seam,max(hem,cuff)); float dash=mix(.64,step(.36,fract((p.x+p.y+p.z)*230.)),det(.0043,px)); seam*=clamp(.0022/px,.35,1.); 
-  if(g==24.||g==9.){ C=mix(C,g==24.?vec3(.78,.50,.20):vec3(.80,.62,.38),seam*dash*near*.78); C*=1.-.22*seam*(1.-near*.4); } else C*=1.-seam*(.30-.10*near);
+  if(g==24.||g==9.){ C=mix(C,g==24.?vec3(.78,.50,.20):vec3(.80,.62,.38),seam*dash*near*.5); C*=1.-.18*seam*(1.-near*.4); } else C*=1.-seam*(.30-.10*near);
   H-=seam*.0011*det(.006,px); if(rib>.01){ float rx=mix(an*.12,p.z+p.x*.0,arm)*(g==10.&&y>1.41?760.:640.); float fr1=det(.01,px),r1=mix(.5,.5+.5*sin(rx),fr1); C*=1.-rib*(.05+.13*r1); H+=rib*r1*.0011*fr1; seam=max(seam,0.); }
   // baked shade under the arms, between the legs and below hems
   float ao=1.; if(g<20.) ao-=.24*exp(-sq((ax-xm)/.020))*step(y,1.30)*step(1.0,y)*(1.-.0*arm); if(g>20.&&g<30.&&g!=23.&&g!=27.) ao-=.30*smoothstep(.034*t,.0,ax)*smoothstep(.95,.80,y); C*=ao*(.93+.09*ff);
