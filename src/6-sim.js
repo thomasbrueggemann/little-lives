@@ -533,10 +533,9 @@ function decide(p) {
     if (!o.length) continue; const [, k] = pick(o), S = SOCIAL[k]; let s = 42 * pull(p.needs.social) + 3.5 + (S.tr ? (p.pers[S.tr] - 5) : 0) + (partnerOf(p) === q && S.rom ? 3 : 0) + (S.fun || 0) * .4 * pull(p.needs.fun); if (com && !S.mean && (q.id === E.host || E.ids.includes(q.id))) s += 3; if (isMad(p, q)) { s = 12; } if (acceptChance(p, q, S, k) < -5 && !S.mean) s *= .15; if (!E && !vis && q.hh && p.needs.social > 0) s *= clamp((G.t - (p._soc ?? -99)) / 75, .1, 1); c.push([s * near * rnd(.7, 1.3), socialAct(k, q, true)]);
   }
   if (G.food?.n > 0 && G.t < G.food.until && p.needs.hunger < (mealtime() ? 65 : 45) && !(p._bad.eatserved > G.t - 40)) c.push([40 + 80 * pull(p.needs.hunger), { n: 'Eat', ic: '🍽️', auto: true, key: 'eatserved', gen: grabFood }]);
-  for (const o of L.objs) if (o._cat && !little(p)) c.push([5 * rnd() + 12 * pull(p.needs.fun), catAct(o, true)]);
+  petWill(p, c);
   c.sort((a, b) => b[0] - a[0]); const t = c[0]; if (!t || t[0] < 3) return null; const pool = c.filter(x => x[0] > t[0] * .72).slice(0, 3); const r = pick(pool)[1]; p._did = [r.key, ...(p._did || []).filter(k => k !== r.key)].slice(0, 5); return r;
 }
-const catAct = (o, auto) => ({ n: 'Stroke the cat', ic: '🐈', key: 'cat', auto, gen: function* (p) { const c = o._cat; if (!c) return; for (let i = 0; i < 4 && Math.hypot(c.x - p.x, c.z - p.z) > 1.2; i++) { c.hold = G.t + 14; if (!(yield* goto(p, [[Math.floor(c.x), Math.floor(c.z)], ...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [Math.floor(c.x) + a, Math.floor(c.z) + b])]))) return; } p.face = angTo(p, c.x, c.z); c.hold = G.t + 12; snd('purr', p); yield* wait(p, 9, { pose: 'crouch', r: { fun: 1.6, social: 1.6 }, tick: dt => { if (chance(dt * .5)) burst(c.x, .5, c.z, 1, ['#ff8fa8'], { v: .2, up: .8, g: 0, size: .09 }); } }); bubble(p, '🐈'); ev(p, 'catpet'); } });
 
 /* ---------- time ---------- */
 /* teenagers work three afternoons a week, for pocket money */
@@ -955,15 +954,6 @@ function hourly(H) {
   if (H === 18 && G.opts.aging) for (const p of fam()) { p.days++; const S = STAGE[p.age]; if (p.age !== 'elder' && !p.preg) { if (p.days >= S.days) growUp(p); else if (p.days === S.days - 1) note(`${p.first} has a birthday tomorrow`, '🎂', p); } }
   if (H === 0) { for (const p of G.people) for (const id in p.rel) { const R = p.rel[id]; if (R.met) drift(p, id, R); if (R.met) R.d = clamp(R.d + (R.l - R.d) * .12 - (R.d > 0 && !kin(p, { id }) ? 1.2 : 0)); } townDay(); }
 }
-/* cats have only opinions */
-function tickCats(dt) {
-  for (const o of L.objs) { if (o.type !== 'catbed') continue; let c = o._cat; if (!c) { c = o._cat = { rig: buildCat(OBJ.catbed.cols[o.c || 0]), x: o.x + .5, z: o.z + .5, y: .1, f: 0, s: 'bed', t: rnd(20, 60), path: [] }; peopleG.add(c.rig.g); }
-    if (c.hold > G.t && !c.st) { c.path = []; c.s = 'sit'; continue; } c.t -= dt;
-    if (c.path.length) { let st = 1.5 * dt; while (st > 0 && c.path.length) { if (c.st || lvl(c.path[0][1]) !== lvl(c.z)) { catStairs(c, st); break; } const [a, b] = c.path[0], tx = a + .5, tz = b + .5, d = Math.hypot(tx - c.x, tz - c.z); if (d > .01) c.f = Math.atan2(tx - c.x, tz - c.z); if (d <= st) { c.x = tx; c.z = tz; c.path.shift(); st -= d; } else { c.x += (tx - c.x) / d * st; c.z += (tz - c.z) / d * st; st = 0; } } if (!c.path.length) { if (c.home) { c.x = o.x + .5; c.z = o.z + .5; c.s = 'bed'; c.t = rnd(60, 200); } else { c.s = 'sit'; c.t = rnd(8, 40); } } }
-    else if (c.t <= 0) { const s = c.s === 'bed' ? cellsAround(o)[0] : [Math.floor(c.x), Math.floor(c.z)]; if (!s) { c.t = 20; continue; } c.home = chance(.25); const g = c.home ? cellsAround(o) : [[irnd(2, LW - 3), irnd(2, LD - 3) + irnd(0, topLvl()) * STOREY]]; const pt = findPath(s[0], s[1], g); if (pt && pt.length < 26) { c.path = pt; c.s = 'walk'; c.x = s[0] + .5; c.z = s[1] + .5; } else c.t = 3; }
-  }
-}
-
 /* ---------- new game, save, load ---------- */
 const FLAT = { version: 1 };
 function newGame(family, houseKind) {
@@ -988,7 +978,7 @@ function fillDefaults(G) {
 }
 const autoRel = (a, b) => { const A = STAGES.indexOf(a.age), B2 = STAGES.indexOf(b.age); return grown(a) && !grown(b) ? 'parent' : !grown(a) && grown(b) ? 'child' : !grown(a) && !grown(b) ? 'sibling' : 'friend'; };
 function clearWorld() { if (G) for (const p of G.people) { dropRig(p._r); p._r = p._cov = null; } wipe(wallG); wipe(floorG); wipe(roofG); wipe(shadowG); objG.clear(); peopleG.clear(); cars.forEach(c => scene.remove(c.g)); cars.length = 0; roomOf.fill(0); L = null; showStorey(0); }
-function startWorld(fresh) { L.objs.forEach(o => { o._u = []; o._cat = null; o._m = null; meshObj(o); }); wallMode = G.opts.walls || 'cut'; rebuildLot(); refreshBlock(); G.people.forEach(p => { initRun(p); if (p.hh || !p.away || p.away.k !== 'off') freshRig(p); }); lastMin = lastHour = -1; if (!fresh) G.people = G.people.filter(p => !p.ghost || dropRig(p._r)); if (!fresh) G.people.forEach(p => { if (p.away) return; if (p.age === 'baby' && p.crib) { const c = objById(p.crib); if (c) sitOn(p, c, 0, 'baby'); else lieAt(p, p.x, p.z, 0, 0); } else if (p.age === 'baby') lieAt(p, p.x, p.z, 0, 0); if (!p.hh && !(p.visit > G.t) && !(p.svc && (p.svc === 'staff' ? G.out : G.calls.some(c => c.id === p.id && c.st)))) p.away = { k: 'off' }; }); L.objs.forEach(vegShow); lastSky = -99; }
+function startWorld(fresh) { L.objs.forEach(o => { o._u = []; o._m = null; meshObj(o); }); wallMode = G.opts.walls || 'cut'; rebuildLot(); refreshBlock(); G.people.forEach(p => { initRun(p); if (p.hh || !p.away || p.away.k !== 'off') freshRig(p); }); lastMin = lastHour = -1; if (!fresh) G.people = G.people.filter(p => !p.ghost || dropRig(p._r)); if (!fresh) G.people.forEach(p => { if (p.away) return; if (p.age === 'baby' && p.crib) { const c = objById(p.crib); if (c) sitOn(p, c, 0, 'baby'); else lieAt(p, p.x, p.z, 0, 0); } else if (p.age === 'baby') lieAt(p, p.x, p.z, 0, 0); if (!p.hh && !(p.visit > G.t) && !(p.svc && (p.svc === 'staff' ? G.out : G.calls.some(c => c.id === p.id && c.st)))) p.away = { k: 'off' }; }); L.objs.forEach(vegShow); lastSky = -99; }
 /** another lot, the same clock: nothing that already happened this hour happens twice */
 function changeLot() { const m = lastMin, h = lastHour; startWorld(false); lastMin = m; lastHour = h; }
 
