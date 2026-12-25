@@ -17,9 +17,9 @@ const TALKGRP={talk:['Conversation','💬'],play:['Play','🤸'],close:['Be clos
 const peers=(p,q)=>grown(p)?grown(q):p.age===q.age,yng=q=>q.age==='child'||q.age==='teen',homely=(p,q)=>related(p,q)||!!kin(p,q)||!!p.hid&&p.hid===q.hid,elderTo=(p,q)=>grown(p)&&yng(q)&&homely(p,q);
 /** two teenagers who are nobody's brother or sister. It stays at red ears */
 const sweetOk=(p,q)=>p.age==='teen'&&q.age==='teen'&&!p.ghost&&!q.ghost&&!related(p,q)&&!kin(p,q)&&!(p.hh&&q.hh||p.hid&&p.hid===q.hid);
-const outside=p=>roomAt(p.x,p.z)===0,couple=(p,q)=>partnerOf(p)===q,lately=(p,q,n=1)=>rel(p,q).ag>=day()-n,sadness=q=>clamp((-5-(q._mood??30))/25,0,3)+(q._pose==='cry'?1.5:0)+(typeof moodOf==='function'&&moodOf(q)==='grief'?2:0);
+const outside=p=>roomAt(p.x,p.z)===0,couple=(p,q)=>partnerOf(p)===q,lately=(p,q,n=1)=>rel(p,q).ag>=day()-n,sadness=q=>{const d=-5-(q._mood??30),c=q._pose==='cry'?1.5:0;return(d>0?Math.min(3,d/25):0)+c+(typeof moodOf==='function'&&moodOf(q)==='grief'?2:0)};
 /** somebody both of them knew who has died, the latest first */
-const missed2=(p,q)=>Object.values(G.tree).filter(t=>t.died>day()-60&&p.rel[t.id]&&q.rel[t.id]).sort((a,b)=>b.died-a.died)[0],mourning=()=>Object.values(G.tree).some(t=>t.died>=day()-1&&fam().some(p=>p.rel[t.id]?.d>10));
+const missed2=(p,q)=>Object.values(G.tree).filter(t=>t.died>day()-60&&p.rel[t.id]&&q.rel[t.id]).sort((a,b)=>b.died-a.died)[0],mourning=()=>{if(G._moT!==G.t){G._moT=G.t;G._mo=Object.values(G.tree).some(t=>t.died>=day()-1&&fam().some(p=>p.rel[t.id]?.d>10))}return G._mo}; // asked for every entry: once a tick is enough
 const dusk=()=>hour()>19.5||hour()<5,seated2=(p,q)=>!!(p._on&&q._on),trait=(p,k)=>(p.pers[k]-5)/5;
 const REACT={ // how much each answer suits a character
  'r:grin':q=>1+trait(q,'outgoing')*.6,'r:laugh':q=>1+trait(q,'playful'),'r:slapknee':q=>.5+trait(q,'playful')*.8,'r:clap':q=>(yng(q)?1.4:.7)+trait(q,'outgoing')*.5,'r:moved':q=>.8+trait(q,'nice')*.9,'r:thumb':q=>1-trait(q,'outgoing')*.3,'r:blush':q=>.8-trait(q,'outgoing')*.9,'r:muse':q=>.8+trait(q,'neat')*.5+(q.skills.logic||0)*.05,'r:glow':q=>1+trait(q,'outgoing')*.5-trait(q,'nice')*.3,
@@ -256,7 +256,9 @@ function*lesson(p,b,key){
  b[f]=true;mvStart(p,b,'songplay');snd('skill');sparkle(b);note(FIRSTS[f](b),c.ic,b);remember(p,c.ic,`Taught ${b.first}: ${{talks:'learned to talk',walks:'took a first step',potty:'is potty trained'}[f]}`,1);p.aspPts+=500;ev(p,'teach',b.id);yield*wait(p,4)
 }
 {const f=doCare;doCare=function*(p,b,key){const c=CARE[key];if(!c.run&&!(c.teach&&STEPS3[key]))return yield*f(p,b,key);yield*withPerson(p,b,function*(){if(c.teach){if(b[c.teach])return;b._les=G.t}else b._ply=G.t;yield*(c.run?c.run(p,b):lesson(p,b,key));if(c.teach)b._les=G.t;else b._ply=G.t;changeRel(p,b,6,3);ev(p,'care')})}}
-{const f=socialOptions;socialOptions=function(p,q){
+let kinM=null;{const f=related;related=function(a,b){if(!kinM)return f(a,b);const k=a.id*1e6+b.id;if(!kinM.has(k))kinM.set(k,f(a,b));return kinM.get(k)}} // one question to the family tree for one list
+{const f=socialOptions;socialOptions=function(p,q){const m=kinM;kinM=m||new Map();try{return socialList(f,p,q)}finally{kinM=m}};
+function socialList(f,p,q){
  let l=f(p,q);if(little(q)){if(!homely(p,q))return l.filter(([,k])=>k==='peek');const o=[];if(grown(p)||p.age==='teen')for(const k of['toss','plane','ride','carry','sing','splash'])if(!(CARE[k].tod&&q.age==='baby')&&!(p.preg&&k!=='sing'&&k!=='splash')&&!(p.age==='elder'&&['ride','plane','toss'].includes(k)))o.push(['care',k]);if(p.age==='child')o.push(['care','sing']);if(q._tan)o.unshift(['care','soothe']);return l.concat(o)}
  return l.filter(([t,k])=>{const v=t!=='soc'||!SOCIAL[k].ok||SOCIAL[k].ok(p,q);return v&&typeof v!=='string'})
 }}
@@ -372,7 +374,7 @@ function kept(p,q){const R=rel(p,q);if(R.pm&&!R.pk&&G.t>R.pm.d*1440-2880+60){R.p
  Free will: what suits these two, now
  ============================================================ */
 /** everybody has habits: some acts lie nearer to one person than to another, for life */
-const habit=(p,k)=>{let h=p.id*7919;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%100003;return.35+(h%100)/60};
+const habit=(p,k)=>{const M=p._hb||(p._hb={});if(M[k])return M[k];let h=p.id*7919;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%100003;return M[k]=.35+(h%100)/60};
 function suits(p,q,k){
  const S=SOCIAL[k];if(!S)return 0;let w=S.w?S.w(p,q):k==='hug'?.5+trait(p,'nice')*.2+(homely(p,q)?.3:0)+sadness(q):k==='joke'?.8+trait(p,'playful')*.6:k==='chat'?3.4+trait(p,'outgoing'):k==='gossip'?.7-trait(p,'nice')*.3:k==='compliment'?.7+trait(p,'nice')*.4:k==='tickle'?yng(q)?.8:.25:k==='pillow'?.3+trait(p,'playful')*.4:k==='kiss'||k==='flirt'?1:.6;
  const E=G.event,g=S.grp||(S.rom?'love':S.mean?'quarrel':'talk');if(E?.k==='date'&&[p,q].every(x=>x.id===E.host||E.ids.includes(x.id)))w*=g==='love'?3:g==='quarrel'||g==='prank'?.1:1;if(g==='quarrel')w*=2.5;if(E&&isParty(E))w*=g==='play'?1.3:k==='deep'||k==='moan'?.3:1;
@@ -380,7 +382,9 @@ function suits(p,q,k){
 }
 /** picks one of the possible things: character, the two of them, the hour, and not the same thing again */
 function talkPick(p,q,o){
- const did=p._did||[],h=p._tk||(p._tk=[]);const r=drawOne(o,([,k])=>{const S=SOCIAL[k];let w=suits(p,q,k)*habit(p,k)**1.4;const i=h.indexOf(k);if(k!=='chat'){if(did.includes('soc:'+k))w*=.25;if(i>=0)w*=.15+i*.07}else if(!i)w*=.3;if(!S.mean&&!S.peace&&acceptChance(p,q,S,k)<0)w*=.12;return w+.0001});h.unshift(r[1]);h.length=Math.min(h.length,9);return r
+ const did=p._did||[],h=p._tk||(p._tk=[]),w=o.map(([,k])=>{let w=suits(p,q,k);if(!w)return.0001;w*=habit(p,k)**1.4;const i=h.indexOf(k);if(k!=='chat'){if(did.includes('soc:'+k))w*=.25;if(i>=0)w*=.15+i*.07}else if(!i)w*=.3;return w});let r;
+ for(let n=0;n<6;n++){let s=0;for(const x of w)s+=x;let i=-1,v=Math.random()*s;do v-=w[++i];while(v>0&&i<w.length-1);r=o[i];const S=SOCIAL[r[1]];if(S.mean||S.peace||acceptChance(p,q,S,r[1])>=0||chance(.12))break;w[i]*=.12} // asks only about the one that was drawn, not about all
+ h.unshift(r[1]);h.length=Math.min(h.length,9);return r
 }
 /** small people get more than their needs met */
 function talkLittle(p,q,near){
@@ -411,7 +415,10 @@ for(const k in ACT0)SOCIAL[k].act=ACT0[k];for(const[k,o]of Object.entries({hug:{
  let s=f(p,q,S,key)+(S.fit?S.fit(p,q):0);const Q=rel(q,p);if(Q.sil>G.t)s-=S.peace?6:40;if(S.grp==='prank'||S.grp==='play'||key==='joke'||key==='tickle'){s-=sadness(q)*16;if(mourning())s-=30}if(S.peace&&rel(p,q).last!==key)s+=6;if(key==='comfort')s+=sadness(q)*8;if(S.st&&q._pose==='siteat')s-=14;const same=(p._tk||[]).slice(0,4).filter(k=>k===key).length;if(same>1)s-=same*6;return s
 }}
 /** a push for what really matters now: tears, an olive branch, sums */
-const talkPull=(p,q,k)=>(SOCIAL[k].tr?(5-p.pers[SOCIAL[k].tr])*.7:0)+(k==='comfort'||k==='dryeyes'?sadness(q)*7:SOCIAL[k].peace?p._pc?.[q.id]>G.t-240?-40:suits(p,q,k)?6:0:k==='homework2'?7:k==='missing'?5:SOCIAL[k].mean?Math.max(0,-trait(p,'nice'))*7:0);
+/** could anything said to q come near what p has in mind already? If not, nobody has to look at the whole list. The numbers are the most that decide() can give */
+let funMost=0;const talkWorth=(p,q,near,c)=>{const sad=sadness(q);if(!G.event&&!sad&&!couple(p,q)&&!isMad(p,q)){c.n??=present().length-1;if(c.n>3&&!chance(3/c.n))return false} // in a full room nobody weighs up everybody
+ let t=0;for(const x of c)if(x[0]>t)t=x[0];if(!t)return true;funMost||=Math.max(...Object.values(SOCIAL).map(S=>S.fun||0));let m=Math.max(12,42*pull(p.needs.social)+25+.4*funMost*pull(p.needs.fun)+sad*7);if(!G.event&&p.hh&&q.hh&&p.needs.social>0)m*=clamp((G.t-(p._soc??-99))/75,.1,1);return m*near*(typeof bentSoc==='function'?2:1.3)>t*.72};
+const talkPull=(p,q,k)=>1+Math.min(3,present().length*.4)+(SOCIAL[k].tr?(5-p.pers[SOCIAL[k].tr])*.7:0)+(k==='comfort'||k==='dryeyes'?sadness(q)*7:SOCIAL[k].peace?p._pc?.[q.id]>G.t-240?-40:suits(p,q,k)?6:0:k==='homework2'?7:k==='missing'?5:SOCIAL[k].mean?Math.max(0,-trait(p,'nice'))*7:0);
 
 /* ============================================================
  The menu: the groups that fit, the best first, and how risky it looks
