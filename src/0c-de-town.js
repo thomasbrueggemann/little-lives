@@ -124,13 +124,13 @@ The whole room stood up for {p}. Even those near the door. {$} in the hat. = Der
 #: tw audition-1
 “Whoever comes, plays,” says the usher. {p} is on the list, and so are others. = „Wer kommt, spielt“, sagt die Aufsicht. {p} steht auf der Liste, andere auch.
 #: tw row-0
-The boat has turned over. {p} is standing. The lake is not that deep. = Das Boot ist umgekippt. {p} steht. So tief ist der See nicht.
+The boat has turned over. {p} is standing. The water is not that deep. = Das Boot ist umgekippt. {p} steht. So tief ist es hier nicht.
 #: tw row-1
-Once round the lake. The heron looked the other way. = Einmal um den See. Der Reiher hat weggesehen.
+Once round and back. A bird looked the other way. = Einmal hinaus und zurück. Ein Vogel hat weggesehen.
 #: tw row-2
 {p} rowed, {q} knew better. It was lovely. = {p} hat gerudert, {q} wusste es besser. Schön war’s.
 #: tw row-3
-In the middle of the lake {p} forgot to row, because of {q}. = Mitten auf dem See hat {p} das Rudern vergessen, wegen {q}.
+In the middle of the water {p} forgot to row, because of {q}. = Mitten auf dem Wasser hat {p} das Rudern vergessen, wegen {q}.
 #: tw lakeswim-1
 There and back. Something touched {p} on the foot, and nobody will ever know what. = Hin und zurück. Etwas hat {p} am Fuß berührt, und niemand wird je wissen, was.
 #: tw lakeswim-2
@@ -148,7 +148,7 @@ Once. {p} says it was the stone. = Einmal. {p} sagt, es lag am Stein.
 #: tw skim-2
 {n} times. The record is {m}, held by {r}. = {n}-mal. Der Rekord liegt bei {m}, gehalten von {r}.
 #: tw skim-3
-{n} times! {p} has the record of the lake. The fish have moved. = {n}-mal! {p} hält den Rekord vom See. Die Fische sind umgezogen.
+{n} times! {p} holds the record now. The fish have moved. = {n}-mal! {p} hält jetzt den Rekord. Die Fische sind umgezogen.
 #: tw roast-0
 Charcoal, with something soft inside. {p} ate it standing. = Kohle, mit etwas Weichem darin. {p} hat es im Stehen gegessen.
 #: tw roast-1
@@ -176,7 +176,7 @@ An hour of nothing, done properly. = Eine Stunde nichts, aber gründlich.
 #: tw sunsit-1
 {p} watched the sea, and it kept moving. = {p} hat dem Meer zugesehen. Es hat sich die ganze Zeit bewegt.
 #: tw sunsit-2
-{p} and {q} shared one basket and one blanket and said very little. = {p} und {q} haben sich einen Korb und eine Decke geteilt und kaum etwas gesagt.
+{p} and {q} shared one beach basket and said very little. It was a good talk. = {p} und {q} haben sich einen Strandkorb geteilt und kaum etwas gesagt. Es war ein gutes Gespräch.
 #: tw crabs-0
 The crab found {p} first. = Die Krabbe hat {p} zuerst gefunden.
 #: tw crabs-1
@@ -597,6 +597,9 @@ A hut, a cow, a view. The rest is stairs. = Eine Hütte, eine Kuh, eine Aussicht
 Brell. The lift works, says the porter, and carries the suitcases up the stairs. = Brell. Der Aufzug geht, heißt es am Empfang, und die Koffer werden die Treppe hinaufgetragen.
 #: tw hol-end
 The room has to be empty by eleven. The suitcase no longer shuts. = Bis elf muss das Zimmer leer sein. Der Koffer geht nicht mehr zu.
+#: tw hol-cards
+Cards until eleven. {p} wins and explains why, for longer than the game lasted. = Kartenspiel bis elf. {p} gewinnt und erklärt, warum, länger als das Spiel gedauert hat.
+The cards come out. Somebody invents a rule, and everybody has always played it that way. = Die Karten kommen auf den Tisch. Jemand erfindet eine Regel, und alle haben das schon immer so gespielt.
 #: tw hol-sick
 {p} would like to go home. Not forever. Just to look. = {p} möchte nach Hause. Nicht für immer. Nur kurz nachsehen.
 #: tw day-bay-0
@@ -872,7 +875,7 @@ It looks at you from every corner, slightly offended. = Es schaut dich aus jeder
 @Pumpkin cup = der Kürbispokal
 First prize of Cabbage Row. The neighbours still talk about it. = Erster Preis der Kohlgasse. Die Nachbarschaft redet noch davon.
 # ---------- what one does there ----------
-{t}, at last = {t}, endlich
+For the first time: {t} = Zum ersten Mal: {t}
 Look on = Zuschauen
 Say hello = Hallo sagen
 Catch up = Aufschließen
@@ -915,16 +918,16 @@ Applaud = Klatschen
 Stood on the stage of The Moth & Candle, to applause = Stand bei Motte & Kerze auf der Bühne, mit Applaus
 Stood on a stage. Knows now how long two minutes are = Stand auf einer Bühne. Weiß jetzt, wie lang zwei Minuten sind
 Ask who is on next = Fragen, wer als Nächstes dran ist
-Row out on the lake = Auf den See rudern
-Row a boat across Heron Lake = Über den Reihersee rudern
+Take the rowing boat = Mit dem Ruderboot fahren
+Row a boat out onto the water = Aufs Wasser hinausrudern
 In the boat = Im Boot
-Capsized with {q} on Heron Lake = Mit {q} auf dem Reihersee gekentert
-Capsized on Heron Lake = Auf dem Reihersee gekentert
+Capsized with {q} = Mit {q} im Ruderboot gekentert
+Capsized with a rowing boat = Mit einem Ruderboot gekentert
 Swim out to the buoy = Zur Boje schwimmen
 Slide about on the ice = Übers Eis schlittern
 Skim stones = Steine hüpfen lassen
 the heron = Reiher
-Skimmed a stone {n} times on Heron Lake = Auf dem Reihersee einen Stein {n}-mal hüpfen lassen
+Skimmed a stone {n} times = Hat einen Stein {n}-mal hüpfen lassen
 Hold something into the fire = Etwas ins Feuer halten
 Tell a story by the fire = Am Feuer eine Geschichte erzählen
 Tell a story by a campfire = Am Lagerfeuer eine Geschichte erzählen
