@@ -81,7 +81,7 @@ function*playWatch(p,T,m){
 }
 const playPose=(p,D,o)=>{const n=typeof D.ps==='function'?D.ps(p,o):D.ps;if(p._pose!==n)pose(p,n);};
 function*playGame(p,o,k,x,A){
-  const D=PLAYG[k],alone=x?.[2]===-1,bet=x?.[2]>0&&D.bet===1?x[2]:0,only=x?.[2]<-1?-x[2]:0;let T=playHost(o,k),fresh=0;
+  const D=PLAYG[k],alone=x?.[2]==='me',bet=x?.[2]>0&&D.bet===1?x[2]:0,only=x?.[2]<0?-x[2]:0;let T=playHost(o,k),fresh=0;
   if(D.sit){if(!T){if(!(yield*use(p,o)))return;yield*wait(p,1.5,{pose:'cook'});const l=playTables().filter(([,c])=>c.filter(s=>openSeat(p,s)>=0).length>1).sort((a,b)=>way(p,a[0])-way(p,b[0]))[0];if(!l)return bubble(p,'🪑');T=l[0];p._gear='carryup';}
     try{const c=(playTables().find(l=>l[0]===T)?.[1]||[]).filter(s=>openSeat(p,s)>=0).sort((a,b)=>way(p,a)-way(p,b))[0];if(!c||!(yield*use(p,c,0)))return;}finally{p._gear=null;}}
   else if(k==='charades'){const g=o._g,[cx,cz]=center(o),f=dirOf(o.r),n=g?g.ids.length:0,a=[0,.8,-.8,1.6,-1.6,2.4][n]||0,X=cx+f[0]*(2.3-Math.cos(a)*1.4)+f[1]*Math.sin(a)*1.7,Z=cz+f[1]*(2.3-Math.cos(a)*1.4)-f[0]*Math.sin(a)*1.7;if(!(yield*goto(p,beside([[Math.floor(X),Math.floor(Z)]],taken(p)).filter(c=>roomAt(...c)===roomAt(o.x+f[0],o.z+f[1])),0,1)))return;p._post=0;}
@@ -124,7 +124,7 @@ function playCheat(q,l,g,A){
 }
 /** who may come along, and for what stakes */
 const playSub=k=>(p,o)=>{
-  const D=PLAYG[k],g=playHost(o,k)?._g;if(g?.ids.length||D.max<2)return;const it=[{n:D.need?'Whoever feels like it':'And see who joins in',ic:D.ic,f:()=>order(playAct(k,o,false,D.n,D.ic,0))}];if(!D.need)it.push({n:'Just me',ic:'🧍',f:()=>order(playAct(k,o,false,D.n,D.ic,-1))});
+  const D=PLAYG[k],g=playHost(o,k)?._g;if(g?.ids.length||D.max<2)return;const it=[{n:D.need?'Whoever feels like it':'And see who joins in',ic:D.ic,f:()=>order(playAct(k,o,false,D.n,D.ic,0))}];if(!D.need)it.push({n:'Just me',ic:'🧍',f:()=>order(playAct(k,o,false,D.n,D.ic,'me'))});
   if(D.bet===1&&grown(p))for(const v of[20,100])if(G.money>=v*3)it.push({n:`For ${money(v)}`,ic:'💵',f:()=>order(playAct(k,o,false,`For ${money(v)}`,'💵',v))});
   for(const q of present())if(q!==p&&playFits(D.a,q)&&(q.hh||q.visit>G.t)&&!q.svc&&!q.ghost&&!asleep(q))it.push({n:`With ${q.first}`,ic:'👤',f:()=>order(playAct(k,o,false,`With ${q.first}`,D.ic,-q.id))});return it.length>1?it.slice(0,10):undefined;
 };
