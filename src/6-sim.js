@@ -10,7 +10,7 @@ const allPeople = () => G ? G.people : [];
 const byId = id => G.people.find(p => p.id === id);
 const fam = () => G.people.filter(p => p.hh);
 const present = () => G.people.filter(p => !p.away);
-const isWinter = () => G ? (G.opts.season === 'winter' || (G.opts.season === 'auto' && [11, 0, 1].includes(new Date().getMonth()))) : [11, 0, 1].includes(new Date().getMonth());
+const isWinter = () => G?.out?.pl === 'bay' ? false : G ? (G.opts.season === 'winter' || (G.opts.season === 'auto' && [11, 0, 1].includes(new Date().getMonth()))) : [11, 0, 1].includes(new Date().getMonth());
 const full = p => p.first + ' ' + p.last;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const they = p => p.g === 'f' ? 'she' : 'he', them = p => p.g === 'f' ? 'her' : 'him', their = p => p.g === 'f' ? 'her' : 'his';
@@ -659,7 +659,7 @@ const EVENTS = {
   birthday: { n: 'Birthday party', ic: '🎂', w: ['A sad little birthday', 'A quiet birthday', 'A cheerful birthday', 'A wonderful birthday', 'A birthday for the history books'] },
   wedding: { n: 'Wedding', ic: '💒', w: ['The wedding was a disaster', 'A stiff sort of wedding', 'A lovely wedding', 'A dream of a wedding', 'The wedding of the decade'] },
 };
-const evLevel = s => s < 15 ? 0 : s < 40 ? 1 : s < 62 ? 2 : s < 85 ? 3 : 4, isParty = E => E && !['date', 'outing', 'school', 'boss'].includes(E.k);
+const evLevel = s => s < 15 ? 0 : s < 40 ? 1 : s < 62 ? 2 : s < 85 ? 3 : 4, isParty = E => E && !['date', 'outing', 'famday', 'school', 'boss'].includes(E.k);
 function startEvent(k, host, ids, mins, inv = []) { G.event = { k, host: host.id, ids, inv, s: 30, end: G.t + mins, last: G.t }; ui('all'); }
 function score(v) { const E = G.event; if (!E) return; const was = evLevel(E.s); E.s = clamp(E.s + v * (v > 0 ? 1 - E.s / 150 : 1), 0, 100); if (v > 0) E.last = G.t; const l = evLevel(E.s); if (l > was && l > 1) { snd('want'); const h = byId(E.host); if (h && !h.away) float(h, '♥'.repeat(l), '#d9486b'); } }
 function endEvent() {

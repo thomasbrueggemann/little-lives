@@ -1,0 +1,3 @@
+.twfind{display:flex;gap:6px;position:sticky;top:0;z-index:2;background:var(--paper)}.twfind input{flex:1;min-width:0;height:42px;border:0;border-radius:14px;padding:0 14px;background:var(--paper2);color:inherit;font:inherit}
+.tbody h3{margin:8px 2px 4px}.twprog{color:var(--teal);font-weight:700}.twplan{display:flex;gap:5px;font-size:20px}.twplan .ok{filter:grayscale(1);opacity:.45}.twcard{display:grid;gap:4px}.twcard .faces img{width:28px;height:28px}
+.twrow{display:grid;grid-template-columns:96px 1fr;gap:2px 12px;align-items:center}.twrow img{grid-row:span 2;width:96px;height:96px;object-fit:contain}.twrow p{margin:0}.trip .card.on{box-shadow:inset 0 0 0 3px var(--teal)}
