@@ -1,13 +1,13 @@
-/* ---------- Movements for two and more: who stands where, what the bodies do,
-   and where the hands meet.
+/* Movements for two and more: who stands where, what the bodies do,
+ and where the hands meet.
 
-   p._mv = { k: name in MOVE, i: 0 for the one who began, 1 for the other,
-             m: the other person, t0: talkT when it began, v: variant }
-   A movement is { d: distance of the two in metres for adults, or b: gap between
-   the bodies, f: [turn of the first, of the second] away from facing each other,
-   s: [step to the side], kn: 1 = a tall person mvKneels down to a small one,
-   spin: turns per second round each other, a and b: the bodies, h: the hands,
-   pr: [prop, prop] }. Positions are in the flat plan of the simulation. */
+ p._mv = { k: name in MOVE, i: 0 for the one who began, 1 for the other,
+ m: the other person, t0: talkT when it began, v: variant }
+ A movement is { d: distance of the two in metres for adults, or b: gap between
+ the bodies, f: [turn of the first, of the second] away from facing each other,
+ s: [step to the side], kn: 1 = a tall person mvKneels down to a small one,
+ spin: turns per second round each other, a and b: the bodies, h: the hands,
+ pr: [prop, prop] }. Positions are in the flat plan of the simulation. */
 let talkT=0; // runs with the pictures, not with the game clock, so that two people keep time
 const MOVE={};
 const moveEase=(t,a,b)=>{const v=clamp((t-a)/(b-a),0,1);return v*v*(3-2*v)},moveHump=(t,a,b,c,d)=>moveEase(t,a,b)*(1-moveEase(t,c,d));
@@ -51,7 +51,7 @@ if(sit){T.armL[0]=T.armR[0]=-.15;T.foreL[0]=T.foreR[0]=-.95}(V.i&&M.b2||!V.i&&M.
 }
 POSE.tk=(T,t,r)=>moveBody(T,t,r,0);POSE.tks=(T,t,r)=>moveBody(T,t,r,1);SIT.tks=1;
 
-/* ---------- where they stand */
+/* where they stand */
 {const f=pairOf;pairOf=p=>{const V=p._mv,m=V&&(V.m||p);return!m?f(p):m.away||!m._r?null:[m,'mv',!V.i]}}
 {const f=bodyTo;bodyTo=function(p,dt){
 const r=p._r,V=p._mv;r.mv=V||null;if(V)V.c=V.c&&V.c.m===V.m&&V.c.r===r&&V.c.R===V.m?._r?V.c:V.m&&!V.m._r?{p,r,q:r.P.q,mq:1,i:V.i,v:V.v,V}:moveCtx(p);if(V?.c){V.c.sit=!!p._on;V.c.v=V.v;if(V.c.R){V.c.kn=mvKneels(p,V.m);V.c.mkn=mvKneels(V.m,p)}}
@@ -63,12 +63,12 @@ const A=V.i?m:p,B=V.i?p:m,dx=B.x-A.x,dz=B.z-A.z,d=Math.hypot(dx,dz)||1;if(d>2.6)
 if(m._on){v.px=m.x-(V.i?-1:1)*ax*D;v.pz=m.z-(V.i?-1:1)*az*D;return show}const e=Math.min(D,Math.max(d,1.2))/2*(V.i?1:-1);v.px=(A.x+B.x)/2+ax*e+az*s;v.pz=(A.z+B.z)/2+az*e-ax*s;
 if(M.spin||M.turn||M.f)p.face=an+(V.i?Math.PI:0)+(M.f?.[V.i]||0)+(M.turn?M.turn(u,V.i):0);return show
 }}
-/* ---------- where the hands are */
+/* where the hands are */
 {const f=pairHands;pairHands=function(p,r,v,n,t,body,hd,L,R){
 const V=p._mv,M=V&&MOVE[V.k];if(!M)return v.pr?f(p,r,v,n,t,body,hd,L,R):[L,R];if(!V.c?.me)return[null,null];const fr=r.free||'',h=M.h&&(V.m||M.solo)?M.h(V.c,Math.max(0,talkT-V.t0),hd):null;if(fr.includes('L'))L=null;if(fr.includes('R'))R=null;
 const far=a=>a&&V.m&&Math.hypot(a[0].x-r.g.position.x,a[0].z-r.g.position.z)>(p._on||M.free?.62:1.1)*r.P.q?undefined:a,x=h&&far(h[0]),y=h&&far(h[1]);return h?[x===undefined?L:x,y===undefined?R:y]:[L,R]
 }}
-/* ---------- small ones on big ones ----------
+/* small ones on big ones 
  p._mount = who carries p, that person has p._load = p. p._mk = how: shoulders, back, toss, plane, horse */
 const MOUNT={ // height of the hips and how far in front of the carrier, in units of the carrier
  shoulders:(C,c)=>[C.P.shy+.03*C.P.t,-.03,0],back:(C,c)=>[1.05*C.P.q,-.15*C.P.t-.03,0],horse:C=>[.62*C.P.q,-.1,0],toss:C=>[1.12*C.P.q,.26*C.P.t,Math.PI],plane:C=>[1.0*C.P.q,.62*C.P.q,0],
@@ -87,14 +87,14 @@ else if(k==='toss'){T.legL[0]=T.legR[0]=-.35-sin(t*5)*.2;T.legL[2]=.35;T.legR[2]
 
 const loadUp=(C,k,how)=>{k._mount=C;k._mk=how;C._load=k},loadOff=k=>{const C=k._mount;if(C&&C._load===k)C._load=null;k._mount=null;if(k._v)k._v.n=-9};
 
-/* ---------- things in the air */
+/* things in the air */
 /** p shows a loose thing at a place in the plan as long as the movement lasts */
 function mvFloat(p,key,make,x,y,z,ry=0){let o=p._fl;if(o&&o.k!==key){peopleG.remove(o.g);o=null}if(!o){o=p._fl={k:key,g:geoObj('fl'+key,make)};peopleG.add(o.g)}o.n=frameNo;o.g.position.set(x,y,z);o.g.rotation.y=ry;return o.g}
 {const f=syncView;syncView=function(dt,t){
 talkT+=dt*(speed?speed===1?1:2.2:0);for(const p of G.people)if(p._r)p._r.who=p;f(dt,t);let any=0;for(const p of G.people)if(p._fl&&(p._fl.n!==frameNo||p.away)){peopleG.remove(p._fl.g);p._fl=null;any=1}
 }}
 
-/* ---------- The movements themselves */
+/* The movements themselves */
 Object.assign(HOLD,{hip:[[.2,-.75,.6],[1,0,0]],chest:[[.9,.35,.1],[.1,0,-1]],cheek:[[.1,.95,.25],[.75,0,.6]],lap:[[.6,-.1,.8],[0,1,0]],crown:[[.1,.1,1],[0,-1,0]],point:[[.1,0,1],[1,0,0]]});
 Object.assign(ELBOW,{hip:[1,0,-.35],chest:[.7,-.75,0],cheek:[.8,-.6,.1],crown:[.8,-.4,0],point:[.6,-.7,-.2],lap:[.6,-.7,-.3]});
 /* hands of one person alone */
@@ -115,7 +115,7 @@ const mvTell=(T,t,r,c)=>{r.free='LR';MVTELL[Math.floor(t/2.5+(c.p?.id||0))%3](T,
 const fwdLean=(T,k)=>{T.spine[0]+=k*.6;T.chest[0]+=k*.4;T.head[0]-=k*.6};
 const mvBoth=f=>({a:f,b2:f});
 Object.assign(MOVE,{
- /* ----- talking ----- */
+ /* talking */
  tell:{d:.98,a:mvTell,b2:mvHark,h:(c,t,hd)=>c.i?mvHarkH(c,t,hd):[]},
 small:{d:1.02,a(T,t,r){r.free='LR';const k=moveHump(t%5,.4,1,2,2.6);armP(T,'L',.06,.1,-.55);armP(T,'R',lerp(.06,-1.9,k),lerp(.1,.5,k),lerp(-.55,-.4,k));T.head[0]=-.32*k;T.root[2]=sin(t*1.1)*.03;T.head[1]=sin(t*.5)*.12},b2(T,t,r){const k=moveHump(t%5,1,1.6,2.6,3.2);T.head[0]=-.3*k;armsP(T,.05,.08,-.4);T.root[2]=sin(t*.9+1)*.03}},
 deep:{d:.8,a(T,t,r){r.free='R';armP(T,'L',-.55,.1,-1.05+sin(t*1.2)*.12);T.head[2]=.07;T.head[0]=.06+sin(t*1.4)*.04;T.chest[0]=.05},b2(T,t){T.head[2]=-.09;T.head[0]=.08;T.chest[0]=.05;nodP(T,t*.6,.8)},h:(c,t,hd)=>c.i?MVH.chin(c,t,hd):MVH.heart(c)},
@@ -136,7 +136,7 @@ thank:{d:.85,a(T,t){const k=moveHump(t%2.8,.2,.7,1.3,1.9);T.spine[0]=k*.35;T.che
 pinky:{d:.66,...mvBoth((T,t)=>{T.head[0]=.06;T.head[2]=.06;T.chest[0]=.05}),h:(c,t)=>[,[c.mid(.5+c.sg*-.015,c.hy(1.2)+sin(t*6)*.022*moveEase(t,.6,1),0),'in']]},
 present:{d:1,a(T,t,r){r.free='LR';const k=moveHump(t%3.4,.1,.6,2.4,3);armP(T,'L',-.4-k*.4,.2+k*.85,-.7+k*.5);armP(T,'R',-.4-k*.3,.15,-1.1);T.head[1]=.35*k},b2:mvHark,h:(c,t,hd)=>c.i?mvHarkH(c,t,hd):[null,null]},
 
- /* ----- touch ----- */
+ /* touch */
  shakehands:{d:.74,a:(T,t)=>{T.chest[0]=.05;nodP(T,t)},b2:(T,t)=>{T.chest[0]=.05;nodP(T,t+1)},h:(c,t)=>[,[c.mid(.5-c.sg*.018,c.hy(1.04)+sin(t*8)*.03*moveHump(t,.4,.6,2.4,2.8),-.012*c.sg),'in']]},
 highfive:{kn:1,d:.8,a:(T,t,r)=>{const k=moveHump(t%2.2,0,.35,.5,.75);T.chest[1]=k*.3;r.bob=moveHump(t%2.2,.55,.7,.8,1)*.03},b2:(T,t,r)=>{const k=moveHump(t%2.2,0,.35,.5,.75);T.chest[1]=k*.3;r.bob=moveHump(t%2.2,.55,.7,.8,1)*.03},h:(c,t)=>{const u=t%2.2,back=1-moveEase(u,.45,.68),off=moveEase(u,1.05,1.6);return[,off>.7?null:[c.mid(.5-c.sg*(.022+back*.24+off*.2),c.hy(1.6)-back*.05-off*.3,-c.sg*back*.1),'fwd']]}},
 lowfive:{kn:1,d:.8,a:(T,t)=>{fwdLean(T,.12)},b2:(T,t)=>{fwdLean(T,.1)},h:(c,t)=>{const u=t%1.8,k=moveEase(u,.5,.7)*(1-moveEase(u,1,1.4));return[,c.i?[c.mid(.5,c.hy(1.02),0),'lap']:[c.mid(.5,c.hy(1.02)+.025+(1-k)*.28,0),'crown']]}},
@@ -154,7 +154,7 @@ nose:{kn:1,d:.56,a:(T,t)=>{T.head[2]=.1;T.chest[0]=.06},b2:(T,t)=>{const k=moveE
 coin:{kn:1,d:.56,a:(T,t)=>{T.head[2]=-.1;T.chest[0]=.05},b2:(T,t)=>{const u=t%4;T.head[1]=moveHump(u,.9,1.2,1.7,2)*-.5;T.head[0]=moveEase(u,1.8,2.2)*.12},h:(c,t)=>{const u=t%4,k=moveHump(u,.3,.9,1.5,2);return c.i?[]:[,[c.mid(.45,c.hy(1.25),-.05).lerp(c.head(.105,-.01,.0),k),k>.5?'in':'up']]}},
 proud:{kn:1,d:.58,a:(T,t)=>{nodP(T,t,1.3);T.chest[0]=.05},b2:(T,t,r)=>{T.chest[0]=-.1;T.head[0]=-.08;r.bob=abs(sin(t*3))*.012;armsP(T,.06,.1,-.1)},h:c=>c.i?[]:[[c.it(-.145*c.mw,c.yi(1.36),.02),'crown'],[c.it(.145*c.mw,c.yi(1.36),.02),'crown']]},
 
- /* ----- play ----- */
+ /* play */
  rps:{d:.82,...mvBoth((T,t,r)=>{const u=t%3;T.chest[0]=.1;T.head[0]=.1;r.bob=u<1.8?-abs(sin(u*5.24))*.012:0}),h:(c,t)=>{const u=t%3,y=u<1.8?abs(sin(u*5.24))*.11:0;return[[c.me(.03,c.ym(1.03),.24*c.w),'lap'],[c.me(-.05,c.ym(1.1)+y,(u<1.8?.27:.34)*c.w),u<1.8?'in':c.v?.[c.i]===1?'down':'in']]}},
 thumb:{d:.62,...mvBoth((T,t)=>{T.chest[0]=.12;T.head[0]=.18;T.chest[1]=sin(t*7)*.05;T.root[2]=sin(t*5)*.03;T.legL[0]=-.18;T.shinL[0]=.2;T.legR[0]=.16;T.shinR[0]=.12}),h:(c,t)=>[,[c.mid(.5-c.sg*.02,c.hy(1.12)+sin(t*9)*.015,sin(t*5)*.05),'in']]},
 stare:{d:.52,...mvBoth((T,t)=>{fwdLean(T,.22);T.head[2]=sin(t*.7)*.06}),h:c=>MVH.hips(c)},
@@ -190,7 +190,7 @@ function tossP(T,t,r,c){r.free='LR';const[w,u]=throwAt(t),mine=w===c.i;T.legL[0]
 const ballAt=(c,t)=>{const[w,u]=throwAt(t),A=c.i?c.m:c.p,B=c.i?c.p:c.m,a=w?B:A,b=w?A:B,pt=(p,x,y,z)=>{const g=p._r.g.position,S=sin(p._f),C=cos(p._f),q=p._r.P.q;return[g.x+(x*C+z*S)*q,y*q,g.z+(-x*S+z*C)*q]};const wind=pt(a,-.24,1.5+moveHump(u,.05,.3,.36,.46)*.2,.12-moveHump(u,.05,.3,.36,.46)*.35),go=pt(a,-.2,1.5,.45),to=pt(b,0,1.2,.3);if(u<.42)return wind;const k=Math.min(1,(u-.42)/.36),l=k;return[lerp(go[0],to[0],l),lerp(go[1],to[1],l)+sin(l*Math.PI)*.5,lerp(go[2],to[2],l)]};
 const ballH=(c,t)=>{if(!c.R)return[];const[w,u]=throwAt(t),mine=w===c.i,b=ballAt(c,t),v=new THREE.Vector3(...b);if(mine)return u<.44?[,[v,'fwd']]:[];if(u<.3)return[];if(u>.7&&c.v!=='water')return[[v.clone().add(c.me(.07,0,0).sub(c.me(0,0,0))),'in'],[v.clone().add(c.me(-.07,0,0).sub(c.me(0,0,0))),'in']];return[[c.me(.13,c.ym(1.25),.36),'fwd'],[c.me(-.13,c.ym(1.25),.36),'fwd']]};
 
-/* ---------- love */
+/* love */
 /** two faces that meet: how far apart the bodies stand and how much each one leans */
 function faceMeet(A,B){
 const[a,b]=[A._r.P,B._r.P],l=P=>.6*P.q+.05*P.hs,h=(P,w)=>.9*P.q+l(P)*cos(w),low=a.q<b.q?a:b,top=low===a?b:a,y=h(low,.08)+.045*low.q,w=Math.max(.1,Math.acos(clamp((y+.03-.9*top.q)/l(top),.6,1))),f=(P,v)=>l(P)*sin(v)+.098*P.hs,need=moveDeep(A)+moveDeep(B)+.015;
@@ -219,7 +219,7 @@ poem:{d:1,a:(T,t,r)=>{r.free='L';const k=moveHump(t%4,.3,1.2,2.6,3.4);armP(T,'L'
 kneelring:{d:.78,a:(T,t,r)=>{T.legL[0]=-1.5;T.shinL[0]=1.5;T.legR[0]=-.05;T.shinR[0]=1.62;T.footR[0]=.7;r.drop=.44*r.P.q;T.head[0]=-.3},b2:(T,t)=>{T.head[0]=.24;T.chest[0]=.05},h:(c,t,hd)=>c.i?(t<2.5?[,[hd(-.01,-.075,.125),'face']]:[[c.it(-.03,c.yi(1.0)-0*t,.3),'down'],undefined]):[[c.me(.03,c.r.P.q*.82,.34),'up'],[c.me(-.02,c.r.P.q*.9,.36),'in']],pr:['ringbox']},
 blush:{d:1,a:(T,t)=>{T.head[0]=.16;T.head[1]=sin(t*.8)*.3;T.legR[0]=-.12;T.shinR[0]=.2;T.root[1]=sin(t*1.6)*.16},b2:(T,t)=>{T.head[0]=.18;T.head[1]=-.25+sin(t*.7)*.15;T.root[1]=-sin(t*1.6)*.14},h:(c,t,hd)=>c.i?[,[hd(-.08,-.05,.06),'cheek']]:MVH.behind(c)},
 
- /* ----- quarrels ----- */
+ /* quarrels */
  shout:{d:.8,a:(T,t,r)=>{r.free='LR';const k=abs(sin(t*4.2));fwdLean(T,.25+k*.1);armP(T,'R',-1.1-k*.5,.25,-.75+k*.3);armP(T,'L',.3,.3,-.5);T.head[1]=sin(t*9)*.08;T.legL[0]=-.28;T.shinL[0]=.3;T.legR[0]=.2},b2:(T,t)=>{T.spine[0]=-.12;T.chest[0]=-.1;T.head[0]=.1;T.head[1]=sin(t*2)*.1},h:(c,t,hd)=>c.i?c.v?[]:MVH.crossed(c):[]},
 shoutback:{d:.72,...mvBoth((T,t,r)=>{r.free='LR';const k=abs(sin(t*4.2+(r.mv?.i?1.5:0)));fwdLean(T,.26+k*.1);armP(T,'R',-.9-k*.6,.3,-.9+k*.4);armP(T,'L',.3,.35,-.5);T.head[1]=sin(t*9)*.08;T.legL[0]=-.25;T.shinL[0]=.25;T.legR[0]=.2})},
 poke:{d:.7,a:(T,t)=>{fwdLean(T,.15);T.head[2]=-.08},b2:(T,t)=>{const k=moveHump(t%.9,.25,.35,.45,.8);T.spine[0]=-.1*k;T.chest[0]=-.05-.08*k;T.head[0]=.06},h:(c,t)=>c.i?MVH.crossed(c):[MVH.hips(c)[0],[c.it(.01,c.yi(1.24),.15*c.mw+.1*(1-moveHump(t%.9,.2,.33,.42,.7))),'point']]},
@@ -233,14 +233,14 @@ swipe:{d:.95,a:(T,t)=>{const k=moveHump(t,.4,.9,1.2,1.8);fwdLean(T,.25*k);T.head
 whiteflag:{d:1.05,a:(T,t,r)=>{r.free='LR';armP(T,'R',-2.5,.12+sin(t*6)*.25,-.25);armP(T,'L',.02,.1,-.2);T.head[2]=.16;T.head[0]=.05;T.chest[0]=.06},b2:mvHark,h:(c,t,hd)=>c.i?MVH.crossed(c):[],pr:['towel']},
 regret:{d:.85,a:(T,t)=>{T.head[0]=.2-moveEase(t,2,3)*.15;T.chest[0]=.14;T.head[2]=.1},b2:(T,t)=>{T.head[1]=-.35*(1-moveEase(t,2.4,3.4));T.head[0]=.05},h:(c,t,hd)=>c.i?t<2.8?MVH.crossed(c):[]:MVH.hearts(c)},
 
- /* ----- pranks ----- */
+ /* pranks */
  buzzer:{d:.74,a:(T,t)=>{T.chest[0]=.05;T.head[2]=.1;T.chest[2]=t>.9?sin(t*16)*.02:0},b2:(T,t,r)=>{if(t<.8){T.chest[0]=.05;return}const z=t<2?1:0;T.root[2]=sin(t*47)*.05*z;T.chest[0]=-.1*z;T.head[1]=sin(t*39)*.2*z;T.legL[2]=.15*z;T.legR[2]=-.15*z;r.bob=abs(sin(t*31))*.03*z;if(z){r.free='L';armP(T,'L',-.3,1.4+sin(t*41)*.2,-.4)}},h:(c,t)=>t>2&&c.i?[[c.me(.0,c.ym(1.08),.24*c.w),'chest'],[c.me(-.02,c.ym(1.12),.26*c.w),'chest']]:t>2?[[c.me(.02,c.ym(1.04),.19*c.w),'chest'],undefined]:[,[c.mid(.5-c.sg*.018,c.hy(1.04)+(t<.8?sin(t*8)*.02:sin(t*50)*.02),-.012*c.sg),'in']]},
 taptap:{d:.52,f:[0,Math.PI],dt:t=>moveEase(t,1,1.5)*.12,a:(T,t)=>{const k=moveEase(t,1.1,1.5);T.head[0]=-.12*k;T.head[1]=.5*k;T.root[2]=.06*k},b2:(T,t)=>{T.head[1]=-1.05*moveHump(t,.8,1.1,1.8,2.2)+.9*moveHump(t,2.2,2.6,3,3.4);T.chest[1]=-.25*moveHump(t,.8,1.1,1.8,2.2)+.2*moveHump(t,2.2,2.6,3,3.4)},h:(c,t)=>c.i?[]:t<1?[,[c.it(-.16*c.mw,c.yi(1.38)+abs(sin(t*9))*.06,-.04),'crown']]:MVH.behind(c)},
 boo:{d:.74,f:[0,Math.PI],turn:(t,i)=>i?moveEase(t,1.2,1.5)*-Math.PI:0,a:(T,t,r)=>{if(t<.8){T.chest[0]=.38;T.head[0]=-.25;T.legL[0]=-.3;T.shinL[0]=.5}else{r.bob=moveHump(t,.8,.95,1.1,1.3)*.08;T.chest[0]=.1+(t>1.6?sin(t*9)*.05:0)}},b2:(T,t,r)=>{const k=moveHump(t,.85,.95,1.6,2.4);r.bob=moveHump(t,.85,.98,1.05,1.25)*.14;T.spine[0]=-.2*k;T.legL[0]=-.4*moveHump(t,.85,.98,1.05,1.25);T.shinL[0]=.7*moveHump(t,.85,.98,1.05,1.25);T.head[0]=-.1*k},h:(c,t,hd)=>c.i?t>.85&&t<1.7?[[c.me(.2,c.ym(1.5),.2),'fwd'],[c.me(-.2,c.ym(1.5),.2),'fwd']]:t>1.7?MVH.heart(c):[]:t<.8?[[c.me(.1,c.ym(1.15),.24),'down'],[c.me(-.1,c.ym(1.15),.24),'down']]:t<1.6?[[c.me(.3*c.w,c.ym(1.62),.16),'fwd'],[c.me(-.3*c.w,c.ym(1.62),.16),'fwd']]:MVH.mouth(c,t,hd)},
 spider:{d:.8,a:(T,t)=>{T.head[2]=.1;T.chest[0]=.05},b2:(T,t,r)=>{const k=moveEase(t,1,1.2);T.spine[0]=-.2*k;T.head[0]=.08;T.legR[0]=-.8*k*abs(sin(t*7));T.shinR[0]=1.1*k*abs(sin(t*7))},h:(c,t)=>c.i?t>1?[[c.me(.22,c.ym(1.45),.22),'fwd'],[c.me(-.22,c.ym(1.45),.22),'fwd']]:[]:[MVH.behind(c)[0],t<.7?[c.me(-.05,c.ym(.95),-.05),'up']:[c.mid(.42,c.hy(1.2),0),'up']],pr:['spider']},
 kickme:{d:.5,f:[0,Math.PI],a:(T,t)=>{T.head[2]=.1;if(t>1.4){T.chest[0]=.08+sin(t*10)*.03}},b2:(T,t)=>{T.head[0]=-.04;T.head[1]=sin(t*.8)*.2},h:(c,t,hd)=>c.i?MVH.hips(c):t<1.4?[,[c.it(0,c.yi(1.28),-(.14+(t<.6?.12:0))*c.mw),'fwd']]:MVH.mouth(c,t,hd),pr:['note']},
 
- /* ----- answers: the second one answers, the first one takes it ----- */
+ /* answers: the second one answers, the first one takes it */
  'r:grin':{d:.9,a:pleased,b2:(T,t,r)=>{r.bob=abs(sin(t*5))*.015;T.head[2]=sin(t*2.5)*.12;T.chest[0]=-.04},h:(c,t)=>c.i?[,[c.me(-.1*c.w,c.ym(1.24),.28*c.w),'in']]:[]},
 'r:laugh':{d:.9,a:pleased,b2:(T,t,r)=>{const k=sin(t*11);T.spine[0]=.22+k*.03;T.chest[0]=.15+k*.03;T.head[0]=-.1+sin(t*2)*.22;r.bob=abs(k)*.012},h:(c,t)=>c.i?[[c.me(.02,c.ym(1.03),.2*c.w),'chest'],[c.me(-.03,c.ym(1.0),.2*c.w),'chest']]:[]},
 'r:slapknee':{d:.95,a:pleased,b2:(T,t,r)=>{T.spine[0]=.4+sin(t*11)*.02;T.chest[0]=.2;T.head[0]=-.3;T.legR[0]=-.3;T.shinR[0]=.45},h:(c,t)=>c.i?[[c.me(.03,c.ym(1.0),.2*c.w),'chest'],[c.me(-.1,c.ym(.66)+abs(sin(t*6))*.14,.18),'lap']]:[]},
@@ -262,7 +262,7 @@ kickme:{d:.5,f:[0,Math.PI],a:(T,t)=>{T.head[2]=.1;if(t>1.4){T.chest[0]=.08+sin(t
 'r:tears':{d:.9,a:sheepish,b2:(T,t)=>{T.head[0]=.3;T.chest[0]=.2;T.chest[2]=sin(t*9)*.02},h:(c,t,hd)=>c.i?MVH.eyes(c,t,hd):sheepH(c,t,hd)},
 'r:gasp':{d:.95,a:sheepish,b2:(T,t)=>{T.spine[0]=-.16*moveHump(t,0,.2,1.5,2.4);T.head[0]=-.06},h:(c,t,hd)=>c.i?[[c.me(.03,c.ym(1.2),.17*c.w),'chest'],[hd(-.01,-.075,.125),'face']]:sheepH(c,t,hd)},
 
- /* ----- with the little ones ----- */
+ /* with the little ones */
  walklesson:{kn:1,d:.72,a:(T,t)=>{T.head[0]=.12;T.chest[0]=.08},b2:(T,t,r)=>{r.free='';const s=sin(t*3.2);T.legL[0]=-s*.38-.06;T.legR[0]=s*.38-.06;T.shinL[0]=Math.max(0,s)*.6;T.shinR[0]=Math.max(0,-s)*.6;T.legL[2]=.14;T.legR[2]=-.14;T.root[2]=cos(t*3.2)*.12;T.chest[0]=.1;r.bob=abs(s)*.015},h:(c,t)=>{const y=.98*(c.i?c.q:c.mq)+.03,k=c.sg*.1;return[[c.mid(c.i?.72:.7,y+(c.i?.012:0),k),c.i?'down':'up'],[c.mid(c.i?.72:.7,y+(c.i?.012:0),-k),c.i?'down':'up']]}},
 letgo:{kn:1,d:.95,dt:t=>.5-moveEase(t,.4,4)*.72,a:(T,t)=>{T.head[0]=.1;T.chest[0]=.12},b2:(T,t,r)=>{r.free='LR';const s=sin(t*6);T.legL[0]=-s*.42;T.legR[0]=s*.42;T.shinL[0]=Math.max(0,s)*.7;T.shinR[0]=Math.max(0,-s)*.7;T.legL[2]=.14;T.legR[2]=-.14;T.root[2]=cos(t*6)*.13;armsP(T,-.7,.85+sin(t*4)*.2,-.3);r.bob=abs(s)*.02},h:(c,t)=>c.i?[]:[[c.me(.2,c.ym(1.0),.42),'in'],[c.me(-.2,c.ym(1.0),.42),'in']]},
 plop:{kn:1,d:.9,a:(T,t)=>{T.head[0]=.16;T.chest[0]=.1},b2:(T,t,r)=>{const k=moveEase(t,.2,.5);T.legL[0]=T.legR[0]=-1.45*k;T.legL[2]=.3*k;T.legR[2]=-.3*k;T.shinL[0]=T.shinR[0]=.25*k;r.drop=.77*r.P.q*k;r.free='LR';armsP(T,-.4,.6-k*.3,-.4);T.head[0]=-.15;T.chest[0]=.06},h:(c,t,hd)=>c.i?[]:[,[hd(-.01,-.075,.125),'face']]},
@@ -276,7 +276,7 @@ horsey:{free:1,a:(T,t,r)=>{const s=sin(t*5);T.root[0]=1.38;T.legL[0]=-1.36+s*.2;
 splashing:{solo:1,d:.6,a:(T,t,r)=>{kneelP(T,r);T.spine[0]=.3;T.chest[0]=.1;T.head[0]=.1;T.head[2]=sin(t*1.3)*.12},b2:(T,t,r)=>{r.free='LR';const s=sin(t*12);armP(T,'L',-1.1-s*.5,.3,-.3);armP(T,'R',-1.1+s*.5,.3,-.3);T.head[2]=sin(t*4)*.1},h:(c,t,hd)=>c.i?[]:[[c.me(.14,.6+Math.max(0,sin(t*5))*.12,.5),'down'],[c.me(-.12,.6+Math.max(0,-sin(t*5))*.12,.5),'down']]},
 lullaby:{solo:1,d:.6,a:(T,t)=>{T.spine[0]=.42;T.chest[0]=.2;T.head[0]=.12;T.head[2]=sin(t*1.4)*.1},b2:null,h:(c,t)=>[,[c.me(-.06+sin(t*1.6)*.1,.8,.46),'down']]},
 
- /* ----- groups: everybody stands where the ring has them ----- */
+ /* groups: everybody stands where the ring has them */
  g_tell:{free:1,solo:1,a:mvTell},g_hark:{free:1,solo:1,a:mvHark,h:(c,t,hd)=>mvHarkH(c,t,hd)},
 g_laugh:{free:1,solo:1,a:(T,t,r,c)=>MOVE[(c.p?.id||0)%3?'r:laugh':'r:slapknee'].b2(T,t,r,c),h:(c,t,hd)=>MOVE[c.p.id%3?'r:laugh':'r:slapknee'].h({...c,i:1},t,hd)},
 g_joke:{free:1,solo:1,a:(T,t,r)=>{MOVE.tale.a(T,t,r);T.root[1]=sin(t*.7)*.3}},
@@ -305,7 +305,7 @@ const kidOf=c=>c.p._load,tossH=(c,t)=>{const k=kidOf(c);if(!k?._r)return[];const
 const carryH=(c,t)=>{const k=kidOf(c),q=k?._r?.P.q;if(!q)return[];if(k._mk==='shoulders')return[[c.me(.11,c.q*1.1,.15*c.w),'chest'],[c.me(-.11,c.q*1.1,.15*c.w),'chest']];if(k._mk==='plane'){const y=1.0*c.q+.1;return[[c.me(.1,y,.4*c.q),'in'],[c.me(-.1,y,.4*c.q),'in']]}return[[c.me(.17*c.w,.84*c.q,-.03),'back'],[c.me(-.17*c.w,.84*c.q,-.03),'back']]};
 for(const k in MOVE)if(MOVE[k].b2===null)MOVE[k].b2=(T,t,r)=>{};
 
-/* ---------- things for the hands */
+/* things for the hands */
 Object.assign(PROPS,{
 ladle:()=>[G3(C(.007,.3,STEEL,0,0,0),S(.036,STEEL,0,.32,.01,1,.8,1)),'R',[0,-.1,.02],[1.45,0,0]],
 letter:()=>[rot(B(.15,.2,.004,'#fffaf0',0,-.02,0),-.5),'R',[.02,-.09,.06],[0,0,0]],

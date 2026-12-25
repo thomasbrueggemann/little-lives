@@ -1,16 +1,16 @@
-/* ---------- What people do with each other: talk, play, touch, love, quarrels, pranks
-   and manners between ages. Every entry sits in SOCIAL and runs through doSocial.
-   New fields of an entry:
-     grp   group in the menu, see TALKGRP          act  movement (4e-talk), a list to pick from, or a function
-     seq   several movements in a row [[k, minutes]] play generator (p, q, ok) instead of plain talking
-     st    both have to stand                       out  needs the open air
-     keep  the movement goes on when it goes well   touch  skin contact: whoever does not want it leans away
-     ok    (p, q) => true, or a text that says why not (shown in grey), or false (not shown)
-     w     (p, q) => how well it suits the moment, for free will and the order in the menu. 1 is ordinary
-     fit   (p, q) => points for the answer          good, bad  answers    after  (p, q, ok)    line  (p, q, ok) => dry remark
-   In rel(a, b): hs handshake [parts], sil a does not talk to b until, pm promise { d: day }, ag day of the last good hour together, nt2 note
-   In a person: tnote notes to be found [{ by, d }], sign { by, t }, fair how well a small one was looked after
-   In G.traps: things that wait for somebody { k, o: object id or door 'x,z,d', by } */
+/* What people do with each other: talk, play, touch, love, quarrels, pranks
+ and manners between ages. Every entry sits in SOCIAL and runs through doSocial.
+ New fields of an entry:
+ grp: group in the menu, see TALKGRP; act: movement (4e-talk), a list to pick from, or a function
+ seq: several movements in a row [[k, minutes]]; play: generator (p, q, ok) instead of plain talking
+ st: both have to stand; out: needs the open air
+ keep: the movement goes on when it goes well; touch: skin contact: whoever does not want it leans away
+ ok: (p, q) => true, or a text that says why not (shown in grey), or false (not shown)
+ w: (p, q) => how well it suits the moment, for free will and the order in the menu. 1 is ordinary
+ fit: (p, q) => points for the answer; good, bad: answers; after: (p, q, ok); line: (p, q, ok) => dry remark
+ In rel(a, b): hs handshake [parts], sil a does not talk to b until, pm promise { d: day }, ag day of the last good hour together, nt2 note
+ In a person: tnote notes to be found [{ by, d }], sign { by, t }, fair how well a small one was looked after
+ In G.traps: things that wait for somebody { k, o: object id or door 'x,z,d', by } */
 const TALKGRP={talk:['Conversation','💬'],play:['Play','🤸'],close:['Be close','🤗'],love:['Love','❤️'],sweet:['Butterflies','🦋'],family:['Family matters','🏡'],prank:['Pranks','🃏'],peace:['Make up','🕊️'],quarrel:['Quarrel','⚡'],little:['Look after','🧸'],bring:['Teach and play','🧩']};
 const peers=(p,q)=>grown(p)?grown(q):p.age===q.age,yng=q=>q.age==='child'||q.age==='teen',homely=(p,q)=>related(p,q)||!!kin(p,q)||!!p.hid&&p.hid===q.hid,elderTo=(p,q)=>grown(p)&&yng(q)&&homely(p,q);
 /** two teenagers who are nobody's brother or sister. It stays at red ears */
@@ -61,13 +61,13 @@ function*mvFor(p,q,k,mins,o={}){let n=.6,i=0;mvStart(p,q,k,o.v);yield*wait(p,min
 const talkSnd=(n,p,ev2)=>{let t=0;return dt=>{if((t-=dt)<0){t=ev2;snd(n,p)}}};
 
 const addN=(x,n,v)=>x.needs[n]=clamp(x.needs[n]+v);
-/* ---------- topics: SELF may bring better ones (talkTopic, talkFit, talkedAbout) */
+/* topics: SELF may bring better ones (talkTopic, talkFit, talkedAbout) */
 const topicFor=(p,q)=>{if(typeof talkTopic==='function')return talkTopic(p,q);const rk=rel(p,q).k||'',kn=p.int.filter(k=>rk.includes(k));return pick(kn.length?kn:p.int)};
 
-/* ---------- The entries */
+/* The entries */
 const T1=(k,n,ic,grp,base,up,down,dur,b,act,o={})=>{SOCIAL[k]={n,ic,grp,cat:grp==='love'?'Romantic':grp==='quarrel'?'Mean':grp==='play'||grp==='prank'?'Funny':'Friendly',base,up,down,dur,b,act,...(grp==='love'&&{rom:1}),...(grp==='quarrel'&&{mean:1}),...o}};
 const near5=(p,q)=>rel(p,q).d,both18=(p,q)=>grown(p)&&grown(q),quiet=()=>mourning()?.05:1,cheerful=q=>sadness(q)>.6?.25:1;
-/* ----- talking ----- */
+/* talking */
 T1('small','Small talk','☁️','talk',66,[2,0],[-2,0],9,['☁️','🌦️','🚌','🙂'],'small',{w:(p,q)=>near5(p,q)<20?2.4:.5,good:['r:thumb','r:grin','r:muse']});
 T1('deep','Talk about life','🌌','talk',18,[7,4],[-4,-1],18,['🌌','💭','⏳','🌱'],'deep',{min:30,w:(p,q)=>(dusk()?2:.8)*(1-trait(p,'playful')*.5),good:['r:muse','r:moved','r:thumb'],line:(p,q,ok)=>ok?pick([`${p.first} and ${q.first} have settled the meaning of life. It has to do with soup`,`${p.first} and ${q.first} talked until the tea was cold, and then about that`]):`${p.first} asked ${q.first} what it is all for. ${q.first} asked what is for dinner`});
 T1('brag','Brag','🏆','talk',26,[4,0],[-5,0],9,['🏆','💪','👑','🥇'],'brag',{fun:5,w:p=>1-trait(p,'nice')*.7+trait(p,'outgoing')*.4+(p.asp==='fortune'||p.asp==='popularity'?.5:0),fit:(p,q)=>-trait(q,'neat')*8+p.skills.charisma*2,line:(p,q,ok)=>ok?`${q.first} is impressed by ${p.first}. So is ${p.first}`:`${p.first} told ${q.first} about the big success, for the third time and with new numbers`});
@@ -91,7 +91,7 @@ T1('recipes','Swap recipes','🥧','talk',48,[5,2],[-2,0],12,['🥧','🧄','�
 const stranger=(p,q)=>present().find(w=>w!==p&&w!==q&&!w.svc&&!w.ghost&&big(w)&&!asleep(w)&&!w._hold&&rel(p,w).d>12&&!rel(q,w).met&&dist(w,p)<9);
 T1('introduce','Introduce somebody','🙌','talk',70,[4,2],[0,0],10,['🙌','👋','🙂'],'present',{ok:(p,q)=>!!stranger(p,q),w:p=>1.4+trait(p,'outgoing')*.6,after:(p,q,ok)=>{const w=stranger(p,q);if(!ok||!w)return;shift(q,w,[9,3],[9,3]);ev(q,'meet');ev(w,'meet');bubble(w,'👋');if(p.hh)note(`${q.first}, this is ${w.first}. ${w.first}, this is ${q.first}. ${p.first} is pleased with the result`,'🙌',p)}});
 T1('debate','Debate','⚖️','talk',28,[5,3],[-6,-1],15,['⚖️','☝️','📚','🧀'],()=>pick(['impart','shout','deep']),{fit:(p,q)=>q.skills.logic*2+trait(q,'outgoing')*8,w:(p,q)=>(both18(p,q)||p.age==='teen'?.4:0)+(p.asp==='knowledge'?.8:0),good:['r:muse','r:glow','r:thumb','r:laugh'],bad:['shoutback','r:cross','r:palm'],after:(p,q,ok)=>{learn(p,'logic',8,1);learn(q,'logic',8,1)},line:(p,q,ok)=>ok?`${p.first} and ${q.first} debated whether cereal is soup. Both won`:`${p.first} and ${q.first} debated whether cereal is soup. There will be no breakfast together`});
-/* ----- being close ----- */
+/* being close */
 T1('shakehands','Shake hands','🤝','close',66,[2,1],[-3,0],6,['🤝','🙂'],'shakehands',{st:1,touch:1,w:(p,q)=>near5(p,q)<25&&!yng(p)?1.4:.15,good:['r:grin','r:thumb']});
 T1('highfive','High five','✋','close',50,[4,1],[-4,0],7,['✋','🎉','😄'],()=>pick(['highfive','highfive','lowfive']),{st:1,touch:1,fun:5,tr:'playful',w:(p,q)=>.7+trait(p,'active')*.6+(yng(p)||yng(q)?.5:0),good:['r:grin','r:clap','r:laugh'],after:(p,q,ok)=>ok&&snd('smack',q),line:(p,q,ok)=>ok?'':`${p.first} is still standing there with one hand in the air. ${q.first} has gone back to the dishes`});
 T1('fistbump','Bump fists','👊','close',46,[3,1],[-3,0],5,['👊','😎'],'fist',{st:1,touch:1,w:(p,q)=>p.age==='teen'||q.age==='teen'?1.2:.4+trait(p,'active')*.3,good:['r:grin','r:thumb','r:glow']});
@@ -104,7 +104,7 @@ T1('comfort','Give comfort','🫂','close',64,[8,5],[-3,0],13,['🫂','🤍','�
 T1('dryeyes','Wipe away the tears','🥲','close',48,[8,5],[-3,0],9,['🥲','🤍','🧻'],'tears',{min:30,st:1,touch:1,ok:(p,q)=>sadness(q)>.8&&homely(p,q),w:(p,q)=>sadness(q)*2,good:['r:moved','r:grin'],after:(p,q,ok)=>{if(ok)for(const n of['fun','social','comfort'])addN(q,n,18)}});
 T1('ruffle','Ruffle the hair','💇','close',34,[5,1],[-5,0],6,['😄','💇','🦔'],'ruffle',{st:1,touch:1,ok:(p,q)=>yng(q)&&p.age!==q.age&&homely(p,q),w:(p,q)=>q.age==='child'?1:.5,good:['r:laugh','r:grin'],bad:['r:stomp','r:roll','r:shoo'],line:(p,q,ok)=>ok?'':`“My hair!” says ${q.first}. It took forty minutes to look like that by accident`});
 T1('greeting','Secret handshake','🤜','close',34,[8,4],[-3,0],14,['🤜','🤛','🕺','🙌'],'greet',{nm:(p,q)=>rel(p,q).hs?'Do your secret handshake':'Invent a secret handshake',min:35,st:1,fun:14,keep:1,tr:'playful',ok:(p,q)=>peers(p,q)||homely(p,q),v:(p,q)=>rel(p,q).hs||(rel(p,q).hs=rel(q,p).hs=[0,1,2,3,4,5,6,7].map(x=>[rnd(),x]).sort((a,b)=>a[0]-b[0]).slice(0,5).map(x=>x[1])),w:(p,q)=>(rel(p,q).hs?1:.35)+trait(p,'playful')*.5+(yng(p)?.4:0),after:(p,q,ok)=>{if(!ok){if(!rel(p,q).hsd){delete rel(p,q).hs;delete rel(q,p).hs}return}if(!rel(p,q).hsd){rel(p,q).hsd=rel(q,p).hsd=1;recall(p,'🤜',`Invented a secret handshake with ${q.first}`,1);recall(q,'🤜',`Invented a secret handshake with ${p.first}`,1);if(p.hh||q.hh)note(`${p.first} and ${q.first} have a secret handshake now. It has five parts and takes longer than most conversations`,'🤜',p)}}});
-/* ----- play ----- */
+/* play */
 const winner=(p,q,s)=>(s?p.skills[s]-q.skills[s]:0)*.12+rnd(-1,1)>0?p:q,won=(p,q,s,a,b)=>{const w=winner(p,q,s),l=w===p?q:p;bubble(w,'🏅');bubble(l,'😅');addN(w,'fun',8);w._won=l.id;return[w,l]};
 T1('rps','Rock, paper, scissors','✊','play',52,[4,1],[-2,0],12,['✊','✋','✌️'],'rps',{st:1,fun:14,keep:1,v:()=>[irnd(0,2),irnd(0,2)],w:(p,q)=>(.6+trait(p,'playful')*.6+(yng(p)?.5:0))*quiet(),after:(p,q,ok)=>{if(!ok)return;const[w,l]=won(p,q);talkLine(p,`${w.first} beats ${l.first} with paper. ${l.first} asks for the best of eleven`,'✊')}});
 T1('thumbwar','Thumb war','👍','play',42,[4,1],[-3,0],12,['👍','💥','😬'],'thumb',{st:1,touch:1,fun:14,keep:1,tr:'playful',w:(p,q)=>(.4+trait(p,'playful')*.5+(yng(p)||yng(q)?.5:0))*quiet(),after:(p,q,ok)=>{if(!ok)return;const[w,l]=won(p,q,'body');talkLine(p,`${w.first} wins the thumb war. ${l.first} demands a recount of thumbs`,'👍')}});
@@ -149,7 +149,7 @@ const strong=(p,q)=>q.age==='child'&&(grown(p)||p.age==='teen')&&homely(p,q)&&!p
 T1('onshoulders','Carry on the shoulders','🙋','play',56,[7,3],[-2,0],5,['🙋','🌳','😄'],'carrying',{st:1,fun:14,ok:strong,w:(p,q)=>.8+trait(p,'active')*.5,play:function*(p,q){yield*riding(p,q,'shoulders',0,1,['🙋','🌳','🦒','😄'])},yes:(p,q)=>`${q.first} is the tallest person in town and has greeted the lamp`});
 T1('piggy','Piggyback ride','🐒','play',58,[6,3],[-2,0],5,['🐒','💨','😄'],'carrying',{st:1,fun:12,ok:strong,w:()=>.7,play:function*(p,q){yield*riding(p,q,'back',0,1,['🐒','💨','😄'])}});
 T1('horsey','Play horsey','🐴','play',56,[6,3],[-2,0],5,['🐴','🏇','😄'],'horsey',{st:1,fun:14,ok:strong,w:(p,q)=>.4+trait(p,'playful')*.5,play:function*(p,q){yield*riding(p,q,'horse',12,0,['🐴','🏇','🤠'])},yes:(p,q)=>`${p.first} was a horse for ten minutes. The knees will send a letter`});
-/* ----- love: only where canRomance says yes, which rom looks after ----- */
+/* love: only where canRomance says yes, which rom looks after */
 const inLove=(p,q)=>(rel(p,q).c||0)*.8+(couple(p,q)?.8:0)+(p.asp==='romance'?.4:0);
 T1('gaze','Look deep into the eyes','👁️','love',10,[6,2],[-4,0],10,['💞','✨','👁️'],'gaze',{min:15,st:1,touch:1,keep:1,w:inLove});
 T1('strand','Tuck a strand of hair behind the ear','🌾','love',4,[6,2],[-6,0],7,['🌾','💗'],'tuckhair',{min:20,st:1,touch:1,w:inLove});
@@ -172,13 +172,13 @@ let n=2;for(const a of[p,q])if(a._r)setProp(a._r,null);cud();yield*wait(p,bed?26
 }
 T1('snuggle','Cuddle up on the sofa','🛋️','love',0,[9,5],[-5,0],3,['🛋️','💗'],'gaze',{min:28,ok:(p,q)=>!!duo(p,q)||'Needs a free sofa',w:(p,q)=>duo(p,q)?inLove(p,q)*(dusk()?1.4:.6):0,seq:1,play:(p,q)=>nestle(p,q),yes:(p,q)=>`${p.first} and ${q.first} on one sofa, and still room for a third. Nobody asks`});
 T1('nest','Cuddle in bed','🛏️','love',-14,[10,6],[-7,-1],3,['🛏️','💗'],'gaze',{min:40,ok:(p,q)=>(couple(p,q)||rel(p,q).l>40)&&(!!duo(p,q,1)||'Needs a free double bed'),w:(p,q)=>duo(p,q,1)&&dusk()?inLove(p,q)*.7:0,seq:1,play:(p,q)=>nestle(p,q,1),yes:(p,q)=>`${q.first} has cold feet. ${p.first} knows that now`});
-/* ----- butterflies: teenagers, red ears, nothing more ----- */
+/* butterflies: teenagers, red ears, nothing more */
 const TEENW=(p,q)=>sweetOk(p,q)?.5+near5(p,q)*.015:0,sweetT=(p,q,ok,ic,t)=>{if(!ok)return;const R=rel(p,q);if(!R.sw){R.sw=rel(q,p).sw=1;if(p.hh)recall(p,'🦋',`Butterflies because of ${q.first}`,1);if(q.hh)recall(q,'🦋',`Butterflies because of ${p.first}`,1)}if(t)for(const a of[p,q])recall(a,ic,t(a===p?q:p),1)};
 T1('stammer','Blush and stammer','😳','sweet',38,[5,1],[-3,0],9,['😳','🦋','…'],'blush',{min:12,ok:sweetOk,w:TEENW,after:(p,q,ok)=>sweetT(p,q,ok),line:(p,q,ok)=>ok?`${p.first} wanted to say something clever to ${q.first}. It became “chair”`:`${p.first} said “chair” to ${q.first}. ${q.first} looked for the chair`});
 T1('bagnote','Slip a note into the school bag','🎒','sweet',44,[6,2],[-3,0],7,['🎒','✏️','🤫'],'kickme',{min:15,ok:sweetOk,w:TEENW,good:['r:blush','r:grin'],after:(p,q,ok)=>sweetT(p,q,ok),yes:(p,q)=>`The note says: “Do you like me? Yes / No / Potatoes”. ${q.first} has ticked potatoes, and drawn a face next to it`});
 T1('headphones','Share the headphones','🎧','sweet',46,[6,3],[-3,0],15,['🎧','🎶','😊'],'arm',{min:15,st:1,fun:12,keep:1,ok:sweetOk,w:TEENW,after:(p,q,ok)=>sweetT(p,q,ok)});
 T1('strollhand','Walk hand in hand','🚶','sweet',26,[8,4],[-4,0],5,['🚶','🦋','☀️'],'holdhands',{min:35,st:1,touch:1,ok:sweetOk,w:TEENW,seq:1,play:function*(p,q){for(let i=0;i<2;i++){yield*mvFor(p,q,'holdhands',4,{b:['🦋','😊','😳'],mood:'soft'});const c=cellOf(p),l=openNear(c,5,0,outside(p)).filter(e=>Math.hypot(e[0]-c[0],e[1]-c[1])>2.5);if(l.length)yield*walkTo2(p,q,[pick(l)])}yield*mvFor(p,q,'holdhands',5,{b:['🦋','😊'],mood:'soft'})},after:(p,q,ok)=>sweetT(p,q,ok,'🚶',a=>`Walked hand in hand with ${a.first}`),yes:(p,q)=>`${p.first} and ${q.first} walked hand in hand as far as the mailbox. Neither will wash that hand`});
-/* ----- quarrels, and how they end ----- */
+/* quarrels, and how they end */
 const cross=(p,q)=>.3+Math.max(0,-near5(p,q))*.02+(isMad(p,q)?1:0)+Math.max(0,-trait(p,'nice')),QOK=(p,q)=>peers(p,q)||grown(p)&&q.age==='teen'&&p.hid!==q.hid||p.age==='teen'&&grown(q);
 T1('shout','Shout','🗯️','quarrel',0,[-8,-2],[0,0],9,['🗯️','💢','📢'],'shout',{ok:QOK,w:cross});
 T1('poke','Poke in the chest','👉','quarrel',0,[-7,-2],[0,0],7,['👉','💢'],'poke',{max:60,st:1,ok:QOK,w:cross});
@@ -190,14 +190,14 @@ T1('silence','Not say a word','🤐','quarrel',0,[-5,-2],[0,0],8,['🤐','…','
 T1('whiteflag','Wave the white tea towel','🏳️','peace',34,[10,2],[-3,0],9,['🏳️','🕊️'],'whiteflag',{st:1,peace:1,fun:6,ok:(p,q)=>isMad(q,p)||isMad(p,q)||rel(q,p).sil>G.t,w:(p,q)=>1.4+trait(p,'playful')*.8,good:['r:laugh','r:grin','r:moved'],line:(p,q,ok)=>ok?`${q.first} accepts the surrender of ${p.first}. The tea towel goes back to the dishes`:`${q.first} has seen the tea towel and would prefer clean dishes`});
 T1('peacebun','Bring a biscuit as a peace offer','🍪','peace',40,[9,2],[-2,0],8,['🍪','🕊️'],'offer',{v:()=>'cookieR',st:1,peace:1,ok:(p,q)=>(isMad(q,p)||isMad(p,q)||rel(q,p).sil>G.t||rel(q,p).d<-10)&&(G.stock>0||!!G.out),w:(p,q)=>1.2+p.skills.cooking*.1,good:['r:grin','r:moved','r:thumb'],after:(p,q,ok)=>{if(ok){addN(q,'hunger',8);snd('munch',q)}},line:(p,q,ok)=>ok?`${q.first} says that nothing is settled yet, with a full mouth`:`${q.first} takes the biscuit and stays angry. That is allowed`});
 T1('talkout','Talk it over calmly','🪴','peace',30,[11,4],[-5,-1],18,['🪴','👂','🤍'],'deep',{peace:1,ok:(p,q)=>isMad(q,p)||isMad(p,q)||rel(p,q).d<-15,fit:(p,q)=>trait(q,'nice')*14+p.skills.charisma*2,w:(p,q)=>1+trait(p,'nice')*.8,good:['r:moved','r:muse','r:tears'],bad:['shoutback','r:cross','r:turn'],line:(p,q,ok)=>ok?`${p.first} and ${q.first} found out that they had been quarrelling about two different things`:`${p.first} and ${q.first} wanted to talk calmly. It lasted four sentences`});
-/* ----- pranks ----- */
+/* pranks */
 const jest=(p,q)=>(.1+Math.max(0,trait(p,'playful'))*.9+(yng(p)?.25:0))*quiet()*cheerful(q)*(rel(p,q).jk===day()?.2:1),jestDone=(p,q,ok)=>{rel(p,q).jk=day();addN(p,'fun',18);if(ok)addN(q,'fun',14);else if(q.pers.nice<4&&chance(.5))fury(q,p,4);ev(p,'soc:prank',q.id)};
 T1('buzzer','Hand buzzer','⚡','prank',20,[5,1],[-9,-1],7,['⚡','😈'],'buzzer',{st:1,tr:'playful',w:jest,seq:1,play:function*(p,q){mvStart(p,q,'buzzer');let z=0;yield*wait(p,3.6,{tick:(dt,t)=>{if(!z&&t>.8){z=1;snd('zap',q);say2(q,'gasp');burst((p.x+q.x)/2,1.05+wyOf(p.z),wzOf((p.z+q.z)/2),14,['#ffe28a','#bfe6ff'],{v:1.4,up:.8,glow:3,size:.04,life:.4})}}})},after:jestDone,line:(p,q,ok)=>ok?`${q.first} shook the hand of ${p.first} and for a moment knew all the radio stations`:`${q.first} does not find it funny. The hair of ${q.first} finds it even less funny`});
 T1('wrongtap','Tap on the wrong shoulder','👈','prank',34,[4,1],[-6,0],6,['👈','😇'],'taptap',{st:1,tr:'playful',w:(p,q)=>jest(p,q)*1.3,seq:1,play:function*(p,q){mvStart(p,q,'taptap');yield*wait(p,3.6);bubble(p,'😇')},after:jestDone});
 T1('boo','Jump out and shout boo','👻','prank',26,[5,1],[-9,-1],6,['👻','😱'],'boo',{st:1,tr:'playful',w:(p,q)=>jest(p,q)*(dusk()?1.6:1),seq:1,play:function*(p,q){mvStart(p,q,'boo');let z=0;yield*wait(p,3.6,{tick:(dt,t)=>{if(!z&&t>.85){z=1;babble(p,'joy');say2(q,'gasp')}}});if(q.needs.bladder<-40){addN(q,'bladder',-20)}},after:jestDone,line:(p,q,ok)=>ok?'':`${q.first} jumped so high that the hair has not come down yet. ${p.first} should leave the room for a while`});
 T1('spider','Show the rubber spider','🕷️','prank',22,[5,1],[-9,-1],7,['🕷️','😈'],'spider',{st:1,tr:'playful',w:jest,seq:1,play:function*(p,q){mvStart(p,q,'spider');yield*wait(p,1);say2(q,'gasp');yield*wait(p,3)},after:jestDone,line:(p,q,ok)=>ok?`${q.first} has given the rubber spider a name. It is Kevin`:`${q.first} is on the chair. ${p.first} says the spider is more afraid. It is rubber`});
 T1('backnote','Stick a note on the back','📝','prank',200,[0,0],[0,0],6,['📝','🤫'],'kickme',{st:1,ok:(p,q)=>q.sign?.t>G.t?'There is one already':true,w:jest,seq:1,play:function*(p,q){mvStart(p,q,'kickme');yield*wait(p,3);q.sign={by:p.id,t:G.t+300}},good:['r:muse','r:shrug','r:thumb'],after:(p,q)=>{rel(p,q).jk=day();addN(p,'fun',14)},line:(p,q)=>`${q.first} now wears a note on the back. It says: “I am a cupboard”`});
-/* ----- manners between ages ----- */
+/* manners between ages */
 const olden=(p,q)=>p.age==='elder'&&q.age!=='elder';
 T1('oldtales','Tell of the old days','👵','family',40,[6,4],[-3,0],20,['👵','🚂','📻','🐎'],'tale',{ok:olden,w:(p,q)=>1.2+(yng(q)?.8:0),fit:(p,q)=>q.age==='child'?16:q.age==='teen'?-8:0,good:['r:muse','r:moved','r:laugh','r:gasp'],bad:['r:yawn','r:roll','r:shrug'],after:(p,q,ok)=>{p.aspS=clamp(p.aspS+(ok?5:0));if(ok&&yng(q)){learn(q,'charisma',12,1.2);if(chance(.3))recall(q,'👵',`${p.first} told how it used to be`,1)}},line:(p,q,ok)=>ok?pick([`In the days of ${p.first} there was one biscuit a year, and one had to share it with a horse. ${q.first} believes every word`,`${p.first} once walked to school uphill, both ways. ${q.first} has begun to draw a map`]):`${q.first} has heard the one about the coal cellar. ${p.first} is telling it anyway`});
 T1('askstory','Ask for a story from long ago','🚂','family',60,[6,4],[-2,0],18,['🚂','👂','📻'],'askfor',{ok:(p,q)=>yng(p)&&q.age==='elder',w:()=>1,good:['r:glow','r:moved','r:grin'],after:(p,q,ok)=>{if(ok){q.aspS=clamp(q.aspS+7);learn(p,'charisma',12,1.2)}},yes:(p,q)=>`“When I was your age,” says ${q.first}, and ${p.first} fetches a cushion`});
@@ -224,7 +224,7 @@ bedtray:bedside('Bring breakfast in bed','🍳','bedtray',(p,q)=>homely(p,q)&&p.
 const o=nearest(p,'stove')||nearest(p,'fridge');if(!o||!(yield*use(p,o))||G.stock<1)return;G.stock--;snd('sizzle',o);yield*wait(p,9,{pose:'cook',prop:'pan',skill:'cooking'});p._carry='tray';if(!abed(q)||!(yield*goto(p,atPillow(q)))){p._carry=null;addN(p,'hunger',30);return}p.face=angTo(p,q.x,q.z);pose(p,'talk','tray');bubble(p,'🍳');babble(p,'soft');yield*wait(p,2);p._carry=null;pose(p,'talk');if(!abed(q))return;const love=canRomance(p,q)&&couple(p,q);addN(q,'hunger',60);addN(q,'comfort',30);q.needs.energy=Math.max(q.needs.energy,60);bubble(q,love?'🥰':'🤩');say2(q,'aww');rel(p,q).last='compliment';shift(p,q,[5,3],[11,6]);recall(q,'🍳',`Breakfast in bed from ${p.first}`,1);if(love)hearts(p,q);if(p.hh)note(pick([`Breakfast in bed for ${q.first}. There will be crumbs until spring`,`${q.first} opens one eye, sees an egg and closes it again, happily`]),'🍳',p);yield*wait(p,3)}),
 };
 for(const k in TUCK)RESUME[k]=(p,id)=>{const q=byId(id);return q&&TUCK[k].gen(q)};
-/* ---------- Small people: lessons one can watch, games, and what stays of them
+/* Small people: lessons one can watch, games, and what stays of them
  q.fair 0–200: hours somebody had time for them. fareWell looks at it */
 Object.assign(CARE,{toss:{n:'Toss gently in the air',ic:'🙆',run:(p,b)=>riding(p,b,'toss',9,0,['🙆','🎈','😆'])},plane:{n:'Play aeroplane',ic:'✈️',run:(p,b)=>riding(p,b,'plane',10,0,['✈️','☁️','😆']),tod:1},ride:{n:'Ride on the back',ic:'🐴',run:(p,b)=>riding(p,b,'horse',12,0,['🐴','🏇','😆']),tod:1},carry:{n:'Carry on the shoulders',ic:'🙋',run:(p,b)=>riding(p,b,'shoulders',0,1,['🙋','🌳','😄']),tod:1},
 sing:{n:'Sing a song',ic:'🎵',run:(p,b)=>withLittle(p,b,'songplay',13,'sing',['🎵','🐸','👏'])},soothe:{n:'Calm down',ic:'🫂',run:(p,b)=>withLittle(p,b,'calmdown',9,'soft',['🫂','🤍','😮‍💨'],()=>{b._tan=0;addN(b,'comfort',25)}),tod:1},splash:{n:'Splash in the bath',ic:'🛁',run:(p,b)=>bathTime(p,b),tod:1}});
@@ -272,7 +272,7 @@ for(const b of G.people)if(b.away)continue;else if(b.sign){if(!(b.sign.t>G.t))de
 const tantrumAct=()=>({n:'Tantrum',ic:'😡',key:'tantrum',auto:false,save:['tantrum'],gen:function*(b){yield*ownSpot(b);b._tan=1;let n=0;mvStart(b,null,'tantrum');try{yield*wait(b,24,{tick:dt=>{if(b._mv?.k!=='tantrum')mvStart(b,null,'tantrum');if((n-=dt)<0){n=3.4;bubble(b,pick(['😡','😭','💢']));say2(b,pick(['sob','ugh']))}},until:()=>!b._tan})}finally{b._tan=0;b._mv=null}}});
 RESUME.tantrum=()=>tantrumAct();
 
-/* ---------- Groups. A ring: { k, c: [x, z], l: ids, spk, t, end, by, n }. Everybody in it has an activity of
+/* Groups. A ring: { k, c: [x, z], l: ids, spk, t, end, by, n }. Everybody in it has an activity of
  their own ("ringjoin") and may leave when it gets dull */
 let ringNow=null; // one at a time is enough for a house
 const ringBusy=()=>ringNow&&ringNow.w===G&&ringNow.end>G.t;
@@ -329,7 +329,7 @@ const l=G.people.filter(q=>q._pose==='siteat'&&q._on&&!q.away&&big(q));if(l.leng
 }
 {const f=POSE.siteat;POSE.siteat=(T,t,r)=>{f(T,t,r);const p=r.who,q=p?._lkT>talkT&&byId(p._lk);if(q&&q!==p){const a=turnTo(Math.atan2(q.x-p.x,q.z-p.z)-p._f);if(abs(a)<2.2){T.head[1]+=clamp(a*.7,-.95,.95);T.head[0]-=.08}}}}
 
-/* ---------- Things that wait for somebody */
+/* Things that wait for somebody */
 const TRAPS={bucket:['A bucket over the door','🪣'],flour:['Flour in the hairdryer','🌬️'],cushion:['The noisy cushion','🛋️']},traps=()=>G.traps||(G.traps=[]);
 const trapSpot=(p,k)=>{if(k==='bucket'){const l=[];for(const e in L.walls)if(L.walls[e].t===1){const[a,b]=sides(e);if(roomAt(...a)&&roomAt(...b)&&lvl(a[1])===lvl(p.z)&&!traps().some(t=>t.o===e))l.push([dist(p,{x:a[0],z:a[1]}),e,[a,b].filter(c=>walkable(...c))])}const s=l.filter(x=>x[2].length).sort((a,b)=>a[0]-b[0])[0];return s&&{o:s[1],g:s[2]}}const o=L.objs.filter(o=>(k==='flour'?['mirror','sink','dresser','vanity']:['sofa','armchair','chair','recliner']).some(t=>isA(o,t))&&lvl(o.z)===lvl(p.z)&&!o._u?.some(Boolean)&&!traps().some(t=>t.o===o.id)).sort((a,b)=>dist(p,a)-dist(p,b))[0];return o&&{o:o.id,g:cellsAround(o)}};
 const trapAct=(k,auto)=>({n:TRAPS[k][0],ic:TRAPS[k][1],key:'trap:'+k,auto,save:['trap',k],gen:function*(p){const s=trapSpot(p,k);if(!s||!(yield*goto(p,s.g)))return bubble(p,'🤷');const e=byId(s.o)?null:objById(s.o);if(e)p.face=angTo(p,...center(e));bubble(p,'🤫');yield*wait(p,5,{pose:k==='bucket'?'cook':'crouch'});traps().push({k,o:s.o,by:p.id,d:day()});addN(p,'fun',10);say2(p,'giggle');if(!auto)note({bucket:`The bucket is up. Now ${p.first} only has to remember which door`,flour:`The hairdryer is loaded. ${p.first} is whistling, which is suspicious`,cushion:`The cushion lies in wait. ${p.first} suddenly wants everybody to sit down`}[k],TRAPS[k][1],p)}});
@@ -347,7 +347,7 @@ for(const a of w){addN(a,'fun',14);a._smile=G.t+5;if(chance(.7))say2(a,'laugh')}
 }
 listen('tick',trapWatch);
 
-/* ---------- What time does with it: promises, hidden notes, signs on the back */
+/* What time does with it: promises, hidden notes, signs on the back */
 const NOTEL=[(a,b)=>`Dear ${a}, this note was in the way, like you, in the nicest sense. ${b}`,(a,b)=>`${a}, you still have my heart, and my other glove. ${b}`,(a,b)=>`If ${a} finds this, ${b} is thinking of ${a}. If somebody else finds it, put it back`];
 const readNote=i=>({n:'Read a little note',ic:'💌',key:'tnote',auto:false,save:['tnote',i],gen:function*(p){const q=byId(i)||info(i);if(!q)return;yield*ownSpot(p);mvStart(p,null,'poem');bubble(p,'💌');yield*wait(p,4);p._mv=null;const w=byId(i);if(w)shift(w,p,[4,2],[9,5]);if(w&&canRomance(p,w))hearts(w,p);say2(p,'aww');p._smile=G.t+20;recall(p,'💌',`Found a note from ${q.first}`,1);if(p.hh)note(`${p.first} found a note: “${pick(NOTEL)(p.first,q.first)}”`,'💌',p);yield*wait(p,3,{pose:'idle'})}});
 RESUME.tnote=(p,i)=>readNote(i);
@@ -361,7 +361,7 @@ listen('townDay',()=>{for(const p of G.people)for(const i in p.rel){const R=p.re
 /** a good hour together keeps a promise */
 function kept(p,q){const R=rel(p,q);if(R.pm&&!R.pk&&G.t>R.pm.d*1440-2880+60){R.pk=1;delete R.pm;shift(p,q,[4,3],[8,5]);recall(q,'🤙',`${p.first} kept a promise`,1);talkLine(p,`${p.first} kept the promise to ${q.first}. The fingers may be unhooked`,'🤙')}}
 
-/* ---------- Free will: what suits these two, now */
+/* Free will: what suits these two, now */
 /** everybody has habits: some acts lie nearer to one person than to another, for life */
 const habit=(p,k)=>{const M=p._hb||(p._hb={});if(M[k])return M[k];let h=p.id*7919;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%100003;return M[k]=(.35+(h%100)/60)**1.4};
 function suits(p,q,k){
@@ -395,7 +395,7 @@ if(ringBusy()||G.ringD===Math.floor(G.t/720)||G.trip||!G.opts.will)return;const 
 const E=G.event&&isParty(G.event),sad=mourning();enqueue(p,ringAct(drawOne(Object.keys(RINGS),k=>k==='photo'?(E?.5:.1)+(p.asp==='family'?.2:0):sad?k==='hug'||k==='chat'?1:0:k==='chat'?1:k==='joke'?.3+Math.max(0,trait(p,'playful')):k==='line'?(E?1.2:.15)+(musicOn(p)?.8:0):k==='song'?L.objs.some(o=>isA(o,'piano'))?.7:.1:k==='cheers'?E?.8:.1:p.asp==='family'?.4:.1),true))
 }
 
-/* ---------- The old entries move too, and answers know the story so far */
+/* The old entries move too, and answers know the story so far */
 const ACT0={chat:'tell',compliment:'look',gossip:'news',secret:'news',hug:(p,q)=>(rel(p,q).l>55&&p.pers.active>5)?'bearhug':'hug',joke:()=>pick(['tale','mimic','tell']),ask:(p,q)=>rel(p,q).l>30?'recall':'askfor',advice:'impart',sorry:'regret',toast:'clink',flowers:'offer',flirt:p=>p.pers.outgoing<4?'blush':pick(['gaze','murmur','tuckhair']),serenade:'serenade2',kiss:(p,q)=>rel(p,q).l>40?'longkiss':'smooch',steady:'gaze',engage:'kneelring',marry:'longkiss',argue:'shout',insult:'wag',prank:()=>pick(['kickme','taptap','boo']),breakup:'r:stop',tickle:'tickle',pillow:'pillowf',show:()=>pick(['g_joke','mimic','tale']),old:'recall',letdown:'comfort',spurn:'r:stop',slap:'smack'};
 for(const k in ACT0)SOCIAL[k].act=ACT0[k];for(const[k,o]of Object.entries({hug:{touch:1,keep:1,grp:'close',st:1},kiss:{touch:1,keep:1,grp:'love',st:1},tickle:{grp:'play',touch:1,keep:1,st:1},pillow:{grp:'play',keep:1,st:1},letdown:{good:['r:tears','r:muse','r:moved'],st:1},spurn:{good:['r:tears','r:gasp']},slap:{good:['r:gasp','r:tears','r:cross'],st:1},joke:{grp:'talk',good:['r:laugh','r:slapknee','r:grin'],bad:['r:palm','r:roll','r:yawn','r:shrug']},show:{grp:'talk',good:['r:clap','r:laugh','r:gasp']},sorry:{grp:'peace',peace:1,w:(p,q)=>isMad(q,p)||rel(q,p).d<-5?1.6:0},serenade:{v:()=>null,good:['r:moved','r:blush','r:glow'],bad:['r:gasp','r:palm','r:turn']},flowers:{v:()=>'flowers',grp:'close',st:1,good:['r:moved','r:blush','r:glow']},engage:{good:['r:moved','r:tears','r:gasp'],bad:['r:turn','r:tears','r:stop'],st:1},marry:{keep:1,st:1},prank:{grp:'prank'},breakup:{act:'r:stop',good:['r:tears','r:gasp','r:turn']},compliment:{good:['r:glow','r:blush','r:grin']},chat:{good:['r:grin','r:muse','r:thumb','r:laugh']},advice:{good:['r:glow','r:thumb','r:moved']}}))Object.assign(SOCIAL[k],o);
 /** old hurts, silence, the wrong moment */
@@ -408,7 +408,7 @@ let crowd=0,crowdT=-1,talkLuck=1;const talkWorth=(p,q,near,c)=>{talkLuck=rnd(.7,
  let t=0;for(const x of c)if(x[0]>t)t=x[0];if(!t)return!!(half=1);let m=mad?12:42*pull(p.needs.social)+6+talkMore()+(own?3:0)+(G.event?3:0)+sad*7+(q.hw?7:0)+(mourning()?5:0)+Math.max(0,-trait(p,'nice'))*7+6*pull(p.needs.fun);if(!G.event&&p.hh&&q.hh&&p.needs.social>0)m*=clamp((G.t-(p._soc??-99))/75,.1,1);half=+(m*near*talkLuck*(typeof bentSoc==='function'?1.55:1)>t*.72);return!!half},talkMore=()=>1+Math.min(3,crowd*.4);
 const talkPull=(p,q,k)=>talkMore()+(SOCIAL[k].tr?(5-p.pers[SOCIAL[k].tr])*.7:0)+(k==='comfort'||k==='dryeyes'?sadness(q)*7:SOCIAL[k].peace?p._pc?.[q.id]>G.t-240?-40:suits(p,q,k)?6:0:k==='homework2'?7:k==='missing'?5:SOCIAL[k].mean?Math.max(0,-trait(p,'nice'))*7:0);
 
-/* ---------- The menu: the groups that fit, the best first, and how risky it looks */
+/* The menu: the groups that fit, the best first, and how risky it looks */
 const talkGroup=k=>{const S=SOCIAL[k],g=S.grp||(S.rom?'love':S.mean?'quarrel':'talk');return g==='love'?'Romantic':TALKGRP[g][0]},TALKCI=Object.fromEntries([...Object.values(TALKGRP),['Romantic','❤️']]);
 const oddsHint=(p,q,k)=>{const S=SOCIAL[k];if(S.mean||S.base>40||!(S.rom||S.touch||S.daring||S.grp==='prank'||S.base<16))return'';const c=clamp((acceptChance(p,q,S,k)+18)/36,0,1);return c>.85?'':c>.5?'could work':c>.15?'risky':'a very bad idea'};
 /** all that is possible with q as menu entries, sorted; what is not possible says why */
