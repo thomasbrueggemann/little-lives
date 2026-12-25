@@ -1,0 +1,8 @@
+/* the strange: the line above the needs, and the notebook */
+.oddrow{grid-column:1/-1;display:flex;gap:9px;align-items:center;background:#e6e4f3;border-radius:12px;padding:5px 9px;margin-bottom:2px}.oddrow>i{font-size:24px;line-height:1;flex:none;font-style:normal}.oddrow>div{flex:1;min-width:0;cursor:pointer}.oddrow b{display:block;font-size:13px;line-height:1.2}.oddrow small{display:block;font-size:12px;line-height:1.25;color:var(--soft)}.oddrow .mini{flex:none;margin:0}
+@media(min-width:681px) and (min-height:561px){#panel:has(.oddrow){height:312px}#panel:has(.oddrow):has(.illrow){height:352px}}
+@media(max-width:680px){.oddrow{padding:4px 8px;gap:7px}.oddrow>i{font-size:21px}#pbody:has(.oddrow){height:212px;max-height:212px}#pbody:has(.oddrow):has(.illrow){height:250px;max-height:250px}}
+@media(max-height:560px){.oddrow{padding:3px 8px}.oddrow small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.odde{align-items:flex-start}.odde span{line-height:1.35}.odde span b{display:block}.odde span span{display:block;font-size:13px;color:var(--soft)}.odde .smudge em{font-style:normal;filter:blur(3.4px);opacity:.75;user-select:none;margin:0 2px}
+.oddn{display:flex;align-items:baseline;gap:7px;margin:2px 0 4px}.oddn b{font-size:26px}.oddn span{color:var(--soft)}.oddmore{color:var(--soft);font-size:13px;margin:4px 6px 10px}
+.oddtrade .card{text-align:left}.oddtrade .card img{width:84px;height:84px;object-fit:contain}
