@@ -150,18 +150,21 @@ const FRAG_HAIR = `if(uTip.y<0.){ // beard: single hairs that thin out at the ed
   vec3 A=dFdx(-vViewPosition),B=dFdy(-vViewPosition); kT=normalize(A*dFdy(u)-B*dFdx(u)+1e-9); } else {
   { vec3 p=vG; float px=length(fwidth(p))+1e-6,dx=abs(p.x-uFl.x),s,lng=p.y;
   if(uFl.w>.5&&uFl.w<1.5&&(p.z<-.121||abs(p.x)>.1)){ float tl=clamp((.06-p.y)/.21,0.,1.); vec2 tc=p.z<-.121?vec2(.003+.009*tl,-.184+.026*tl):vec2(sign(p.x)*.108,-.02); s=.026*atan(p.x-tc.x,p.z-tc.y)+.004*sin(p.y*40.); } else if(uFl.w<.5){ float z=p.z+uFl.w*smoothstep(.03,.135,-p.y)*smoothstep(-.11,-.03,p.z); s=z>uFl.z?uFl.z+.08*atan(z-uFl.z,dx):(z<uFl.y?uFl.y-.08*atan(uFl.y-z,dx):z); if(uFl.w>0.) s+=.8*dx*(1.-smoothstep(-.01,.045,p.y))*smoothstep(-.02,.045,z); if(p.x<uFl.x) s=2.*uFl.y-.2513-s; } else if(uFl.w<1.5){ s=.085*atan(p.x,p.y-.042+.11*step(.5,uFl.x)); lng=p.z; } else { s=p.x*.6+p.z*.6+p.y*.5+.010*sin(p.y*110.+p.x*60.); }
-  s+=max(uTip.y,0.)*sin(lng*62.)*.6; if(uFl.w<1.5) s+=(vn(vec3(s*24.,lng*15.,1.))-.5)*.007;
+  s+=max(uTip.y,0.)*step(uTip.y,1.5)*sin(lng*62.)*.6; float plt=1.; if(uTip.y>1.5){ float xc=uTip.y<2.5?sign(p.x)*.089:uTip.y<3.5?.003:.082; if(uTip.y<2.5?(abs(p.x)>.055&&p.y<-.03):uTip.y<3.5?(p.z<-.096&&p.y<-.012):(p.x>.055&&p.y<-.055)){ float o=abs(p.x-xc); s=(p.y+o*1.15)*.75; lng=(p.y-o)*.4; plt=.72+.28*smoothstep(.0008,.0055,o); } } if(uFl.w<1.5) s+=(vn(vec3(s*24.,lng*15.,1.))-.5)*.007;
   float a=vn(vec3(s*85.,lng*4.,2.)),b=vn(vec3(s*300.,lng*7.,5.)),c=vn(vec3(s*1150.,lng*12.,9.)),k=vn(vec3(s*47.,lng*6.5,4.)); float f1=smoothstep(.0034,.0013,px),f2=smoothstep(.0012,.0004,px);
   if(uFl.w>1.5){ vec3 q=p+(vec3(vn(p*75.),vn(p*75.+7.),vn(p*75.+13.))-.5)*.016; k=vn(q*105.); float g=vn(q*235.),far=smoothstep(.0045,.0015,px); a=clamp((k-.5)*(.8+.7*far)+.5+(g-.5)*.8*far,0.,1.); k=mix(.5,k,.4+.6*far); b=mix(.5,vn(q*520.),f2); c=mix(.5,vn(p*900.),f2); }
   if(uFl.w>.5&&uFl.w<1.5){ float m=smoothstep(.012,.075,length(p.xy-vec2(0.,.042))); k=mix(.55,k,m); b=mix(.5,b,m); c=mix(.5,c,m); }
   float nv=abs(dot(normalize(vNormal),normalize(vViewPosition)));
   float thr=uTip.x*(.05+.5*b*b+.2*a), ed=smoothstep(thr,thr+.8,vKR.x), hr=vn(vec3(s*820.,lng*38.,3.))+.45*(vn(vec3(s*330.,lng*90.,8.))-.5), cov=smoothstep(-.16,.16,ed*1.3-hr-.04), al=mix(smoothstep(0.,.75,ed),max(cov*(.45+.55*ed),smoothstep(.45,1.,ed)),smoothstep(.003,.001,px));
-  if(al<.05 || nv<.4*f1*min(uTip.x*2.,1.)*smoothstep(.34,.72,b*.55+c*.45)) discard; diffuseColor.a=al;
-  float st=a*.42+.21+(smoothstep(.2,.8,b)-.5)*.5*f1+(c-.5)*.16*f2+(vn(vec3(s*560.,lng*9.,13.))-.5)*.3*smoothstep(.0013,.0006,px); diffuseColor.rgb*=.46+1.0*st; diffuseColor.rgb*=mix(vec3(1.),vec3(1.09,1.02,.93),a);
-  diffuseColor.rgb*=(.81+.38*smoothstep(.18,.82,k))*(1.+.22*smoothstep(.6,.82,b)*f1)*(.84+.16*smoothstep(0.,.75,vKR.x));
-  if(uFl.w<.5) diffuseColor.rgb*=1.-.45*smoothstep(.0032,.0004,dx)*smoothstep(.066,.08,p.y)*smoothstep(-.06,-.03,p.z); roughnessFactor=.55+.18*b; kH=(a*.0024+k*.0019+b*.0008*f1); kHair=.2+st; kLim=.9;
-  if(uFl.w>1.5){ roughnessFactor=.8; kH*=.6; kHair=.12; }
-  vec3 A=dFdx(-vViewPosition),B=dFdy(-vViewPosition); kT=(gl_FrontFacing?1.:-1.)*normalize(A*dFdy(s)-B*dFdx(s)+1e-9); if(!gl_FrontFacing) diffuseColor.rgb*=1.15; } }`;
+  if(al<.05 || nv<.4*f1*min(uTip.x*2.,1.)*smoothstep(.34,.72,b*.55+c*.45)*(1.-smoothstep(.35,.8,vKR.x))) discard; diffuseColor.a=al;
+  float g1=smoothstep(.0050,.0022,px),g2=smoothstep(.0022,.0010,px),g3=smoothstep(.0010,.00045,px);
+  float w1=smoothstep(.15,.85,vn(vec3(s*150.,lng*9.,21.)))-.5,w2=smoothstep(.15,.85,vn(vec3(s*370.,lng*13.,23.)))-.5,w3=vn(vec3(s*850.,lng*20.,27.))-.5,w0=vn(vec3(s*38.,lng*7.,31.))-.5;
+  if(uFl.w>1.5){ w1=(k-.5)*.9; w2=b-.5; w3=c-.5; w0=(a-.5)*.5; }
+  float st=w1*.40*g1+w2*.46*g2+w3*.34*g3;
+  diffuseColor.rgb*=(.9+st+.14*w0)*mix(1.08,.9,smoothstep(-.1,.11,p.y))*(.86+.14*smoothstep(0.,.6,vKR.x)); diffuseColor.rgb*=mix(vec3(1.),vec3(1.07,1.015,.94),a)*plt;
+  if(uFl.w<.5) diffuseColor.rgb*=1.-.3*smoothstep(.0045,.0006,dx)*smoothstep(.066,.08,p.y)*smoothstep(-.06,-.03,p.z); roughnessFactor=.62; kH=0.; kHair=.64+w1*.22*g1+w2*.2*g2+w0*.06; kLim=.9;
+  if(uFl.w>1.5){ roughnessFactor=.8; kH=(k*.0012+b*.0006*g2); kHair=.12; }
+  vec3 N=normalize(vNormal),U=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); kT=U-N*dot(U,N); kT*=inversesqrt(dot(kT,kT)+.02); if(!gl_FrontFacing) diffuseColor.rgb*=1.15; } }`;
 const FRAG_CLOTH = `{ float px=length(fwidth(vG)); float fade=smoothstep(.006,.001,px); float n=vn(vG*vec3(9.,5.,9.)+vKR.w*9.),m=vn(vG*vec3(26.,13.,26.)+vKR.w*5.);
   float we=sin(vG.x*2600.)*sin(vG.y*2600.); fade=smoothstep(.0014,.0005,px); diffuseColor.rgb*=.9+.14*n+.08*we*fade; roughnessFactor=.88; kH=n*.024+m*.008+we*.00012*fade; kSheen=.35; }`;
 /* clothes: seams, collars, pockets, buttons, prints and folds in rest-pose body space.
