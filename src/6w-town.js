@@ -396,12 +396,13 @@ function twGroup(l, walkIn) {
 }
 /** holiday guests: people from elsewhere, three or four for each place, who may become friends */
 function twGuests(k, n = 4) { const l = G.people.filter(q => q.twh === k && q.away); while (l.length < n) { const q = mkPerson({ age: pick(['adult', 'adult', 'elder', 'teen', 'child']) }); q.stray = 1; q.twh = k; q.away = { k: 'far' }; initRun(q); G.people.push(q); l.push(q); } return l.slice(0, n); }
-buildHook('fillPlace', () => {
+buildHook('fillPlace', g => {
+  if (!twTown()[G.out.pl] && !PLACES[G.out.pl].hol) return g(); // a house on the lane, or a place of somebody else
   const k = G.out.pl, P = PLACES[k], s = twS(); (s.n || (s.n = {}))[k] = (s.n[k] || 0) + 1; (s.last || (s.last = {}))[k] = G.t; G.out.met = 0; let l = P.hol ? twGuests(k) : twTown()[k].map(byId).filter(q => q && atHome(q)); const n = irnd(...P.crowd);
   if (!P.hol && l.length < n) l = l.concat(towns().filter(q => atHome(q) && big(q) && !l.includes(q) && (q.age !== 'child' || !P.old && hour() < 20.5) && !(q.age === 'teen' && hour() > 22)).sort((a, b) => twHash(a.id, day(), k) - twHash(b.id, day(), k)).slice(0, n - l.length)); twGroup(l.slice(0, P.crowd[1]));
   const t = L.objs.find(o => o.type === 'till'); if (t) { const q = svcPerson('staff'), f = dirOf(t.r), [cx, cz] = center(t); bring(q, 0); q.x = cx - f[0] * .85; q.z = cz - f[1] * .85; q.face = q._f = Math.atan2(f[0], f[1]); q._post = 1; } twStaff();
 });
-buildHook('arrive', g => { const k = G.out.pl, P = PLACES[k]; if (P.hol) { const l = G.people.filter(q => q.twh === k && q.away); if (l.length && hour() > 8 && hour() < 21 && present().filter(q => q.visit).length < 3) twGroup(l.slice(0, 2), 1); return; } const l = twTown()[k].map(byId).filter(q => q && atHome(q)); if (!l.length) return g(); if (present().filter(q => q.visit).length < P.crowd[1]) twGroup(l.slice(0, 3), 1); });
+buildHook('arrive', g => { const k = G.out.pl, P = PLACES[k]; if (P.hol) { const l = G.people.filter(q => q.twh === k && q.away); if (l.length && hour() > 8 && hour() < 21 && present().filter(q => q.visit).length < 3) twGroup(l.slice(0, 2), 1); return; } const l = (twTown()[k] || []).map(byId).filter(q => q && atHome(q)); if (!l.length) return g(); if (present().filter(q => q.visit).length < P.crowd[1]) twGroup(l.slice(0, 3), 1); });
 /** visitors: first a word with somebody they know, then together with the one they came with */
 /** what this place has and home has not: something somebody has not done yet on this visit */
 function twNew(p) {
