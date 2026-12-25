@@ -933,7 +933,7 @@ function hourly(H) {
   if (H === 6) for (const p of fam()) if (big(p)) rollWants(p);
   coolOff(); if (!G.out) hints(H);
   if (H === 8 && G.stock < 5 && !G.deliver) note('The fridge is almost empty. Order groceries at the fridge or by phone', '🛒');
-  if (H === 9) for (const [k, v] of [['cleaner', 60], ['gardener', 35]]) if (G.subs[k]) { if (G.money >= v) { pay(-v); call(k, 60); } else { G.subs[k] = false; note(`No money for ${SVC[k].n} any more`, '💸', null, 1); } }
+  if (H === 9) for (const [k, v] of [['cleaner', 60], ['gardener', 35]]) if (G.subs[k]) { if (G.money >= v) { if (call(k, 60)) pay(-v); } else { G.subs[k] = false; note(`No money for ${SVC[k].n} any more`, '💸', null, 1); } }
   if (H === 10) {
     if (D && D % 3 === 0) { const tax = Math.round(Math.max(0, G.money - 20000) * .05 + Math.max(0, G.money - 60000) * .05); G.bill = (G.bill || 0) + Math.round(40 + lotWorth(homeLot()) * .013 + fam().length * 15) + tax; G.billDay = G.billDay ?? D; note(tax ? `Bills have arrived: ${money(G.bill)}, with ${money(tax)} wealth tax. Click the mailbox to pay` : `Bills have arrived: ${money(G.bill)}. Click the mailbox to pay`, '✉️'); }
     if (G.billDay != null && D - G.billDay === 3) note('The bills are overdue. In two days the bailiff takes something', '✉️', null, 1);
