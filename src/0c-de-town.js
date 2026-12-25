@@ -794,7 +794,7 @@ Last visit yesterday = Zuletzt gestern
 Last visit {n} days ago = Zuletzt vor {n} Tagen
 Last visited = Zuletzt besucht
 By kind = Nach Art
-Search: a place, a person, something to do = Suche: Ort, Person oder Beschäftigung
+Search: a place, a person, something to do = Ort, Person oder Sache
 Nothing of that kind in this town. Not yet, says the town hall. = So etwas gibt es hier nicht. Noch nicht, sagt das Rathaus.
 There now: = Gerade dort:
 # ---------- things ----------
