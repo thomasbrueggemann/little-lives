@@ -722,7 +722,7 @@ Make him a coffee = Ihm einen Kaffee machen
 It turns out that he is the one who cannot get over it. He had already bought a suit. = Wie sich zeigt, ist er derjenige, der nicht darüber hinwegkommt. Er hatte schon einen Anzug gekauft.
 # ~ex1 🐟
 A single trout = Eine einzelne Forelle
-At the till in Penny Market stands {q}, with a new haircut and a single trout. Both of them say that they are doing very well. = An der Kasse im Pfennigmarkt steht {q}, mit neuer Frisur und einer einzelnen Forelle. Beide sagen, es gehe ihnen ausgezeichnet.
+At the till in Halfpenny Market stands {q}, with a new haircut and a single trout. Both of them say that they are doing very well. = An der Kasse im Pfennigmarkt steht {q}, mit neuer Frisur und einer einzelnen Forelle. Beide sagen, es gehe ihnen ausgezeichnet.
 Praise the haircut = Die Frisur loben
 It is a good haircut. That is exactly why {p} cannot find {h2} change. = Es ist eine gute Frisur. Genau deshalb findet {p} das Kleingeld nicht.
 Buy two trout, so that it shows = Zwei Forellen kaufen, gut sichtbar
@@ -1046,7 +1046,7 @@ Climb in and look = Hineinkriechen und nachsehen
 {p} is stuck for twenty minutes. The sock was on {h2} foot. = {p} steckt zwanzig Minuten fest. Die Socke war am Fuß.
 Go barefoot = Barfuß gehen
 # =🛒
-There are two queues in Penny Market. The other one is moving. = Im Pfennigmarkt gibt es zwei Schlangen. Die andere bewegt sich.
+There are two queues in Halfpenny Market. The other one is moving. = Im Pfennigmarkt gibt es zwei Schlangen. Die andere bewegt sich.
 Change over = Hinüberwechseln
 Through in two minutes. They are giving away samples there, and {p} gets the whole tray. = In zwei Minuten durch. Dort gibt es Kostproben, und {p} bekommt das ganze Tablett.
 Now this one has stopped. The first one has been home for ages. = Jetzt steht diese. Die erste ist längst zu Hause.
