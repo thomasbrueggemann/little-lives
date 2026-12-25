@@ -307,7 +307,7 @@ function headF(m, nr) {
   const { W, b, f, jaw, cheek, chin, nose, old } = m, S0 = skullF(m), k1 = 1 - b, nw = m.noseW * (1 - .12 * b), ny = m.ny, ER = eyeR(m), ez = eyeZ(m), jx = (.0425 + .0125 * jaw) * W * (1 - .05 * b) * (1 - .1 * f * k1), jy = -.05 - .006 * jaw + .006 * b - .006 * m.len, cy = -.0925 - .0045 * chin + .0085 * b - .008 * m.len, cz = .0626 + .0022 * chin - .0105 * b, cw = .0115 + .008 * jaw * k1 - .0025 * f * k1;
   const tipZ = .0935 + .0052 * nose - .0085 * b, tipY = -.0245 + .001 * b - .002 * nose + .0022 * m.tipUp * k1 - .0022 * old, nr2 = nr;
   return (x, y, z) => {
-    const ax = Math.abs(x); let d = S0(x, y, z); if (y > .075 || z < -.075) return y > .075 ? d : smin(d, sdC(x, y, z, 0, -.03, -.03, 0, -.17, -.046, nr2, nr2 - .003), .03);
+    const ax = Math.abs(x); let d = S0(x, y, z); if (y > .075 || z < -.075) return y > .075 ? d : smin(d, sdC(x, y, z, 0, -.03, -.0255, 0, -.17, -.0405, nr2, nr2 - .003), .03);
     d = smin(d, sdE(x, y + .03, z - .02, .0585 * W, .066, .0565), .03);                                               // middle of the face
     d = smin(d, sdC(ax, y, z, jx - .003, jy + .002, .006, cw, cy, cz - .003, .013 - .001 * f, .0135 - .0015 * f), .042);                                      // jaw line
     d = smin(d, sdC(x, y, z, -cw * .6, cy + .0025, cz - .006, cw * .6, cy + .0025, cz - .006, .0125 - .0015 * f - .003 * b, .0125 - .0015 * f - .003 * b), .014);      // under the chin, or it parts in two
@@ -338,7 +338,7 @@ function headF(m, nr) {
       e = smin(e, Math.hypot(rr - .0128, xx - .0016) - .0042, .006); e = smax(e, -sdE(xx - .0092, ey2 + .001, ez2 - .002, .0054, .011, .0075), .006); e = smin(e, sdE(xx - .001, ey2 + .0228, ez2 - .0058, .0056, .0078, .0068), .006); e = smin(e, sdE(xx - .001, ey2 + .003, ez2 - .0128, .0045, .006, .0045), .006);
       d = smin(d, e, .0085);
     }
-    return smin(d, sdC(x, y, z, 0, -.03, -.03, 0, -.17, -.046, nr2, nr2 - .003), .022);
+    return smin(d, sdC(x, y, z, 0, -.03, -.0255, 0, -.17, -.0405, nr2, nr2 - .003), .022);
   };
 }
 
