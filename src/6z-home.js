@@ -25,10 +25,10 @@ function* sitBy(p, q) {
 
 /* ---------- sulking ---------- */
 Object.assign(POSE, {
-  sigh(T, t, r) { POSE.idle(T, t, r); const k = Math.max(0, Math.sin(t * 1.1)); T.chest[0] = -.12 * k + .1; T.head[0] = .2 - k * .34; T.armL[2] = .06 + k * .14; T.armR[2] = -.06 - k * .14; },
+  bigsigh(T, t, r) { POSE.idle(T, t, r); const k = Math.max(0, Math.sin(t * 1.1)); T.chest[0] = -.12 * k + .1; T.head[0] = .2 - k * .34; T.armL[2] = .06 + k * .14; T.armR[2] = -.06 - k * .14; },
   sulkeat(T, t, r) { POSE.siteat(T, t, r); T.head[1] = .85; T.head[0] = .06; T.chest[1] = .22; },
 });
-REST.sigh = 1; SIT.sulkeat = 1; if (HANDS.siteat) HANDS.sulkeat = HANDS.siteat; if (STOOL.siteat !== undefined) STOOL.sulkeat = STOOL.siteat;
+REST.bigsigh = 1; SIT.sulkeat = 1; if (HANDS.siteat) HANDS.sulkeat = HANDS.siteat; if (STOOL.siteat !== undefined) STOOL.sulkeat = STOOL.siteat;
 const sulkTell = (p, q, tx, ic) => { if (p.hh && !G.out && !(G.sulkN > G.t - 720)) { G.sulkN = G.t; note(tx, ic, p); } };
 /** whoever p is cross with and can see */
 const sulkAt = p => G.people.find(q => q !== p && !q.away && q.hh && !little(q) && (isMad(p, q) || rel(p, q).sil > G.t));
@@ -50,7 +50,7 @@ function* sulkDoor(p, q) {
 function* sulkSigh(p, q) {
   if (dist(p, q) > 2.5) { const g = beside([cellOf(q)], taken(p)).filter(c => roomAt(...c) === roomAt(Math.floor(q.x), Math.floor(q.z))); if (!g.length || !(yield* goto(p, g))) return; }
   p.face = angTo(p, q.x, q.z) + .9; sulkTell(p, q, `${p.first} sighs. ${q.first} is meant to hear it`, '😮‍💨');
-  let n = 0; yield* wait(p, 12, { pose: 'sigh', tick: dt => { if ((n -= dt) < 0) { n = 3.5; bubble(p, '😮‍💨'); if (typeof Voice !== 'undefined' && p._r) Voice.act(p, 'ugh', .8); if (!asleep(q) && chance(.4)) bubble(q, pick(['🙄', '…', '😑'])); } } });
+  let n = 0; yield* wait(p, 12, { pose: 'bigsigh', tick: dt => { if ((n -= dt) < 0) { n = 3.5; bubble(p, '😮‍💨'); if (typeof Voice !== 'undefined' && p._r) Voice.act(p, 'ugh', .8); if (!asleep(q) && chance(.4)) bubble(q, pick(['🙄', '…', '😑'])); } } });
 }
 const sulkAct = (k, q, o) => ({ n: { couch: 'Sleep on the sofa', door: 'Sulk behind a closed door', sigh: 'Sigh loudly' }[k], ic: { couch: '🛋️', door: '🚪', sigh: '😮‍💨' }[k], key: 'sulk:' + k, auto: true, save: ['sulk', k, q.id, o?.id || 0], gen: a => k === 'couch' ? sulkSleep(a, o) : k === 'door' ? sulkDoor(a, q) : sulkSigh(a, q) });
 RESUME.sulk = (p, k, id, oid) => { const q = byId(id), o = oid && objById(oid); return q && (k !== 'couch' || o) ? sulkAct(k, q, o) : null; };
