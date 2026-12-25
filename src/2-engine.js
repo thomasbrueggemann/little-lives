@@ -206,9 +206,9 @@ const FRAG_WEAR = `{ vec3 p=vG,C=diffuseColor.rgb; float q=uD.x,t=uD.y,g=uG.x,ds
   if(g==40.){ float lx=(ax-uS.x)/t,lz=p.z/t,ly=(p.y-uS.y)/(uS.y/.086); if(ds<.5){ float ln1=step(abs(lx),.015)*step(.018,lz)*step(lz,.074)*step(-.045,ly); float lc=smoothstep(.0030,.0018,abs(mod(lz,.0118)-.0059)); C=mix(C,vec3(.93,.91,.86),ln1*lc); H+=ln1*lc*.0022; seam=max(seam,ln(abs(lx)-.017,.0010,px)*step(.014,lz)*step(lz,.078)*step(-.045,ly)); float tc=step(.092,lz)*step(ly,-.030); C=mix(C,vec3(.93,.91,.86),tc*.9); seam=max(seam,ln(lz-.091,.0010,px)); float sw=ln(ly+.045-(lz-.01)*.45,.0055,px)*step(-.03,lz)*step(lz,.055)*step(.025,abs(lx)); C=mix(C,vec3(.93,.91,.86),sw*.95); }
    else if(ds<1.5){ rg=.32; seam=max(seam,ln(lz-.070,.0010,px)); seam=max(seam,ln(length(vec2(lx,lz-.050))-.030,.0010,px)*step(-.045,ly)); } else { rg=.55; seam=max(seam,ln(lz-.076,.0011,px)); float ln1=step(abs(lx),.012)*step(-.055,ly); float lc=smoothstep(.0028,.0016,abs(mod(p.y+p.z,.0130)-.0065)); C=mix(C,vec3(.62,.50,.32),ln1*lc*step(.0,lz)); H+=ln1*lc*.002; }
    H*=.5; }
-  /*CUT*/ seam=max(seam,max(hem,cuff)); float dash=mix(.64,step(.36,fract((p.x+p.y+p.z)*230.)),det(.0043,px)); seam*=clamp(.0022/px,.35,1.); 
-  if(g==24.||g==9.){ C=mix(C,g==24.?vec3(.78,.50,.20):vec3(.80,.62,.38),seam*dash*near*.5); C*=1.-.18*seam*(1.-near*.4); } else C*=1.-seam*(.30-.10*near);
-  H-=seam*.0011*det(.006,px); if(rib>.01){ float rx=mix(an*.12,p.z+p.x*.0,arm)*(g==10.&&y>1.41?760.:640.); float fr1=det(.01,px),r1=mix(.5,.5+.5*sin(rx),fr1); C*=1.-rib*(.05+.13*r1); H+=rib*r1*.0011*fr1; seam=max(seam,0.); }
+  /*CUT*/ seam=max(seam,max(hem,cuff)); seam*=clamp(.0022/px,.35,1.); // one unbroken row of stitching in the tone of the cloth 
+  if(g==24.||g==9.){ C=mix(C,g==24.?vec3(.78,.50,.20):vec3(.80,.62,.38),seam*near*.32); C*=1.-.12*seam; } else C*=1.-seam*.2;
+  if(rib>.01){ float rx=mix(an*.12,p.z+p.x*.0,arm)*(g==10.&&y>1.41?760.:640.); float fr1=det(.01,px),r1=mix(.5,.5+.5*sin(rx),fr1); C*=1.-rib*(.05+.13*r1); H+=rib*r1*.0011*fr1; seam=max(seam,0.); }
   // baked shade under the arms, between the legs and below hems
   float ao=1.; if(g<20.) ao-=.24*exp(-sq((ax-xm)/.020))*step(y,1.30)*step(1.0,y)*(1.-.0*arm); if(g>20.&&g<30.&&g!=23.&&g!=27.) ao-=.30*smoothstep(.034*t,.0,ax)*smoothstep(.95,.80,y); C*=ao*(.93+.09*ff);
   diffuseColor.rgb=C; roughnessFactor=rg; kH=H; kSheen=g==40.?0.:.30; }`;
