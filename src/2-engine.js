@@ -155,7 +155,7 @@ float det(float per,float px){return smoothstep(2.6,6.5,per/px);} // is somethin
 float lna(float d,float w,float px){float W=max(w,px*.8);return ln(d,W,px)*w/W;} // a line thinner than a pixel grows pale, it does not break up
 float sqw(float v,float w){return smoothstep(-w,w,abs(fract(v+.25)-.5)-.25);} // fract(v)>.5 with a soft edge`;
 const FRAG_WEAR = `{ vec3 p=vG,C=diffuseColor.rgb; float q=uD.x,t=uD.y,g=uG.x,ds=uG.y,px=length(fwidth(p))*.65+1e-6,ax=abs(p.x),sx=p.x<0.?-1.:1.,y=p.y/q; bool fr=p.z>.005; float near=smoothstep(.0045,.0012,px),fine=smoothstep(.0013,.0004,px);
-  float al=(ax-uS.x)*.5312+(uS.y-p.y)*.8473,xm=(uS.x+(uS.y-p.y)*.6269+.08*t)*.5+.012*t,arm=g<20.?smoothstep(xm-.012,xm+.012,ax)*smoothstep(-.02,.035,al):0.,full=uS.z+uS.w; float an=atan(p.x,p.z),au=mix(an*.13,p.x*1.1,smoothstep(1.05,1.28,y)*smoothstep(-.01,.03,abs(p.z))); float seam=0.,rib=0.,H=0.,rg=.88; vec3 K=C;
+  float al=(ax-uS.x)*.5312+(uS.y-p.y)*.8473,xm=(uS.x+(uS.y-p.y)*.6269+.08*t)*.5+.012*t,arm=g<20.?smoothstep(xm-.012,xm+.012,ax)*smoothstep(-.02,.035,al):0.,full=uS.z+uS.w; float an=atan(p.x,p.z),up=smoothstep(1.29,1.37,y),au=mix(an*.13,p.x*1.1,smoothstep(1.05,1.28,y)*max(smoothstep(-.01,.03,abs(p.z)),up)),over=p.y+up*max(0.,.07*t-abs(p.z)); /* over: height measured along the cloth where it runs over the shoulder, so motifs keep their shape */ float seam=0.,rib=0.,H=0.,rg=.88; vec3 K=C;
   // folds
   float ff=vn(vec3(p.x*9.+p.y*5.,p.y*8.-p.x*6.,p.z*9.+g))+.5*vn(vec3(p.x*20.,p.y*17.+p.x*9.,p.z*20.)); H=ff*.013;
   if(g<20.){ float el=exp(-sq((al-uS.z)/(.055*q))); H+=arm*(vn(vec3(al*44./q,p.z*16.+p.x*4.,3.))*(.0016+.0036*el)); float ws=(1.-arm)*smoothstep(1.17,1.04,y)*smoothstep(.88,.96,y); H+=ws*vn(vec3(p.x*7.,p.y*46.+p.x*9.,p.z*7.))*.0055; float pit=(1.-arm)*exp(-sq((ax-uS.x*.9)/.045)-sq((y-1.24)/.06)); H+=pit*vn(vec3((ax*.8+p.y)*60.,p.z*10.,1.))*.007; }
@@ -171,12 +171,12 @@ const FRAG_WEAR = `{ vec3 p=vG,C=diffuseColor.rgb; float q=uD.x,t=uD.y,g=uG.x,ds
   else if(g==2.||g==10.){ float kx=mix(an*.13,aw,arm),ky=mix(p.y,al,arm); float kn=abs(sin(kx*785.)),kp=det(.004,px); C*=.985+kp*(.045*kn-.028+.015*sin(ky*1570.)); H+=kn*.00018*kp; rg=.95; } // stocking stitch at its real size: ribs 4 mm apart
   else { float we=sin(p.x*2500.)*sin(p.y*2500.); C*=.965+.06*we*fine; H+=we*.0001*fine; if(g==4.||g==27.||g==21.) rg=.8; if(g==26.) rg=.62; }
   // prints
-  if(ds>.5&&g<20.&&g!=4.&&g!=3.){ float aB=arm; arm=y>1.2?step(uS.x+.004*t+(1.385-y)*.10*q,ax):step(.5,arm); float sc=mix(p.y,uS.y-al*1.05,arm); vec3 P=uC2; float mk=0.;
+  if(ds>.5&&g<20.&&g!=4.&&g!=3.){ float aB=arm; arm=y>1.2?step(uS.x+.004*t+(1.385-y)*.10*q,ax):step(.5,arm); float sc=mix(over,uS.y-al*1.05,arm); vec3 P=uC2; float mk=0.;
    if(ds<1.5) mk=smoothstep(-px,px,sin(sc*82./t)*.018-.004)*.95;
    else if(ds<2.5){ float u1=mix(au,p.z,arm)*26.,v1=sc*26.; float ec=max(.04,px*30.),ga=smoothstep(.33-ec,.33+ec,abs(fract(u1)-.5)),gb=smoothstep(.33-ec,.33+ec,abs(fract(v1)-.5)); mk=mix(.22,ga*.5+gb*.5,det(.038,px*.6))*.76; C=mix(C,vec3(1.)-(1.-C)*.5,lna(fract(u1)-.5,.04,px*26.)*.22+lna(fract(v1)-.5,.04,px*26.)*.22); }
    else if(ds<3.5) mk=ln(sc-1.235*q,.034*t,px)*(1.-arm)+ln(sc-1.235*q-.045*t,.004*t,px)*(1.-arm);
    else if(ds<4.5){ vec2 uv=vec2(mix(au,p.z,arm),sc)*24./t; vec2 ce=floor(uv); vec2 o=vec2(h31(vec3(ce,1.)),h31(vec3(ce,2.)))*.5-.25; vec2 d=fract(uv)-.5-o; float r=length(d),pt=.17+.07*cos(atan(d.y,d.x)*5.); float e=px*24.; mk=smoothstep(pt+e,pt-e,r); C=mix(C,vec3(.98,.82,.30),0.); if(r<.065){ mk=1.; P=vec3(.92,.62,.12); } }
-   else if(ds<5.5) mk=arm; else mk=prn(ds,vec2(arm>.5?atan(p.z,(ax-uS.x)*.8473+(p.y-uS.y)*.5312)*.052*t:mix(atan(p.x,abs(p.z))*.13,p.x*1.1,smoothstep(1.05,1.28,y)*smoothstep(-.01,.03,abs(p.z))),sc)/t,C,P,px/t);
+   else if(ds<5.5) mk=arm; else mk=prn(ds,vec2(arm>.5?atan(p.z,(ax-uS.x)*.8473+(p.y-uS.y)*.5312)*.052*t:mix(atan(p.x,abs(p.z))*.13,p.x*1.1,smoothstep(1.05,1.28,y)*max(smoothstep(-.01,.03,abs(p.z)),up)),sc)/t,C,P,px/t);
    C=mix(C,P,clamp(mk,0.,1.)); arm=aB; }
   /*PRINT*/
   K=C;
