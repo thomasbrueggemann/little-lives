@@ -32,9 +32,9 @@ const dishCost=(i,all)=>Math.max(1,(all?FOOD[i].$:Math.ceil(FOOD[i].$ / 3))-(cro
 const mealOf=(h=hour())=>h<10.6?'b':h<15.5?'l':'d';
 /** what somebody would cook when nobody chooses for them: what they can do, what the others like, what is in season, not the same every day */
 function pickDish(p,all,at=mealOf()){
-  const F=FG(),eat1=all?fam().filter(q=>!q.away&&big(q)):[p];let l=[];
-  for(let i=0;i<FOOD.length;i++){const f=FOOD[i];if(!f.at.includes(at)||!canDish(p,i)||dishCost(i,all)>G.stock)continue;const w=2+f.R[2]*.55 +(dishSeason(i)?1.6:f.S?-1:0)+(cropFor(i)?2:0)+ eat1.reduce((s,q)=>s+likesDish(q,i),0) / (eat1.length||1)*1.3 +(F.fam?.i===i?1:0)-(F.last.includes(i)?3.4:0)+(tasteOf(p).c[i]?0:.5)+(f.R[4]- 70)*.02;l.push([Math.max(.2,w)**2,i]);}
-  if(!l.length)return at==='b'?14:0;l=l.sort((a,b)=>b[0]- a[0]).slice(0,7);let r=rnd()*l.reduce((s,e)=>s+e[0],0);return(l.find(e=>(r -=e[0])<0)||l[0])[1];
+  const F=FG(),eat1=all?fam().filter(q=>!q.away&&big(q)):[p],hot=stoveReady();let l=[];
+  for(let i=0;i<FOOD.length;i++){const f=FOOD[i];if(!(hot?f.at.includes(at):f.raw&& /[lb]/.test(f.at))||!canDish(p,i)||dishCost(i,all)>G.stock)continue;const w=2+f.R[2]*.55 +(dishSeason(i)?1.6:f.S?-1:0)+(cropFor(i)?2:0)+ eat1.reduce((s,q)=>s+likesDish(q,i),0) / (eat1.length||1)*1.3 +(F.fam?.i===i?1:0)-(F.last.includes(i)?3.4:0)+(tasteOf(p).c[i]?0:.5)+(f.R[4]- 70)*.02;l.push([Math.max(.2,w)**2,i]);}
+  if(!l.length)return!hot?FOODN['Garden salad']:at==='b'?14:0;l=l.sort((a,b)=>b[0]- a[0]).slice(0,7);let r=rnd()*l.reduce((s,e)=>s+e[0],0);return(l.find(e=>(r -=e[0])<0)||l[0])[1];
 }
 /** how good it gets: 0.8 burnt, about 5 a decent meal, from 9 on people talk about it */
 function dishResult(p,i,st,crop){
@@ -83,10 +83,10 @@ function ateDish(p,i,q,k){
 
 /* cooking */
 function*cookDish(p,o,R,A,all){
-  const i=R?dishOf(R):pickDish(p,all),f=FOOD[i]||FOOD[0],c=dishCost(i,all),fr=all?nearest(p,'fridge'):o;R=f.R;if(!fr||!(yield*use(p,fr)))return;if(G.stock<c){bubble(p,'🕸️');return;}
+  const i=R?dishOf(R):pickDish(p,all),f=FOOD[i]||FOOD[0],c=dishCost(i,all),fr=all?nearest(p,'fridge'):o;R=f.R;if(!f.raw&&!stoveReady()){bubble(p,'🤷');return;}if(!fr||!(yield*use(p,fr)))return;if(G.stock<c){bubble(p,'🕸️');return;}
   const k=cropFor(i),C=FG().crop;if(k)C[k]=Math.max(0,C[k]- 2);snd('open',p);G.stock -=c;A.save=['choice',all?'dinner':'meal',o.id,R[0],c];yield*wait(p,3,{pose:'cook'});p._dish=i;let st=null;
   try{
-    yield*chopAt(p,i);p._carry='plate';if(!f.raw){st=isA(o,'stove')&&!o.broken&&!o.fire?o:nearest(p,'stove');if(!st||!(yield*cookAt(p,st,R[3]*(all?.85:.6))))return;if(f.oven){snd('open',p);yield*wait(p,1.6,{pose:'crouch'});}}else yield*wait(p,R[3]*.4,{pose:'cook',prop:'plate'});
+    yield*chopAt(p,i);p._carry='plate';if(!f.raw){st=isA(o,'stove')&&!o.broken&&!o.fire?o:nearest(p,'stove');if(!st)G.stock+=c;if(!st||!(yield*cookAt(p,st,R[3]*(all?.85:.6))))return;if(f.oven){snd('open',p);yield*wait(p,1.6,{pose:'crouch'});}}else yield*wait(p,R[3]*.4,{pose:'cook',prop:'plate'});
   }finally{p._carry=null;if(!st&&!f.raw)p._dish=null;}
   const q=dishResult(p,i,st,k);p._help=0;didCook(p,i,q);if(!all){A.save=['fdish',i,q];p._dish=i;yield*eat(p,R[4],q);return;}
   A.save=null;p._dish=null;yield*serveFood(p,cellsAround(st||fr),R[4],q,8,R[0],R[1]);yield*grabFood(p);
@@ -107,7 +107,7 @@ ACTS.groceries.auto=p=>G.stock<11&&big(p)&&p.age!=='child'?60:-99; // good dishe
 const laidAt=[-1,0,null],laid=()=>{if(laidAt[0]!==G.t||laidAt[2]!==L){laidAt[0]=G.t;laidAt[2]=L;let n=0;for(const o of L.objs)if(o.type==='platter'&&!o.bad&&FOOD[o.c]?.R[4]>=50&& /[ldb]/.test(FOOD[o.c].at))n +=o.n;laidAt[1]=n;}return laidAt[1];};
 for(const k of['meal','dinner','snack','grill']){const f=ACTS[k].auto;ACTS[k].auto=(p,o)=>p.needs.hunger>-50&&laid()>(k==='dinner'||k==='grill'||G.event?Math.max(5,hungry().length):1)||k==='grill'&&G.event?.bride===p.id?-99:f(p,o);}
 for(const k of['meal','dinner'])ACTS[k].to=(p,o)=>{ // the best for this time of day first, then the book
-  const at=mealOf(),l=FOOD.map((f,i)=>i).filter(i=>FOOD[i].at.includes(at)&&canDish(p,i)&&dishCost(i,k==='dinner')<=G.stock).map(i=>[likesDish(p,i)+ FOOD[i].R[2]*.6 +(dishSeason(i)?1.5:0)+(cropFor(i)?2:0)+(tasteOf(p).c[i]?0:.5),i]).sort((a,b)=>b[0]- a[0]).slice(0,6).map(([,i])=>({n:dishName(i),ic:FOOD[i].R[1],f:()=>order(objAct(k,o,false,FOOD[i].R))}));
+  const at=mealOf(),l=FOOD.map((f,i)=>i).filter(i=>(stoveReady()?FOOD[i].at.includes(at):FOOD[i].raw&&FOOD[i].at!=='j')&&canDish(p,i)&&dishCost(i,k==='dinner')<=G.stock).map(i=>[likesDish(p,i)+ FOOD[i].R[2]*.6 +(dishSeason(i)?1.5:0)+(cropFor(i)?2:0)+(tasteOf(p).c[i]?0:.5),i]).sort((a,b)=>b[0]- a[0]).slice(0,6).map(([,i])=>({n:dishName(i),ic:FOOD[i].R[1],f:()=>order(objAct(k,o,false,FOOD[i].R))}));
   return[...l,{n:'Cookbook',ic:'📖',f:()=>openCookbook(p,o,k)}];
 };
 Object.assign(ACTS,{
