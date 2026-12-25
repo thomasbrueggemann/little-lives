@@ -58,12 +58,10 @@ const homeX={
   candle:['','light',25,2,['#fbf6ea','#a8483e','#3d5a78'],{layer:'top',light:[0,.25,0],warm:0}],
   candelab:['','light',240,6,['#dcb75e','#c9ced3'],{layer:'top',light:[0,.4,0]}],
   tallvase:['','decor',60,4,['#8fc9bd','#c2562f','#3d5a78'],{layer:'top'}],
-  ming:['','decor',1900,16,['#3d5a98','#a8483e'],{layer:'top'}],
   fruit:['','decor',35,2,['#f3efe6','#8fa9bd','#8a5732'],{layer:'top'}],
   goldfish:['','decor',70,4,['#ecd9ae','#e58bb0','#6fb6d6'],{layer:'top'}],
   snowglobe:['','decor',55,3,['#a8483e','#d9a52e','#3d5a78'],{layer:'top'}],
   bust:['','decor',380,8,['#e9e5dc','#8a8f8a','#b08d4a'],{layer:'top'}],
-  orchid:['','decor',95,6,['#d98ab8','#fbfaf5','#d9b43c'],{layer:'top'}],
   bonsai:['','decor',260,7,['#3f6f78','#8a4a32'],{layer:'top'}],
   photo:['','decor',30,3,['#8a5732','#dcb75e','#f3efe6'],{layer:'top',pics:[[0,.125,.0126,.15,.2,-.16]]}],
   photos:['painting','decor',120,7,['#8a5732','#2c2e35','#dcb75e'],{pics:[[-.32,1.72,-.423,.25,.19],[0,1.78,-.423,.21,.25],[.31,1.7,-.423,.23,.19],[-.18,1.42,-.423,.29,.21],[.18,1.42,-.423,.23,.27]]}],
@@ -288,12 +286,10 @@ Alarm clock|The least loved thing in the house.|der Wecker|Das unbeliebteste Din
 Candlestick|One candle. Everybody looks ten years younger.|die Kerze|Eine einzige Kerze. Alle sehen zehn Jahre jünger aus.
 Candelabra|For dinners at which somebody says something important.|der Kerzenleuchter|Für Abende, an denen jemand etwas Wichtiges sagt.
 Vase of tulips|They open when nobody is looking.|die Tulpenvase|Sie gehen auf, wenn keiner hinsieht.
-Very old vase|Almost certainly real. Do not turn it over.|die Altvase|Mit ziemlicher Sicherheit echt. Bitte nicht umdrehen.
 Fruit bowl|An apple a day. The banana is only a model.|die Obstschale|Jeden Tag ein Apfel. Die Banane ist nur Dekoration.
 Goldfish bowl|He goes round. He is always pleased to be back.|das Goldfischglas|Er schwimmt im Kreis. Er freut sich immer, zurück zu sein.
 Snow globe|Give it a shake. The people inside are used to it.|die Schneekugel|Schüttel sie ruhig. Die Leute darin sind es gewohnt.
 Bust of somebody|Important, by the look of the nose.|die Büste|Der Nase nach jemand Wichtiges.
-Orchid|Flowers for five months, sulks for seven.|die Orchidee|Blüht fünf Monate, schmollt sieben.
 Bonsai|A hundred years old and still not tall enough for the swing.|der Bonsai|Hundert Jahre alt und immer noch zu klein für die Schaukel.
 Photo frame|Shows the newest picture from your album.|der Bilderrahmen|Zeigt das neueste Bild aus eurem Album.
 Wall of photos|Your album, where visitors cannot avoid it.|die Fotowand|Euer Album, wo kein Besuch daran vorbeikommt.

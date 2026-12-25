@@ -88,7 +88,7 @@ Object.assign(ACTS,{
 });
 Object.assign(TASTE,{diary:p=>2+(10-p.pers.outgoing)*.2,shake:p=>1.7+p.pers.playful*.22,biscuit:p=>2.4+p.pers.playful*.2});
 for(const t in OBJ){const d=OBJ[t],k=d.as||t;if(d.last&&{chair:1,armchair:1,sofa:1,bed1:1,bed2:1}[k]||['chair','armchair','sofa','bench','bed1','bed2'].includes(k))(d.acts||=[]).push('mend');}
-for(const[t,a]of[['fruit','biscuit'],['snowglobe','shake'],['photo','newpic'],['photos','newpic'],['ming','admire'],['bust','admire'],['goldfish','admire'],['gclock','admire'],['cuckoo','admire'],['planets','admire'],['bonsai','admire'],...homeKeys.flatMap(s=>[[s+'Cup','biscuit'],[s+'Curt','curtain'],[s+'Desk','diary']])])OBJ[t].acts.push(a);
+for(const[t,a]of[['fruit','biscuit'],['snowglobe','shake'],['photo','newpic'],['photos','newpic'],['bust','admire'],['goldfish','admire'],['gclock','admire'],['cuckoo','admire'],['planets','admire'],['bonsai','admire'],...homeKeys.flatMap(s=>[[s+'Cup','biscuit'],[s+'Curt','curtain'],[s+'Desk','diary']])])OBJ[t].acts.push(a);
 
 /* ---------- what happens by itself ---------- */
 {
