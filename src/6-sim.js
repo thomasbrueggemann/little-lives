@@ -27,7 +27,7 @@ const info = id => byId(id) || G.tree[id], bump = (p, k, n = 1) => p.st[k] = (p.
 /* ---------- people ---------- */
 function randomLook(g, age) {
   const old = age === 'elder';
-  return { skin: irnd(0, 6), hair: pick(g === 'f' ? ['bob', 'long', 'ponytail', 'bun', 'braids', 'curly', 'short'] : ['short', 'crop', 'spiky', 'curly', 'short', 'long']), hairc: old ? 7 : irnd(0, 6), eyes: irnd(0, 5), top: pick(g === 'f' ? ['tee', 'long sleeve', 'hoodie', 'dress'] : ['tee', 'long sleeve', 'hoodie']), topc: irnd(0, 9), bottom: pick(g === 'f' ? BOTTOMS : ['trousers', 'shorts']), botc: pick([4, 6, 9, 10, 11]), shoe: pick([0, 9, 10, 11]), fw: rnd(), jaw: g === 'f' ? rnd(.6) : rnd(.35, 1), nose: rnd(), glasses: chance(.15) };
+  return { skin: irnd(0, 6), hair: pick(g === 'f' ? ['bob', 'long', 'ponytail', 'bun', 'braids', 'curly', 'short'] : ['short', 'crop', 'spiky', 'curly', 'short', 'long']), hairc: old ? 7 : irnd(0, 6), eyes: irnd(0, 5), top: pick(g === 'f' ? ['tee', 'long sleeve', 'hoodie', 'dress'] : ['tee', 'long sleeve', 'hoodie']), topc: irnd(0, 9), bottom: pick(g === 'f' ? BOTTOMS.filter(n => !BOTTOMS2[n]?.hid && forAge(n, age)) : ['trousers', 'shorts']), botc: pick([4, 6, 9, 10, 11]), shoe: pick([0, 9, 10, 11]), fw: rnd(), jaw: g === 'f' ? rnd(.6) : rnd(.35, 1), nose: rnd(), glasses: chance(.15) };
 }
 const newName = g => { const used = new Set(G.people.map(p => p.first)), l = NAMES[g].filter(n => !used.has(n)); return pick(l.length ? l : NAMES[g]); };
 function mkPerson(o) {
@@ -610,8 +610,10 @@ function chanceCard(p) {
 function payBills(p) { if (G.money < G.bill) { note('There is not enough money for the bills', '✉️', p, 1); return; } pay(-G.bill); G.bill = 0; G.billDay = null; note('Bills paid', '✉️', p); ui('money'); }
 
 /* ---------- ages ---------- */
+/** outfits for special days that nobody of this age wears */
+const outgrown = p => { for (const k in p.fits) if (!forAge(p.fits[k].top, p.age) || !forAge(p.fits[k].bottom, p.age)) delete p.fits[k]; };
 function growUp(p, silent) {
-  const i = STAGES.indexOf(p.age); if (i >= STAGES.length - 1) return; const was = p.age, fare = fareWell(p); p.age = STAGES[i + 1]; p.days = 0; if (p._cur) finish(p, true); if (p._on) release(p); p._y = 0; p._carried = null;
+  const i = STAGES.indexOf(p.age); if (i >= STAGES.length - 1) return; const was = p.age, fare = fareWell(p); p.age = STAGES[i + 1]; p.days = 0; outgrown(p); if (p._cur) finish(p, true); if (p._on) release(p); p._y = 0; p._carried = null;
   if (p.age === 'adult' && p.job?.pt) p.job.pt = 0; if (p.age === 'adult' && p.hh) { p.grad = letter(p.grade); if (p.grad === 'A') { pay(500); note(`${p.first} leaves school with top marks: $500, and a head start in any career`, '🎓', p); } }
   if (p.age === 'elder') { p.look.oldHair = p.look.hairc; p.look.hairc = 7; if (p.job) { p.pension = pensionOf(p); note(`${p.first} retires with a pension of ${money(p.pension)} a day`, '🌅', p); p.job = null; } } else if (was !== 'adult') { const l = randomLook(p.g, p.age); Object.assign(p.look, { top: l.top, topc: l.topc, bottom: l.bottom, botc: l.botc, shoe: l.shoe }); if (was === 'baby') p.look.hair = l.hair; }
   for (const n in NEEDS) if (n !== 'room') p.needs[n] = Math.max(p.needs[n], 50); if (was === 'baby') { p.x = Math.floor(p.x) + .5; p.z = Math.floor(p.z) + .5; if (blockDirty) refreshBlock(); const c = findNearCell(p); p.x = c[0] + .5; p.z = c[1] + .5; }
@@ -830,7 +832,7 @@ function townDay() {
   if (towns().filter(grown).length < 7 || (G.homes.length < 9 && chance(.05))) newcomers();
 }
 /** a birthday behind closed doors */
-function offGrow(p) { const i = STAGES.indexOf(p.age); p.age = STAGES[i + 1]; p.days = 0; dropRig(p._r); p._r = null; p._pic = null; if (p.age === 'elder') { p.look.oldHair = p.look.hairc; p.look.hairc = 7; p.job = null; } else { const l = randomLook(p.g, p.age); Object.assign(p.look, { top: l.top, topc: l.topc, bottom: l.bottom, botc: l.botc }); if (i === 0) p.look.hair = l.hair; } if (p.age === 'teen' || (p.age === 'adult' && p.asp === 'growup')) p.asp = pick(['family', 'romance', 'fortune', 'knowledge', 'popularity', 'pleasure']); if (!p.bio) p.bio = pick(BIOS); }
+function offGrow(p) { const i = STAGES.indexOf(p.age); p.age = STAGES[i + 1]; p.days = 0; outgrown(p); dropRig(p._r); p._r = null; p._pic = null; if (p.age === 'elder') { p.look.oldHair = p.look.hairc; p.look.hairc = 7; p.job = null; } else { const l = randomLook(p.g, p.age); Object.assign(p.look, { top: l.top, topc: l.topc, bottom: l.bottom, botc: l.botc }); if (i === 0) p.look.hair = l.hair; } if (p.age === 'teen' || (p.age === 'adult' && p.asp === 'growup')) p.asp = pick(['family', 'romance', 'fortune', 'knowledge', 'popularity', 'pleasure']); if (!p.bio) p.bio = pick(BIOS); }
 
 /* ---------- goals for the whole street: [key, text, icon, reward, test] ---------- */
 const anyFam = f => fam().some(f), GOALS = [
