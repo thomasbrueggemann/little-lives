@@ -183,7 +183,7 @@ Object.assign(ACTS,{
 function weighIt(p,sz){const kg=Math.round((3+sz*9+rnd(0,7))*2) / 2,F=FG();if(!(F.pump?.kg>kg&&F.pump.y===yearNo()))F.pump={kg,by:p.id,y:yearNo()};note(`The finest pumpkin weighs ${kg} kilos. It has not got a name yet`,'🎃',p);}
 OBJ.veg.acts.push('weed');
 Object.assign(TASTE,{pickflowers:()=>.8,sniff:()=>.8,bowlfire:()=>2});
-{const f=resumers.choice;resumers.choice=(p,key,id,name,back)=>{if(key!=='plant')return f(p,key,id,name,back);const o=objById(id),S=SEEDS.find(s=>s[0]===name);return o&&S&&ACTS.plant.ok(p,o)?objAct('plant',o,false,S):null;};}
+{const f=resumers.choice;resumers.choice=(p,key,id,name,back)=>{if(key==='grill'){const o=objById(id),F=FOOD.find(F=>F.R[0]===name);return o&&F&&ACTS.grill.ok(p,o)?objAct('grill',o,false,F.R):null;}if(key!=='plant')return f(p,key,id,name,back);const o=objById(id),S=SEEDS.find(s=>s[0]===name);return o&&S&&ACTS.plant.ok(p,o)?objAct('plant',o,false,S):null;};}
 /** how far trees and bushes are: 0 bare, 1 in blossom, 2 green fruit, 3 ripe */
 function fruitStage(o){const S=seasonNow(),T=cropInfo(fruitKind(o)),at=T[7];if(S==='winter')return 0;if(at.includes({spring:'p',summer:'u',autumn:'a'}[S])&&(at.length>1||G.opts.season!=='cycle'||seasonDay()>0))return o.pk!=null&&day()- o.pk<3?2:3;return S==='spring'&&(G.opts.season!=='cycle'||seasonDay()<4)?1:S==='autumn'?0:2;}
 function gardenNight(){
