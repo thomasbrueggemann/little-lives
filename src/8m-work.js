@@ -12,13 +12,19 @@ PROPS.scissors = () => [G3([-.12, .12].map(a => rot(B(.008, .11, .004, STEEL, 0,
 PROPS.junk = () => [G3(R(.24, .16, .1, 'wood:#8a5a34', 0, 0, 0, .02), C(.045, .012, 'fab:#e9dcc0', -.05, .08, .052).rotateX(1.57), C(.006, .2, STEEL, .09, .14, 0)), 'both', [0, -.05, .3]];
 if (typeof HELD === 'object') { HELD.scissors = 'R'; HELD.junk = 'both'; }
 
-/* ---------- work clothes ---------- */
-carHook('dressFor', (g, p) => {
-  const on = p._r ? dutyWear(p) : ''; if (on !== (p._duty || '')) { p._duty = on; p._wear = '?'; } if (!on) return g(p);
-  const l = p.look, was = p._r; p.look = workLook(p, on); try { g(p); } finally { p.look = l; } if (p._r !== was && !p._wear) putHat(p._r, on);
-});
-carHook('freshRig', (g, p) => { g(p); p._duty = ''; });
-carHook('meshObj', (g, o) => { const m = g(o); if (WARES[o.type] || o.type === 'markettable' || o.type === 'shopsign' || o.type === 'trainset') shopShow(o); return m; });
+/* ---------- work clothes: the wardrobe (8j) knows how, this only says what ---------- */
+if (typeof WORKFIT === 'object') {
+  for (const k in WORKFIT) WORKFIT[k] = Object.fromEntries(Object.entries(WORKFIT[k]).map(([lv, v]) => [WORKMAP[lv], v])); // written for seven steps, now there are ten
+  Object.assign(WORKFIT, {
+    rail: { 0: 'overall:12//boots:11//flat cap:11', 3: 'waistcoat:24:9/trousers:24/boots:11/neckerchief:0/flat cap:24', 5: 'uniform shirt:12/trousers:12/smart:11/necktie:0/peaked cap:12:0', 7: 'suit:12:9/suit trousers:12/smart:11/necktie:18/peaked cap:0:18', 9: 'tuxedo:11:9/suit trousers:11/smart:11//top hat:11' },
+    post: { 0: 'uniform shirt:18/shorts:12/boots:11//peaked cap:12:18', 4: 'uniform shirt:18/trousers:12/smart:11/necktie:12/peaked cap:12:18', 8: 'suit:12:18/suit trousers:12/smart:11/medal:18' },
+    radio: { 0: 'hoodie:10/jeans/sneakers:9//headphones:11', 3: 'cardigan:18:9/corduroys:24/brogues:24//headphones:11', 7: 'blazer:13:11/slim jeans:11/smart:11//headphones:0' },
+    circus: { 0: 'dungarees:18:9/trousers/wellies:3//straw hat', 2: 'tee:0:9:1/wide trousers:2/high-tops:5//paper crown:2', 6: 'leather jacket:0:2/leggings:11/boots:11//bowler:11', 8: 'tuxedo:0:9/trousers:11/boots:11/bow tie:2/top hat:11' },
+    parks: { 0: 'dungarees:3:9//wellies:3//straw hat', 4: 'shirt:3:9:6/cargo trousers:23/boots:24//sun hat', 8: 'waistcoat:23:9/corduroys:24/boots:24/neckerchief:1/straw hat' },
+    detect: { 0: 'sweater:10/jeans:12/sneakers:11//cap:12', 3: 'trench coat:15:9/trousers:24/brogues:24//fedora:24:11', 8: 'trench coat:11:9/suit trousers:11/smart:11/scarf:0/bowler:11' },
+  });
+}
+carHook('meshObj', (g, o) => { const m = g(o); if (STOCKAT[o.type] || o.type === 'markettable' || o.type === 'shopsign' || o.type === 'trainset') shopShow(o); return m; });
 carHook('syncView', (g, dt, t) => {
   g(dt, t); if (!speed) return; for (const p of G.people) if (p._show === 'wire' && p._r && !p.away && p._on) { const a = p.face, d = Math.sin(p._r.tt * .35) * .95; p._r.g.position.x += Math.sin(a) * d; p._r.g.position.z += Math.cos(a) * d; if (Math.cos(p._r.tt * .35) < 0) p._r.g.rotation.y += Math.PI; }
   for (const o of L.objs) if (o._m?.userData.loco && present().some(p => p._use === o && p._cur?.a.key === 'train')) { o._ang = (o._ang || 0) + dt * 1.1; o._m.userData.loco.rotation.y = -o._ang; }

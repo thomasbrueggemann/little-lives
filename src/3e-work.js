@@ -45,7 +45,7 @@ Object.assign(MODEL, {
 });
 
 /* ---------- what lies on a counter, and what moves ---------- */
-const WARES = { // places and parts for the n-th thing
+const STOCKAT = { // places and parts for the n-th thing
   cakecase: i => { const g = G3(cakeAt(i, i < 6 ? .53 : i < 12 ? .84 : 1.18)); g.position.z = i < 6 ? .06 : i < 12 ? -.06 : 0; return g; },
   flowerstand: i => { const r = i % 10 < 4 ? 0 : i % 10 < 7 ? 1 : 2, k = i % 10 < 4 ? i % 10 : i % 10 < 7 ? i % 10 - 4 : i % 10 - 7; return G3(bunch((r ? -.6 + k * .6 : -.72 + k * .48) + (i > 9 ? .12 : 0), .36 + r * .24, .3 - r * .28, i)); },
   bookbarrow: i => G3([0, 1, 2, 3].map(j => { const x = -.8 + (i % 8) * .21 + j * .047, up = i > 7; return B(.04, .19 + ((i * 3 + j) % 4) * .02, .14, 'lea:' + bare(CLOTH[(i * 5 + j * 3) % 11]), x, up ? .86 : .59, up ? -.18 : .14); })),
@@ -55,38 +55,10 @@ const WARE1 = { painting: (x, i) => [rot(B(.26, .2, .02, ['wood:#5b3a26', 'metal
 /** renews what can be seen of the stock, the state of the sign and the little engine */
 function shopShow(o) {
   const m = o._m; if (!m) return; for (const k of ['wares', 'loco']) if (m.userData[k]) { m.remove(m.userData[k]); m.userData[k] = null; } const g = new THREE.Group(), put1 = (key, make) => { const q = geoObj(key, make); q.traverse?.(x => x.castShadow = true); g.add(q); };
-  if (WARES[o.type]) for (let i = 0, n = Math.min(o.st || 0, 16); i < n; i++) put1('ware' + o.type + i, () => [WARES[o.type](i)]);
+  if (STOCKAT[o.type]) for (let i = 0, n = Math.min(o.st || 0, 16); i < n; i++) put1('ware' + o.type + i, () => [STOCKAT[o.type](i)]);
   else if (o.type === 'markettable') (o.goods || []).slice(0, 12).forEach(([k], i) => put1('ware1' + k + i, () => [WARE1[k]((i % 7) * .24 - .82 + (i > 6 ? .1 : 0), i)].flat(9).map(q => (i > 6 && (q.position.z += .22), q))));
   else if (o.type === 'shopsign') { const Z = typeof G !== 'undefined' && G?.biz, on = !!Z?.open, st = Math.round(Z?.stars || 0), r = Z?.rank || 0; put1(['sgn', on, st, r].join(), () => [B1(on), Array.from({ length: 5 }, (_, i) => S(.03, i < st ? glow('#ffc93c', on ? .7 : .2) : 'plas:#b9b2a2', -.12 + i * .085, 1.14, .09, 1, 1, .4)), r > 0 ? Array.from({ length: 7 }, (_, i) => rot(cone(.04, .09, ['fab:#e8604c', 'fab:#f2b84b', 'fab:#4aa3d8', 'fab:#6bbf73'][i % 4], -.3 + i * .1, 1.72 - Math.sin(i / 6 * Math.PI) * .08, .02, 3), Math.PI)) : [], r > 1 ? [B(.6, .03, .07, 'metal:#d9b45a', .05, 1.45, .05), B(.6, .03, .07, 'metal:#d9b45a', .05, .98, .05)] : [], r > 2 ? [C(.12, .16, 'cer:#b0724a', -.05, .05, .1, .15), S(.16, 'leaf:#6b9a4b', -.05, .3, .1), [0, 1, 2, 3].map(i => S(.035, 'fab:#e8604c', -.05 + Math.cos(i * 1.6) * .11, .36, .1 + Math.sin(i * 1.6) * .11))] : [], r > 3 ? [S(.09, 'metal:#d9b45a', 0, 1.82, 0), cone(.05, .14, 'metal:#d9b45a', 0, 1.86, 0)] : []]); }
   if (o.type === 'trainset') { const l = geoObj('loco', () => [[0, 1, 2, 3].map(i => { const a = -i * .2, q = G3(i ? [B(.1, .07, .06, ['paint:#e8604c', 'paint:#f2b84b', 'paint:#4a86c5'][i - 1], 0, .02, 0), B(.1, .012, .065, 'paint:#f7f0e0', 0, .09, 0)] : [B(.12, .04, .06, INK, 0, .015, 0), (m => (m.position.set(.0, .07, 0), m.rotation.z = Math.PI / 2, m))(C(.026, .1, 'metal:#3f7f5a', 0, -.05, 0)), B(.04, .08, .06, 'metal:#3f7f5a', -.045, .05, 0), C(.012, .05, INK, .035, .09, 0)]); q.position.set(Math.cos(a) * .69, .765, Math.sin(a) * .69); q.rotation.y = -a - Math.PI / 2; return q; })]); m.add(l); m.userData.loco = l; l.rotation.y = -(o._ang || 0); }
   if (g.children.length) { m.add(g); m.userData.wares = g; }
 }
 const B1 = on => on ? [B(.34, .05, .06, glow('#8fe0a0', .7), .05, 1.24, .05), B(.34, .05, .06, 'paint:#2f8f55', .05, 1.32, .052)] : [rot(B(.36, .045, .06, 'paint:#b8302f', .05, 1.25, .052), 0, 0, .5), rot(B(.36, .045, .06, 'paint:#b8302f', .05, 1.25, .052), 0, 0, -.5)];
-
-/* ---------- hats, for the head group of a figure: the middle of the skull is 0,0,0 and it is about .1 wide ---------- */
-const HATS = {
-  toque: () => [Lt([[.1, .035], [.1, .12], [.09, .125], [0, .125]], 'fab:#ffffff'), S(.1, 'fab:#ffffff', 0, .165, -.005, 1.1, .62, 1.1), [0, 1, 2, 3, 4, 5].map(i => S(.045, 'fab:#fbfbfb', Math.cos(i * 1.05) * .075, .182, Math.sin(i * 1.05) * .07 - .005))],
-  cap: c => [Lt([[.099, .035], [.102, .08], [.128, .115], [.12, .142], [0, .165]], 'fab:' + c), B(.05, .03, .012, 'metal:#d9b45a', 0, .055, .102), rot(S(.075, INK, 0, .042, .1, 1, .12, .75), .3), Lt([[.1, .036], [.1025, .036], [.1025, .05], [.1, .05]], 'fab:#1d1f26')],
-  topper: () => [Lt([[.098, .038], [.155, .045], [.155, .053], [.1, .048], [.094, .09], [.098, .235], [0, .235]], 'fab:#1d1f26'), Lt([[.1, .05], [.1015, .05], [.098, .082], [.096, .082]], 'fab:#b8302f')],
-  straw: () => [Lt([[.1, .038], [.183, .024], [.185, .032], [.104, .048], [.098, .13], [.065, .172], [0, .176]], 'fab:#e3c47a'), Lt([[.1035, .049], [.106, .049], [.1035, .075], [.1015, .075]], 'fab:#6b9a4b')],
-  fedora: () => [Lt([[.1, .038], [.163, .032], [.165, .04], [.104, .052], [.09, .152], [.05, .18], [0, .165]], 'fab:#6b5a48'), Lt([[.104, .052], [.1055, .052], [.1025, .078], [.1005, .078]], 'fab:#2c241c')],
-  phones: () => [(m => (m.position.set(0, .012, 0), m))(rot(Lt([[.1, -.008], [.108, -.008], [.108, .008], [.1, .008], [.1, -.008]], INK), Math.PI / 2)), [-.098, .098].map(x => S(.036, 'lea:#3a3f48', x, -.01, 0, .55, 1, 1))],
-  band: () => [Lt([[.094, .03], [.099, .03], [.1, .055], [.094, .055]], 'fab:#e8604c')],
-  mortar: () => [Lt([[.1, .03], [.103, .08], [.09, .15], [0, .155]], 'fab:#23252b'), rot(B(.24, .01, .24, 'fab:#23252b', 0, .158, 0), 0, .78), C(.012, .01, 'metal:#d9b45a', 0, .168, 0), B(.006, .085, .006, 'fab:#f2b84b', .12, .078, .07)],
-  nurse: () => [Lt([[.088, .08], [.096, .076], [.092, .13], [0, .162]], 'fab:#ffffff'), B(.04, .012, .012, '#d9332e', 0, .105, .093), B(.012, .04, .012, '#d9332e', 0, .091, .093)],
-};
-/** what is worn at work: hat, and what of the usual clothes it covers */
-const WORKWEAR = {
-  culinary: { hat: 'toque', top: 'shirt', topc: 9, topd: 0, bottom: 'trousers', botc: 10, shoes: 1 }, medicine: { hat: 'nurse', top: 'jacket', topc: 9, topd: 0, bottom: 'trousers', botc: 5, shoes: 0 }, business: { top: 'suit', topc: 6, bottom: 'trousers', botc: 6, shoes: 1 }, art: { top: 'shirt', topc: 7, topd: 4, bottom: 'jeans', botc: 6, shoes: 0 },
-  athletics: { hat: 'band', top: 'tank', topc: 0, topd: 3, topc2: 9, bottom: 'shorts', botc: 9, shoes: 0 }, science: { top: 'jacket', topc: 9, topd: 0, bottom: 'trousers', botc: 11, shoes: 1, glasses: 2 }, order: { hat: 'cap', hatc: '#2c3d66', top: 'shirt', topc: 5, topd: 0, bottom: 'trousers', botc: 6, shoes: 1 }, politics: { top: 'suit', topc: 10, bottom: 'trousers', botc: 10, shoes: 1 },
-  music: { top: 'jacket', topc: 11, bottom: 'jeans', botc: 11, shoes: 2, glasses: 4 }, mischief: { top: 'turtleneck', topc: 11, bottom: 'trousers', botc: 11, shoes: 0 }, rail: { hat: 'cap', hatc: '#23303f', top: 'jacket', topc: 6, bottom: 'trousers', botc: 6, shoes: 1 }, post: { hat: 'cap', hatc: '#c9912c', top: 'polo', topc: 2, topd: 0, bottom: 'shorts', botc: 6, shoes: 2 },
-  radio: { hat: 'phones', top: 'turtleneck', topc: 4, bottom: 'jeans', botc: 6, shoes: 0 }, circus: { hat: 'topper', top: 'suit', topc: 0, bottom: 'trousers', botc: 11, shoes: 2 }, parks: { hat: 'straw', top: 'shirt', topc: 3, topd: 2, topc2: 9, bottom: 'joggers', botc: 3, shoes: 2 }, detect: { hat: 'fedora', top: 'jacket', topc: 1, bottom: 'trousers', botc: 3, shoes: 1 },
-  gown: { hat: 'mortar', top: 'dress', topc: 11, topd: 0, shoes: 1 },
-};
-const FLATTER = { afro: 'crop', curly: 'crop', quiff: 'short', spiky: 'short', bun: 'ponytail' };
-/** on the way to work, for a while after it, and on the day of a diploma */
-function dutyWear(p) {
-  if (!p.hh || little(p)) return ''; if (p.gown > G.t) return 'gown'; const a = p._cur?.a; if (p.job && (a?.key === 'commute' && a.n === 'Go to work' || p._late > G.t)) return p.job.t; return '';
-}
-function workLook(p, on) { const W = WORKWEAR[on], l = p.look; if (!W) return l; const o = { ...l, topd: 0, ...W, hat: 0, hatc: 0 }; if (on !== 'gown' && p.job?.level > 6 && ['rail', 'order', 'post'].includes(on)) o.top = 'suit'; if (W.hat && W.hat !== 'phones' && W.hat !== 'band' && FLATTER[l.hair]) o.hair = FLATTER[l.hair]; if (p.age === 'teen' && W.top === 'suit') o.top = 'shirt'; return o; }
-function putHat(r, on) { const W = WORKWEAR[on]; if (!W?.hat || !r?.H) return; const h = geoObj('hat' + W.hat + (W.hatc || ''), () => HATS[W.hat](W.hatc)); h.position.set(0, .012, -.012); if (W.hat !== 'phones' && W.hat !== 'band') { h.position.z = -.002; h.scale.set(1.06, 1, 1.15); } r.H.add(h); }
