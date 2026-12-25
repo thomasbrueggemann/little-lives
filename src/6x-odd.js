@@ -28,7 +28,7 @@ function oddMay(p, k) {
 }
 function oddStart(p, k, x) {
   const K = ODDC[k]; if (!oddOn() || p.oddc || !K || little(p) || p.ghost || p.svc) return false; p.oddc = { k, t: G.t, end: day() + irnd(6, 10), ...x }; delete p.oddw; if (!p.hh) return true;
-  G.oddb.next = day() + Math.round(rnd(15, 27) / oddRate()); oddSee('c:' + k, 1, p.first); note(K.get(p), K.ic, p); snd('oddin', p); sparkle(p, K.cols); remember(p, K.ic, K.mem, 1); chronicle(K.ic, K.get(p)); ev(p, 'odd'); G.oddb.say = G.t; ui('all'); return true;
+  G.oddb.next = day() + Math.round(rnd(15, 27) / oddRate()); oddSee('c:' + k, 1, p.first); note(K.get(p), K.ic, p); snd('oddin', p); sparkle(p, K.cols); remember(p, K.ic, K.mem, 1); chronicle(K.ic, K.get(p)); ev(p, 'odd'); if (typeof laneRep === 'function') laneRep('odd', 9); G.oddb.say = G.t; ui('all'); return true;
 }
 /** well: somebody did the right thing; otherwise it went by itself */
 function oddEnd(p, well) {
@@ -46,7 +46,7 @@ function* oddGo(p, o) { if (!o || !(yield* goto(p, cellsAround(o)))) return fals
    clue: what the notebook hints at, [these words] are smudged · why: how it comes about · tip: what helps · line(p, c): how it stands
    acts: { n name, ic, ok(p, c), self: does it unasked, calm: helps for a day; three days of that and one can live with it, gen(p, c) returns false when it came to nothing } */
 const oddWall = p => { const l = []; for (let a = -4; a < 5; a++) for (let b = -4; b < 5; b++) { const x = Math.floor(p.x) + a, z = Math.floor(p.z) + b; if (walkable(x, z) && roomAt(x, z) === roomAt(p.x, p.z)) for (const [i, j, f] of [[0, -1, 0], [0, 1, Math.PI], [-1, 0, Math.PI / 2], [1, 0, -Math.PI / 2]]) if (!canStep(x, z, i, j) && !L.objs.some(o => cellsOf(o).some(c => c[0] === x + i && c[1] === z + j))) l.push([x, z, f]); } return l.length ? pick(l) : null; };
-const oddColours = (p, c) => L.objs.filter(o => ['decor', 'garden'].includes(OBJ[o.type].cat) && !OBJ[o.type].stair && !(c.got || []).includes(asT(o)) && cellsAround(o).length), oddMates = p => present().filter(q => q !== p && !q.svc && !q.ghost && big(q) && !asleep(q) && !q._hold && !q._busySoc && (q.hh || q.visit));
+const oddColours = (p, c) => L.objs.filter(o => ['decor', 'garden'].includes(OBJ[o.type].cat) && !OBJ[o.type].stair && !(c.got || []).includes(asT(o)) && cellsAround(o).length), oddMates = p => present().filter(q => q !== p && !(q._res > G.t) && !q.svc && !q.ghost && big(q) && !asleep(q) && !q._hold && !q._busySoc && (q.hh || q.visit));
 const oddNight = () => hour() < 5 || hour() > 21, oddQuiet = p => !G.out && !G.trip && !p.away;
 /** how tall somebody feels: .68 to 1.26 */
 const oddSize = p => { const v = clamp((p.aspS * .65 + p._mood * .45) / 100, -1, 1) * oddMild(p); return 1 + (v < 0 ? v * .32 : v * .26) - .03; };
