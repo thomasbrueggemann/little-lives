@@ -154,9 +154,9 @@ carHook('askAgain', (g, a) => { if (a[0] !== 'lanestory') return g(a); const q =
 for (const k of ['cleaner', 'fixer', 'gardener', 'nanny']) { const f = SVC[k].bye; SVC[k].bye = (q, c) => { f?.(q, c); const p = fam().find(p => rel(q, p).d > 30); if (p) { pay(15); note(`${q.first} gives ${money(15)} back. Friends do not pay for the last half hour`, LANECREW[k].ic, q); } }; }
 
 /* ---------- the weekly paper ---------- */
-const LANEBIG = { wed: 9, leave: 8, found: 8, apart: 7, crew: 7, came: 6, cup: 6, engaged: 5, hol: 4, car: 4, house: 5, split: 4, fall: 4, feud: 3, peace: 4, jobless: 3, pals: 2, learn: 2, mend: 3 };
+const LANEBIG = { wed: 9, leave: 8, found: 8, apart: 7, came: 6, cup: 6, engaged: 5, hol: 4, car: 4, house: 5, split: 4, fall: 4, feud: 3, peace: 4, jobless: 3, pals: 2, learn: 2, mend: 3 };
 function lanePaper() {
-  const S = laneState(), D = day() + 1, l = S.log.filter(e => e.d > D - 8).sort((a, b) => (LANEBIG[b.k] || 1) - (LANEBIG[a.k] || 1)), B = laneBook(), us = laneTop3()[0], said = S.gos.filter(g => Object.keys(g.kn).length).slice(0, 3).map(g => laneTale(g, byId(+Object.keys(g.kn).at(-1)) || {})).filter(Boolean), n = (S.pap?.n || 0) + 1, at = (l, i) => l[(i * 7 + n * 5) % l.length];
+  const S = laneState(), D = day() + 1, l = S.log.filter(e => e.d > D - 8 && e.k !== 'crew').sort((a, b) => (LANEBIG[b.k] || 1) - (LANEBIG[a.k] || 1)), B = laneBook(), us = laneTop3()[0], said = S.gos.filter(g => Object.keys(g.kn).length).slice(0, 3).map(g => laneTale(g, byId(+Object.keys(g.kn).at(-1)) || {})).filter(Boolean), n = (S.pap?.n || 0) + 1, at = (l, i) => l[(i * 7 + n * 5) % l.length];
   S.pap = { n, d: D, l: l.slice(0, 5).map(e => [e.ic, e.t]), s: said, u: us || '', ads: [0, 1, 2].map(i => at(B.ad, i)).filter((x, i, a) => a.indexOf(x) === i), c: LANECUP.indexOf(laneCup()), r: 0 };
 }
 /** the paper has come: the child throws it, or it simply lies there */

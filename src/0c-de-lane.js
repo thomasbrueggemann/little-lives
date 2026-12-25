@@ -812,6 +812,7 @@ The stars are busy. Please try again next week. = Die Sterne sind beschäftigt. 
 Money comes in at the front and goes out through the kitchen. = Geld kommt vorne herein und geht durch die Küche hinaus.
 Somebody will tell you a secret that you told them. = Jemand verrät dir ein Geheimnis, das von dir stammt.
 Take the other way home. It is the same one from behind. = Nimm den anderen Heimweg. Es ist derselbe, nur von hinten.
+# words on the page
 “The Hedge” has come, the weekly paper of the lane. It lies in the mailbox = „Die Hecke“ ist da, die Wochenzeitung der Straße. Sie liegt im Briefkasten
 The Hedge = Die Hecke
 The weekly paper of the lane = Die Wochenzeitung der Straße
