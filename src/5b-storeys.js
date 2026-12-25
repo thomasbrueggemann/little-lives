@@ -216,6 +216,6 @@ function layBoards() { for (let z = seen * STOREY; seen && z < seen * STOREY + L
 function bringDown() {
   if (!topLvl() && !holes.size) return; if (blockDirty) refreshBlock(); const way = new Set([...links.keys()].map(i => lvl(Math.floor(i / PW)))), up = [];
   for (const p of present()) { if (p._carried || p._st) continue; const c = p._on?.o?.type ? p._on.exit || [p._on.o.x, p._on.o.z] : [Math.floor(p.x), Math.floor(p.z)], n = lvl(c[1]); if (!n || way.has(n)) continue; stopAll(p); release(p); const q = findNearCell({ x: c[0], z: wzOf(c[1]) }, taken(p)); p.x = q[0] + .5; p.z = q[1] + .5; if (p.age === 'baby') lieAt(p, p.x, p.z, 0, 0); up.push(p); }
-  const idle = L.objs.filter(o => OBJ[o.type].stair && ![...links.values()].some(l => l.some(k => k[2] === o))); if (idle.length) note('Nobody can use the stairs like this. They need a free tile at both ends', '🪜');
+  const idle = L.objs.filter(o => OBJ[o.type].stair && ![...links.values()].some(l => l.some(k => k[2] === o))); if (idle.length) note('Nobody can use the stairs like this. They need a free tile at both ends', '🪜'); else if (!up.length && topLvl() && !way.has(topLvl())) note('Lovely up there, and nobody can get up. Stairs are under Build', '🪜');
   if (up.length) note(up.length > 1 ? `No stairs any more: ${up.map(p => p.first).join(', ')} had to climb down the drainpipe` : `No stairs any more: ${up[0].first} had to climb down the drainpipe`, '🪜', up[0]);
 }
