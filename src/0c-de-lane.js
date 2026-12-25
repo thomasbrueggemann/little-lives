@@ -21,8 +21,6 @@ They said nothing to each other for an hour, and both of them enjoyed it. = Sie 
 They only wanted to say hello. That was four hours ago. = Sie wollten nur kurz grüßen. Das ist vier Stunden her.
 #: ~good work
 They complain about the same boss. = Sie schimpfen über denselben Chef.
-#: ~good knee
-They have the same bad knee, only on different sides. = Sie haben dasselbe schlimme Knie, nur auf verschiedenen Seiten.
 #: ~good kids
 Their children had an argument, and while they waited there was coffee. = Ihre Kinder hatten Streit, und beim Warten gab es Kaffee.
 #: ~good bench
@@ -175,7 +173,6 @@ The {f} family has gone away for a few days: {t} = Familie {f} ist für ein paar
 #: ~places
 to the sea, to see whether it is still there = ans Meer, nachsehen, ob es noch da ist
 to the mountains, with far too much luggage = in die Berge, mit viel zu viel Gepäck
-to an aunt who has a pool = zu einer Tante mit Schwimmbecken
 to a lighthouse, by mistake = zu einem Leuchtturm, aus Versehen
 to a museum of spoons = in ein Löffelmuseum
 to a cabin without a telephone, says the telephone = in eine Hütte ohne Telefon, sagt das Telefon
@@ -251,7 +248,6 @@ Always said that the hedge would outlive us all. = Hat immer gesagt, dass die He
 Knew everybody’s birthday and nobody’s age. = Kannte jeden Geburtstag und kein einziges Alter.
 Left behind eleven umbrellas, none of them new. = Hinterlässt elf Schirme, keiner davon neu.
 Was greeted on both sides of the street. = Wurde auf beiden Straßenseiten gegrüßt.
-Had the last word, and it was “well”. = Hatte das letzte Wort, und es war „na ja“.
 The bench by the pond is a little too wide now. = Die Bank am Teich ist jetzt ein wenig zu breit.
 #: ~came
 The {f} family has moved in. {t} = Familie {f} ist eingezogen. {t}
@@ -277,10 +273,6 @@ Dear all, here it is loud. We sleep badly and are very happy. {p} = Ihr Lieben, 
 Dear all, the mill turned today, for almost a minute. Everybody clapped. {p} = Ihr Lieben, heute hat sich die Mühle gedreht, fast eine Minute lang. Alle haben geklatscht. {p}
 #: ~card feud
 Dear all, we have a new hedge. It is higher. Otherwise all is well. {p} = Ihr Lieben, wir haben eine neue Hecke. Sie ist höher. Sonst ist alles gut. {p}
-#: ~giveup
-The {f} family has given something up. It was this: {t} = Familie {f} hat etwas aufgegeben, und zwar das hier: {t}
-#: ~giveup one
-{p} has given something up. It was this: {t} = {p} hat etwas aufgegeben, und zwar das hier: {t}
 #: ~wish car
 A car that starts the first time = Ein Auto, das beim ersten Mal anspringt
 #: ~wish house
@@ -570,27 +562,20 @@ We only have round ones = Wir haben nur runde
 An hour later a quarter of a cake is standing on the doorstep = Eine Stunde später steht ein Viertel Kuchen vor der Tür
 {q} laughs, but only on the way home = {q} lacht, aber erst auf dem Heimweg
 #: ~knock 2
-A question of hedge = Eine Heckenfrage
-{q} is cutting the hedge and would like to know what it should become. = {q} schneidet die Hecke und wüsste gern, was sie werden soll.
-A rabbit = Ein Hase
-A ball = Eine Kugel
-It has become a rabbit that looks like a ball = Es ist ein Hase geworden, der wie eine Kugel aussieht
-It has become a ball. Its ears were cut off last = Es ist eine Kugel geworden. Die Ohren kamen zuletzt ab
-#: ~knock 3
 Locked out = Ausgesperrt
 {q} is standing outside in slippers. The key is inside, and so is the soup. = {q} steht in Hausschuhen draußen. Der Schlüssel ist drinnen, die Suppe auch.
 Come in and wait = Komm rein und warte
 Try the window = Das Fenster probieren
 {q} may wait here for the locksmith. He is also waiting for somebody = {q} darf hier auf den Schlüsseldienst warten. Der wartet auch auf jemanden
 The window is open now. It will stay open for a while = Das Fenster ist jetzt offen. Es bleibt auch noch eine Weile offen
-#: ~knock 4
+#: ~knock 3
 Is this yours? = Gehört die euch?
 {q} has a cat under one arm that nobody knows. The cat seems to know you. = {q} hat eine Katze unter dem Arm, die niemand kennt. Die Katze scheint euch zu kennen.
 Never seen it = Nie gesehen
 Give it some milk = Ihr etwas Milch geben
 The cat goes next door and asks there = Die Katze geht nach nebenan und fragt dort
 It drank, sat in the armchair for an hour and left by the front door = Sie hat getrunken, eine Stunde im Sessel gesessen und das Haus durch die Vordertür verlassen
-#: ~knock 5
+#: ~knock 4
 A raffle = Eine Tombola
 {q} is selling tickets for $5. First prize is a goose, or its weight in jam. = {q} verkauft Lose für 5 $. Der Hauptgewinn ist eine Gans oder ihr Gewicht in Marmelade.
 One ticket, please = Ein Los, bitte
@@ -598,28 +583,28 @@ No goose, thank you = Keine Gans, danke
 Nothing this time. The goose looks relieved = Diesmal nichts. Die Gans sieht erleichtert aus
 {q} says that is what they all say, before = Das sagen vorher alle, meint {q}
 First prize! It is the jam, luckily = Hauptgewinn! Zum Glück ist es die Marmelade
-#: ~knock 6
+#: ~knock 5
 Somebody tall = Jemand Großes
 {q} needs somebody tall for four minutes. There is a hat in the tree. = {q} braucht für vier Minuten jemand Großes. Im Baum hängt ein Hut.
 Go and help = Mitgehen und helfen
 Send a chair = Einen Stuhl mitgeben
 The hat is down. There was a second one underneath = Der Hut ist unten. Darunter war noch einer
 The chair is up in the tree now as well = Der Stuhl hängt jetzt auch im Baum
-#: ~knock 7
+#: ~knock 6
 An honest opinion = Eine ehrliche Meinung
 {q} has brought a saucepan and a spoon and wants to know how it tastes. = {q} hat einen Topf und einen Löffel dabei und will wissen, wie es schmeckt.
 An honest answer = Ehrlich antworten
 A kind answer = Freundlich antworten
 Too much nutmeg. {q} writes it down and underlines it twice = Zu viel Muskat. {q} schreibt es auf und unterstreicht es doppelt
 {q} leaves the saucepan here, as thanks. All four litres = {q} lässt zum Dank den Topf da. Alle vier Liter
-#: ~knock 8
+#: ~knock 7
 A choir = Ein Chor
 {q} is founding a choir. So far it consists of {q}. = {q} gründet einen Chor. Bisher besteht er aus {q}.
 Sing one verse = Eine Strophe singen
 We all have a cold = Wir sind alle erkältet
 Across the road a window was closed, but gently = Gegenüber wurde ein Fenster geschlossen, aber sanft
 {q} says that is just the sound that is still missing = Genau dieser Klang fehlt noch, sagt {q}
-#: ~knock 9
+#: ~knock 8
 A swap = Ein Tausch
 {q} has nineteen jars of beetroot and is looking for somebody with a different problem. = {q} hat neunzehn Gläser Rote Bete und sucht jemanden mit einem anderen Problem.
 Take five jars = Fünf Gläser nehmen
@@ -724,12 +709,9 @@ He sat by the pond without it for a whole afternoon. Somebody had hiccups, and h
 Found: one glove. The other one may get in touch. = Gefunden: ein Handschuh. Der andere darf sich melden.
 For hire: a ladder. Whose it is will be cleared up later. = Zu verleihen: eine Leiter. Wem sie gehört, klärt sich später.
 Swap: trumpet for some peace and quiet. = Tausche Trompete gegen etwas Ruhe.
-For sale: half a tandem. = Zu verkaufen: ein halbes Tandem.
 Lost: a train of thought, between the pond and the bakery. = Verloren: der Faden, zwischen Teich und Bäckerei.
-Rowing boat to give away. To be collected from the bottom of the pond. = Ruderboot zu verschenken. Abzuholen vom Grund des Teichs.
 Piano, hardly played, because of the neighbours. Neighbours also available. = Klavier, kaum gespielt, wegen der Nachbarn. Nachbarn ebenfalls abzugeben.
 The choir is looking for a tenor, or a way out. = Der Chor sucht einen Tenor oder einen Ausweg.
-Umbrella found on a sunny day. Nobody dares to ask. = Regenschirm gefunden, bei Sonne. Niemand traut sich zu fragen.
 #: ~stars
 An old letter turns up. It is a bill. = Ein alter Brief taucht auf. Es ist eine Rechnung.
 Somebody thinks of you on Thursday, at about ten past four. = Am Donnerstag denkt jemand an dich, gegen zehn nach vier.
@@ -738,7 +720,6 @@ You will be right. Enjoy it quietly. = Du wirst recht behalten. Genieß es leise
 Love is in the air. Open the window a little. = Liebe liegt in der Luft. Öffne das Fenster einen Spalt.
 The stars are busy. Please try again next week. = Die Sterne sind beschäftigt. Bitte versuch es nächste Woche wieder.
 Money comes in at the front and goes out through the kitchen. = Geld kommt vorne herein und geht durch die Küche hinaus.
-Take the other way home. It is the same one from behind. = Nimm den anderen Heimweg. Es ist derselbe, nur von hinten.
 # words on the page
 “The Hedge” has come, the weekly paper of the lane. It lies in the mailbox = „Die Hecke“ ist da, die Wochenzeitung der Straße. Sie liegt im Briefkasten
 The Hedge = Die Hecke
