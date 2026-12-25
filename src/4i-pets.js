@@ -107,7 +107,7 @@ Object.assign(POSE, {
   petpoint(T, t, r) { POSE.idle(T, t, r); T.armR[0] = -1.1; T.foreR[0] = -1.35 + sin(t * 2.4) * .12; T.armR[2] = -.05; T.head[0] = .28; T.chest[0] = .06; T.armL[0] = .15; T.foreL[0] = -1; T.armL[2] = .28; },
   petscold(T, t, r) { POSE.idle(T, t, r); T.armR[0] = -1.15; T.foreR[0] = -.95; T.armR[2] = .12 + sin(t * 8) * .14; T.armL[0] = .25; T.foreL[0] = -1.35; T.armL[2] = .5; T.chest[0] = .16; T.head[0] = .3; T.head[2] = sin(t * 3) * .05; },
   petthrow(T, t, r) { const u = clamp(r.th ?? 0, 0, 1), b = u < .55 ? u / .55 : 1 - Math.min(1, (u - .55) / .14), f = u > .55 ? Math.min(1, (u - .55) / .2) * (1 - Math.max(0, u - .8) * 4) : 0; T.armR[0] = lerp(-.3, 1, b) - f * 2.5; T.foreR[0] = -1.1 * b - .25; T.armR[2] = -.25 * b; T.chest[1] = -.4 * b + .35 * f; T.chest[0] = .2 * f - .06 * b; T.armL[0] = -.7 * b; T.foreL[0] = -.4; T.legL[0] = -.35 * f - .1 * b; T.legR[0] = .3 * f; T.shinR[0] = .25 * f; T.head[0] = -.1; },
-  pettug(T, t, r) { const s = sin(t * 5) * .06; T.legL[0] = -.65; T.shinL[0] = .7; T.legR[0] = -.15; T.shinR[0] = .5; r.drop = .1 * r.P.q; T.chest[0] = .15 + s; T.root[0] = -.12 - s; T.armL[0] = T.armR[0] = -.6 + s; T.foreL[0] = T.foreR[0] = -.55; T.head[0] = .2; },
+  pettug(T, t, r) { const s = sin(t * 5) * .05; T.legL[0] = -1.05; T.shinL[0] = 1.15; T.legR[0] = -.5; T.shinR[0] = 1.05; r.drop = .2 * r.P.q; T.chest[0] = .42 + s; T.root[0] = -.05 - s * 2; T.armL[0] = T.armR[0] = -.85 + s; T.foreL[0] = T.foreR[0] = -.3 - s; T.armL[2] = -.16; T.armR[2] = .16; T.head[0] = -.1; },
   petwand(T, t, r) { POSE.crouch(T, t, r); T.armR[0] = -1.1 + sin(t * 2.6) * .3; T.foreR[0] = -.6; T.armR[2] = sin(t * 1.9) * .3; T.armL[0] = -.75; T.foreL[0] = -.9; T.head[0] = .1; T.chest[0] = .25; },
 });
 /** where hands lie on an animal: along its back, u from the head (0) to the tail (1) */
@@ -126,7 +126,6 @@ buildHook('grips', (g, p, t, dt) => {
 Object.assign(PROPS, {
   petbrush: () => [G3(R(.055, .025, .12, WOOD, 0, -.02, 0, .01), R(.045, .02, .1, 'plas:#3a3f45', 0, -.038, 0, .008)), 'R', [0, -.1, .02]],
   petball: () => [S(.04, 'plas:#c8d94a'), 'R', [0, -.09, .03]], petstick: () => [rot(C(.013, .3, 'wood:#8a5f3c', 0, 0, 0, .01), 0, 0, 1.57), 'R', [.15, -.08, .03]],
-  petrope: () => [G3(rot(C(.016, .34, 'fab:#4aa3d8', 0, 0, .0), 1.57), S(.032, 'fab:#efe6d6', 0, 0, .34), S(.032, 'fab:#efe6d6')), 'R', [0, -.09, .0]],
   petwand: () => [G3(C(.005, .55, WOOD, 0, 0, 0), C(.0015, .3, 'fab:#ffffff', 0, .26, .0), S(.03, 'fab:#e8604c', 0, .25, 0, .5, 1.5, .5), S(.02, 'fab:#f2b84b', .02, .27, 0, .5, 1.6, .5)), 'R', [0, -.09, .02], [1.1, 0, 0]],
   petsponge: () => [R(.11, .05, .07, 'fab:#f2d25a', 0, 0, 0, .015), 'R', [0, -.1, .03]], petbag: () => [G3(R(.2, .32, .1, 'paint:#c9525a', 0, -.3, 0, .03), B(.14, .12, .105, 'paint:#fff6df', 0, -.2, 0)), 'both', [0, .1, .25]],
   petpaper: () => [G3(B(.22, .3, .004, '#fffaf0'), B(.14, .12, .006, '#8a7a6a', 0, .11, 0)), 'both', [0, -.02, .28]],

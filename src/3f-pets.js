@@ -195,7 +195,7 @@ function petRig(p) {
   const r = { g, body, b, J, P, k: p.b, u: m.userData.u, m, skin: add(g0, true), hair: g1 && add(g1, false), sk, ph: rnd(6.3), tt: rnd(20), blink: 2, near: 1 }; petCollar(r, p.col); return r;
 }
 const petCollar = (r, c) => c ? r.u.uKc.value.set(c) : r.u.uKc.value.setRGB(-1, 0, 0);
-const petDrop = r => { if (!r) return; r.m.dispose(); r.sk.dispose(); };
+const petDrop = r => { if (!r) return; r.g.removeFromParent(); r.m.dispose(); r.sk.dispose(); };
 
 /* ---------- their things ---------- */
 CATS.pets = 'Animals';
