@@ -30,7 +30,7 @@ Fell out of love with {q} = {q} nicht mehr geliebt
 Lost the love of {q}, somewhere between the dishes = Die Liebe von {q} verloren, irgendwo zwischen dem Abwasch
 {p} is no longer in love with {q}. It went quietly, like the good teaspoons = {p} liebt {q} nicht mehr. Es ging ganz leise, wie bei den guten Teelöffeln
 {p} falling out of love = {p} liebt nicht mehr
-Being laughed at by {p} = Von {p} ausgelacht zu werden
+Being laughed at by {p} = Von {p} ausgelacht werden
 
 # ---------- saying no ----------
 Let down gently = Sanft abweisen
@@ -114,7 +114,7 @@ Start a quarrel with… = Streit anfangen mit …
 {q} has begun to count: {p} only ever comes over with an idea = {q} zählt jetzt mit: {p} kommt immer nur, wenn es etwas zu tun gibt
 Noticed that {p} always wants something = Gemerkt, dass {p} immer etwas will
 
-<b>Sweets</b> 🍬 talk other people into things. Feelings can be one-sided: under People you see what each feels for the other. = Mit <b>Bonbons</b> 🍬 kannst du andere zu etwas überreden. Gefühle sind manchmal einseitig: Unter Leute siehst du, was die beiden füreinander empfinden.
+<b>Sweets</b> 🍬 talk other people into things. Feelings can be one-sided: under People you see what each feels for the other. = Mit <b>Bonbons</b> 🍬 kannst du andere zu etwas überreden. Gefühle sind manchmal einseitig: Unter „Leute“ siehst du, was die beiden füreinander empfinden.
 
 # ---------- it was entirely their own idea ----------
 {q} picks up a plate. “It was bothering me anyway” = {q} nimmt einen Teller. „Der hat mich sowieso gestört“
@@ -133,7 +133,7 @@ Noticed that {p} always wants something = Gemerkt, dass {p} immer etwas will
 {q} would like to know what one needs fractions for. Nobody has an answer = {q} möchte wissen, wozu man Bruchrechnen braucht. Darauf weiß niemand eine Antwort
 {q} only wants to show {p} how it is done. All of it = {q} will {p} nur kurz zeigen, wie es geht. Und zwar alles
 {q} has been to school already, and once was plenty. {p} may keep the exercise book = {q} war schon einmal in der Schule, und das hat gereicht. {p} darf das Heft behalten
-{q} has done the homework of {p}, and was the only one to learn something = {q} hat {p.s} Hausaufgaben gemacht und als Einziges etwas dabei gelernt
+{q} has done the homework of {p}, and was the only one to learn something = {q} hat {p.s} Hausaufgaben gemacht und als {q?Einziger|Einzige} etwas dabei gelernt
 {q} has done the homework of {p}. The teacher asks since when children write “kind regards” = {q} hat {p.s} Hausaufgaben gemacht. In der Schule fragt man sich, seit wann Kinder „mit freundlichen Grüßen“ schreiben
 {q} thinks that a shower would be nice. The whole room agrees = {q} findet, eine Dusche wäre jetzt schön. Der ganze Raum ist dafür
 {q} calls it a personal note and is staying with it = {q} nennt das eine persönliche Note und bleibt dabei
