@@ -40,3 +40,10 @@ function selfCard(p, q) {
 listen('drawPanel', () => { const p = selP(); if (tab !== 'me' || !p) return; const b = $('#pbody'); if (little(p) || !p.me) { b.innerHTML = ''; b.append(el('p', 'hint', 'Too small to be anybody in particular. That starts soon enough')); return; } b.append(selfCard(p, p)); });
 let selfUi = 0; listen('updateUI', () => { if (tab !== 'me' || mode === 'title' || mode === 'cas') return; const t = performance.now(); if (t < selfUi) return; selfUi = t + 4000; if (!$('#pbody').matches(':hover') && !held && !$('#pie')) drawPanel(); });
 function openSelf(q) { const p = selP(); if (!p) return; const b = el('div'); if (q.bio && !q.hh) b.append(el('p', 'bio', esc(q.bio))); b.append(selfCard(p, q)); dialog({ title: full(q), ic: `<img class="selfpic" src="${portrait(q)}" alt="">`, body: b }); }
+
+/* ---------- a click on a portrait also answers the question where that person is ---------- */
+function selfShow(p) {
+  if (!p || p.away || !p._r || mode === 'title' || mode === 'cas' || film || tmap) return; const n = lvl(footing(p)[1]), s = toScreen(p.x, wyOf(p.z) + 1, wzOf(p.z)), r = $('#panel').getBoundingClientRect(), wide = r.width < innerWidth * .7;
+  if (n === seen && s && s[0] > innerWidth * .06 && s[0] < innerWidth * .94 && s[1] > innerHeight * .1 && s[1] < (wide ? innerHeight * .94 : Math.min($('#family').getBoundingClientRect().top, r.top)) && !(wide && s[0] < r.right && s[1] > r.top)) { if (!asleep(p)) bubble(p, '👋'); } else focusOn(p);
+}
+$('#family').addEventListener('click', e => { const f = e.target.closest?.('.face'); if (f?.dataset.id) selfShow(byId(+f.dataset.id)); });
