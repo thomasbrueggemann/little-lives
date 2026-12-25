@@ -20,6 +20,7 @@ function playSay(p,k,lv,A,v={}){
 let playTxs;const playTx=k=>{if(!playTxs){playTxs={};for(const r of PLAYTX.trim().split('\n')){const m= /^(\w+) (\d) (.+)$/.exec(r);if(m)((playTxs[m[1]]||={})[m[2]]||=[]).push(m[3]);}}return playTxs[k]||{};};
 const playOnce=(p,k,ic,tx,good=1)=>{const m=p.plM||(p.plM=[]);if(!p.hh||m.includes(k))return;m.push(k);remember(p,ic,tx,good);};
 const playOft=(p,k,add)=>{const D=p._plD?.d===day()?p._plD:(p._plD={d:day()});if(add)D[k]=(D[k]||0)+1;return Math.pow(.5,D[k]||0);};
+const playSum=p=>p._plD?.d===day()?Object.entries(p._plD).reduce((s,[k,n])=>k==='d'?s:s+n,0):0; // games today
 const playTaste=(b,tr,c=.3,ages='')=>p=>Math.max(.2,b+(tr?(p.pers[tr]-5)*c:0)+(playFits(ages,p)?1.5:0));
 /** an entry of a submenu, or the same activity after loading */
 const playAct=(k,o,auto,n,ic,x)=>{const a=objAct(k,o,auto,[n,ic,x]);a.save=['plx',k,o.id,n,ic,x];a.auto=auto;return a;};
@@ -126,7 +127,7 @@ const playSub=k=>(p,o)=>{
 for(const k in PLAYG){
   const D=PLAYG[k],ta=playTaste(...D.t);ACTS[k]={n:D.n,ic:D.ic,ad:{fun:D.co===undefined?46:40,social:8},v:1,ok:playOk(k,D),to:playSub(k),gen:(p,o,x,A)=>playGame(p,o,k,x,A),
     nm:(p,o)=>playHost(o,k)?._g?.ids.length&&!playHost(o,k)._g.ids.includes(p.id)?'Join in':D.n,
-    auto:(p,o)=>{if(worn(p))return-999;const g=playHost(o,k)?._g;if(g?.ids.length)return g.ids.length>=D.max||g.ids.some(i=>isMad(p,byId(i)))?-99:(4+g.ids.reduce((s,i)=>s+(p.rel[i]?.d||0),0) / 30)*playOft(p,k);return D.need&&!present().some(q=>q!==p&&playFits(D.a,q)&&playIdle(q))?-99:0;}};
+    auto:(p,o)=>{if(worn(p))return-999;const g=playHost(o,k)?._g;if(g?.ids.length)return g.ids.length>=D.max||g.ids.some(i=>isMad(p,byId(i)))?-99:(4+g.ids.reduce((s,i)=>s+(p.rel[i]?.d||0),0) / 30)*playOft(p,k);const m=present().some(q=>q!==p&&playFits(D.a,q)&&playIdle(q));return m?6*playOft(p,k)/(1+playSum(p)):D.need?-99:0;}}; // with company it has to stand up to the pastimes
   const T0=k==='project'?p=>p.age==='child'&&isSchoolDay()?3:.3:k==='campfire'?p=>hourDark()&&!bedtime(p)?ta(p)+2.4:.4:ta;TASTE[k]=p=>T0(p)*playOft(p,k);
 }
 
