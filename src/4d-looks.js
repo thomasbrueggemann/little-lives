@@ -11,7 +11,7 @@ const MX = Math.max, MN = Math.min, AB = Math.abs, HY = Math.hypot, SN = Math.si
 function thinShape(g, cell) {
   const P = g.attributes.position.array, N = g.attributes.normal.array, I = g.index.array, n = P.length/3, at = new Int32Array(n), map = new Map(), S = [], other = Object.entries(g.attributes).filter(([k]) => k !== 'position' && k !== 'normal' && k !== 'uv'), first = [];
   for (let i = 0; i < n; i++) {
-    const x = P[i*3], y = P[i*3 + 1], z = P[i*3 + 2], k = (Math.floor(x/cell) + 512) + (Math.floor(y/cell) + 512)*1024 + (Math.floor(z/cell) + 512)*1048576; let c = map.get(k); if (c === undefined) { map.set(k, c = first.length); first.push(i); S.push(0,0,0,0,0,0,0); }
+    const x = P[i*3], y = P[i*3 + 1], z = P[i*3 + 2]; let k = (Math.floor(x/cell) + 512) + (Math.floor(y/cell) + 512)*1024 + (Math.floor(z/cell) + 512)*1048576, c = map.get(k); const f = first[c]; if (f !== undefined && N[f*3]*N[i*3] + N[f*3 + 1]*N[i*3 + 1] + N[f*3 + 2]*N[i*3 + 2] < -.2) c = map.get(k += 2**31); /* the two sides of a thin brim stay two sides */ if (c === undefined) { map.set(k, c = first.length); first.push(i); S.push(0,0,0,0,0,0,0); }
     at[i] = c; c *= 7; S[c] += x; S[c + 1] += y; S[c + 2] += z; S[c + 3] += N[i*3]; S[c + 4] += N[i*3 + 1]; S[c + 5] += N[i*3 + 2]; S[c + 6]++;
   }
   const m = first.length, p = new Float32Array(m*3), q = new Float32Array(m*3), ix = [], seen = new Set();
@@ -325,7 +325,7 @@ const WEAR_CUT = `if(uNk.z>.5||g>40.5){ float x=uNk.z,hy=uCt.x,sl=uCt.y,ex=uCt.z
   if(g>40.5&&g<41.5){ float lx=(ax-uS.x)/t,lz=p.z/t,ly=(p.y-uS.y)/(uS.y/.086); C=K; H=ff*.004; rg=.55;
     if(ds<5.5){ rg=.34; } else if(ds<7.5){ C=mix(C,vec3(.32,.2,.12),step(ly,-.071)); } else if(ds<8.5){ float n2=vn(p*300.); C*=.84+.24*n2; H+=n2*.0016*near; rg=.97; C=mix(C,uC2,step(ly,-.071)); C=mix(C,vec3(.92,.62,.64),step(.012,ly)*step(.012,abs(lx))*step(abs(abs(lx)-.024),.004)*step(.07,lz)); }
     else if(ds<9.5){ rg=.24; C=mix(C,C*.35,step(ly,-.066)); C=mix(C,uC2,step(.158,p.y-uS.y)); } else { rg=.3; C=mix(C,C*.62,smoothstep(.074,.078,lz+abs(lx)*.35)); float ho=length(vec2(mod(lx+.004,.008)-.004,lz+abs(lx)*.35-.072)); C=mix(C,C*.25,smoothstep(.0022,.0014,ho)*near); float ln1=step(abs(lx),.012)*step(.022,lz)*step(lz,.062); C=mix(C,C*.45,ln1*smoothstep(.003,.0018,abs(mod(lz,.011)-.0055))); } }
-  if(g>59.5){ C=K; H=ff*.002; rg=.86; seam=rib=0.; float yy=p.y-uCt.z*p.z,bnd=uCt.y>uCt.x?smoothstep(-px,px,yy-uCt.x)*smoothstep(px,-px,yy-uCt.y):0.;
+  if(g>59.5){ C=K; H=ff*.002; rg=.86; seam=rib=0.; float yy=p.y-uCt.z*p.z,bnd=uCt.y>uCt.x?smoothstep(-px,px,yy-uCt.x)*smoothstep(px,-px,yy-uCt.y):0.; if(g>62.5&&g<64.5) bnd*=smoothstep(px,-px,length(vec2(p.x/uS.w,(p.z+.01)*.9))-.1);
     if(ds>.5){ vec2 uv=vec2(an*.085,p.y); vec3 P=uC2; float mk=prn(ds,uv*2.2,C,P,px*2.2); C=mix(C,P,clamp(mk,0.,1.)); }
     if(g<61.5){ float rb=step(yy,uCt.w); float k2=mix(abs(sin(an*58.+sin(p.y*520.)*.8)),.5+.5*sin(an*92.),rb); C*=.84+.22*k2*near; H+=k2*mix(.0009,.0018,rb); rg=.95; if(uCt.y>uCt.x){ float fz=vn(p*430.); C=mix(C,uC2*(.8+.3*fz),bnd); H+=bnd*fz*.004; } }
     else if(g<62.5){ float sg=abs(fract(an/1.0472+.5)-.5)*1.0472*length(p.xz+vec2(0.,.02)); if(p.z<.088&&p.y>uCt.w) seam=max(seam,ln(sg,.0009,px)); C=mix(C,uC2,bnd); if(p.z>.092){ float st=length(vec2(p.x*.95,p.z-.075)); seam=max(seam,ln(abs(fract(st*95.)-.5),.06,px*95.)*.35); C=mix(C,uC2,step(.5,uC2.r*0.)); } }
@@ -552,7 +552,7 @@ function trimmings(c) {
     if (hk === 'veil') { const g = shape('veil' + m.W.toFixed(2) + ok, () => meshSDF((x,y,z) => { const back = sstep(.12,-.42, y), r = .1 + .085*back, Z = z + .03 + .055*back + .01*SN(x*70)*back; let e = (HY(x, Z*1.0) - r)*.8; e = y > .06 ? MN((d ? d.f(x,y,z) : S0(x,y,z)) - .01, sdE(x, y - .06, z + .03,.1,.085,.1)) : e; return MX(AB(e) - .0085, z - .015 + .12*back,-.42 - y + .1*AB(x)); }, [-.22,-.44,-.26], [.22,.19,.06],.0125)); const v = put(g, charMats.veil || (charMats.veil = stdMat({ color: '#ffffff', roughness: .9, transparent: true, opacity: .62, side: THREE.DoubleSide, depthWrite: false }, { snow: false })), false); v.receiveShadow = false; }
     else {
       const g = shape('hat' + hk + ok + m.W.toFixed(2) + m.b, () => { const O2 = (az, el, o) => { az *= Math.PI/180; el *= Math.PI/180; const F2 = d ? d.f : S0, X = SN(az)*CS(el), Y = SN(el), Z = CS(az)*CS(el); let r = .21; for (let i = 0; i < 40; i++) { const v = MN(F2(X*r,.03 + Y*r,-.016 + Z*r), S0(X*r,.03 + Y*r,-.016 + Z*r)); if (v < .0004) break; r -= MX(.0006, v*.7); } r += o; return [X*r,.03 + Y*r,-.016 + Z*r]; }; const w = ht.lo ? -ht.lo : .175; const base = ht.clip && hk !== 'party hat' && ht.clip[0] > -1 ? ht.clip : 0, hf0 = ht.f({ S: S0, W: m.W, hair: d ? d.f : (() => 9), at: O2 }), fh = base ? (x,y,z) => { const u = base[0] + base[1]*z - y; return u > .006 ? hf0(x,y,z) : MN(hf0(x,y,z), smax(S0(x,y,z) - .0108, u + .0015,.003)); } : hf0; return meshSDF(fh, [-w, ht.lo2 || ht.lo3 || -.05,-w - .015], [ht.hi || w, ht.top || .2, w + .015], ht.h || .0062); });
-      const b2 = ht.band || [0,0,0]; put(g, wearMat(PH, col, ht.id, l.hatd || 0, c2,.08,0, [0,0,0,0], [0, b2[0], b2[1], b2[2], ht.rib ?? ht.seam ?? ht.gather ?? 9]));
+      const b2 = ht.band || [0,0,0]; put(g, wearMat(PH, col, ht.id, l.hatd || 0, c2,.08,0, [0,0,0,+m.W.toFixed(2)], [0, b2[0], b2[1], b2[2], ht.rib ?? ht.seam ?? ht.gather ?? 9, m.W.toFixed(2)]));
     }
   }
   // earrings
