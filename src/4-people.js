@@ -190,16 +190,18 @@ function collarMesh(P, F, K, kind) {
 }
 /** clothing shapes as distance functions; the fine detail is in the 'wear' shader */
 const GID = { tee: 1, 'long sleeve': 2, hoodie: 3, suit: 4, dress: 5, shirt: 6, tank: 7, polo: 8, jacket: 9, turtleneck: 10, sundress: 11, swimsuit: 7, trousers: 21, shorts: 22, skirt: 23, jeans: 24, joggers: 25, leggings: 26, 'pencil skirt': 27 };
+/** the solid goes on beyond the hem of a sleeve, where it is cut open; but not where the sleeve touches the chest, or a hole stays open in the side of the garment */
+const sleeveEnd = (d, t) => lerp(-.006, .03, sstep(.008 * t, .045 * t, d));
 function clothFns(P, F, top, bottom) {
   const { q, t, w, f } = P, full = P.a + P.fo, sA = Math.sin(APOSE), cA = Math.cos(APOSE), along = (x, y) => (Math.abs(x) - P.shx) * sA + (P.shy - y) * cA;
   const neckCut = (x, y, z, r, dy) => sdE(x, y - (1.47 * q + dy * q), z - .02, r * t, .075 * t, r * 1.05 * t);
   /** o = how far the cloth stands off, sl = sleeve length, so = extra sleeve width.
       The cut takes the arm only: the side of the chest next to it stays, or a hole opens there when the arm is raised */
-  const cuffKeep = (sl, room) => (x, y, z) => { const al = along(x, y); if (al <= sl - .05) return 1; const d = F.sleeve(x, y, z); return d < room * t && d < F.torso(x, y, z) - .002 ? sl - al : 1; };
-  const mk = ({ o, loose, sl, so = 0, hem, nk, nd = 0, k = .03, nape = 0 }) => { const T1 = F.torsoOf(f ? loose * .6 : loose), cuff = sl && cuffKeep(sl, o + so + .02), drape = drapeOf(P); return cutCloth((x, y, z) => {
+  const cuffKeep = (sl, off, trunk) => (x, y, z) => { const al = along(x, y); if (al <= sl - .05) return 1; const d = F.sleeve(x, y, z); return d < (off + .02) * t && Math.max(d - off * t + .002, .018 * t) < trunk(x, y, z) ? sl - al : 1; };
+  const mk = ({ o, loose, sl, so = 0, hem, nk, nd = 0, k = .03, nape = 0 }) => { const T1 = F.torsoOf(f ? loose * .6 : loose), drape = drapeOf(P), cuff = sl && cuffKeep(sl, o + so, (x, y, z) => drape(T1(x, y, z), x, y, z, loose) - o * t); return cutCloth((x, y, z) => {
     let d = drape(T1(x, y, z), x, y, z, loose) - (o + nape * sstep(1.3 * q, 1.37 * q, y)) * t; if (y < 1.0 * q) d = smin(d, F.leg(x, y, z) - (o + .002) * t, .05 * t);
     if (hem < .89) d = fallOf(P, o, hem)(d, x, y, z);
-    if (sl) { const al = along(x, y); d = smin(d, smax(F.sleeve(x, y, z) - (o * .8 + so * sstep(.02 * q, .12 * q, al)) * t, al - sl - .03, .006), k * t); }
+    if (sl) { const al = along(x, y); d = smin(d, smax(F.sleeve(x, y, z) - (o * .8 + so * sstep(.02 * q, .12 * q, al)) * t, al - sl - sleeveEnd(d, t), .006), k * t); }
     return smax(d, hem * q - .03 - y, .006); }, (x, y, z) => Math.min(y - hem * q, nk ? neckCut(x, y, z, nk, nd) : 1, sl ? cuff(x, y, z) : 1)); };
   const cone = (x, y, z, s0, s1, r0, r1, wav, n, dep) => { const s = sstep(s0 * q, s1 * q, y), R1 = Math.max(r0 + (r1 - r0) * s, hipR(P, y)) * t + wav * t * s * Math.sin(Math.atan2(x, z) * n + Math.PI / 2); return (Math.hypot(x * .92, (z + .013 * t) / dep) - R1) * .75 + .55 * Math.max(0, y - .9 * q); };
   const armhole = (x, y, z, r) => sdE(Math.abs(x) - P.shx - .012 * t, y - P.shy + .02 * q, z, r * t, .085 * t, .12 * t);

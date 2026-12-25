@@ -184,7 +184,7 @@ function sewTop(P,F,c,k) {
     if (y < 1.0*q && !lg) d = smin(d,F.leg(x,y,z) + (c.cone ? .11*sstep(.8*q,.62*q,y) : 0)*t - (o + .002)*t,.05*t);
     if (lg && y < 1.1*q) { d = smin(d,legO(x,y,z),.03*t);d = smax(d,lg[1]*q - .03 - y,.006);}
     if (c.cone && y < MX(ytop,1.0)*q + .06) { const s = sstep(sy0*q,sy1*q,y),r = r0 + (r1 - r0)*s + old*(1 - s*.6),R1 = (c.thin ? r : smax(smax(r,hipR(P,y),.02),thighR(P,y),.04))*t + wav*t*s*SN(Math.atan2(x,z)*wn + Math.PI/2);const cn = (HY(x*.92,(z + .013*t)/dep) - R1)*.75 + .55*MX(0,y - .9*q);d = smin(d,MX(cn,y - MX(ytop,1.0)*q),.05*t);}
-    if (sl) { const al = along(x,y),e = c.quilt ? c.quilt[0]*t*(AB(SN(al/q*c.quilt[1])) - .3) : 0,pf = c.puff ? c.puff*sstep(.3,.82,al/full)*sstep(1.0,.93,al/full) : 0;d = smin(d,smax(F.sleeve(x,y,z) - (o*.8 + (so + pf)*sstep(.02*q,.12*q,al))*t - e,al - sl - .03,.006),hr*t);}
+    if (sl) { const al = along(x,y),e = c.quilt ? c.quilt[0]*t*(AB(SN(al/q*c.quilt[1])) - .3) : 0,pf = c.puff ? c.puff*sstep(.3,.82,al/full)*sstep(1.0,.93,al/full) : 0;d = smin(d,smax(F.sleeve(x,y,z) - (o*.8 + (so + pf)*sstep(.02*q,.12*q,al))*t - e,al - sl - sleeveEnd(d,t),.006),hr*t);}
     if (c.nape && y > 1.3*q) d = MN(d,smin(F.torso(x,y,z),F.neck(x,y,z),.04*t) - o*t); // a tight top follows the root of the neck, or the skin looks out
     if (c.roll) d = smin(d,smax(F.neck(x,y,z) - .01*t,y - 1.5*q,.008),.02*t);
     if (!lg && !c.cone && hem < .89) d = fallOf(P,o,hem)(d,x,y,z);
@@ -194,7 +194,7 @@ function sewTop(P,F,c,k) {
   };
   const keep = (x,y,z) => {
     let k = y - (lg ? lg[1] : hem)*q;
-    if (sl) { const al = along(x,y);if (al > sl - .05) { const a = F.sleeve(x,y,z);if (a < (o + so + (c.puff || 0) + .02)*t && a < F.torso(x,y,z) - .002) k = MN(k,sl - al); }}
+    if (sl) { const al = along(x,y);if (al > sl - .05) { const a = F.sleeve(x,y,z);const off = o + so + (c.puff || 0);if (a < (off + .02)*t && MX(a - off*t + .002,.018*t) < drape(T1(x,y,z),x,y,z,c.cone ? L1*.5 : L1) - o*t) k = MN(k,sl - al); }}
     if (c.nape) k = MN(k,c.nape*q - y + MX(0,z - .02*t)*2);if (c.roll) k = MN(k,1.474*q - y);if (c.cutTop) k = MN(k,(c.cutTop - .012*CS(MN(1,AB(x)/(.09*t))*3.1))*q - y);
     if (c.hood) k = MN(k,sdE(x,y - 1.49*q,z - .012,(nk || .066)*t,.085*t,.068*t)); else if (nk) k = MN(k,sdE(x,y - (1.47 + nd)*q,z - .02,nk*t,.075*t,nk*1.05*t));
     if (c.hole) k = MN(k,sdE(AB(x) - P.shx - .012*t,y - P.shy + .02*q,z,c.hole*t,.085*t,.12*t));
