@@ -73,6 +73,7 @@ function putPlatter(o,y,i,n,q,x){
     yield*f(p,amt,clamp(q+k*.8,.4,14),key);p._dish=null;ateDish(p,i,q,k);
   };
 }
+buildHook('finish',(g,p,c)=>{g(p,c);if(!p._cur)p._dish=null;});
 function ateDish(p,i,q,k){
   const t=tasteOf(p),N=FOOD[i].R[0];t.e[i]=(t.e[i]||0)+ 1;if(!p.hh)return;if(i===t.f){bubble(p,'❤️');p._smile=G.t+12;needs1(p,'fun',10);ev(p,'favdish');if(!t.kf){t.kf=1;note(`${p.first} has found a favourite dish: ${N}`,'❤️',p);}}
   else if(t.v&&MEATY(i)){bubble(p,'🥦');if(!t.kv){t.kv=1;note(`${p.first} eats no meat and no fish, and has now eaten a plate of parsley`,'🥦',p);}}
@@ -127,7 +128,7 @@ Object.assign(ACTS,{
   helpcook:{n:'Help with the cooking',ic:'🥄',ad:{social:16,fun:10},auto:p=>quirkOf(p,12)*6-2 +(p.age==='child'?2:0),ok:(p,o)=>big(p)&&!!cookAtO(o,p),*gen(p,o){
     const q=cookAtO(o,p);if(!q||!(yield*goto(p,cellsAround(o))))return;const a=q._cur?.a;p.face=angTo(p,o.x+.5,o.z+.5);q._help=p.id;bubble(p,'🥄');let n=0;yield*wait(p,40,{pose:'cook',prop:'knife',skill:'cooking',rate:1.3,r:{social:1.4,fun:.7},tick:dt=>{q.needs.social=clamp(q.needs.social+dt);n +=dt;if(chance(dt*.16)){const s=chance(.5)?p:q;bubble(s,pick(['🧂','😄','🥄','🧅']));babble(s,'');}},until:()=>q._cur?.a!==a||q.away});if(n>6){changeRel(p,q,5,2);if(p.age==='child'&&!p.ck?.hc){tasteOf(p).hc=1;remember(p,'🥄',`Stirred the first pot, with ${q.first}`,1);}}}},
   makejam:{n:'Make jam',ic:'🍯',ad:{fun:8},auto:p=>green(p)+ 2,ok:(p,o)=>big(p)&&p.hh&&!G.out&&!o.broken&&!o.oven&&p.age!=='child'&&berriesIn()>=6,*gen(p,o){
-    if(!(yield*use(p,o)))return;const C=FG().crop;let n=0;for(const k of[...Object.keys(BUSH),'strawberry','cherry','plum']){const t=Math.min(C[k]||0,12-n);n +=t;if(t)C[k]-=t;}p._dish=JAM;yield*wait(p,24,{pose:'cook',prop:'pan',skill:'cooking',tick:dt=>{if(chance(dt*1.5))burst(o.x+.5,1.1,o.z+.5,1,['#e8b0c8'],{v:.1,up:.5,g:-.1,size:.16,glow:.5,life:1.4});}});p._dish=null;const j=Math.max(1,Math.floor(n / 3));FG().jam +=j;note(`${p.first} has filled the jars: ${j}. The kitchen sticks to everybody`,'🍯',p);ev(p,'cook');if(FG().jam>6&&workSell('jam',9*(FG().jam-6),p))FG().jam=6;}},
+    if(!(yield*use(p,o)))return;p._dish=JAM;yield*wait(p,24,{pose:'cook',prop:'pan',skill:'cooking',tick:dt=>{if(chance(dt*1.5))burst(o.x+.5,1.1,o.z+.5,1,['#e8b0c8'],{v:.1,up:.5,g:-.1,size:.16,glow:.5,life:1.4});}});p._dish=null;const C=FG().crop;let n=0;for(const k of[...Object.keys(BUSH),'strawberry','cherry','plum']){const t=Math.min(C[k]||0,12-n);n +=t;if(t)C[k]-=t;}if(n<3)return;const j=Math.max(1,Math.floor(n / 3));FG().jam +=j;note(`${p.first} has filled the jars: ${j}. The kitchen sticks to everybody`,'🍯',p);ev(p,'cook');if(FG().jam>6&&workSell('jam',9*(FG().jam-6),p))FG().jam=6;}},
 });
 const oldLeft=()=>FG().left.reduce((a,b)=>!a||b.d<a.d?b:a,null),berriesIn=()=>{const C=FG().crop;return[...Object.keys(BUSH),'strawberry','cherry','plum'].reduce((s,k)=>s +(C[k]||0),0);};
 const cookAtO=(o,p)=>G.people.find(q=>q!==p&&!q.away&&q._use===o&&['dinner','bake','soup'].includes(q._cur?.a.key)&&['cook'].includes(q._pose)&&!G.people.some(w=>w!==p&&w._cur?.a.key==='helpcook'));
