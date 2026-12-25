@@ -292,11 +292,12 @@ function sitShape(g, P, over) { // over: it lies on trousers
   for (let i = 0; i < A.length; i++) { dp[i] = to[i] - A[i]; const moved = dp[i - i % 3] || dp[i - i % 3 + 1] || dp[i - i % 3 + 2]; dn[i] = moved ? N[i] - N0[i] : 0; }
   g.userData.sit = { position: dp, normal: dn }; return g;
 }
-/** gives one figure's garment that shape, v = 0 standing to 1 sitting; its own copy of the geometry is made the first time */
+/** gives one figure's garment that shape, v = 0 standing to 1 sitting; its own copy of the geometry is made the first time.
+    Standing it wears the shared one again. _full = what the distance hook in 4d-looks takes for the whole shape */
 function seatCloth(m, v) {
-  const u = m.userData; if (!u.home) { const h = u.home = m.geometry, c = new THREE.BufferGeometry(); c.setIndex(h.index.clone()); for (const n in h.attributes) c.setAttribute(n, h.attributes[n].clone()); m.geometry = c; }
-  for (const n of ['position', 'normal']) { const a = m.geometry.attributes[n], A = a.array, B = u.home.attributes[n].array, d = u.home.userData.sit[n]; for (let i = 0; i < d.length; i++) A[i] = B[i] + v * d[i]; a.needsUpdate = true; }
-  u.v = v;
+  const u = m.userData; if (!u.home) { const h = u.home = m._full || m.geometry, c = u.own = new THREE.BufferGeometry(); c.setIndex(h.index.clone()); for (const n in h.attributes) c.setAttribute(n, h.attributes[n].clone()); c.userData.own = 1; }
+  if (v) for (const n of ['position', 'normal']) { const a = u.own.attributes[n], A = a.array, B = u.home.attributes[n].array, d = u.home.userData.sit[n]; for (let i = 0; i < d.length; i++) A[i] = B[i] + v * d[i]; a.needsUpdate = true; }
+  m.geometry = v ? u.own : u.home; if (m._full) m._full = m.geometry; u.v = v;
 }
 /** how wide what a figure wears is at a height, the sleeves left out: hands keep outside it */
 function widthAt(P, y, list) {
