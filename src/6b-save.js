@@ -66,16 +66,13 @@ function noteAct(p, a, now) {
   if (now) { c.now = 1; c.p = p._pose; if (p._carry) c.f = p._carry; if (p._on?.o.type) { c.s = p._on.si[0]; if (!c.k && c.p === 'sleep' && p._on.o.type === 'crib') { c.k = 'cribsleep'; c.o = p._on.o.id; } } } return c;
 }
 /** questions that are still open on the screen and must be asked again */
-function openQuestions() {
-  const out = [], names = [...document.querySelectorAll('.dlg')].map(e => e.getAttribute('aria-label')); if (!names.length) return out;
-  for (const p of fam()) { if (names.includes(`What does ${p.first} want from life?`)) out.push(['asp', p.id]); if (names.includes(`${p.first} at work`)) out.push(['card', p.id]); } const b = fam().filter(p => p.age === 'baby').pop(); if (b && names.some(n => /^It’s a (girl|boy)!$/.test(n))) out.push(['name', b.id]); return out;
-}
+const openQuestions = () => [...document.querySelectorAll('.dlg[data-ask]')].map(e => JSON.parse(e.dataset.ask));
 /** a copy without the runtime parts. JSON.stringify with a filter would first turn every 3D model into JSON, which takes 70 ms */
 const plain = v => Array.isArray(v) ? v.map(plain) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(e => e[0][0] !== '_').map(e => [e[0], plain(e[1])])) : v;
 /** the whole game as plain data */
 function snapshot() {
   G.people.forEach(p => { p.crib = p.age === 'baby' && p._on?.o.id || null; }); const d = plain(G), r2 = v => Math.round(v * 100) / 100; d.v = SAVE_V;
-  for (const q of d.people) { const p = byId(q.id); if (p._on?.exit) { q.x = p._on.exit[0] + .5; q.z = p._on.exit[1] + .5; } else if (p._carried && p.age !== 'baby') { q.x = p._carried.x; q.z = p._carried.z; } else if (p.age === 'baby' && p._r) { const k = 1.62 - p._r.P.tall / 2; q.x = p.x - Math.sin(p.face) * k; q.z = p.z - Math.cos(p.face) * k; } }
+  for (const q of d.people) { const p = byId(q.id); if (p._on?.exit) { q.x = p._on.exit[0] + .5; q.z = p._on.exit[1] + .5; } else if (p._carried && p.age !== 'baby') { q.x = p._carried.x; q.z = p._carried.z; } }
   if (tool?.moving) d.lot.objs.push(plain(tool.moving)); // furniture in the hand goes back to where it stood
   const run = d.run = { ui: { cam: [cam.tx, cam.tz, cam.tyaw, cam.tpitch, cam.tdist].map(r2), speed: speed || lastSpeed || 1, mode: mode === 'buy' || mode === 'build' ? mode : 'live', tab, cat: buyCat, follow: follow?.id }, here: [], nap: [], acts: {}, cats: {}, ask: openQuestions() };
   for (const p of G.people) { if (p.away) continue; if (!p.hh) run.here.push(p.id); if (p._bs) run.nap.push(p.id); const l = [...(p._cur ? [noteAct(p, p._cur.a, 1)] : []), ...(p._q || []).map(a => noteAct(p, a))]; if (l.length) run.acts[p.id] = l; }

@@ -1,0 +1,192 @@
+/* German for films, camera, town map, cards, catalogue and creating a family. Format: see 0b-de.js */
+DE_MORE.push(String.raw`
+# ---------- films ----------
+Skip = Überspringen
+Little films = Kleine Filme
+{p} and {q}. The street holds its breath. = {p} und {q}. Die Straße hält den Atem an.
+Their first kiss. {p} forgot what the plan was. = Der erste Kuss. {p} hat vergessen, wie der Plan ging.
+{p} and {q}, and for once nobody talks. = {p} und {q}, und ausnahmsweise redet niemand.
+{p} practised this in front of the mirror all week. = Das hat {p} die ganze Woche vor dem Spiegel geübt.
+One knee, one ring, one answer. {p} said yes. = Ein Knie, ein Ring, eine Antwort. {p} hat Ja gesagt.
+{p} said yes before the question was over. = {p} hat Ja gesagt, bevor die Frage zu Ende war.
+{p} and {q}, for better, for worse and for the washing-up. = {p} und {q}, in guten wie in schlechten Tagen und beim Abwasch.
+Married. Somebody is crying, and somebody is already looking for the cake. = Verheiratet. Jemand weint, und jemand sucht schon die Torte.
+{p} and {q} promise to share everything except the last biscuit. = {p} und {q} versprechen, alles zu teilen, außer dem letzten Keks.
+{p} has arrived, with very small hands and very loud opinions. = {p} ist da, mit sehr kleinen Händen und sehr lauten Ansichten.
+Hello, {p}. Nobody here will sleep again, and nobody minds. = Hallo, {p}. Hier schläft niemand mehr, und keinen stört es.
+{p}. Two minutes old and already in charge. = {p}. Zwei Minuten alt und schon tonangebend.
+{p} can walk now. Lift everything you love by one metre. = {p} kann jetzt laufen. Stell alles, was du liebst, einen Meter höher.
+{p} is a toddler, and the crayons know it. = {p} ist ein Kleinkind, und die Wachsmalstifte wissen es.
+{p} is a child now. The questions start tomorrow, at six. = {p} ist jetzt ein Kind. Die Fragen beginnen morgen, um sechs.
+Lost: one tooth. Found: {p}, suddenly this tall. = Verloren: ein Zahn. Gefunden: {p}, plötzlich so groß.
+{p} is a teenager. The door you just heard is the first of many. = {p} ist ein Teenager. Die Tür, die du gerade gehört hast, war die erste von vielen.
+Overnight, {p} knows everything. It will pass. = Über Nacht weiß {p} alles. Das geht vorbei.
+{p} is grown up. It says so on the paper, at least. = {p} ist erwachsen. So steht es zumindest auf dem Papier.
+{p} is an adult now, and has read exactly none of the instructions. = {p} ist jetzt erwachsen und hat keine einzige Anleitung gelesen.
+{p} is an elder now, and has earned every line of it. = {p} gehört jetzt zu den Älteren und hat sich jede Falte verdient.
+{p} may now say “in my day”, and mean it. = {p} darf jetzt „zu meiner Zeit“ sagen und meint es auch so.
+Happy birthday! = Alles Gute zum Geburtstag!
+{t}! {p} will mention it once or twice. An hour. = {t}! {p} wird es ein-, zweimal erwähnen. Pro Stunde.
+{p} is {t} now. New card, same coffee. = {p} ist jetzt {t}. Neue Visitenkarte, derselbe Kaffee.
+They call {p} {t}. The chair spins, too. = {p} heißt jetzt {t}. Der Stuhl dreht sich auch.
+Linden Park. The ducks run the place, everybody else is a guest. = Der Lindenpark. Hier regieren die Enten, alle anderen sind Gäste.
+The Copper Spoon. The soup is hot, the gossip is hotter. = Das Café Kupferlöffel. Die Suppe ist heiß, der Klatsch ist heißer.
+Penny Market, where nobody has ever bought only what was on the list. = Der Pfennigmarkt. Hier hat noch nie jemand nur das gekauft, was auf dem Zettel stand.
+The Paper Lantern. Please think quietly. = Die Papierlaterne. Bitte leise denken.
+Stretch & Splash. Everybody starts on Monday. = Schwitz & Plantsch. Alle fangen am Montag an.
+The Velvet Radish. Whatever happens, it was the music. = Das Samtradieschen. Was auch passiert, es lag an der Musik.
+{t}. Somewhere new, for once. = {t}. Endlich mal was Neues.
+The {f} family owns a lawn, a mailbox and a great deal of optimism. = Familie {f} besitzt einen Rasen, einen Briefkasten und sehr viel Zuversicht.
+Day one. The {f} family has everything it needs, apart from a house. = Tag eins. Familie {f} hat alles, was man braucht, bis auf ein Haus.
+The {f} family, day one. Nothing is broken yet. = Familie {f}, Tag eins. Noch ist nichts kaputt.
+The {f} family has moved in. The neighbours are behind their curtains, counting boxes. = Familie {f} ist eingezogen. Die Nachbarn stehen hinter den Gardinen und zählen Kartons.
+{p} brought two boxes and one strong opinion about curtains. = {p} bringt zwei Kartons mit und eine klare Meinung zu Gardinen.
+One more toothbrush in the glass: {p} lives here now. = Eine Zahnbürste mehr im Glas: {p} wohnt jetzt hier.
+{p} {f}. The house will be quieter, and that is the trouble with it. = {p} {f}. Das Haus wird stiller, und genau das ist das Schlimme daran.
+Somebody has to feed the plants now. {p} always did. = Jemand muss jetzt die Blumen gießen. Das hat immer {p} gemacht.
+{p} went ahead. The kettle is still warm. = {p} ist schon vorausgegangen. Der Kessel ist noch warm.
+
+# ---------- the camera ----------
+Take a picture (C) = Ein Foto machen (C)
+The house, on a good day = Das Haus an einem guten Tag
+Nobody there. How suspicious = Niemand da. Wie verdächtig
+Still life with furniture = Stillleben mit Möbeln
+The view from here = Der Blick von hier
+Weather, mostly = Vor allem Wetter
+{p}, very busy = {p}, schwer beschäftigt
+Do not wake {p} = {p} bitte nicht wecken
+{p} and {q}, as usual = {p} und {q}, wie immer
+{p} & {q} = {p} & {q}
+{p} and {q}, a difference of opinion = {p} und {q}, eine Meinungsverschiedenheit
+{p} and {q}, deep in conversation = {p} und {q}, tief im Gespräch
+{p}, {q} and the others = {p}, {q} und die anderen
+Everybody in one picture. A miracle = Alle auf einem Bild. Ein Wunder
+{p} and {q} = {p} und {q}
+{p}, not posing at all = {p}, völlig ungestellt
+{p}, looking for something to do = {p} sucht eine Beschäftigung
+{p}: {t} = {p}: {t}
+It is in the family album. Click to look at it = Es klebt im Familienalbum. Klick, um es anzusehen
+Click to look at it = Klick, um es anzusehen
+A picture for later = Ein Bild für später
+Put it down = Weglegen
+Little Lives {x} {n}.jpg = Little Lives {x} {n}.jpg
+
+# ---------- the town ----------
+The town = Die Stadt
+Unfolding the town… = Die Stadt wird aufgeklappt…
+As a list = Als Liste
+Back home = Nach Hause
+Closer = Näher heran
+Further away = Weiter weg
+You are here = Du bist hier
+Nobody from your family has ever been here. They would not know what to order. = Aus deiner Familie war noch niemand hier. Sie wüssten gar nicht, was man bestellt.
+Go there = Hinfahren
+Go home = Nach Hause
+Back to the house = Zurück zum Haus
+Play this family = Diese Familie spielen
+Take over their lives, or ring one of them up. = Übernimm ihr Leben, oder ruf jemanden an.
+You only know them from their curtains so far. = Bisher kennst du nur ihre Gardinen.
+Not met yet = Noch nicht getroffen
+Out = Unterwegs
+At home = Zu Hause
+
+# ---------- wants, fears, the jar ----------
+It was about time. = Das wurde auch Zeit.
+One off the list. The list gets longer anyway. = Einer weniger auf der Liste. Sie wird trotzdem länger.
+Somebody is humming. = Da summt jemand.
+Told you so. = Sag ich doch.
+Worth every minute of it. = Jede Minute wert.
+Do not get used to it. = Gewöhn dich nicht daran.
+Everybody saw it coming. Everybody but one. = Alle haben es kommen sehen. Bis auf eine Person.
+That one goes into the diary, underlined. = Das kommt ins Tagebuch, unterstrichen.
+It could have been worse. Not by much. = Es hätte schlimmer kommen können. Nicht viel.
+Breathe in. Breathe out. Blame the cat. = Einatmen. Ausatmen. Der Katze die Schuld geben.
+Overflowing = Randvoll
+Well filled = Gut gefüllt
+Half full = Halb voll
+Half empty = Halb leer
+Nearly empty = Fast leer
+How life is going = Wie das Leben so läuft
+How life is going: wants that come true fill the jar, fears empty it. A full jar makes everything easier = Wie das Leben so läuft: Erfüllte Wünsche füllen das Glas, Ängste leeren es. Mit vollem Glas geht alles leichter
+If this happens, the jar gets emptier = Wenn das passiert, wird das Glas leerer
+
+# ---------- hints ----------
+This lawn is yours. It is a lovely lawn, but it lacks walls. Choose Build, then Room, and drag. = Dieser Rasen gehört dir. Ein schöner Rasen, nur fehlen ihm Wände. Wähl „Bauen“, dann „Raum“, und zieh ihn auf.
+A fine room, and nobody can get in. Choose Build, then Door, and click a wall. = Ein schönes Zimmer, und niemand kommt hinein. Wähl „Bauen“, dann „Tür“, und klick auf eine Wand.
+A bed, a toilet, a fridge: civilisation, in that order. You find them under Buy. = Bett, Toilette, Kühlschrank: Zivilisation, in dieser Reihenfolge. Du findest sie unter „Kaufen“.
+Click something in the house, the fridge for example, and choose what {p} should do. You are allowed to be nice about it. = Klick etwas im Haus an, zum Beispiel den Kühlschrank, und bestimme, was {p} tun soll. Du darfst dabei nett sein.
+Too slow? The buttons with two and three arrows make time fly. The pause button stops it, which works nowhere else in life. = Zu langsam? Die Tasten mit zwei und drei Pfeilen lassen die Zeit fliegen. Die Pausetaste hält sie an, das klappt sonst nirgends im Leben.
+Open Wants to see what {p} dreams of. Every want that comes true fills the jar and earns points for rewards. = Unter „Wünsche“ siehst du, wovon {p} träumt. Jeder erfüllte Wunsch füllt das Glas und bringt Punkte für Belohnungen.
+Click a portrait to meddle in somebody else’s life. The family has more than one. = Klick auf ein Porträt, um dich in ein anderes Leben einzumischen. Die Familie hat mehrere.
+The money will not last for ever. It never does. The computer and the telephone know of jobs. = Das Geld reicht nicht ewig. Tut es nie. Computer und Telefon wissen von Stellen.
+Buy stops the clock and opens the shop. There you can also move or sell what you own. Nobody will ask where the old sofa went. = „Kaufen“ hält die Uhr an und öffnet den Laden. Dort kannst du auch umstellen oder verkaufen, was dir gehört. Niemand wird fragen, wo das alte Sofa geblieben ist.
+Town unfolds a model of the whole place, neighbours included. Click a house or a café on it, and please do not lean on the clock tower. = „Stadt“ klappt ein Modell des ganzen Ortes auf, samt Nachbarn. Klick auf ein Haus oder das Café, und lehn dich bitte nicht an den Uhrturm.
+Is this one to remember? The button with the camera takes a picture. Nobody has to say cheese. = Ein Moment zum Merken? Die Taste mit der Kamera macht ein Foto. Niemand muss Käsekuchen sagen.
+
+# ---------- the catalogue ----------
+By room = Nach Raum
+By kind = Nach Art
+Sort the catalogue by room or by kind = Den Katalog nach Räumen oder nach Art sortieren
+Living room = Wohnzimmer
+Study = Arbeitszimmer
+Kids’ room = Kinderzimmer
+Outside = Draußen
+Looks = Schönheit
+Trains = Übt
+{n} of 5 = {n} von 5
+
+# ---------- creating a family ----------
+Born under = Sternzeichen
+The Teapot = Die Teekanne
+Round, warm and always there. Drips a little. = Rund, warm und immer da. Tropft ein wenig.
+The Kite = Der Drachen
+Goes where the wind goes. Nobody is holding the string. = Fliegt, wohin der Wind will. Niemand hält die Schnur.
+The Snail = Die Schnecke
+Arrives late. But arrives. = Kommt spät. Aber kommt.
+The Left Sock = Die linke Socke
+Never where one looks for it, and having a wonderful time there. = Nie da, wo man sie sucht, und dort geht es ihr prächtig.
+The Ladder = Die Leiter
+Up. That is the whole plan. = Nach oben. Mehr Plan braucht es nicht.
+The Lantern = Die Laterne
+Lights up as soon as there is company. = Leuchtet, sobald Besuch da ist.
+The Umbrella = Der Regenschirm
+Prepared for everything, sunshine included. = Auf alles vorbereitet, sogar auf Sonnenschein.
+The Cactus = Der Kaktus
+Please keep some distance. Flowers once a year, and it is worth it. = Bitte Abstand halten. Blüht einmal im Jahr, und das lohnt sich.
+The Owl = Die Eule
+Awake when nobody else is. Right about most things, sadly. = Wach, wenn alle schlafen. Hat meistens recht, leider.
+The Trumpet = Die Trompete
+First you hear them. Then you hear them again. = Erst hört man sie. Dann hört man sie noch einmal.
+The Rocking Horse = Das Schaukelpferd
+Full gallop, same spot. = Voller Galopp, selber Fleck.
+The Pancake = Der Pfannkuchen
+Flat before ten, golden after. = Vor zehn platt, danach goldig.
+Takes after = Kommt nach
+🎲 Let nature try again = 🎲 Die Natur noch mal würfeln lassen
+Eyes from one, nose from the other, opinions from both. = Augen von der einen Seite, Nase von der anderen, Ansichten von beiden.
+The spitting image. Poor thing. = Wie aus dem Gesicht geschnitten. Armes Ding.
+Pick one or two parents, and nature does the rest. = Such ein oder zwei Eltern aus, den Rest macht die Natur.
+Everybody look over here. No, here. = Alle mal hierher schauen. Nein, hierher.
+Say cheese. Or at least stop saying other things. = Bitte lächeln. Oder wenigstens kurz still sein.
+Hold still. That was not still. = Stillhalten. Das war nicht still.
+One for the album. Chins up. = Eins fürs Album. Kinn hoch.
+The {f} family, before it all began = Familie {f}, bevor alles anfing
+
+# ---------- while one waits ----------
+Fluffing up the cushions… = Kissen werden aufgeschüttelt…
+Hiding the spare key under the wrong flowerpot… = Der Ersatzschlüssel kommt unter den falschen Blumentopf…
+Teaching the ducks to queue… = Die Enten lernen, sich anzustellen…
+Counting left socks. One is missing, of course… = Linke Socken werden gezählt. Eine fehlt, natürlich…
+Winding up the sun… = Die Sonne wird aufgezogen…
+Untangling the fairy lights… = Die Lichterkette wird entwirrt…
+Asking the fridge how it feels… = Der Kühlschrank wird nach seinem Befinden gefragt…
+Burning the first pancake, as tradition demands… = Der erste Pfannkuchen brennt an, wie es sich gehört…
+Explaining gravity to the toddlers… = Den Kleinkindern wird die Schwerkraft erklärt…
+Reading the small print to the goldfish… = Dem Goldfisch wird das Kleingedruckte vorgelesen…
+Arguing about the thermostat… = Es wird über die Heizung gestritten…
+Putting the creak back into the front door… = Die Haustür bekommt ihr Quietschen zurück…
+Watering the plastic plant… = Die Plastikpflanze wird gegossen…
+Letting the neighbours practise looking surprised… = Die Nachbarn üben, überrascht auszusehen…
+Looking for the thing that was right here a minute ago… = Gesucht wird das Ding, das eben noch hier lag…
+Folding a fitted sheet. This may take a while… = Ein Spannbettlaken wird gefaltet. Das kann dauern…
+`);

@@ -1,0 +1,143 @@
+'use strict'; // stays first: it covers all the scripts that are joined behind it
+/* ============================================================
+   Languages
+
+   English is the source: it stands in the code, in G and in saved families.
+   Other languages replace it where it is shown. While German is chosen, every
+   text that enters the page is looked up in 0b-de.js, and the English one is
+   kept, so switching works at once and in both directions. What has no
+   translation stays English.
+
+   People and families: names are never translated. Where a name stands alone,
+   add its place to NAME_AT below, or put translate="no" on the element.
+   Before code compares a text that it reads back from the page, it asks
+   Lang.en(element, attribute) for the English original.
+   ============================================================ */
+const Lang = (() => {
+  const ALL = { de: 'Deutsch', en: 'English' }, ATTR = ['title', 'aria-label', 'placeholder', 'alt'], ATTRS = ATTR.map(a => `[${a}]`).join();
+  const NAME_AT = '.face span,.pf span,.pf small,#pname b,.relc b,.home small,.fam button:not(.add),.faces img';
+  let id = 'en', D = null;
+  const kept = new WeakMap(), done = new Map(); // node or element → its English and German texts · English text → German
+
+  /* ---------- reading the list of translations ---------- */
+  const SLOT = {
+    p: '(.{1,40}?)', P: '(.{1,240}?)', f: '(.{1,40}?)', n: '(\\d[\\d,.]*)', $: '([+−-]?\\$-?\\d[\\d,]*)', c: '(\\d{1,2}:\\d\\d)',
+    h: '([Hh]e|[Ss]he|him|his|her)', a: '(an?)', o: '(.{2,48}?)', O: '(.{2,240}?)', t: '(.+?)', x: '(.+?)',
+  };
+  const KIND = { q: 'p', r: 'p', m: 'n', k: 'n', d: 'c', u: 't', v: 't', y: 'x' }, kind = s => KIND[s[0]] || s[0];
+  const rx = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), low = s => s.toLowerCase(), up = s => s && s[0].toUpperCase() + s.slice(1);
+  function read(text) {
+    const d = { is: new Map(), low: new Map(), at: new Map(), nouns: new Map(), pats: [], html: new Map() };
+    for (const line of text.split('\n')) {
+      const i = line.indexOf(' = '); if (i < 0 || line[0] === '#') continue; let k = line.slice(0, i).trim(), at = ''; const v = line.slice(i + 3).trim();
+      if (k[0] === '@') { const m = /^(der|die|das) (.*)$/.exec(v); d.nouns.set(low(k.slice(1)), { g: 'mfn'['der die das'.indexOf(m[1]) / 4], n: m[2] }); continue; }
+      if (k[0] === '[') { const e = k.indexOf('] '); at = k.slice(1, e); k = k.slice(e + 2); }
+      if (/<\w/.test(k)) d.html.set(k, v);
+      else if (/\{.\d?\}/.test(k)) { const slots = [], lits = k.split(/\{.\d?\}/); let n = 0; const re = '^' + k.replace(/\{(.\d?)\}|[^{]+/g, (m, s) => s ? (slots.push(s), SLOT[kind(s)]) : rx(m)) + '$'; for (const l of lits) n += l.length; d.pats.push({ k, v, at, slots, n, lit: lits.sort((a, b) => b.length - a.length)[0], re: new RegExp(re, 'u'), ri: new RegExp(re, 'iu') }); }
+      else if (at) d.at.set(k, [...(d.at.get(k) || []), [at, v]]); else { d.is.set(k, v); if (!d.low.has(low(k))) d.low.set(low(k), v); }
+    }
+    d.pats.sort((a, b) => !!b.at - !!a.at || b.n - a.n); d.pat1 = d.pats.filter(p => p.at); d.pats = d.pats.filter(p => !p.at);
+    const words = p => /\p{L}/u.test(p.k.replace(/\{.\d?\}/g, '')); d.vague = d.pats.filter(p => !words(p) && (p.vague = true)); d.pats = d.pats.filter(words); return d; // "{t}, {u}" fits nearly everything, so it comes last
+  }
+
+  /* ---------- who is who: a name decides between er and sie ---------- */
+  let folk = null, folkOf = '';
+  const drafts = () => typeof cas === 'object' && cas ? cas.m : [], names = l => l.map(p => p.first + p.last + p.g).join();
+  function people() {
+    if (folk) return folk; const c = drafts(); folk = new Map();
+    const add = p => { if (!p.first) return; for (const n of [p.first, p.first + ' ' + p.last]) if (!folk.has(low(n))) folk.set(low(n), { n, g: p.g }); };
+    c.forEach(p => add({ ...p, last: cas.name })); if (G) { fam().forEach(add); G.people.forEach(add); Object.values(G.tree || {}).forEach(add); } return folk;
+  }
+  const person = (s, any) => people().get(low(s)) || (any && s.split(' ').every(w => /^[\p{Lu}\p{N}]/u.test(w)) ? { n: s, g: NAMES.f.includes(s.split(' ')[0]) ? 'f' : 'm' } : null);
+  /** whom is this about, when the text itself names nobody? */
+  function sex(node) {
+    const e = node?.nodeType === 3 ? node.parentElement : node, b = e?.closest('.relc,.fam button,.dlg,#cas'); let p;
+    if (b?.matches('.relc')) p = person(b.querySelector('b')?.textContent.replace(/[^\p{L}\p{N}'’.-]+$/u, '') || '');
+    else if (b?.matches('.fam button')) p = person(b.firstChild.data || '');
+    else if (b?.matches('.dlg') && G) { const t = Lang.en(b, 'aria-label') || ''; p = fam().find(p => t.includes(p.first)); }
+    else if (b && typeof cas === 'object' && cas) p = cas.m[cas.i];
+    return (p || (G && selP()))?.g || 'm';
+  }
+
+  /* ---------- translating one text ---------- */
+  const ART = { der: ['der', 'die', 'das'], den: ['den', 'die', 'das'], dem: ['dem', 'der', 'dem'], ein: ['ein', 'eine', 'ein'], einen: ['einen', 'eine', 'ein'], in: ['in den', 'in die', 'ins'], im: ['im', 'in der', 'im'], zum: ['zum', 'zur', 'zum'] };
+  const figures = s => s.replace(/([+−-]?)\$(-?)(\d[\d,]*)/g, (m, a, b, n) => (b ? '−' : a) + n + ' $').replace(/\d{1,3}(?:,\d{3})+(?!\d)/g, n => n.replace(/,/g, '.'));
+  const two = (v, g) => { const i = v.indexOf('|'); return i < 0 || /\{[^}]*$/.test(v.slice(0, i)) ? v : (uses = 1, g === 'f' ? v.slice(v.lastIndexOf('|') + 1) : v.slice(0, i)); }; // "Koch|Köchin"
+  let uses = 0, gaps = [], lost = new Set(); // did the answer depend on the person · parts without a translation · what was already looked for in vain
+  const noun = (o, form) => { if (!form) return o.n; const a = ART[low(form)]['mfn'.indexOf(o.g)]; return (form[0] === up(form[0]) ? up(a) : a) + ' ' + o.n; };
+  const list = (s, f) => { const l = s.split(/, | and | & /).map(f); return l.includes(null) ? null : l.length > 1 ? l.slice(0, -1).join(', ') + ' und ' + l.at(-1) : l[0]; };
+  /** fills a German sentence with what an English pattern has caught */
+  function fill(p, m, g, any) {
+    const V = {}; for (const [i, s] of p.slots.entries()) { const r = m[i + 1], t = kind(s); let v = r;
+      if (t === 'p') { v = person(r, any); if (!v) return null; if (s[0] === 'p') g = v.g; } if (t === 'f' && p.vague && !(G && (G.fam === r || G.homes?.some(h => h.n === r)))) return null; if (t === 'P') { v = list(r, n => person(n, any)?.n ?? null); if (!v) return null; }
+      if (t === 'o') { v = D.nouns.get(low(r)); if (!v) return null; } if (t === 'h') v = { g: /^(she|her)$/i.test(r) ? 'f' : 'm' }; if (t === 'O') { v = list(r, n => D.nouns.get(low(n))?.n ?? null); if (!v) return null; } V[s] = v; }
+    for (const s of p.slots) if (kind(s) === 't') { let v = find(V[s], g, 1); if (v == null) { if (!any || p.n < 6) return null; gaps.push(V[s]); v = V[s]; } V[s] = v; }
+    return two(p.v, g).replace(/\{(?:([\w$]\d?)(?:\.(\w+))?)?(?:\?([^|}]*)\|([^}]*))?\}/g, (_, s, form, a, b) => {
+      if (a != null) { if (!s) uses = 1; const v = s ? V[s] : { g }; return typeof v === 'string' ? (v === '1' ? a : b) : v.g === 'f' ? b : a; } const v = V[s];
+      if (kind(s) === 'p') return form === 's' ? v.n + (/([sßxz]|ce)$/i.test(v.n) ? '’' : 's') : v.n; if (kind(s) === 'o') return noun(v, form); return form === 'low' ? low(v[0]) + v.slice(1) : v;
+    });
+  }
+  const tryAll = (l, s, g, any, i) => { for (const p of l) { if (i ? !low(s).includes(low(p.lit)) : !s.includes(p.lit)) continue; const m = (i ? p.ri : p.re).exec(s), v = m && fill(p, m, g, any); if (v != null) return v; } return null; };
+  const EDGE = '[\\s\\uFE0F\\u200D•›✓○▶❚+−–★♥☆\\p{Extended_Pictographic}\\u{1F1E6}-\\u{1F1FF}]*', edge = new RegExp(`^(${EDGE})(.*?)(${EDGE})$`, 'su');
+  /** the German for s, or null. inner: s is a part of something bigger */
+  function find(s, g, inner) {
+    if (!/\p{L}/u.test(s)) return s; if (lost.has(!!inner + s)) return null; let v = D.is.get(s); if (v != null) return two(v, g); if ((v = D.nouns.get(low(s)))) return v.n;
+    if ((v = tryAll(D.pats, s, g)) != null) return v; const e = edge.exec(s); if (e && (e[1] || e[3])) { v = find(e[2], g, 1); if (v != null) return e[1] + v + e[3]; }
+    if (/[^.]\.$/.test(s) && (v = find(s.slice(0, -1), g, 1)) != null) return v + (/[.!?…]$/.test(v) ? '' : '.');
+    if (s.includes(' · ')) { const l = s.split(' · ').map(x => find(x, g, 1)); if (!l.includes(null)) return l.join(' · '); }
+    for (const c of [...s.matchAll(/[.!?”…] (?=\S)/gu)].reverse()) { const a = find(s.slice(0, c.index + 1), g, 1), b = a != null && find(s.slice(c.index + 2), g, 1); if (a != null && b != null) return a + ' ' + b; }
+    if ((v = tryAll(D.vague, s, g)) != null) return v; if (inner) { if ((v = D.low.get(low(s))) != null) return two(v, g); if ((v = tryAll(D.pats, s, g, 0, 1)) != null) return v; } lost.add(!!inner + s); return null;
+  }
+  function look(s, g) { gaps = []; uses = 0; lost.clear(); let v = find(s, g); if (v == null && !person(s)) { v = tryAll(D.pats, s, g, 1) ?? tryAll(D.vague, s, g, 1); if (v == null) gaps = [s]; } return { v: v == null ? s : figures(v), uses, gaps }; }
+  /** what node shall show instead of the English text s */
+  function say(s, node) {
+    if (!/[\p{L}$]|\d,\d/u.test(s)) return s; const c = s.trim(), e = node.nodeType === 3 ? node.parentElement : node, now = (G ? names(G.people) : '') + '/' + names(drafts()); if (now !== folkOf || done.size > 5000) { done.clear(); folk = null; folkOf = now; }
+    if (e?.closest('[translate=no]') || e?.matches(NAME_AT) && !(node === e && e.matches('button'))) return s;
+    if (e?.matches('.ptitle') && e.parentElement?.querySelector('.hub img') || e?.matches('.pitem') && e.firstElementChild?.textContent === '👤') { if (person(c)) return s; } // a person's own menu, or a list of people
+    let r; const put = v => s.replace(c, () => v); if (e?.matches('.act span')) { const i = c.indexOf(' · '); if (i > 0) return s.replace(c.slice(0, i), say(c.slice(0, i), document.body)); }
+    const here = D.at.get(c)?.find(([q]) => e?.closest(q)); if (here) return put(two(here[1], sex(node))); for (const p of D.pat1) if (c.includes(p.lit) && e?.closest(p.at)) { const m = p.re.exec(c), v = m && fill(p, m, 'm'); if (v != null) return put(figures(v)); }
+    r = done.get(c); if (!r) done.set(c, r = look(c, 'm')); if (r.uses) { const g = sex(node); if (g !== 'm') { r = done.get(g + '\n' + c); if (!r) done.set(g + '\n' + c, r = look(c, g)); } }
+    if (api.spy && node.isConnected) api.spy(c, r.v, r.gaps, e); return put(r.v);
+  }
+
+  /* ---------- the page ---------- */
+  function text(n) { const k = kept.get(n), en = k && k.de === n.data ? k.en : n.data; if (kept.get(n.parentElement?.closest('p'))?.html) return; const de = say(en, n); if (de !== en) kept.set(n, { en, de }); else kept.delete(n); if (n.data !== de) n.data = de; }
+  function attr(e, a) { const now = e.getAttribute(a); if (!now) return; const k = kept.get(e) || {}, en = k[a]?.de === now ? k[a].en : now, de = say(en, e); if (de !== en) { k[a] = { en, de }; kept.set(e, k); } if (de !== now) e.setAttribute(a, de); }
+  /** a paragraph with bold words or keys in it is one text */
+  function para(p) { const now = p.innerHTML, k = kept.get(p)?.html, en = k?.de === now ? k.en : now, de = D.html.get(en); if (de == null) return; if (now !== de) p.innerHTML = de; kept.set(p, { ...kept.get(p), html: { en, de: p.innerHTML } }); }
+  const each = (root, q, f) => { if (root.matches(q)) f(root); root.querySelectorAll(q).forEach(f); };
+  /** shows root and everything in it in the chosen language */
+  function show(root) {
+    if (id === 'en' || !D) return; if (root.nodeType === 3) { if (!/^(SCRIPT|STYLE|TEXTAREA)$/.test(root.parentElement?.tagName)) text(root); return; } if (root.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|svg|IMG|CANVAS)$/.test(root.tagName) && !root.matches(ATTRS)) return;
+    each(root, 'p', p => { if (p.firstElementChild) para(p); }); const w = document.createTreeWalker(root, 4); let n; while ((n = w.nextNode())) if (/\S/.test(n.data) && !/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentElement.tagName)) text(n); each(root, ATTRS, e => ATTR.forEach(a => attr(e, a)));
+  }
+  function english(root) {
+    each(root, '*', e => { const k = kept.get(e); if (!k) return; for (const a of ATTR) if (k[a] && e.getAttribute(a) === k[a].de) e.setAttribute(a, k[a].en); if (k.html && e.innerHTML === k.html.de) e.innerHTML = k.html.en; kept.delete(e); });
+    const w = document.createTreeWalker(root, 4); let n; while ((n = w.nextNode())) { const k = kept.get(n); if (k?.de === n.data) n.data = k.en; kept.delete(n); }
+  }
+  const eye = new MutationObserver(l => { for (const r of l) { if (r.type === 'childList') { for (const n of r.addedNodes) if (n.isConnected) show(n); } else if (r.type === 'attributes') attr(r.target, r.attributeName); else if (r.target.isConnected) show(r.target); } eye.takeRecords(); });
+  function turn(to) {
+    if (!ALL[to]) return; if (id !== 'en') { eye.disconnect(); english(document.body); } id = to; document.documentElement.lang = to; if (to !== 'en') { D = D || read([DE, ...DE_MORE].join('\n')); show(document.body); eye.observe(document.body, { childList: true, characterData: true, attributes: true, attributeFilter: ATTR, subtree: true }); }
+    document.querySelectorAll('.lang button').forEach(b => { b.classList.toggle('on', b.lang === to); b.setAttribute('aria-pressed', b.lang === to); });
+  }
+  /** the player's choice, or else what the browser asks for */
+  function first() { let v = null; try { v = localStorage.getItem('littlelives.lang'); } catch (e) { } return ALL[v] ? v : (navigator.languages || [navigator.language || 'en']).map(l => low(l).slice(0, 2)).find(l => ALL[l]) || 'en'; }
+
+  const api = {
+    get id() { return id; },
+    /** the player chooses: remembered in this browser, for every family */
+    set(to) { store.set('lang', to); turn(to); },
+    show,
+    /** for text that does not go onto the page, like the name of a file */
+    t: s => id === 'en' || !D ? s : look(s, 'm').v,
+    /** the English text behind an element's text or attribute */
+    en(e, a) { const k = a ? kept.get(e)?.[a] : kept.get(e.firstChild), v = a ? e.getAttribute(a) : e.textContent; return k?.de === v ? k.en : v; },
+    /** two buttons, each in its own language */
+    seg() { const s = el('div', 'seg lang'); s.setAttribute('translate', 'no'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Deutsch / English'); for (const k in ALL) { const b = btn(ALL[k], () => api.set(k), id === k ? 'on' : ''); b.lang = k; b.setAttribute('aria-pressed', id === k); s.append(b); } return s; },
+    spy: null, // test/lang.mjs listens here: English, shown, the parts without a translation, element
+  };
+  document.documentElement.lang = first();
+  queueMicrotask(() => { const s = api.seg(); s.id = 'lang'; document.body.append(s); turn(first()); }); // when all the scripts have run
+  addEventListener('storage', e => { if (e.key === 'littlelives.lang' && ALL[e.newValue]) turn(e.newValue); });
+  return api;
+})();

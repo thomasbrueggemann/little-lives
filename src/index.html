@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Little Lives</title>
-<meta name="claude:search" content="A 3D life simulation game in the browser. Create a family, build and furnish a house, look after needs, chase wants, make friends, fall in love, work and grow old. For anyone who misses classic dollhouse life sims.">
+<meta name="claude:search" content="A 3D life simulation game in the browser. Create a family, build and furnish a house, look after needs, chase wants, make friends, fall in love, work and grow old. For anyone who misses classic dollhouse games.">
 <meta name="theme-color" content="#1f716c">
 <!--HEAD-->
 <style>/*STYLE*/</style></head>
 <body data-mode="title">
 <canvas id="view" aria-label="Game view"></canvas>
-<div id="overs"></div><div id="queue"></div><div id="event" hidden></div><div id="cost"></div><div id="tbar"></div>
+<div id="overs"></div><div id="queue"></div><div id="event" hidden></div><div id="tip" hidden></div><div id="cost"></div><div id="tbar"></div>
 <div id="hud">
   <div id="ctl" class="pod"><div id="modes"><button id="m-live"></button><button id="m-buy"></button><button id="m-build"></button><button id="m-town"></button></div>
     <div id="time"><span id="clock">08:00</span><span id="money">$0</span></div><div id="dayl"></div><div id="speeds"></div>
-    <div id="cams"><button id="b-left"></button><button id="b-right"></button><button id="b-walls"></button><button id="b-menu"></button></div></div>
+    <div id="cams"><div id="views"><button id="b-left"></button><button id="b-right"></button><button id="b-walls"></button><button id="b-photo"></button></div><button id="b-menu"></button></div></div>
   <div id="family"></div>
-  <div id="panel" class="pod"><div id="mood" title="Mood"></div><div id="pmain"><div id="pname"></div><div id="ptabs"></div><div id="pbody"></div></div></div>
+  <div id="panel" class="pod"><div id="mood" title="Mood"></div><div id="pmain"><div id="pname"></div><button id="pfold"></button><div id="ptabs"></div><div id="pbody"></div></div></div>
   <div id="shop" class="pod"><div id="cats"></div><div id="goods"></div><div id="info"></div></div>
 </div>
 <div id="cas"></div><div id="title"></div><div id="toasts" aria-live="polite"></div><div id="busy">Little Lives</div>

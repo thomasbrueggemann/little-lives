@@ -1,23 +1,26 @@
 <p align="center"><img src="pwa/logo.svg" width="128" alt=""></p>
 <h1 align="center">Little Lives</h1>
-<p align="center">A 3D life simulation that runs in the browser: create a family, build a house and see what happens.</p>
+<p align="center">A 3D life simulation that runs in the browser: create a family, build a house and see what happens. In English and German.</p>
 
 <p align="center"><b><a href="https://thomasbrueggemann.github.io/little-lives/">Play Little Lives</a></b></p>
 <p align="center">Or download <a href="Little%20Lives.html">Little Lives.html</a> and open it in a browser. It works offline.</p>
 
 ![A family at home in the cottage on a summer afternoon](images/day.jpg)
 
-| Winter evening | Buying furniture |
+| A winter evening | The town |
 | --- | --- |
-| ![Two people hugging outside the snowy cottage](images/winter.jpg) | ![Placing an armchair in the living room](images/buy.jpg) |
+| ![The family outside the snowy cottage](images/winter.jpg) | ![The town from above, with homes and places to visit](images/town.jpg) |
+
+![A neighbour brings a cake and a question about the past](images/story.jpg)
 
 ## What you can do
 
-- **Create a family** of up to eight people, from babies to elders, with their own looks, personality and aspiration. Or start with the ready-made Applewoods.
-- **Look after them.** People have eight needs, get wants and fears, learn skills and remember what happened to them. With free will on, they also decide for themselves.
-- **Shape their lives.** Find friends, fall in love, marry, have or adopt children, go to school, build a career in one of ten lines of work, throw parties, grow old. Family trees and memories keep track.
+- **Create a family** of up to eight people, from babies to elders, with their own looks, personality and aspiration. Children take after both parents. Or start with the ready-made Applewoods.
+- **Look after them.** People have eight needs, get wants and fears, learn skills and remember what happened to them. If life goes badly for too long, they break down. With free will on, they also decide for themselves.
+- **Shape their lives.** Find friends, fall in love, get jealous, marry, have or adopt children, go to school, build a career in one of ten lines of work, throw parties, grow old. Family trees and memories keep track.
 - **Go out.** Visit the park, café, market, library, gym and club, alone, with friends or on a date.
-- **Live in a town.** The neighbours have homes and lives of their own, and you can switch to another household.
+- **Meet the neighbours.** Eight households have homes, secrets, old feuds and a story that starts when you play them. Your choices are remembered and come back days later.
+- **Look back.** The family book collects pictures of big moments, letters and a chronicle. First kisses, weddings and births get a short film.
 - **Expect surprises.** Burglars, kitchen fires, broken appliances, job decisions and the odd ghost.
 - **Build and furnish** a house on an empty plot, or move into the furnished cottage. Walls, doors, windows, archways, floors, wallpaper and furniture.
 - **Watch the day go by**, with sunlight through the windows, lamps at night, and snow in winter.
@@ -37,9 +40,14 @@
 | `R` | Turn an object while placing it |
 | `N` | Next person |
 | `T` | Town: places, homes, goals |
+| `C` | Take a picture for the family book |
 | `Ctrl` or `Cmd` + `S` | Save |
 
 It needs a browser with WebGL 2, which all current ones have. The picture quality adapts to the computer; you can also set it in the game menu.
+
+## Languages
+
+The game follows the language of the browser, German or English. You can change it at the top right of the title screen or in the game menu, and the browser remembers it. New texts are written in English in the code and get their German line in `src/0b-de.js` or one of the `src/0c-de-*.js` files. `node test/lang.mjs` lists what is still missing.
 
 ## Install it as an app
 

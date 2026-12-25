@@ -52,7 +52,7 @@ function refreshRooms() {
   for (const r of rooms) { r.env = 0; r.lamps = 0; }
   for (let z = 0; z < LD; z++) for (let x = 0; x < LW; x++) if (L.floor[idx(x, z)]) rooms[roomOf[idx(x, z)]].env += .45;
   const tall = new Uint8Array(LW * LD);
-  for (const o of L.objs) { const d = OBJ[o.type], [w, dd] = foot(o), r = roomAt(o.x + .01, o.z + .01), R = rooms[r]; R.env += d.env * (o.broken ? .3 : 1) - (o.dirt > 60 ? 4 : 0); if (d.light) R.lamps += 1; if (!d.layer && !['tree', 'pine', 'mailbox', 'lantern', 'pond', 'veg', 'swing', 'swag'].includes(o.type)) for (let a = 0; a < w; a++) for (let b = 0; b < dd; b++) if (inLot(o.x + a, o.z + b)) tall[idx(o.x + a, o.z + b)] = 1; }
+  for (const o of L.objs) { const d = OBJ[o.type], [w, dd] = foot(o), r = roomAt(o.x + .01, o.z + .01), R = rooms[r]; R.env += d.env * (o.broken ? .3 : 1) - (o.dirt > 60 ? 4 : 0); if (d.light) R.lamps += 1; if (!d.layer && !['tree', 'pine', 'mailbox', 'lantern', 'veg', 'swing', 'swag'].includes(o.type)) for (let a = 0; a < w; a++) for (let b = 0; b < dd; b++) if (inLot(o.x + a, o.z + b)) tall[idx(o.x + a, o.z + b)] = 1; }
   for (let z = -1; z <= LD; z++) for (let x = -1; x <= LW; x++) {
     const i = ((z + 1) * (LW + 2) + x + 1) * 4, inn = inLot(x, z), r = inn ? roomOf[idx(x, z)] : 0, R = rooms[r];
     roomTexData[i] = r; roomTexData[i + 1] = r ? 255 * clamp(.42 + R.win / Math.sqrt(R.cells) * .75, .42, 1) : 255; roomTexData[i + 2] = inn && (L.floor[idx(x, z)] || r || tall[idx(x, z)]) ? 255 : 0; roomTexData[i + 3] = r ? 255 * clamp(R.lamps / Math.sqrt(R.cells) * 2.4, 0, 1) : 0;
@@ -71,7 +71,7 @@ const doorLeaf = c => geoObj('dlf' + c, () => [B(.79, 2.07, .045, c, .395, .02, 
 function geoObj(k, f) { return (geoCache['o' + k] || (geoCache['o' + k] = bake(G3(f())))).clone(); }
 function wallIsLow(k) {
   if (wallMode === 'down') return true; if (wallMode !== 'cut') return false;
-  const [dx, dz] = viewSig(), [a, b] = sides(k), far = k[0] === 'h' ? (dz > 0 ? b : dz < 0 ? a : null) : (dx > 0 ? b : dx < 0 ? a : null);
+  const [dx, dz] = viewSig(), [a, b] = sides(k); if (roomAt(...a) && roomAt(...b)) return true; const far = k[0] === 'h' ? (dz > 0 ? b : dz < 0 ? a : null) : (dx > 0 ? b : dx < 0 ? a : null);
   return !!far && inLot(...far) && roomOf[idx(...far)] > 0;
 }
 const viewSig = () => { const dx = -Math.sin(cam.yaw), dz = -Math.cos(cam.yaw); return [Math.abs(dx) > .38 ? Math.sign(dx) : 0, Math.abs(dz) > .38 ? Math.sign(dz) : 0]; };
@@ -119,15 +119,15 @@ function roofMesh(inside, W, D, slope, base, M, eave = .42) {
   const vx = (x, z) => z * (W + 1) + x, dist = new Float32Array((W + 1) * (D + 1)).fill(-1), In = (x, z) => x >= 0 && z >= 0 && x < W && z < D && inside(x, z); let q = [];
   for (let z = 0; z <= D; z++) for (let x = 0; x <= W; x++) if (!(In(x, z) && In(x - 1, z) && In(x, z - 1) && In(x - 1, z - 1))) { dist[vx(x, z)] = 0; q.push([x, z]); }
   while (q.length) { const n = []; for (const [x, z] of q) for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const X = x + a, Z = z + b; if (X >= 0 && Z >= 0 && X <= W && Z <= D && dist[vx(X, Z)] < 0) { dist[vx(X, Z)] = dist[vx(x, z)] + 1; n.push([X, Z]); } } q = n; }
-  const p = [], u = [], tri = (a, b, c) => { const e = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], f = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], nx = e[1] * f[2] - e[2] * f[1], ny = e[2] * f[0] - e[0] * f[2], nz = e[0] * f[1] - e[1] * f[0]; if (ny < 0) [b, c] = [c, b]; for (const v of [a, b, c]) { p.push(...v); Math.abs(nx) > Math.abs(nz) ? u.push(v[2] / 1.6, v[1] / slope * .75) : u.push(v[0] / 1.6, v[1] / slope * .75); } };
+  const p = [], u = [], tri = (a, b, c) => { const e = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], f = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], nx = e[1] * f[2] - e[2] * f[1], ny = e[2] * f[0] - e[0] * f[2], nz = e[0] * f[1] - e[1] * f[0]; if (ny < 0) [b, c] = [c, b]; for (const v of [a, b, c, a, c, b]) { p.push(...v); Math.abs(nx) > Math.abs(nz) ? u.push(v[2] / 1.6, v[1] / slope * .75) : u.push(v[0] / 1.6, v[1] / slope * .75); } };
   const V = (x, z) => [x, base + dist[vx(x, z)] * slope, z], E = (x, z) => { let ox = 0, oz = 0; for (const [a, b, c, d] of [[0, 0, 1, 1], [-1, 0, -1, 1], [0, -1, 1, -1], [-1, -1, -1, -1]]) if (!In(x + a, z + b)) { ox += c; oz += d; } return [x + Math.sign(ox) * eave, base - eave * slope, z + Math.sign(oz) * eave]; };
   for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) { if (!In(x, z)) continue; const a = V(x, z), b = V(x + 1, z), c = V(x + 1, z + 1), d = V(x, z + 1); if (Math.abs(a[1] - c[1]) >= Math.abs(b[1] - d[1])) { tri(a, b, c); tri(a, c, d); } else { tri(b, c, d); tri(b, d, a); }
-    for (const [dx, dz, A, B2] of [[0, -1, [x, z], [x + 1, z]], [1, 0, [x + 1, z], [x + 1, z + 1]], [0, 1, [x + 1, z + 1], [x, z + 1]], [-1, 0, [x, z + 1], [x, z]]]) if (!In(x + dx, z + dz)) { const s = V(...A), t = V(...B2), s2 = E(...A), t2 = E(...B2); tri(s, t, t2); tri(s, t2, s2); } }
+    for (const [dx, dz, A, B2] of [[0, -1, [x, z], [x + 1, z]], [1, 0, [x + 1, z], [x + 1, z + 1]], [0, 1, [x + 1, z + 1], [x, z + 1]], [-1, 0, [x, z + 1], [x, z]]]) if (!In(x + dx, z + dz)) { const s = V(...A), t = V(...B2), s2 = E(...A), t2 = E(...B2), s3 = [s2[0], s2[1] - .13, s2[2]], t3 = [t2[0], t2[1] - .13, t2[2]]; tri(s, t, t2); tri(s, t2, s2); tri(s2, t2, t3); tri(s2, t3, s3); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.computeVertexNormals(); const m = new THREE.Mesh(g, M); m.castShadow = m.receiveShadow = true; return m;
 }
 function rebuildRoof() {
-  wipe(roofG); if (rooms.length < 2) return; if (!shingleMat) { shingleMat = shingles('#8a5a4a', '#6f4a42'); shingleMat.side = THREE.DoubleSide; }
-  roofG.add(roofMesh((x, z) => roomOf[idx(x, z)] > 0, LW, LD, .62, WALLH + .02, wallMode === 'roof' ? shingleMat : shadowOnly));
+  wipe(roofG); if (rooms.length < 2) return; if (!shingleMat) { shingleMat = shingles('#8a5a4a', '#6f4a42'); }
+  roofG.add(roofMesh((x, z) => roomOf[idx(x, z)] > 0, LW, LD, .62, WALLH + .045, wallMode === 'roof' ? shingleMat : shadowOnly));
 }
 function rebuildLot() { computeRooms(); rebuildWalls(); rebuildFloors(); rebuildRoof(); blockDirty = true; }
 function setWallMode(m) { wallMode = m; rebuildWalls(); rebuildRoof(); }
@@ -147,10 +147,16 @@ function meshObj(o) {
 function addObj(type, x, z, r = 0, c = 0, extra) { const o = { id: L.nid++, type, x, z, r, c, ...extra }; o._u = []; L.objs.push(o); meshObj(o); blockDirty = true; return o; }
 function removeObj(o) { objG.remove(o._m); L.objs = L.objs.filter(q => q !== o); blockDirty = true; if (o._cat) { peopleG.remove(o._cat.rig.g); } }
 const objById = id => L.objs.find(o => o.id === id);
+const tallType = {}; // things that would hide a picture on the wall behind them
+const isTall = t => tallType[t] ??= new THREE.Box3().setFromObject(objModel(t, 0)).max.y > 1.5;
+/** the four sides of a cell */
+const cellRim = (x, z) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => edgeTo(x, z, a, b));
 function canPlace(type, x, z, r, ignore) {
   const d = OBJ[type], [w, dd] = foot({ type, r });
   for (let a = 0; a < w; a++) for (let b = 0; b < dd; b++) { if (!inLot(x + a, z + b)) return false; if (a && L.walls[wk('v', x + a, z + b)]) return false; if (b && L.walls[wk('h', x + a, z + b)]) return false; }
-  if (d.layer === 'wall') { const w = L.walls[backEdge({ x, z, r })]; if (!w || w.t) return false; }
+  if (d.layer === 'wall') { const e = backEdge({ x, z, r }), w = L.walls[e]; if (!w || w.t) return false; if (d.cat === 'decor' && L.objs.some(o => { const [ow, od] = foot(o); return o !== ignore && !OBJ[o.type].layer && x >= o.x && x < o.x + ow && z >= o.z && z < o.z + od && isTall(o.type); })) return false; }
+  if (!d.layer) for (let a = 0; a < w; a++) for (let b = 0; b < dd; b++) for (const e of cellRim(x + a, z + b)) { const t = L.walls[e]?.t; if (t === 1 || t === 3) return false; } // doors stay free
+  if (!d.layer && isTall(type)) for (const o of L.objs) if (o !== ignore && OBJ[o.type].layer === 'wall' && OBJ[o.type].cat === 'decor' && o.x >= x && o.x < x + w && o.z >= z && o.z < z + dd) return false;
   for (const o of L.objs) { if (o === ignore) continue; const e = OBJ[o.type]; if ((e.layer || '') !== (d.layer || '') || e.layer === 'item') continue; const [ow, od] = foot(o); if (x < o.x + ow && x + w > o.x && z < o.z + od && z + dd > o.z) return false; }
   if (!d.layer) for (const p of allPeople()) if (!p.away && p.x > x && p.x < x + w && p.z > z && p.z < z + dd && !p._on) return false;
   return true;
@@ -193,7 +199,7 @@ const cam = { x: 13, z: 13, yaw: 0, pitch: .85, dist: 24, tx: 13, tz: 13, tyaw: 
 function updateCamera(dt) {
   const k = 1 - Math.exp(-dt * 9); cam.tx = clamp(cam.tx, -6, LW + 6); cam.tz = clamp(cam.tz, -4, LD + 8); cam.tdist = clamp(cam.tdist, 4, 46); cam.tpitch = clamp(cam.tpitch, .16, 1.45);
   cam.x += (cam.tx - cam.x) * k; cam.z += (cam.tz - cam.z) * k; cam.yaw += (cam.tyaw - cam.yaw) * k; cam.pitch += (cam.tpitch - cam.pitch) * k; cam.dist += (cam.tdist - cam.dist) * k;
-  const h = Math.cos(cam.pitch) * cam.dist, y = lerp(1.25, .5, clamp((cam.dist - 4) / 20, 0, 1)); camera.position.set(cam.x + Math.sin(cam.yaw) * h, Math.max(.5, y + Math.sin(cam.pitch) * cam.dist), cam.z + Math.cos(cam.yaw) * h); camera.lookAt(cam.x, y, cam.z);
+  const h = Math.cos(cam.pitch) * cam.dist, y = lerp(1.25, .5, clamp((cam.dist - 4) / 20, 0, 1)); camera.position.set(cam.x + Math.sin(cam.yaw) * h, Math.max(.5, y + Math.sin(cam.pitch) * cam.dist), cam.z + Math.cos(cam.yaw) * h); camera.lookAt(cam.x, y, cam.z); for (const [H, x, z, a, b, c] of homes) H.visible = Math.abs(camera.position.x - x) > a || Math.abs(camera.position.z - z) > b || camera.position.y > c; // never look out from inside a neighbour's house
   const s = viewSig().join(); if (s !== camSig) { camSig = s; if (L && wallMode === 'cut') rebuildWalls(); }
 }
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), gPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), v3 = new THREE.Vector3(), bx3 = new THREE.Box3();
@@ -209,19 +215,19 @@ function pickAt(px, py, noPeople) {
 function toScreen(x, y, z) { v3.set(x, y, z).project(camera); return v3.z > 1 ? null : [(v3.x + 1) / 2 * innerWidth, (1 - v3.y) / 2 * innerHeight]; }
 
 /* ---------- neighbourhood ---------- */
-const lampSpots = [];             // street lights
+const lampSpots = [], homes = [];  // street lights, and the houses next door
 let grass, snowPts; const winGlow = stdMat({ color: '#9fb6c4', emissive: '#ffcf8a', emissiveIntensity: 0, roughness: .08 }, { snow: false }), streetGlow = stdMat({ color: '#fff1d0', emissive: '#ffd9a0', emissiveIntensity: 0 }, { snow: false });
 function buildScenery() {
   const g = new THREE.Group(); scene.add(g); const add = (geo, m, x = 0, y = 0, z = 0, sh) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.receiveShadow = true; q.castShadow = !!sh; g.add(q); return q; };
-  const ground = add(new THREE.PlaneGeometry(300, 300), stdMat({ color: '#5d7d3a', roughness: 1 }, { color: 'float gn=vn(vec3(vWP.xz*.5,1.))*.5+vn(vec3(vWP.xz*3.,4.))*.5; diffuseColor.rgb*=.72+.5*gn; kH=vn(vWP*9.)*.03;' })); ground.geometry.rotateX(-Math.PI / 2); ground.position.set(13, -.01, 11);
+  const ground = add(new THREE.PlaneGeometry(300, 300), stdMat({ color: '#5d7d3a', roughness: 1 }, { color: FIELDS })); ground.geometry.rotateX(-Math.PI / 2); ground.position.set(13, -.01, 11);
   const flat = (w, d, m, x, y, z) => { const q = new THREE.PlaneGeometry(w, d); q.rotateX(-Math.PI / 2); const u = q.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * w / 2, u.getY(i) * d / 2); return add(q, m, x, y, z); };
-  const asphalt = stdMat({ color: '#54565b', roughness: .92 }, { snow: .8, color: 'float gn=vn(vWP*22.)*.6+vn(vWP*60.)*.4; diffuseColor.rgb*=.75+.45*gn; diffuseColor.rgb*=.9+.2*vn(vec3(vWP.xz*.4,2.)); kH=gn*.012;' });
-  const paving = pbr(512, 512, (x, hx, w) => { x.fillStyle = '#c3bcae'; x.fillRect(0, 0, w, w); speck(x, w, w, 9000, 'rgba(80,70,60,.13)', 3); speck(x, w, w, 6000, 'rgba(255,255,255,.18)', 3); for (const i of [0, 256]) { x.fillStyle = '#8f887b'; x.fillRect(i, 0, 6, w); x.fillRect(0, i, w, 6); hx.fillStyle = '#333'; hx.fillRect(i, 0, 8, w); hx.fillRect(0, i, w, 8); } }, .9, .012);
-  flat(140, 5.4, asphalt, 13, .004, LD + 4.9); for (const z of [LD + 1.05, LD + 8.7]) flat(140, 1.95, paving, 13, .045, z);
-  const curb = stdMat({ color: '#b5afa3', roughness: .9 }); add(new THREE.BoxGeometry(140, .11, .14), curb, 13, 0, LD + 2.1, 1); add(new THREE.BoxGeometry(140, .11, .14), curb, 13, 0, LD + 7.66, 1); add(new THREE.BoxGeometry(140, .09, .06), curb, 13, 0, LD + .06); add(new THREE.BoxGeometry(140, .09, .06), curb, 13, 0, LD + 9.7);
-  const dash = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.7, .13).rotateX(-Math.PI / 2), stdMat({ color: '#e9e4d4', roughness: .8 }, { snow: .8 }), 36), M = new THREE.Matrix4(); for (let i = 0; i < 36; i++) dash.setMatrixAt(i, M.makeTranslation(-50 + i * 3.6, .009, LD + 4.9)); dash.receiveShadow = true; dash.frustumCulled = false; g.add(dash);
+  const asphalt = stdMat({ color: '#54565b', roughness: .92 }, { snow: .8, color: FIELDS });
+  const paving = pbr(512, 512, (x, hx, w) => { x.fillStyle = '#c3bcae'; x.fillRect(0, 0, w, w); speck(x, w, w, 9000, 'rgba(80,70,60,.13)', 3); speck(x, w, w, 6000, 'rgba(255,255,255,.18)', 3); for (const i of [0, 256]) { x.fillStyle = '#8f887b'; x.fillRect(i, 0, 6, w); x.fillRect(0, i, w, 6); hx.fillStyle = '#333'; hx.fillRect(i, 0, 8, w); hx.fillRect(0, i, w, 8); } }, .9, .012, 1.5);
+  flat(290, 5.4, asphalt, 13, .004, LD + 4.9); for (const z of [LD + 1.05, LD + 8.7]) flat(290, 1.95, paving, 13, .045, z);
+  const curb = stdMat({ color: '#b5afa3', roughness: .9 }, { snow: 1.6 }); add(new THREE.BoxGeometry(290, .11, .14), curb, 13, 0, LD + 2.1, 1); add(new THREE.BoxGeometry(290, .11, .14), curb, 13, 0, LD + 7.66, 1); add(new THREE.BoxGeometry(290, .09, .06), curb, 13, 0, LD + .06); add(new THREE.BoxGeometry(290, .09, .06), curb, 13, 0, LD + 9.7);
+  const dash = new Quads(), dashM = stdMat({ color: '#e9e4d4', roughness: .8 }, { snow: .8 }), M = new THREE.Matrix4(); for (let i = 0; i < 80; i++) { const x = -129 + i * 3.6; dash.quad(dashM, [x, .009, LD + 4.97], [x + 1.7, .009, LD + 4.97], [x + 1.7, .009, LD + 4.84], [x, .009, LD + 4.84], [0, 1, 0], [0, 0, 0, 0, 0, 0, 0, 0]); } dash.build(g, false);
 
-  const roofs = [shingles('#5d6672', '#4a525e'), shingles('#7b4b3c', '#93604c'), shingles('#4f5b4c', '#64715e')]; roofs.forEach(r => r.side = THREE.DoubleSide);
+  const roofs = [shingles('#5d6672', '#4a525e'), shingles('#7b4b3c', '#93604c'), shingles('#4f5b4c', '#64715e')];
   const house = (X, Z, w, d, face, paper, rf, storeys = 1) => {
     const H = new THREE.Group(), Qd = new Quads(), M = paperMat(paper), h = WALLH * storeys;
     for (let s = 0; s < storeys; s++) for (const [x0, z0, x1, z1, n] of [[0, d, w, d, [0, 0, 1]], [w, 0, 0, 0, [0, 0, -1]], [w, d, w, 0, [1, 0, 0]], [0, 0, 0, d, [-1, 0, 0]]]) { const l = Math.hypot(x1 - x0, z1 - z0), y = s * WALLH; Qd.quad(M, [x0, y, z0], [x1, y, z1], [x1, y + WALLH, z1], [x0, y + WALLH, z0], n, [0, 0, l, 0, l, 1, 0, 1]); }
@@ -229,7 +235,7 @@ function buildScenery() {
     const win = (x, y, z, r) => { const q = G3(B(1.02, .08, .2, W, 0, 0, 0), B(1.02, .08, .16, W, 0, 1.3, 0), B(.08, 1.3, .16, W, -.47, .04, 0), B(.08, 1.3, .16, W, .47, .04, 0), B(.04, 1.26, .1, W, 0, .06, 0), B(.9, .04, .1, W, 0, .7, 0), B(.9, 1.28, .05, winGlow, 0, .06, 0)); q.position.set(x, y, z); q.rotation.y = r; parts.push(q); };
     for (let s = 0; s < storeys; s++) { const y = s * WALLH + .85; for (let i = 1.5; i < w - .5; i += 2.4) { if (!s && Math.abs(i - w / 2) < 1) continue; win(i, y, d, 0); win(i, y, 0, 0); } for (let i = 1.6; i < d - .5; i += 2.8) { win(0, y, i, Math.PI / 2); win(w, y, i, Math.PI / 2); } }
     const door = G3(B(1.1, 2.2, .12, W, 0, 0, .02), B(.92, 2.08, .14, ['paint:#b8473a', 'paint:#2f6f8a', 'paint:#d9a52e'][rf], 0, 0, .04), S(.04, 'metal:#d9b45a', .34, 1, .13), B(1.8, .16, 1.1, 'stone:#b8b2a6', 0, 0, .5), B(1.9, .1, 1.2, W, 0, 2.36, .5), C(.06, 2.3, W, -.82, .1, .95), C(.06, 2.3, W, .82, .1, .95)); door.position.set(w / 2, 0, d); parts.push(door); const ch = B(.7, 1.7, .7, 'stone:#a65f49', w * .72, h + d * .12, d * .45); parts.push(ch);
-    H.add(bake(G3(parts))); H.position.set(X, 0, Z); if (face) { H.rotation.y = Math.PI; H.position.set(X + w, 0, Z + d); } g.add(H);
+    H.add(bake(G3(parts))); H.position.set(X, 0, Z); if (face) { H.rotation.y = Math.PI; H.position.set(X + w, 0, Z + d); } g.add(H); homes.push([H, X + w / 2, Z + d / 2, w / 2 + 1.2, d / 2 + 1.2, h + 2.8]);
   };
   house(-13, LD + 12, 9, 7, 1, 'sidblue', 0, 2); house(1, LD + 12.5, 10, 7, 1, 'siding', 1); house(15, LD + 12, 8, 8, 1, 'brick', 2, 2); house(28, LD + 12.5, 10, 7, 1, 'sidblue', 1); house(-17, 5, 9, 8, 0, 'siding', 2, 2); house(LW + 7, 5, 10, 8, 0, 'brick', 0); house(43, LD + 12, 9, 7, 1, 'siding', 0, 2); house(-29, LD + 12, 10, 7, 1, 'siding', 2);
 
@@ -238,7 +244,7 @@ function buildScenery() {
   [[-6.5, 19], [-7, 3], [LW + 5, 19], [LW + 4.4, 2]].forEach(([x, z]) => far.push([x, z, 1.35, x])); for (let i = 0; i < 9; i++) far.push([-30 + i * 11.4, LD + 11, 1.15 + lr() * .4, i]); for (let i = 0; i < 12; i++) far2.push([-40 + i * 10, LD + 22 + lr() * 7, 2 + lr(), i]);
   inst('tree', 0, far); inst('pine', 0, far2); inst('tree', 1, far3);
   const hedge = []; for (let i = 0; i < 9; i++) hedge.push([-12.4 + i, LD - .7, 1, 0], [LW + 4 + i, LD - .7, 1, 0]); inst('hedge', 0, hedge);
-  const hills = new THREE.PlaneGeometry(320, 90, 90, 22); hills.rotateX(-Math.PI / 2); const hp = hills.attributes.position; for (let i = 0; i < hp.count; i++) { const x = hp.getX(i), z = hp.getZ(i), e = sstep(45, 5, z) * sstep(-45, -20, z + 6); hp.setY(i, -1 + e * (9 + 6 * Math.sin(x * .045) + 4 * Math.sin(x * .11 + 2) + 2.2 * Math.sin(z * .2 + x * .06))); } hills.computeVertexNormals(); const hillM = stdMat({ color: '#5f8046', roughness: 1 }, { color: 'float gn=vn(vWP*.35)*.6+vn(vWP*1.4)*.4; diffuseColor.rgb*=.55+.75*gn;' }); add(hills, hillM, 13, 0, -68); const h2 = add(hills, hillM, 13, 0, LD + 78); h2.rotation.y = Math.PI;
+  countryside(g, ground.material);
   for (const [x, z] of [[-3, LD + 1.8], [LW + 2, LD + 1.8], [10, LD + 8], [-18, LD + 8], [38, LD + 8]]) { const p = bake(G3(Lt([[0, 0], [.13, 0], [.12, .25], [.06, .35], [.05, 3.4], [0, 3.4]], 'plas:#2f3a3c'), B(.05, .05, .7, 'plas:#2f3a3c', 0, 3.4, z < LD + 4 ? .3 : -.3), Lt([[0, .2], [.07, .2], [.17, .02], [.17, 0], [0, 0]], 'plas:#2f3a3c', 0, 3.2, z < LD + 4 ? .6 : -.6), S(.11, streetGlow, 0, 3.2, z < LD + 4 ? .6 : -.6, 1, .6, 1))); p.position.set(x, 0, z); g.add(p); lampSpots.push([x, 3.1, z + (z < LD + 4 ? .6 : -.6), 0]); }
 
   // grass tufts, hidden by the shader wherever there is a floor or furniture
@@ -253,10 +259,11 @@ function buildScenery() {
 window.onQuality = Q => { if (grass) grass.geometry.instanceCount = Math.floor(grass.userData.max * Q.grass); if (snowPts) snowPts.material.uniforms.uB.value = gfx.h * 1.6; };
 
 /* ---------- lamps: the closest ones become real lights ---------- */
-let dark = 0;
+let dark = 0; const lampOff = {};
 function updateLamps(h, dt, cx = cam.x, cz = cam.z) {
   dark = 1 - clamp(daylight * 1.7, 0, 1); lampMats.forEach(m => m.emissiveIntensity = .06 + dark * 1.9); winGlow.emissiveIntensity = dark * 1.5; streetGlow.emissiveIntensity = dark * 4; U.uLA.value.set('#ffbf85').multiplyScalar(dark * .5);
-  const c = []; if (L) for (const o of L.objs) { const d = OBJ[o.type]; if (!d.light && !o.fire) continue; const l = d.light || [0, 1, 0], [x, z] = toWorld(o, l[0], l[2]); c.push([x, l[1] + .15, z, roomAt(o.x + .5, o.z + .5), o.fire || d.warm ? 1 : 0, (x - cx) ** 2 + (z - cz) ** 2]); }
+  const nap = new Set(), up = new Set(); if (G && dark > .05) for (const p of G.people) if (!p.away && p._r) { const [x, z] = p._on?.o.type ? center(p._on.o) : [p.x, p.z]; (asleep(p) ? nap : up).add(roomAt(x, z)); }
+  const c = []; if (L) for (const o of L.objs) { const d = OBJ[o.type]; if (!d.light && !o.fire) continue; const q = roomAt(o.x + .5, o.z + .5), off = !!q && !o.fire && !d.warm && nap.has(q) && !up.has(q); if (off !== !!o._off) { o._off = off; o._m?.traverse(m => { const l = m.material; if (lampMats.includes(l)) { m.material = lampOff[l.userData.h] || (lampOff[l.userData.h] = stdMat({ color: l.userData.h, roughness: .9 }, { snow: false })); m.userData.lit = l; } else if (!off && m.userData.lit) { m.material = m.userData.lit; m.userData.lit = null; } }); } if (off) continue; const l = d.light || [0, 1, 0], [x, z] = toWorld(o, l[0], l[2]); c.push([x, l[1] + .15, z, roomAt(o.x + .5, o.z + .5), o.fire || d.warm ? 1 : 0, (x - cx) ** 2 + (z - cz) ** 2]); }
   for (const s of lampSpots) c.push([...s, 0, (s[0] - cx) ** 2 + (s[2] - cz) ** 2 + 30]); c.sort((a, b) => a[5] - b[5]);
   lampLights.forEach((l, i) => { const q = c[i]; if (!q) { l.intensity = 0; U.uLR.value[i] = -1; return; } const key = q[0] * 97 + q[2]; if (l.userData.k !== key) { l.userData.k = key; l.intensity = 0; } l.position.set(q[0], q[1], q[2]); U.uLR.value[i] = q[3]; const fl = q[4] ? .85 + .15 * Math.sin(U.uTime.value * 13) * Math.sin(U.uTime.value * 7.3) : 1; l.color.set(q[4] ? '#ff9a50' : '#ffc78c'); const t = Math.max(dark, q[4] * .35) * 1.05 * fl; l.intensity += (t - l.intensity) * Math.min(1, dt * 5); });
 }
@@ -279,4 +286,4 @@ function makeCar(color) {
 const cars = [];
 /** a car drives in, optionally stops at x, then leaves */
 function sendCar(color, stopX, wait = 0) { const c = { g: makeCar(color), x: -45, stop: stopX, wait, v: 9 }; c.g.rotation.y = Math.PI / 2; c.g.position.set(-45, .01, LD + 3.5); scene.add(c.g); cars.push(c); return c; }
-function updateCars(dt) { for (const c of [...cars]) { const togo = c.stop !== undefined && !c.left ? c.stop - c.x : 99; const tv = togo < .1 ? 0 : Math.min(9, Math.max(.6, togo * 1.3)); c.v += (tv - c.v) * Math.min(1, dt * 4); if (togo < .15) { c.v = 0; c.here = true; c.wait -= dt; if (c.wait <= 0) c.left = true; } c.x += c.v * dt; c.g.position.x = c.x; c.g.userData.w.forEach(w => w.rotation.x += c.v * dt / .32); if (c.x > 70) { scene.remove(c.g); cars.splice(cars.indexOf(c), 1); } } }
+function updateCars(dt) { for (const c of [...cars]) { const togo = c.stop !== undefined && !c.left ? c.stop - c.x : 99, go = cars.reduce((m, o) => o !== c && o.x > c.x ? Math.min(m, o.x - c.x - 5.6) : m, togo), tv = go < .1 ? 0 : Math.min(9, Math.max(.6, go * 1.3)); c.v += (tv - c.v) * Math.min(1, dt * 4); if (go < 0) c.v = Math.min(c.v, tv); if (togo < .15) { c.v = 0; c.here = true; c.wait -= dt; if (c.wait <= 0) c.left = true; } c.x += c.v * dt; c.g.position.x = c.x; c.g.userData.w.forEach(w => w.rotation.x += c.v * dt / .32); if (c.x > 70) { scene.remove(c.g); cars.splice(cars.indexOf(c), 1); } } }

@@ -63,10 +63,10 @@ function shape(k, f) {
 const APOSE = .56;
 /** height, thickness, head size, babyness */
 const PROP = { baby: [.3, .56, .8, 1], toddler: [.44, .63, .93, .85], child: [.7, .75, 1.01, .45], teen: [.94, .9, 1.03, .1], adult: [1, 1, 1.05, 0], elder: [.975, 1.02, 1.05, 0] };
-function proportions(age, g, build = .5) {
+function proportions(age, g, build = .5, pr = 0) {
   let [q, t, hs, b] = PROP[age]; const f = g === 'f', big = age === 'adult' || age === 'elder' || age === 'teen'; if (f && big) { q *= .955; hs *= .965; }
   const bu = (Math.round(build * 8) / 8 - .5) * 2, w = (q + t) / 2, shx = (f && big ? .15 : big ? .176 : .158) * w * (1 + .03 * bu), a = .265 * q, fo = .235 * q, s = Math.sin(APOSE), c = Math.cos(APOSE), shy = 1.385 * q;
-  return { q, t, hs, b, bu, big, old: age === 'elder', f: f && big, w, shx, shy, a, fo, el: [shx + s * a, shy - c * a], wr: [shx + s * (a + fo), shy - c * (a + fo)], hip: .9 * q, hx: .082 * w, knee: .49 * q, ank: .088 * q, waist: 1.06 * q, chest: 1.24 * q, neck: 1.42 * q, head: 1.5 * q, tall: 1.5 * q + .2 * hs, nr: (f && big ? .044 : big ? .053 : .047) * (1 + .07 * bu) };
+  return { q, t, hs, b, bu, pr, big, old: age === 'elder', f: f && big, w, shx, shy, a, fo, el: [shx + s * a, shy - c * a], wr: [shx + s * (a + fo), shy - c * (a + fo)], hip: .9 * q, hx: .082 * w, knee: .49 * q, ank: .088 * q, waist: 1.06 * q, chest: 1.24 * q, neck: 1.42 * q, head: 1.5 * q, tall: 1.5 * q + .2 * hs, nr: (f && big ? .044 : big ? .053 : .047) * (1 + .07 * bu) };
 }
 /** half width, half depth and forward shift of the trunk, from the crotch to the neck */
 const TRUNK = {
@@ -81,7 +81,7 @@ function lathe(pts, P, loose = 0) {
     const y = y0 + (y1 - y0) * i / (N - 1); let s = 0; while (s < pts.length - 2 && pts[s + 1][0] < y) s++;
     const A = pts[Math.max(0, s - 1)], B2 = pts[s], C2 = pts[s + 1], E = pts[Math.min(pts.length - 1, s + 2)], u = (y - B2[0]) / (C2[0] - B2[0]);
     const cr = k => { const m0 = (C2[k] - A[k]) / (C2[0] - A[0]) * (C2[0] - B2[0]), m1 = (E[k] - B2[k]) / (E[0] - B2[0]) * (C2[0] - B2[0]), u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * B2[k] + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * C2[k] + (u3 - u2) * m1; };
-    const g = Math.exp(-(((y - 1.04) / .1) ** 2)); let W = cr(1) * (1 + bu * .085 + be * .1 * g), dp = cr(2) * (1 + bu * .09 + be * .24 * g), Z = cr(3) + be * .022 * g;
+    const g = Math.exp(-(((y - 1.04) / .1) ** 2)), pg = P.pr * Math.exp(-(((y - 1.06) / .105) ** 2)); let W = cr(1) * (1 + bu * .085 + be * .1 * g), dp = cr(2) * (1 + bu * .09 + be * .24 * g) + pg * .036, Z = cr(3) + be * .022 * g + pg * .032; W += pg * .008;
     if (loose && y < 1.2) { const k = loose * sstep(.8, .86, y); W = lerp(W, Math.max(W, c[1] * (1 + bu * .085) * .99), k); dp = lerp(dp, Math.max(dp, c[2] * (1 + bu * .09) * 1.02), k); Z = lerp(Z, Math.max(Z, .004), k); }
     T[i * 3] = W * t; T[i * 3 + 1] = dp * t; T[i * 3 + 2] = Z * t;
   }
@@ -374,10 +374,10 @@ function glassesGeo(k, m) {
 }
 /** builds the full figure for a person's look; returned rig is animated by animate() */
 function buildRig(l0, age, g) {
-  const l = fullLook(l0), P = proportions(age, g, l.build), F = bodyFns(P), T = { ...l }, tiny = little({ age }), swim = l.outfit === 'swim';
+  const l = fullLook(l0), P = proportions(age, g, l.build, l.preg), F = bodyFns(P), T = { ...l }, tiny = little({ age }), swim = l.outfit === 'swim';
   if (tiny && !isDress(l)) { if (l.top === 'suit' || l.top === 'jacket') T.top = 'hoodie'; if (/skirt/.test(l.bottom)) T.bottom = 'shorts'; }
   if (swim) { if (g !== 'f') T.top = null; else T.bottom = null; } else if (l.top === 'swimsuit') T.top = 'tank';
-  const one = isDress(T), key = [age, g === 'f' && P.f, P.bu, T.top, one ? '' : T.bottom].join(), K = clothFns(P, F, T.top, one ? null : T.bottom), q = P.q, X = P.wr[0] + .05, hh = .0132 * Math.max(.62, P.t), wx = 1 + .1 * Math.max(0, P.bu), lo = [-X, .05 * q, -.25 * P.t * wx - .02], hi = [X, 1.62 * q, .24 * P.t * wx + .02], G0 = new THREE.Matrix4();
+  const one = isDress(T), key = [age, g === 'f' && P.f, P.bu + 'b' + P.pr, T.top, one ? '' : T.bottom].join(), K = clothFns(P, F, T.top, one ? null : T.bottom), q = P.q, X = P.wr[0] + .05, hh = .0132 * Math.max(.62, P.t), wx = 1 + .1 * Math.max(0, P.bu), lo = [-X, .05 * q, -.25 * P.t * wx - .02], hi = [X, 1.62 * q, .24 * P.t * wx + .02], G0 = new THREE.Matrix4();
   const body = shape('body' + key, () => {
     const f = (x, y, z) => { let d = F.torso(x, y, z); if (y > .7 * q) d = smin(d, F.arm(x, y, z), .032 * P.t); if (y < 1.05 * q) d = smin(d, F.leg(x, y, z), .03 * P.t); return y > 1.25 * q ? smin(d, F.neck(x, y, z), .04 * P.t) : d; };
     const hide = (x, y, z) => (K.top && K.top(x, y, z) < -.007) || (K.bottom && K.bottom(x, y, z) < -.007);
@@ -426,12 +426,12 @@ function buildRig(l0, age, g) {
 
 /* ---------- held things ---------- */
 const PROPS = {
-  book: () => { const g = G3(rot(B(.13, .19, .012, 'paint:#e8604c', .066, 0, 0), 0, -.35), rot(B(.13, .19, .012, 'paint:#e8604c', -.066, 0, 0), 0, .35), rot(B(.12, .18, .012, '#fffaf0', .062, .005, .012), 0, -.35), rot(B(.12, .18, .012, '#fffaf0', -.062, .005, .012), 0, .35)); g.rotation.set(-.5, Math.PI, 0); return [g, 'both', [0, -.05, .1]]; },
+  book: () => { const g = G3(rot(B(.13, .19, .012, 'paint:#e8604c', .066, 0, 0), 0, -.35), rot(B(.13, .19, .012, 'paint:#e8604c', -.066, 0, 0), 0, .35), rot(B(.12, .18, .012, '#fffaf0', .062, .005, .012), 0, -.35), rot(B(.12, .18, .012, '#fffaf0', -.062, .005, .012), 0, .35)); g.rotation.set(-.5, Math.PI, 0); return [g, 'both', [0, .02, .27]]; },
   plate: () => [G3(Lt([[0, 0], [.07, 0], [.11, .012], [.11, .016], [.07, .006], [0, .006]], 'cer:#ffffff'), Q(.09, .04, .07, 'stone:#a9713f', -.02, .008, .01), S(.022, 'leaf:#6bbf73', .045, .018, -.02), S(.02, 'leaf:#6bbf73', .05, .018, .015), S(.018, 'plas:#e8604c', .02, .02, -.045)), 'L', [0, -.1, .06]],
-  cup: () => [Lt([[0, 0], [.028, 0], [.035, .08], [.031, .08], [.025, .008], [0, .008]], 'cer:#4aa3d8'), 'R', [0, -.12, .02]],
-  pan: () => [G3(C(.1, .03, INK, 0, 0, .16), B(.02, .015, .16, INK, 0, .01, .02), S(.05, 'plas:#f5d35e', 0, .035, .16, 1, .3, 1)), 'R', [0, -.09, 0]],
+  cup: () => [Lt([[0, 0], [.028, 0], [.035, .08], [.031, .08], [.025, .008], [0, .008]], 'cer:#4aa3d8'), 'R', [.05, -.075, -.035], [Math.PI / 2, 0, 0]],
+  pan: () => [G3(C(.1, .03, INK, 0, 0, .16), B(.02, .015, .16, INK, 0, .01, .02), S(.05, 'plas:#f5d35e', 0, .035, .16, 1, .3, 1)), 'R', [.02, -.07, 0]],
   brush: () => [G3(C(.004, .2, WOOD, 0, 0, 0), C(.007, .03, 'fab:#4aa3d8', 0, .2, 0, .002)), 'R', [0, -.1, .02], [1.2, 0, 0]],
-  phone: () => [R(.045, .17, .035, 'plas:#e8604c', 0, 0, 0, .015), 'R', [-.02, -.15, 0]],
+  phone: () => [R(.045, .17, .035, 'plas:#e8604c', 0, 0, 0, .015), 'R', [.034, -.15, .005]],
   broom: () => [G3(C(.009, 1.05, WOOD, 0, -.7, 0), R(.24, .12, .05, 'fab:#d9b25e', 0, -.8, 0, .02)), 'R', [0, -.08, 0]],
   wrench: () => [G3(B(.018, .16, .012, STEEL, 0, -.05, 0), C(.024, .012, STEEL, 0, .1, 0)), 'R', [0, -.1, .02], [1, 0, 0]],
   bottle: () => [G3(C(.025, .1, 'cer:#ffffff', 0, 0, 0, .022), S(.014, 'plas:#f2b84b', 0, .11, 0)), 'R', [0, -.11, .02], [1.8, 0, 0]],
@@ -442,25 +442,37 @@ const propCache = {};
 function setProp(r, name) {
   if (r.propName === name) return; if (r.prop) { r.prop.parent.remove(r.prop); r.prop = null; } r.propName = name; if (!name) return;
   const [m, hand, pos, ro] = PROPS[name](); const g = new THREE.Group(); g.add(m); if (ro) m.rotation.set(...ro); const bk = propCache[name] || (propCache[name] = bake(g)); const c = bk.clone(); c.position.set(...pos);
-  if (hand === 'both') { c.position.set(0, .02, .27); r.b.chest.add(c); } else r.b['hand' + hand].add(c); r.prop = c;
+  if (hand === 'both') { if (name === 'book') c.position.z *= .35 + .65 * r.P.q; r.b.chest.add(c); } else r.b['hand' + hand].add(c); r.prop = c;
 }
 
 /* ---------- animation ---------- */
 const T0 = {}; BONES.forEach(n => T0[n] = [0, 0, 0]);
 const sin = Math.sin, cos = Math.cos, abs = Math.abs;
+/** legs whose feet stay where they touch the ground: D = metres per two steps, st = share of the time a foot is down,
+    hh = height of the hips, z0 = where the heel lands, up = lift of the swinging foot, off = angle of the heel when it leaves */
+function stride(T, r, p, D, st, hh, z0, up, off) {
+  const A = .41, B2 = .402, base = p / 6.28318; r.bob = (hh - .9) * r.P.q; r.gait = 1;
+  const pitch = u => u < .1 ? -.3 * (1 - u * 10) : u < st * .5 ? 0 : off * ((u - st * .5) / (st * .5)) ** 1.7, foot = u => { // ankle over the ground, seen from the hips: rolls over heel, sole and ball
+    const f = pitch(u), z = z0 - D * u, c = cos(f), s = sin(f); return f < 0 ? [z - .055 + .055 * c + .088 * s, -.055 * s + .088 * c, f] : [z + .1 - .1 * c + .088 * s, .1 * s + .088 * c, f]; };
+  for (const [k, o] of [['L', 0], ['R', .5]]) {
+    let u = base + o, z, y, f; u -= Math.floor(u); if (u < st) [z, y, f] = foot(u); else { const w = (u - st) / (1 - st), a = foot(st), b = foot(0), e = w * w * (3 - 2 * w) * .75 + w * .25; z = lerp(a[0], b[0], e); y = lerp(a[1], b[1], w) + up * sin(Math.PI * w) ** 1.3; f = lerp(a[2], b[2], Math.min(1, w * 1.5)); }
+    const Y = hh - y, d = Math.min(.8105, Math.hypot(z, Y)), th = Math.atan2(z, Y) + Math.acos(clamp((A * A + d * d - B2 * B2) / (2 * A * d), -1, 1)), kn = Math.PI - Math.acos(clamp((A * A + B2 * B2 - d * d) / (2 * A * B2), -1, 1));
+    T['leg' + k][0] = -th; T['shin' + k][0] = kn; T['foot' + k][0] = f + th - kn; T['leg' + k][2] = k === 'L' ? -.035 : .035;
+  }
+}
 const sitLegs = T => { T.legL[0] = T.legR[0] = -1.48; T.shinL[0] = T.shinR[0] = 1.42; T.legL[2] = .1; T.legR[2] = -.1; };
 const POSE = {
   idle(T, t, r) { const s = sin(t * .6 + r.seed); T.root[2] = s * .018; T.chest[2] = -s * .02; T.head[1] = sin(t * .37 + r.seed) * .1; T.armL[0] = sin(t * .9) * .03; T.armR[0] = -sin(t * .8) * .03; T.foreL[0] = -.18; T.foreR[0] = -.2; },
-  walk(T, t, r, w) { const p = r.phase, s = sin(p), c = cos(p); T.legL[0] = -s * .52; T.legR[0] = s * .52; T.shinL[0] = Math.max(0, -c) * .95 + .08; T.shinR[0] = Math.max(0, c) * .95 + .08; T.footL[0] = -s * .16; T.footR[0] = s * .16; T.armL[0] = s * .45; T.armR[0] = -s * .45; T.foreL[0] = -.35 - Math.max(0, -s) * .25; T.foreR[0] = -.35 - Math.max(0, s) * .25; T.root[1] = -s * .06; T.chest[1] = s * .1; T.chest[0] = .04; T.root[2] = c * .025; r.bob = abs(c) * .022 * r.P.q - .012; },
-  run(T, t, r) { const p = t * 10, s = sin(p), c = cos(p); T.legL[0] = -s * .85 - .15; T.legR[0] = s * .85 - .15; T.shinL[0] = Math.max(0, -c) * 1.5 + .2; T.shinR[0] = Math.max(0, c) * 1.5 + .2; T.armL[0] = s * .8; T.armR[0] = -s * .8; T.foreL[0] = T.foreR[0] = -1.5; T.chest[0] = .14; r.bob = abs(c) * .06 - .02; },
-  sit(T, t, r) { sitLegs(T); T.chest[0] = .02 + sin(t * .9) * .01; T.armL[0] = T.armR[0] = -.42; T.foreL[0] = T.foreR[0] = -.75; T.armL[2] = .06; T.armR[2] = -.06; T.head[1] = sin(t * .3 + r.seed) * .1; },
+  walk(T, t, r) { const p = r.phase, c = cos(p); stride(T, r, p, 1.461, .52, .865 - .02 * cos(p * 2), .33, .075, .75); T.armL[0] = c * .42 - .04; T.armR[0] = -c * .42 - .04; T.foreL[0] = -.3 - Math.max(0, -c) * .3; T.foreR[0] = -.3 - Math.max(0, c) * .3; T.root[1] = -c * .06; T.legL[1] = T.legR[1] = c * .06; T.chest[1] = c * .13; T.head[1] = -c * .06; T.chest[0] = .04; },
+  run(T, t, r) { const p = r.moving ? r.phase * .6 : t * 10, c = cos(p); stride(T, r, p, 2.435, .34, .85 + .03 * cos(p * 2 - 5.28), .36, .2, 1.05); T.armL[0] = c * .75; T.armR[0] = -c * .75; T.foreL[0] = T.foreR[0] = -1.5; T.root[1] = -c * .08; T.legL[1] = T.legR[1] = c * .08; T.chest[1] = c * .18; T.head[1] = -c * .08; T.chest[0] = .13; },
+  sit(T, t, r) { sitLegs(T); T.chest[0] = .02 + sin(t * .9) * .01; T.armL[0] = T.armR[0] = -.15; T.foreL[0] = T.foreR[0] = -.95; T.armL[2] = .08; T.armR[2] = -.08; T.head[1] = sin(t * .3 + r.seed) * .1; },
   sittalk(T, t, r) { POSE.sit(T, t, r); T.armR[0] = -.7 + sin(t * 3) * .15; T.foreR[0] = -1.2 + sin(t * 4.3) * .3; T.head[0] = sin(t * 2.3) * .06; },
   type(T, t, r) { POSE.sit(T, t, r); T.armL[0] = T.armR[0] = -.62; T.foreL[0] = -1.02 + sin(t * 17) * .04; T.foreR[0] = -1.02 + sin(t * 15 + 1) * .04; T.head[1] = sin(t * .5) * .06; T.head[0] = .05; },
   piano(T, t, r) { POSE.sit(T, t, r); T.armL[0] = T.armR[0] = -.7; T.foreL[0] = -.95 + sin(t * 9) * .06; T.foreR[0] = -.95 + sin(t * 11) * .06; T.armL[2] = .14 + sin(t * 1.3) * .1; T.armR[2] = -.14 + sin(t * 1.1) * .1; T.chest[2] = sin(t * 1.2) * .05; T.head[0] = .12 + sin(t * 2.4) * .06; },
   think(T, t, r) { POSE.sit(T, t, r); T.armR[0] = -.95; T.foreR[0] = -2.15; T.armR[2] = .22; T.head[0] = .16; T.chest[0] = .14; },
   siteat(T, t, r) { POSE.sit(T, t, r); T.armL[0] = -.55; T.foreL[0] = -1.05; const e = Math.max(0, sin(t * 2.2)); T.armR[0] = -.55 - e * .45; T.foreR[0] = -1 - e * 1.1; T.armR[2] = -.02 + e * .2; T.head[0] = .1 + e * .1; },
   eat(T, t, r) { T.armL[0] = -.5; T.foreL[0] = -1.15; const e = Math.max(0, sin(t * 2.2)); T.armR[0] = -.4 - e * .5; T.foreR[0] = -1.1 - e; T.armR[2] = e * .2; T.head[0] = .12; },
-  sleep(T, t) { T.chest[0] = .1 + sin(t * 1.3) * .025; T.neck[0] = .26; T.head[0] = -.12; T.armL[2] = .2; T.armR[2] = -.2; T.foreL[0] = -.5; T.head[1] = .35; T.legL[2] = .05; T.legR[2] = -.05; },
+  sleep(T, t) { T.chest[0] = .1 + sin(t * 1.3) * .025; T.neck[0] = .26; T.head[0] = -.12; T.armL[2] = .2; T.armR[2] = -.2; T.foreL[0] = T.foreR[0] = -.12; T.head[1] = .35; T.legL[2] = .05; T.legR[2] = -.05; },
   baby(T, t) { T.armL[0] = -.7 + sin(t * 2.1) * .4; T.armR[0] = -.7 + sin(t * 1.7) * .4; T.armL[2] = .5; T.armR[2] = -.5; T.legL[0] = -.8 + sin(t * 2.5) * .3; T.legR[0] = -.8 - sin(t * 2.2) * .3; T.shinL[0] = T.shinR[0] = .8; T.head[1] = sin(t * .7) * .4; },
   bath(T, t, r) { T.chest[0] = -.38; T.spine[0] = -.2; T.head[0] = .3; T.legL[0] = T.legR[0] = -1.35; T.shinL[0] = T.shinR[0] = .25; T.armL[2] = .12; T.armR[2] = -.12; T.armL[0] = T.armR[0] = -.25; T.foreL[0] = T.foreR[0] = -.75; T.head[2] = sin(t * .5) * .1; },
   soak(T, t, r) { sitLegs(T); T.armL[2] = 1.05; T.armR[2] = -1.05; T.foreL[0] = T.foreR[0] = -.4; T.head[0] = -.12; T.head[1] = sin(t * .4) * .25; },
@@ -494,19 +506,20 @@ const POSE = {
   desperate(T, t, r) { T.legL[2] = -.12; T.legR[2] = .12; T.shinL[0] = T.shinR[0] = .3; T.legL[0] = T.legR[0] = -.2; T.armL[0] = T.armR[0] = -.45; T.foreL[0] = T.foreR[0] = -.7; T.armL[2] = -.3; T.armR[2] = .3; T.root[2] = sin(t * 8) * .06; T.chest[0] = .2; },
   tired(T, t, r) { T.chest[0] = .22; T.head[0] = .4 + sin(t * .8) * .1; T.armL[0] = T.armR[0] = -.1; T.root[2] = sin(t * .7) * .05; },
 };
-const LIE = { sleep: 1, baby: 1 }, SIT = { sit: 1, sittalk: 1, type: 1, piano: 1, think: 1, siteat: 1, sitread: 1, soak: 1, bath: 1 };
+const LEGB = { root: 1, legL: 1, legR: 1, shinL: 1, shinR: 1, footL: 1, footR: 1 }, LIE = { sleep: 1, baby: 1 }, SIT = { sit: 1, sittalk: 1, type: 1, piano: 1, think: 1, siteat: 1, sitread: 1, soak: 1, bath: 1 };
 /** advance one figure: name = pose, y = height of the seat/bed/floor it is on */
 function animate(r, name, t, dt, y = 0) {
   for (const n of BONES) { const a = T0[n]; a[0] = a[2] = a[1] = 0; } T0.armL[2] = .1; T0.armR[2] = -.1; r.bob = 0; r.drop = 0;
   (POSE[name] || POSE.idle)(T0, t, r);
+  if (r.back) { T0.spine[0] -= r.back; T0.head[0] += r.back * .7; } if (r.lean) { T0.spine[0] += r.lean * .6; T0.chest[0] = r.lean * .4; T0.head[0] -= r.lean * .35; }
   if (r.elder && !LIE[name]) { T0.chest[0] += .1; T0.head[0] -= .08; }
-  const k = 1 - Math.exp(-dt * 11);
-  for (const n of BONES) { const c = r.cur[n], a = T0[n], b = r.b[n]; for (let i = 0; i < 3; i++) c[i] += (a[i] - c[i]) * k; b.rotation.set(c[0], c[1], c[2]); }
-  const P = r.P, lie = LIE[name] ? 1 : 0; r.lay += (lie - r.lay) * (1 - Math.exp(-dt * 7)); if (Math.abs(lie - r.lay) < .002) r.lay = lie;
-  const ty = lie ? y + .04 : SIT[name] ? y - P.hip + .075 * P.t : y + r.bob - r.drop; r.y += (ty - r.y) * (1 - Math.exp(-dt * 12));
-  r.body.position.y = r.y; r.body.rotation.x = -Math.PI / 2 * r.lay; r.body.position.z = r.lay * (P.tall - 1.62);
+  const k = 1 - Math.exp(-dt * 11), P = r.P, g = r.gw = r.gait ? Math.min(1, (r.gw || 0) + dt * 5) : 0, kl = k + (1 - k) * g; r.gait = 0; // walking legs follow their feet exactly
+  for (const n of BONES) { const c = r.cur[n], a = T0[n], b = r.b[n], q = LEGB[n] ? kl : k; for (let i = 0; i < 3; i++) c[i] += (a[i] - c[i]) * q; b.rotation.set(c[0], c[1], c[2]); }
+  const lie = LIE[name] ? 1 : 0; let hy = r.y + P.hip * cos(r.lay * Math.PI / 2); r.lay += (lie - r.lay) * (1 - Math.exp(-dt * 6)); if (Math.abs(lie - r.lay) < .002) r.lay = lie;
+  hy += ((lie ? y + .04 : SIT[name] ? y + .075 * P.t : y + P.hip + r.bob - r.drop) - hy) * (g ? kl : 1 - Math.exp(-dt * 9)); r.y = hy - P.hip * cos(r.lay * Math.PI / 2); // the hips travel, whatever the body does around them
+  r.body.position.y = r.y + (r.hop || 0); r.body.rotation.x = -Math.PI / 2 * r.lay; r.body.position.z = r.lay * (P.tall - 1.62);
   // face: gaze, blinking and expression, all through the face shader; at rest a light smile, and eyes that glance away only for a moment
-  r.blink -= dt; if (r.blink < 0) r.blink = rnd(1.8, 5.5); const f = r.face, n = r.fNow, shut = name === 'sleep' || r.blink < .12, E = r.ex;
+  r.blink -= dt; if (r.blink < 0) r.blink = rnd(1.8, 5.5); const f = r.face, n = r.fNow, shut = name === 'sleep' || name === 'curl' || r.blink < .12, E = r.ex;
   r.glance -= dt; if (r.glance < 0) { const ahead = !r.look[0]; r.look = ahead ? [rnd(.07, .2) * (chance(.5) ? 1 : -1), rnd(-.07, .04)] : [0, 0]; r.glance = ahead ? rnd(.35, .9) : rnd(2.5, 7); } r.eyes.forEach(e => { e.rotation.y += (r.look[0] - e.rotation.y) * k; e.rotation.x += (-r.look[1] - e.rotation.x) * k; });
   const kk = 1 - Math.exp(-dt * 12), open = shut ? 0 : 1.02 - (f.tired || 0) * 1.1 + r.look[1] * .8 - Math.max(0, n.s) * .1; n.s += (f.s - n.s) * kk; n.o += (f.o - n.o) * (1 - Math.exp(-dt * 26)); n.b += (f.b - n.b) * kk;
   E.set(n.s < 0 ? .26 + n.s * 1.4 : .26 + n.s * .74, n.o, n.b + .3 * (1 - abs(n.b)), E.w + (clamp(open, 0, 1.1) - E.w) * (1 - Math.exp(-dt * 34))); r.mouth.visible = E.y > .02;

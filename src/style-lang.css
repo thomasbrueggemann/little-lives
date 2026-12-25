@@ -1,0 +1,12 @@
+/* the choice of language on the title screen, and room for longer German words */
+#lang { position: fixed; right: calc(14px + env(safe-area-inset-right)); top: calc(14px + env(safe-area-inset-top)); z-index: 5; display: none; }
+body[data-mode=title] #lang { display: flex; }
+:lang(de) .good b, :lang(de) .want, :lang(de) .card { hyphens: auto; hyphenate-limit-chars: 10 4 4; }
+:lang(de) .sl { grid-template-columns: 112px 1fr; }
+:lang(de) .trait { grid-template-columns: 86px 1fr 74px; }
+:lang(de) #info { white-space: normal; }
+@media (max-width: 680px) {
+  :lang(de) #ptabs button { flex: 1 1 auto; padding: 0 2px; }
+  :lang(de) .pitem { white-space: normal; width: max-content; max-width: 118px; line-height: 1.15; font-size: 12.5px; padding: 7px 9px; }
+  :lang(de) .ev small { white-space: nowrap; }
+}
