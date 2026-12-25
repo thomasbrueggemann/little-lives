@@ -71,7 +71,7 @@ const Life = (() => {
   const memo = new WeakMap(), rugs = o => OBJ[o.type].layer === 'rug';
   function ground(p) {
     const x = Math.floor(p.x), z = Math.floor(p.z); if (p._v?.cl) return 'wood'; if (!inLot(x, z)) return z > LD ? 'stone' : isWinter() ? 'snow' : 'grass'; if (L.objs.some(o => rugs(o) && x >= o.x && z >= o.z && x < o.x + foot(o)[0] && z < o.z + foot(o)[1])) return 'carpet';
-    const f = FLOORS[L.floor[idx(x, z)]]; return f ? { check: 'tile', tile: 'tile', carpet: 'carpet', stone: 'stone', wood: 'wood' }[f[2]] || 'wood' : z >= STOREY ? 'wood' : isWinter() ? 'snow' : 'grass';
+    const f = FLOORS[L.floor[idx(x, z)]]; return f ? { check: 'tile', tile: 'tile', carpet: 'carpet', stone: 'stone', wood: 'wood', patt: 'tile', terr: 'tile', conc: 'tile', big: 'tile', octa: 'tile', star: 'tile', hexa: 'tile', penny: 'tile', steel: 'tile', stud: 'carpet', cork: 'carpet', shag: 'carpet', flor: 'carpet', loz: 'carpet', sisal: 'carpet', road: 'carpet', clink: 'stone', grav: 'stone', cobb: 'stone', step: 'stone' }[f[2]] || 'wood' : z >= STOREY ? 'wood' : isWinter() ? 'snow' : 'grass';
   }
   const TREAD = { baby: 0, toddler: .35, child: .7, teen: .95, elder: .75 };
   function body(p) {
