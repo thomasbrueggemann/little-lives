@@ -30,7 +30,7 @@ Fell apart, and was put back together = Zusammengeklappt und wieder aufgerichtet
 The tree felt how {p} is doing. It only grew bills: {$} = Der Baum hat gemerkt, wie es {p} geht. Gewachsen sind nur Rechnungen: {$}
 That went down the wrong way. {p} feels three days older = Das ging nach hinten los. {p} fühlt sich drei Tage älter
 The machine ran backwards. {p} is completely drained = Die Maschine lief rückwärts. {p} ist völlig ausgelaugt
-The cap was hungry. {p} forgot some {t} = Der Hut hatte Hunger. {p} hat einen Teil vom Können verlernt: {t}
+The cap was hungry. {p} forgot some {t} = Die Kappe hatte Hunger. {p} hat einen Teil vom Können verlernt: {t}
 
 # ---------- birthdays ----------
 That could have gone better. {p} is now a toddler = Das hätte besser laufen können. {p} ist jetzt ein Kleinkind
@@ -38,10 +38,10 @@ That could have gone better. {p} is now a child = Das hätte besser laufen könn
 That could have gone better. {p} is now a teen = Das hätte besser laufen können. {p} ist jetzt ein Teenager
 That could have gone better. {p} is now an adult = Das hätte besser laufen können. {p} ist jetzt erwachsen
 That could have gone better. {p} is now an elder = Das hätte besser laufen können. {p} gehört jetzt zu den {p?Senioren|Seniorinnen}
-Grew up well = Gut groß geworden
-Grew up badly = Schlecht groß geworden
-Grow up well = Gut älter werden
-{p} growing up badly = {p} wird schlecht groß
+Grew up well = Glücklich älter geworden
+Grew up badly = Unglücklich älter geworden
+Grow up well = Glücklich älter werden
+{p} growing up badly = {p} wird unglücklich groß
 
 # ---------- wants and fears ----------
 Fall for somebody = Sich verknallen
@@ -50,7 +50,7 @@ Have it out with {p} = Sich mit {p} aussprechen, und zwar laut
 Make up with {p} = Sich mit {p} versöhnen
 Teach {p} something = {p} etwas beibringen
 {p} kissing somebody else = {p} küsst jemand anderen
-Losing the children = Die Kinder zu verlieren
+Losing the children = Die Kinder verlieren
 
 # ---------- love and fury ----------
 💢 Furious = 💢 Stinksauer
@@ -81,7 +81,7 @@ A baby is on the way = Ein Baby ist unterwegs
 {p}’s belly is showing. From now on at home, on full pay = Bei {p} sieht man schon einen Bauch. Ab jetzt zu Hause, bei vollem Lohn
 {p}’s belly is showing = Bei {p} sieht man schon einen Bauch
 {p} can feel it: the baby comes today = {p} spürt es: Heute kommt das Baby
-Feel sick = Sich übel fühlen
+Feel sick = Übelkeit
 Have the baby = Das Baby bekommen
 The baby is coming! = Das Baby kommt!
 A new face looks around and is not impressed yet. What is the name? = Ein neues Gesicht schaut sich um und ist noch nicht beeindruckt. Wie soll es heißen?
@@ -94,11 +94,11 @@ Nothing is left of the {o} but ashes = Von {o.dem} ist nur noch Asche übrig
 Run outside = Nach draußen rennen
 The fire has reached the {o} = Das Feuer hat {o.den} erreicht
 {p} touched the wrong wire once too often = {p} hat einmal zu oft das falsche Kabel berührt
-{p} touched the wrong wire once too often. {h} will be missed = {p} hat einmal zu oft das falsche Kabel berührt. {h?Er|Sie} wird fehlen
+{p} touched the wrong wire once too often. {h} will be missed = {p} hat einmal zu oft das falsche Kabel berührt. {h?Er|Sie} wird uns fehlen
 {p} did not get away from the fire = {p} ist dem Feuer nicht entkommen
-{p} did not get away from the fire. {h} will be missed = {p} ist dem Feuer nicht entkommen. {h?Er|Sie} wird fehlen
+{p} did not get away from the fire. {h} will be missed = {p} ist dem Feuer nicht entkommen. {h?Er|Sie} wird uns fehlen
 {p} was frightened to death = {p} hat sich zu Tode erschreckt
-{p} was frightened to death. {h} will be missed = {p} hat sich zu Tode erschreckt. {h?Er|Sie} wird fehlen
+{p} was frightened to death. {h} will be missed = {p} hat sich zu Tode erschreckt. {h?Er|Sie} wird uns fehlen
 
 # ---------- ghosts ----------
 Something is in the house, and it is not in a good mood = Etwas ist im Haus, und es hat keine gute Laune
@@ -148,5 +148,5 @@ The old school on the hill takes {P}. It expects homework = Die alte Schule auf 
 The old school sends {p} back to the ordinary one = Die alte Schule schickt {p} zurück auf die normale
 Had to leave the old school = Musste die alte Schule verlassen
 See {p} get into the old school = {p} an der alten Schule sehen
-{p} cannot get there: {t} = {p} kommt dort nicht hin: {t}
+{p} cannot get there: {o} = {p} kommt dort nicht hin: {o}
 `);

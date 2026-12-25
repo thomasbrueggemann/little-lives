@@ -61,7 +61,7 @@ const Lang = (() => {
 
   /* ---------- translating one text ---------- */
   const ART = { der: ['der', 'die', 'das'], den: ['den', 'die', 'das'], dem: ['dem', 'der', 'dem'], ein: ['ein', 'eine', 'ein'], einen: ['einen', 'eine', 'ein'], in: ['in den', 'in die', 'ins'], im: ['im', 'in der', 'im'], zum: ['zum', 'zur', 'zum'] };
-  const figures = s => s.replace(/([+−-]?)\$(-?)(\d[\d,]*)/g, (m, a, b, n) => (b ? '−' : a) + n + ' $').replace(/\d{1,3}(?:,\d{3})+(?!\d)/g, n => n.replace(/,/g, '.'));
+  const figures = s => s.replace(/([+−-]?)\$(-?)(\d+(?:,\d{3})*)/g, (m, a, b, n) => (b ? '−' : a) + n + ' $').replace(/\d{1,3}(?:,\d{3})+(?!\d)/g, n => n.replace(/,/g, '.'));
   const two = (v, g) => { const i = v.indexOf('|'); return i < 0 || /\{[^}]*$/.test(v.slice(0, i)) ? v : (uses = 1, g === 'f' ? v.slice(v.lastIndexOf('|') + 1) : v.slice(0, i)); }; // "Koch|Köchin"
   let uses = 0, gaps = [], lost = new Set(); // did the answer depend on the person · parts without a translation · what was already looked for in vain
   const noun = (o, form) => { if (!form) return o.n; const a = ART[low(form)]['mfn'.indexOf(o.g)]; return (form[0] === up(form[0]) ? up(a) : a) + ' ' + o.n; };

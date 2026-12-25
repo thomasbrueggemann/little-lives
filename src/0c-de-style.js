@@ -132,7 +132,7 @@ Study = Arbeitszimmer
 Kids’ room = Kinderzimmer
 Outside = Draußen
 Looks = Schönheit
-Trains = Übt
+Trains = Fördert
 {n} of 5 = {n} von 5
 
 # ---------- creating a family ----------
