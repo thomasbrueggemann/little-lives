@@ -47,6 +47,22 @@ function changeRel(a, b, d, l) {
 /** something a holds against b, who hardly gives it a thought */
 const hurt = (a, b, d, l) => shift(a, b, [d, l], [d * .15, l * .15]);
 
+/* ---------- family is more than blood ---------- */
+/** p and those before p, n generations back. Whoever is called mother or father counts, too */
+function forebears(p, n) { const s = new Set([p.id]); let l = [p]; while (n--) l = l.flatMap(q => q.parents.concat(Object.keys(q.rel || {}).filter(i => q.rel[i].kin === 'parent').map(Number))).filter(i => !s.has(i) && s.add(i)).map(info).filter(Boolean); return s; }
+/** whom p is or was married to, or is going out with */
+const mates = p => [...(p.wed || []), ...(p.rel ? Object.keys(p.rel).filter(i => p.rel[i].s).map(Number) : [])];
+/** is a, by marriage, a parent, grandparent, brother or sister of b? */
+const stepOf = (a, b) => { const B = forebears(b, 2), P = forebears(a, 1), Q = forebears(b, 1); B.delete(b.id); P.delete(a.id); Q.delete(b.id); return mates(a).some(i => B.has(i)) || [...P].some(i => { const q = info(i); return q && mates(q).some(j => j !== i && Q.has(j)); }); };
+/* also related: great-grandparents and great-aunts, step family, and whoever looked after the other as a child (roof). A couple stays one when their parents marry */
+{ const f = related; related = function (a, b) {
+  if (f(a, b) || a.rel?.[b.id]?.roof) return true; const A = forebears(a, 1), B = forebears(b, 1); if ([...forebears(b, 3)].some(i => A.has(i)) || [...forebears(a, 3)].some(i => B.has(i))) return true;
+  return !a.rel?.[b.id]?.s && !a.wed.includes(b.id) && (stepOf(a, b) || stepOf(b, a));
+}; }
+/** a child remembers the grown-ups it lived with, and the children it was small with */
+function oneRoof() { for (const h of G.homes) { const m = membersOf(h); for (const k of m) if (!grown(k)) for (const q of m) if (q !== k && (grown(q) || k.age !== 'teen')) rel(k, q).roof = rel(q, k).roof = 1; } }
+for (const n of ['fillDefaults', 'moveIn', 'takeAway', 'townDay']) listen(n, oneRoof);
+
 /* ---------- unanswered ---------- */
 /** a would like to be more than friends, b has no idea or no wish */
 const pines = (a, b) => { const R = a.rel[b.id], S = b.rel[a.id]; return !!(R?.c && S && !S.c && !R.s) && canRomance(a, b); };
@@ -75,7 +91,7 @@ function wonOver(p, x) { const R = rel(p, x), n = day() - R.w; delete R.w; delet
 function drift(p, id, R) {
   const q = byId(+id), v = clamp((R.d - R.l) * .05, -1.2, 1.2); if (v > 0 || !R.kin) R.l = clamp(R.l + v); if (R.u) R.u = Math.max(0, R.u - .7); if (R.d + R.l < 76) delete R.o;
   if (q && !R.kin && !R.s && R.d > 0 && !little(p) && !little(q)) { const f = fancy(p, q); R.d = clamp(R.d + f); if (f < -.2) R.l = clamp(R.l + f * .4); }
-  if (!R.c) { delete R.w; return; } const c = R.c, lone = q && pines(p, q); if (lone) { R.w ??= day(); if (R.d > 0) R.d = clamp(R.d - 1.5); } else { delete R.w; delete R.no; }
+  if (R.c && q && !canRomance(p, q)) R.c = 0; if (!R.c) { delete R.w; return; } const c = R.c, lone = q && pines(p, q); if (lone) { R.w ??= day(); if (R.d > 0) R.d = clamp(R.d - 1.5); } else { delete R.w; delete R.no; }
   if (homeOf(p)?.wait > day()) return; if (c === 1 && R.d < 35 || c === 2 && R.l < 35 || lone && (R.no > 2 || day() - R.w > 6 + c * 3 + (p.asp === 'family' ? 3 : p.asp === 'romance' ? -3 : 0)) && chance(.4)) { R.c = lone ? c - 1 : 0; if (!R.c && q) overIt(p, q, R, lone); }
 }
 function overIt(p, q, R, lone) {
