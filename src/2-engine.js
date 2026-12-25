@@ -123,7 +123,7 @@ let FRAG_FACE = `{ vec3 p=vG; float ax=abs(p.x),px=length(fwidth(p))*.6+1e-6,fz=
    C=mix(C,lc,lp); roughnessFactor=mix(roughnessFactor,.52-.14*uMk.x,lp); kH+=lp*(.0013*clamp(1.-sq(vv*1.35-.35),0.,1.)+.00006*str*smoothstep(.0008,.0003,px));
    float seam=smoothstep(.00085+px,.0,uEx.y>.03?min(abs(m-ou),abs(m+od)):abs(m))*smoothstep(1.06,.9,um); C*=1.-.58*seam; C*=1.-.05*smoothstep(.0038,.0006,length(vec2(ax-uF3.y,my-ys)));
    C*=1.-.15*smoothstep(.0045,.0,abs(-od-m-hL-.0035))*smoothstep(1.,.4,um); kH-=.0011*smoothstep(.0038,.0,ax)*smoothstep(uF3.x+uF3.z,uF3.x+uF3.z+.005,p.y)*smoothstep(-.034,-.040,p.y);
-   vec2 a0=vec2(.0180,-.0300),b0=vec2(uF3.y+.0085,uF3.x-.004)-a0,g0=vec2(ax,p.y)-a0; float h0=clamp(dot(g0,b0)/dot(b0,b0),0.,1.),nl=smoothstep(.0050,.0,length(g0-b0*h0))*sin(h0*3.1416); float ns=.75*old+.22*max(uEx.x,0.); C*=1.-.09*nl*ns; kH-=.0012*nl*ns;
+   vec2 a0=vec2(.0180,-.0300),b0=vec2(uF3.y+.0085,uF3.x-.004)-a0,g0=vec2(ax,p.y)-a0; float h0=clamp(dot(g0,b0)/dot(b0,b0),0.,1.),nl=smoothstep(.0060,.0,length(g0-b0*h0-vec2(.0028,.0006)*sin(h0*3.1416)))*sin(h0*3.1416); float ns=.75*old+.22*max(uEx.x,0.); C*=1.-.08*nl*ns; kH-=.0007*nl*ns;
    // lines of age
    if(old>.01){ float fl=smoothstep(.45,1.,sin((p.y+.0035*sin(p.x*55.+p.y*90.)+.006*vn(vec3(p.x*45.,p.y*30.,1.)))*520.))*smoothstep(.25,.6,vn(vec3(p.x*70.,p.y*260.,7.)))*smoothstep(.034,.042,p.y)*smoothstep(.066,.056,p.y)*smoothstep(.045,.03,ax); float cf=.32*smoothstep(.3,1.,sin(atan(e.y,e.x-.008)*13.+.6))*smoothstep(.0165,.0205,e.x)*smoothstep(.0305,.0225,e.x)*smoothstep(.014,.007,abs(e.y)); float ol=max(fl*.8,cf); C*=1.-.085*ol*old; kH-=.0005*ol*old; }
   }
