@@ -5,7 +5,7 @@
 const homeS = {
   /* cl = cloth colours, cw = colours of wood and lacquer, kw = what the second kind is made of, t = table top, m = metal, a = accent, l = linen */
   co: { n: 'Country house', ic: '🐓', cl: ['#b5574a', '#7d9a7a', '#6f8fa8', '#dccba6'], cw: ['#efe8d8', '#a9bfa6', '#8fa9bd', '#b5574a'], kw: 'paint', t: 'wood:#b98a55', w: 'wood:#b98a55', m: 'metal:#6f6454', a: 'fab:#a8483e', l: 'fab:#f3ead6' },
-  mo: { n: 'Plain modern', ic: '◻️', cl: ['#8f959b', '#2f3338', '#e7e4dc', '#5f7f95'], cw: ['#f4f3ef', '#8f959b', '#2c2e35', '#d9b98c'], kw: 'paint', t: 'cer:#f4f3ef', w: 'paint:#f1f0ec', m: 'metal:#2b2d31', a: 'fab:#3a3f46', l: 'fab:#f7f5f0' },
+  mo: { n: 'Plain modern', ic: '🏙️', cl: ['#8f959b', '#2f3338', '#e7e4dc', '#5f7f95'], cw: ['#f4f3ef', '#8f959b', '#2c2e35', '#d9b98c'], kw: 'paint', t: 'cer:#f4f3ef', w: 'paint:#f1f0ec', m: 'metal:#2b2d31', a: 'fab:#3a3f46', l: 'fab:#f7f5f0' },
   mi: { n: 'Mid-century', ic: '🛸', cl: ['#d99a2b', '#5f7a4f', '#c2562f', '#3f7f86'], cw: ['#8a5732', '#b5763f', '#5b3a26'], kw: 'wood', t: 'wood:#8a5732', w: 'wood:#8a5732', m: 'metal:#c9a24a', a: 'fab:#c2562f', l: 'fab:#efe3cc' },
   gr: { n: 'Grandmother’s parlour', ic: '🫖', cl: ['#a8566a', '#6d7f4f', '#5a6f9a', '#cfae82'], cw: ['#5e3322', '#7d4527', '#3a211a'], kw: 'wood', t: 'wood:#6f3d28', w: 'wood:#5e3322', m: 'metal:#b08d4a', a: 'fab:#b56576', l: 'fab:#fbf4e6' },
   st: { n: 'Student flat', ic: '🍕', cl: ['#3fa7d6', '#f2673a', '#9ccc3c', '#e85d9a'], cw: ['#e3c08d', '#f2b84b', '#3fa7d6', '#e85d9a'], kw: 'wood', t: 'wood:#e3c08d', w: 'wood:#dcb27a', m: 'metal:#b9bec4', a: 'fab:#f2b84b', l: 'fab:#ffffff' },
@@ -350,3 +350,90 @@ Marble fireplace|For standing next to, with one elbow on it.|der Marmorkamin|Zum
 
 /** the kind of thing something is used like: a throne is an armchair */
 const asT = o => OBJ[o.type].as || o.type;
+/** parts of the models that are put on later: curtains, windows, doors */
+const homeParts = {};
+/** colours of the front door and of the doors inside */
+const homeDoorC = { co: ['paint:#7d9a7a', 'wood:#c79a66'], mo: ['paint:#33383f', 'paint:#eef0ef'], mi: ['paint:#d99a2b', 'wood:#a56a3f'], gr: ['wood:#4a2a1f', 'wood:#6f3d28'], st: ['paint:#3fa7d6', 'paint:#f4f2ec'], el: ['cer:#1f2226', 'paint:#efe9dc'], se: ['paint:#4f8fb5', 'paint:#e4dccb'], wo: ['paint:#8f4a35', 'wood:#8a623d'] };
+/** paints, papers, panels and tiles: key, name, price, kind, two colours, German name */
+String.raw`coBead|Beadboard and cream|7|bead|#f6efdc|#a9bfa6|Nut und Feder, Creme
+coGing|Kitchen gingham|5|gingham|#fbf6ea|#c9635a|Küchenkaro
+coRose|Dog roses|8|rose|#f5efdf|#b5574a|Heckenrosen
+coSprg|Sprigs on blue|6|sprig|#c9d8e0|#fbf8ef|Zweiglein auf Blau
+coLime|Limewash|4|wash|#eee4cf|#d9c9a6|Kalkfarbe
+coShip|White planks|7|plank|#f3eee2|#cfc6b2|Weiße Bretter
+moGrey|Dove grey|4|wash|#d6d9da|#c6cacc|Taubengrau
+moConc|Bare concrete|9|conc|#b4b5b3|#8f918f|Sichtbeton
+moSlat|Oak slats|12|slat|#c79a66|#33291f|Eichenlamellen
+moHalf|Half black|5|half|#f1f0ec|#33383f|Halb schwarz
+moLine|One thin line|6|line|#f4f3ef|#2f3338|Eine dünne Linie
+moMetr|Long white tiles|9|metro|#f6f7f5|#c4c9c8|Lange weiße Fliesen
+miDrop|Teardrops|8|drop|#efe3cc|#d99a2b|Tropfen
+miBoom|Boomerangs|8|boom|#dfe6d6|#3f7f86|Bumerangs
+miTeak|Teak panelling|13|slat|#8a5732|#4a2c18|Teakvertäfelung
+miHalf|Mustard below|5|half|#f3ead6|#d99a2b|Senfgelber Sockel
+miSuns|Sunbursts|9|burst|#f2e6cf|#c2562f|Sonnenstrahlen
+miOliv|Olive|3|wash|#8d9a6a|#7f8c5e|Olivgrün
+grDama|Red damask|11|damask|#8f3848|#a84d5c|Roter Damast
+grDamg|Green damask|11|damask|#4f6249|#64785c|Grüner Damast
+grRose|Cabbage roses|9|rose|#efe4cf|#a8566a|Kohlrosen
+grWain|Dark wainscot|13|wains|#cfae82|#4a2a1f|Dunkle Täfelung
+grStri|Parlour stripes|7|reg|#e6d3b1|#8f5a5f|Salonstreifen
+grLace|Lace border|6|lace|#d9b9bd|#fbf4e6|Spitzenbordüre
+stBrik|Whitewashed brick|6|brik|#ebe7de|#cfcac0|Geweißelte Ziegel
+stPost|Old newspapers|2|news|#ece5d3|#55514a|Alte Zeitungen
+stHalf|Two leftover pots|2|half|#f7f3ea|#3fa7d6|Zwei Restetöpfe
+stDots|Confetti|4|dots|#fbfaf5|#f2673a|Konfetti
+stChip|Woodchip|1|chip|#f1ece0|#ddd6c6|Raufaser
+elWain|White wainscot|16|wains|#e9e3d6|#f7f3ea|Weiße Täfelung
+elNavy|Navy with gilt frames|19|wains|#34507f|#34507f|Nachtblau mit Goldrahmen
+elFeat|Gold fans|15|fan|#1f4a42|#dcb75e|Goldene Fächer
+elMarb|Marble slabs|22|marb|#efebe4|#a9a39a|Marmorplatten
+elSilk|Champagne silk|13|damask|#e6d8bd|#f1e7d3|Champagnerseide
+seWave|Little waves|7|wave|#eaf2f2|#4f8fb5|Kleine Wellen
+seShip|Sea-blue planks|7|plank|#a9c9d6|#7fa5b5|Meerblaue Bretter
+seBead|Sand and beadboard|7|bead|#e9dcc0|#fbf8ef|Sand und Holzsockel
+seFish|A shoal|8|fish|#d3e6e8|#d9705e|Ein Fischschwarm
+seMosa|Sea glass mosaic|12|mosaic|#dfeeea|#7fb5a5|Mosaik aus Meerglas
+woLogs|Log wall|8|log|#a9774a|#5b3a22|Blockhauswand
+woPlyw|Plywood|4|ply|#dcb98a|#b88d58|Sperrholz
+woBrik|Sooty brick|7|brik|#7d4a3a|#4a3d37|Rußige Ziegel
+woTins|Corrugated iron|6|corr|#a7afb3|#6f787d|Wellblech
+kStars|Night with stars|6|stars|#34426b|#f3dd8a|Nacht mit Sternen
+kBalls|Hot air balloons|8|ball|#d8ebf2|#e8604c|Heißluftballons
+kLibra|Painted library|17|books|#5b3a26|#8a5732|Gemalte Bibliothek
+kWoods|Birch wood|14|birch|#dfe6da|#f6f4ec|Birkenwald
+baHexa|White honeycomb|10|hexa|#f4f6f4|#aebdbb|Weiße Waben
+baRose|Rose tiles|9|metro|#efc9cc|#f7ebe8|Rosa Fliesen
+baDelf|Blue picture tiles|14|delft|#f6f5ee|#3d5a98|Blaue Bildfliesen`.split('\n').forEach(l => { const [k, n, p, kd, a, b, de] = l.split('|'); PAPERS[k] = [n, +p, kd, a, b, k.slice(0, 2)]; DE_MORE.push(n + ' = ' + de); });
+String.raw`coWide|Wide farm boards|9|wide|#b98a5a|#a87a4c|Breite Dielen
+coBric|Brick floor|9|clink|#b06a4f|#d1bda6|Ziegelboden
+coTile|Painted cement tiles|13|patt|#efe6d2|#6f8fa8|Gemusterte Zementfliesen
+moTerr|Terrazzo|14|terr|#e6e3dc|#5f7f95|Terrazzo
+moConc|Polished concrete|11|conc|#b9bab8|#a4a6a4|Polierter Beton
+moPale|Pale herringbone|15|herr|#e0c9a4|#d3b98f|Helles Fischgrätparkett
+moBigs|Large grey tiles|12|big|#c4c6c5|#a9acab|Große graue Fliesen
+miCork|Cork|8|cork|#c79a62|#8a5c30|Kork
+miHerr|Walnut herringbone|17|herr|#8a5a38|#74482b|Nussbaumparkett
+miShag|Orange shag|10|shag|#d1793c|#b8602a|Orangefarbener Flokati
+grBask|Basket parquet|14|bask|#a86f42|#8d5932|Würfelparkett
+grCarp|Flowered carpet|11|flor|#7d2f3e|#d9b06a|Blumenteppich
+grLino|Old lino|4|octa|#d9cdb0|#7d4c3a|Altes Linoleum
+stLami|Printed laminate|3|wide|#d9b98a|#cda876|Laminat mit Holzdruck
+stLino|Bright lino squares|4|check|#3fa7d6|#f4f2ec|Bunte Linoleumfelder
+stFelt|Needle felt|2|carpet|#6d737a|#5d636a|Nadelfilz
+elMarb|Marble with a black star|26|star|#f0ece5|#23262b|Marmor mit schwarzem Stern
+elVers|Palace parquet|24|vers|#b07a45|#8d5b30|Schlossparkett
+elVelv|Green velvet carpet|16|loz|#1f4a42|#3a6b60|Grüner Samtteppich
+seDrif|Driftwood boards|9|wide|#cfc5b2|#bcb09b|Treibholzdielen
+seSand|Sisal|7|sisal|#d6c39a|#b9a274|Sisal
+seHexa|Blue honeycomb|12|hexa|#e9f0ee|#7fa9b8|Blaue Waben
+woOily|Oily boards|5|wide|#7a5a3c|#5f432b|Ölige Bohlen
+woChek|Steel plate|10|steel|#8c9296|#5f666b|Riffelblech
+woRubb|Rubber studs|7|stud|#2f3338|#4a5057|Noppengummi
+baMosa|Penny mosaic|13|penny|#f1f2ee|#2f3338|Pfennigmosaik
+kRoad|Town carpet|9|road|#6fa66a|#6d7178|Straßenteppich
+ouDeck|Garden decking|7|deck|#a77e55|#8f6843|Holzterrasse
+ouClin|Clinker path|6|clink|#8f5346|#a99c8c|Klinkerweg
+ouGrav|Gravel|3|grav|#c9c1b1|#8f8778|Kies
+ouCobb|Cobbles|7|cobb|#8f9190|#5f625f|Kopfsteinpflaster
+ouSlab|Slabs in the grass|4|step|#b5b1a5|#5f7d3c|Platten im Gras`.split('\n').forEach(l => { const [k, n, p, kd, a, b, de] = l.split('|'); FLOORS['f' + k] = [n, +p, kd, a, b, k.slice(0, 2)]; DE_MORE.push(n + ' = ' + de); });
