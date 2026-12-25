@@ -153,10 +153,19 @@ const selfKeen = (p, k, o) => ((o ? .34 : .2) + hobbyLv(p, k) * .16) * selfSated
 const selfFresh = (p, k, n = 70) => p.me.d?.on === day() && p.me.d.m?.[k] ? 1 / (1 + p.me.d.m[k] / n) : 1;
 /** hobbies that have something to do them with at home, looked up again when the house changes */
 let selfHobV = -1, selfHob = {}; const selfHobThings = () => { if (selfHobV !== lotVer) { selfHobV = lotVer; selfHob = {}; for (const o of L.objs) for (const k of OBJ[o.type].acts || []) { const h = !SELFFEEDS[k] && hobbyAt(k, o); if (h) selfHob[h] = 1; } } return selfHob; };
+/** what stays the same while p looks round for something to do; K: pull per activity, looked up once */
+let selfNow = {}; function selfState(p) {
+  if (selfNow.p === p && selfNow.t === G.t && selfNow.w === p._cur) return selfNow; const me = p.me, X = {}; for (const q of me.q) { const x = QUIRKS[q]?.x; if (x) for (const k in x) X[k] = (X[k] || 1) * x[k]; }
+  return selfNow = { p, t: G.t, w: p._cur, X, K: {}, M: p.hh ? SELFMOODS[moodOf(p)] : null, hurry: selfUrgent(p), day: me.f.am && !p.away ? me.f.am < 0 === hour() < 13 ? 1.08 : .94 : 1, dark: hasQuirk(p, 'dark') && !G.out && hourDark() };
+}
 /** multiplies what makes p want to do k with o */
 function bent(p, k, o) {
-  const me = p.me; if (!me) return 1; let m = selfUrgent(p) && !(ACTS[k]?.ad?.bladder > 0) ? .2 : 1; const h = hobbyAt(k, o); if (h) m *= SELFFEEDS[k] ? clamp(.8 + hobbyLv(p, h) * .055, .8, 1.35) : selfKeen(p, h, 1) * selfFresh(p, k) * (me.f.am && !p.away ? me.f.am < 0 === hour() < 13 ? 1.08 : .94 : 1); else if (TASTE[k]) m *= selfFresh(p, k); const b = SELFBENT[k]; if (b) m *= b(p);
-  const M = p.hh ? SELFMOODS[moodOf(p)] : null; if (M) m *= M.m[k] ?? (h && !SELFFEEDS[k] || TASTE[k] ? M.leis : 1); for (const q of me.q) { const x = QUIRKS[q]?.x?.[k]; if (x) m *= x; } if (hasQuirk(p, 'dark') && !G.out && hourDark() && o && !roomAt(o.x + .5, o.z + .5)) m *= .15; return m;
+  if (!p.me) return 1; const C = selfState(p), i = k === 'train' ? k + o?.type : k; let m = C.K[i];
+  if (m == null) {
+    m = C.hurry && !(ACTS[k]?.ad?.bladder > 0) ? .2 : 1; const h = hobbyAt(k, o); if (h) m *= SELFFEEDS[k] ? clamp(.8 + hobbyLv(p, h) * .055, .8, 1.35) : selfKeen(p, h, 1) * selfFresh(p, k) * C.day; else if (TASTE[k]) m *= selfFresh(p, k); const b = SELFBENT[k]; if (b) m *= b(p);
+    if (C.M) m *= C.M.m[k] ?? (h && !SELFFEEDS[k] || TASTE[k] ? C.M.leis : 1); C.K[i] = m *= C.X[k] || 1;
+  }
+  return C.dark && o && !roomAt(o.x + .5, o.z + .5) ? m * .15 : m;
 }
 /** and what makes p want to talk to q */
 function bentSoc(p, q) {
@@ -173,7 +182,8 @@ function selfPick(p, q, l) {
 const selfCells = f => { const l = []; for (let i = 0; i < 60 && l.length < 5; i++) { const c = f(); if (c && walkable(...c) && cost[pi(...c)] < 3) l.push(c); } return l; };
 /** a step or two aside, in the same room */
 const selfNear = (p, r = 3) => { const [x, z] = p._on?.exit || cellOf(p), rm = roomAt(x, z), t = taken(p); return selfCells(() => { const c = [x + irnd(-r, r), z + irnd(-r, r)]; return lvl(c[1]) === lvl(z) && roomAt(...c) === rm && !t.has(pi(...c)) ? c : null; }); };
-const selfOut = p => { const t = taken(p); return G.out ? selfNear(p, 8) : selfCells(() => { const c = [irnd(2, LW - 3), irnd(2, LD - 3)]; return !roomAt(...c) && !t.has(pi(...c)) && c[1] < LD - 1 ? c : null; }); };
+/** a spot outside, one of the nearer ones */
+const selfOut = p => { const t = taken(p), d = c => Math.hypot(c[0] - p.x, c[1] - wzOf(p.z)); return G.out ? selfNear(p, 8) : selfCells(() => { const c = [irnd(2, LW - 3), irnd(2, LD - 3)]; return !roomAt(...c) && !t.has(pi(...c)) && c[1] < LD - 1 ? c : null; }).sort((a, b) => d(a) - d(b)); };
 /** cells in front of a window, with the direction to look */
 let selfPaneV = -1, selfPanes = []; function selfPanesAt() { if (selfPaneV !== lotVer) { selfPaneV = lotVer; selfPanes = []; for (const k in L.walls) if (L.walls[k].t === 2) { const [a, b] = sides(k); for (const [c, d] of [[a, b], [b, a]]) if (roomAt(...c) && !roomAt(...d) && lvl(c[1]) === lvl(d[1])) selfPanes.push([c, d]); } } return selfPanes; }
 function* selfGo(p, S, c) {
@@ -298,16 +308,22 @@ function* selfGen(p, k, S, A) {
 /** somebody who has to go, and soon: nobody holds them up now, and they start nothing long themselves */
 const selfUrgent = p => !little(p) && p.needs.bladder < -52;
 { const f = kindness; kindness = function (p, q) { return selfUrgent(q) ? null : f(p, q); }; }
+/** what anybody may do, and what belongs to a quirk */
+let selfOpen = null; const selfOdd = {};
 /** adds what p would like to do without any furniture: [pull, activity] */
 function ownWill(p, c) {
   const hurry = present().filter(q => q !== p && selfUrgent(q)).map(q => q.first); for (let i = c.length; hurry.length && i--;) if (c[i][1].key?.startsWith('soc:') && hurry.includes(c[i][1].who)) c.splice(i, 1);
   const me = p.me, n = p.needs; if (!me || !p.hh || little(p) || p.brk || Math.min(n.hunger, n.bladder, n.energy) < -40 || p.ill && sev(p) > .45) return; const H = hour(), fun = pull(n.fun), md = moodOf(p), out = !!G.out, did = p._did || [], leis = (md ? SELFMOODS[md].leis : 1) * .9, K = {}, T = selfHobThings(); let work = false;
   const t = H < 12 ? H + 24 : H, bed = bedHour(p); if (!out && !G.trip) { if (dueRite(p, 'rm', H > 4 && H < 11.5, n.energy > 45 && n.bladder > -20)) c.push([26 * rnd(.85, 1.15), selfDo(me.f.rm, true)]); if (dueRite(p, 're', t > bed - 1.1 && t < bed + 1.4, n.energy > -35)) c.push([64, selfDo(me.f.re, true)]); work = dueSoon(p); } if (work || bedtime(p) && n.energy < 60) return;
-  for (const k in PASTIMES) {
-    const S = PASTIMES[k], key = 'my:' + k; if (S.q && !me.q.includes(S.q) || !S.h && !S.w && !S.q || p._bad[key] > G.t - 90 || out && !S.out || S.ok && !S.ok(p) || S.at === 'garden' && !out && isWinter() && hobbyLv(p, 'nature') < 5 && p.pers.active < 6) continue;
-    let s = S.w ? S.w(p, md) : S.h ? (S.b + S.f * fun) * (K[S.h] ??= selfKeen(p, S.h) * (T[S.h] ? .72 : 1)) * leis : S.b * leis * selfSated(p, key); if (!(s > 2) || !selfHas(S)) continue; if (S.h === 'sport') s *= md === 'worn' ? .1 : .45 + p.pers.active * .11; if (S.at === 'garden' && hasQuirk(p, 'dark') && hourDark()) continue;
-    const i = did.indexOf(key); c.push([s * selfFresh(p, key, 40) * (i < 0 ? 1 : .3 + i * .13) * rnd(.72, 1.28), selfDo(k, true)]);
-  }
+  // decide() takes one of the best three, so only the best are looked at closely
+  const l = [], cold = !out && isWinter() && hobbyLv(p, 'nature') < 5 && p.pers.active < 6, one = k => {
+    const S = PASTIMES[k], key = 'my:' + k; if (p._bad[key] > G.t - 90 || out && !S.out || cold && S.at === 'garden') return; if (S.w && S.ok && !S.ok(p)) return;
+    let s = S.w ? S.w(p, md) : S.h ? (S.b + S.f * fun) * (K[S.h] ??= selfKeen(p, S.h) * (T[S.h] ? .72 : 1)) * leis : S.b * leis * selfSated(p, key); if (!(s > 2)) return; if (S.h === 'sport') s *= md === 'worn' ? .1 : .45 + p.pers.active * .11;
+    const i = did.indexOf(key); l.push([s * selfFresh(p, key, 40) * (i < 0 ? 1 : .3 + i * .13) * rnd(.72, 1.28), k, S]);
+  };
+  if (!selfOpen) { selfOpen = []; for (const k in PASTIMES) { const S = PASTIMES[k]; if (S.q) (selfOdd[S.q] ||= []).push(k); else if (S.h || S.w) selfOpen.push(k); } }
+  selfOpen.forEach(one); for (const q of me.q) selfOdd[q]?.forEach(one); l.sort((x, y) => y[0] - x[0]); let top = 0; for (const e of c) if (e[0] > top) top = e[0];
+  for (let i = 0, n = 0; i < l.length && n < 3 && l[i][0] > top * .72; i++) { const [s, k, S] = l[i]; if (!S.w && S.ok && !S.ok(p) || !selfHas(S) || S.at === 'garden' && hasQuirk(p, 'dark') && hourDark()) continue; if (s > top) top = s; c.push([s, selfDo(k, true)]); n++; }
   if (!out && p.pers.active < 4 && H > 12.5 && H < 17 && n.energy < 55 && me.np !== day()) { const o = nearest(p, 'sofa') || objById(p.bed); if (o && freeSlot(p, o) >= 0 && ACTS.nap.ok(p, o)) { me.np = day(); c.push([12, objAct('nap', o, true)]); } }
   if (p.pers.nice > 4) for (const q of present()) if (q !== p && q.hh && big(q) && moodOf(q) === 'grief' && !asleep(q) && !q._hold && (p.rel[q.id]?.l || 0) > 20 && !(p._sooth > G.t - 200)) { p._sooth = G.t; c.push([13, socialAct('hug', q, true)]); break; }
 }
