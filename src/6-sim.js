@@ -696,7 +696,7 @@ function tickTrip() {
   if (wait && G.t < T.t + 50) return false; if (!T.ids.some(i => byId(i)?.away?.k === 'car')) { G.trip = null; if (T.paid) pay(T.paid); note('Nobody got into the car', '🚗'); return false; } travelNow(); return true;
 }
 /** a free spot indoors; at a public place somewhere in its main hall, or on the lawn of the park */
-function insideCell(up) { if (blockDirty) refreshBlock(); const big1 = G.out ? rooms.reduce((m, q, i) => i && q.cells > (rooms[m]?.cells || 0) && m ? i : m || (i ? i : 0), 0) : 0, l = []; for (let z = L.open ? 6 : 0; z < (up ? ROWS : LD); z++) for (let x = 0; x < LW; x++) { const q = roomOf[idx(x, z)]; if ((L.open ? !q : big1 ? q === big1 : q) && walkable(x, z) && cost[pi(x, z)] < 4) l.push([x, z]); } return l.length ? pick(l) : [13, LD - 3]; }
+function insideCell(up) { if (blockDirty) refreshBlock(); const big1 = G.out ? rooms.reduce((m, q, i) => i && q.cells > (rooms[m]?.cells || 0) && m ? i : m || (i ? i : 0), 0) : 0, l = []; for (let z = L.open ? 6 : 0; z < (up ? ROWS : LD); z++) for (let x = 0; x < LW; x++) { const q = roomOf[idx(x, z)]; if ((L.open ? !q : big1 ? q === big1 : q) && walkable(x, z) && cost[pi(x, z)] < 4) l.push([x, z]); } return l.length ? pick(l) : findNearCell({ x: 13, z: LD - 3 }); }
 function travelNow() {
   const T = G.trip || { to: 'home', ids: [], guests: [] }, home = T.to === 'home', was = G.out; G.trip = null; G.t += 10; G.food = null; G.pizza = null;
   const who = fam().filter(p => p.away?.k === 'car' || (home && !p.away && !little(p))); for (const p of G.people) if (!p.hh && !p.away) p.away = { k: 'off' }; G.people = G.people.filter(p => !p.ghost || dropRig(p._r));
