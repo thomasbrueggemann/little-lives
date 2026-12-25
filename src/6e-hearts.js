@@ -169,6 +169,14 @@ FEARS.push(
   ['unloved', q => `${q} falling out of love`, '🥀', 3000, p => { const q = partnerOf(p); return q && q.rel[p.id]?.c ? [q.id] : []; }],
 );
 Object.assign(DREAD, { spurned: () => 3, unloved: p => { const q = partnerOf(p); return q && rel(q, p).l < 45 ? 4 : .6; } }); Object.assign(STIRS, { spurned: { overit: 4, 'soc:argue': 3 }, unloved: { 'soc:kiss': 4, 'soc:hug': 4, date: 4 } }); STIRS.crush.winover = 3;
+/** wants and fears about somebody who has died, left or changed go away: the first list needs its own condition, the second at least a chance of love */
+const ONLYIF = 'engage marry winover overit soc:letdown birthday teach private carlesson job grade growwell badbirthday unloved cheated spurned breakup'.split(' '), FORLOVE = 'soc:flirt soc:kiss soc:serenade steady love'.split(' ');
+function canStill(p, w, all) {
+  const n = typeof w.a === 'number', q = n && byId(w.a); if (n && !q || w.k === 'died' && !q.hh || FORLOVE.includes(w.k) && !canRomance(p, q) || w.k === 'steady' && partnerOf(p)) return false;
+  if (!ONLYIF.includes(w.k)) return true; const l = all.find(W => W[0] === w.k)?.at(-1)(p) || []; return n ? l.includes(w.a) : l.length > 0;
+}
+{ const f = rollWants; rollWants = function (p) { p.wants = p.wants.filter(w => canStill(p, w, WANTS)); f(p); }; }
+for (const n of ['bury', 'breakUp', 'takeAway']) listen(n, () => { for (const p of fam()) { if (!p.wants) continue; const l = p.wants.filter(w => canStill(p, w, WANTS)); p.fears = (p.fears || []).filter(w => canStill(p, w, FEARS)); if (l.length === p.wants.length) continue; p.wants = l; while (p.wants.length < 4) { const w = newWant(p); if (!w) break; p.wants.push(w); } } ui('wants'); });
 /** who on the lane feels more, or less, than the other: [who, whom, today, long term, crush or love] */
 const UNEVEN = [['Imani', 'Saga', -20, 72, 2], ['Saga', 'Imani', 22, 40], ['Gus', 'Odile', 62, 48, 1], ['Odile', 'Gus', 30, 32], ['Agnes', 'Gus', -34, -20], ['Gus', 'Agnes', 6, 8], ['Vera', 'Dario', -38, 10], ['Dario', 'Vera', 8, 40], ['Beatrix', 'Otto', 38, 30], ['Otto', 'Beatrix', 8, 6]];
 /** older saves keep both directions as they are, and everybody who was a friend stays one */
