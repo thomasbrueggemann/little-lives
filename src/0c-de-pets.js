@@ -186,6 +186,7 @@ Fetch an animal = Ein Tier abholen
 {x} lives at the animal home now, and has a sofa there = {x} lebt jetzt im Tierheim und hat dort ein Sofa
 {x} from the {f} family walks through the garden as if paying the rent = {x} von Familie {f} spaziert durch den Garten, als wäre er gepachtet
 {x} was taken in by others = {x} lebt jetzt bei anderen
+The vet = Die Tierarztpraxis
 the vet = die Tierärztin|der Tierarzt
 The vet is here = Der Besuch für kranke Tiere ist da
 Examine an animal = Ein Tier untersuchen
