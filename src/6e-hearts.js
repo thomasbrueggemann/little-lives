@@ -15,9 +15,9 @@ const isMad = (w, x) => !!x && (w.rel[x.id]?.f || 0) > G.t;
 const crushAt = (a, b) => 68 - fancy(a, b) * 20 - (a.asp === 'romance' ? 8 : 0);
 /** after something tender: do they feel more than before? */
 function hearts(a, b) {
-  const up = []; for (const [x, y] of [[a, b], [b, a]]) { const R = rel(x, y), at = crushAt(x, y); if (!R.c && R.d >= at) R.c = 1; else if (R.c === 1 && R.l >= at - 8 && R.d > 45) R.c = 2; else continue; up.push([x, y, R.c]); }
+  const pined = [pines(b, a) && b, pines(a, b) && a], up = []; for (const [x, y] of [[a, b], [b, a]]) { const R = rel(x, y), at = crushAt(x, y); if (!R.c && R.d >= at) R.c = 1; else if (R.c === 1 && R.l >= at - 8 && R.d > 45) R.c = 2; else continue; up.push([x, y, R.c]); }
   for (const [x, y, c] of up) { ev(x, c > 1 ? 'love' : 'crush', y.id); if (x.hh) remember(x, c > 1 ? '❤️' : '😍', c > 1 ? `In love with ${y.first}` : `Fell for ${y.first}`, 1); bubble(x, c > 1 ? '❤️' : '😍'); }
-  const won = up.find(([x, y]) => rel(y, x).c && rel(y, x).w != null && !rel(y, x).s); if (won) return wonOver(won[1], won[0]); if (!up.length || !(a.hh || b.hh)) return; snd('want'); const [x, y, c] = up[0]; if (up.length > 1 && up[1][2] === c) note(c > 1 ? `${x.first} and ${y.first} are in love` : `${x.first} and ${y.first} have fallen for each other`, c > 1 ? '❤️' : '😍', x); else for (const [x, y, c] of up) note(c > 1 ? `${x.first} is in love with ${y.first}` : `${x.first} has fallen for ${y.first}`, c > 1 ? '❤️' : '😍', x);
+  const won = up.find(([, y]) => pined.includes(y)); if (won) return wonOver(won[1], won[0]); if (!up.length || !(a.hh || b.hh)) return; snd('want'); const [x, y, c] = up[0]; if (up.length > 1 && up[1][2] === c) note(c > 1 ? `${x.first} and ${y.first} are in love` : `${x.first} and ${y.first} have fallen for each other`, c > 1 ? '❤️' : '😍', x); else for (const [x, y, c] of up) note(c > 1 ? `${x.first} is in love with ${y.first}` : `${x.first} has fallen for ${y.first}`, c > 1 ? '❤️' : '😍', x);
 }
 /** what the heart adds to acceptChance(p, q): q decides about p */
 function heartSays(p, q, S) { const R = q.rel[p.id] || {}; return (isMad(q, p) ? S === SOCIAL.sorry ? -12 : -75 : 0) + (S.rom ? (R.c || 0) * 8 + fancy(q, p) * 14 : fancy(q, p) * 7) + (S.status === 'engaged' ? R.c > 1 ? 20 : -20 : 0); }
@@ -72,7 +72,7 @@ function afterwards(p, q, d) {
   if (d > 5 && Q.u && ['hug', 'compliment', 'flowers', 'advice', 'toast', 'show'].includes(k)) Q.u = Math.max(0, Q.u - 1);
   if (k === 'letdown' || k === 'spurn') { letDown(p, q, k === 'letdown', 1); return; } if (!canRomance(p, q)) return;
   if (S.rom && d < 0) { if (!P.c && !partnerOf(p) && P.d >= crushAt(p, q)) P.c = 1; if (!P.s) letDown(q, p, q.pers.nice + Q.d * .05 + rnd(-2, 2) > 4.5 && !isMad(q, p)); return; }
-  if (d > 0 && !S.rom) for (const [x, y, R] of [[p, q, P], [q, p, Q]]) if (!R.c && R.d >= crushAt(x, y) && fancy(x, y) > .3 && !partnerOf(x) && !(partnerOf(y) && x.pers.nice > 3) && chance(.08)) { R.c = 1; bubble(x, '😍'); ev(x, 'crush', y.id); if (x.hh) { remember(x, '😍', `Fell for ${y.first}`, 1); if (!y.rel[x.id].c) note(`${x.first} has fallen for ${y.first} and is telling nobody, very loudly`, '😍', x); } } // it can also happen without a single kiss
+  if (d > 0 && !S.rom) for (const [x, y, R] of [[p, q, P], [q, p, Q]]) if (!R.c && R.d >= crushAt(x, y) && fancy(x, y) > .3 && !partnerOf(x) && !(partnerOf(y) && x.pers.nice > 3) && chance(.08)) { const pined = pines(y, x); R.c = 1; bubble(x, '😍'); ev(x, 'crush', y.id); if (x.hh) { remember(x, '😍', `Fell for ${y.first}`, 1); if (!y.rel[x.id].c) note(`${x.first} has fallen for ${y.first} and is telling nobody, very loudly`, '😍', x); } if (pined) wonOver(y, x); } // it can also happen without a single kiss
 }
 const KINDLY = [(a, b) => `${a.first} lets ${b.first} down gently. There is tea, and it helps a little`, (a, b) => `“You are lovely,” says ${a.first}, and ${b.first} knows what comes next`, (a, b) => `${a.first} explains to ${b.first} that it is not about the haircut`];
 const HARSHLY = [(a, b) => `${a.first} laughs. ${b.first} was not telling a joke`, (a, b) => `“With you?” asks ${a.first}. ${b.first} will remember the tone`, (a, b) => `${a.first} turns ${b.first} down so loudly that the neighbours nod`];
@@ -86,7 +86,7 @@ function letDown(a, b, kind, on) {
 SOCIAL.letdown = { n: 'Let down gently', ic: '🍵', cat: 'Friendly', base: 300, up: [1, 0], down: [-1, 0], dur: 12, b: ['🍵', '😔', '🌱'], if: (p, q) => pines(q, p) };
 SOCIAL.spurn = { n: 'Crush all hope', ic: '🙈', cat: 'Mean', mean: 1, up: [-14, -6], dur: 7, b: ['🙅', '😂', '🙄'], if: (p, q) => pines(q, p) };
 /** patience was rewarded: x has at last fallen for p */
-function wonOver(p, x) { const R = rel(p, x), n = day() - R.w; delete R.w; delete R.no; ev(p, 'winover', x.id); if (p.hh) remember(p, '💘', `Won ${x.first} over`, 1); if (p.hh || x.hh) { burst(p.x, 1.8 + wyOf(p.z), wzOf(p.z), 40, ['#ff6d8f', '#ffb0c4', '#ffffff'], { v: 1.2, up: 1.8 }); note(n > 1 ? `It took ${p.first} ${n} days. Now ${x.first} sees it too` : `${p.first} was sure of it. Now ${x.first} is too`, '💘', p); } }
+function wonOver(p, x) { const R = rel(p, x), n = day() - (R.w ?? day()); delete R.w; delete R.no; ev(p, 'winover', x.id); if (p.hh) remember(p, '💘', `Won ${x.first} over`, 1); if (p.hh || x.hh) { burst(p.x, 1.8 + wyOf(p.z), wzOf(p.z), 40, ['#ff6d8f', '#ffb0c4', '#ffffff'], { v: 1.2, up: 1.8 }); note(n > 1 ? `It took ${p.first} ${n} days. Now ${x.first} sees it too` : `${p.first} was sure of it. Now ${x.first} is too`, '💘', p); } }
 /** at midnight: the lifetime score follows the daily one a little, and feelings nobody looks after fade, on each side in its own time */
 function drift(p, id, R) {
   const q = byId(+id), v = clamp((R.d - R.l) * .05, -1.2, 1.2); if (v > 0 || !R.kin) R.l = clamp(R.l + v); if (R.u) R.u = Math.max(0, R.u - .7); if (R.d + R.l < 76) delete R.o;
