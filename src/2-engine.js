@@ -412,8 +412,15 @@ const thumbRT = new THREE.WebGLRenderTarget(384, 384, { type: floats ? THREE.Flo
 const thumbScene = new THREE.Scene(), thumbCam = new THREE.PerspectiveCamera(26, 1, .05, 60), thumbKey = new THREE.DirectionalLight('#fff3df', 2.1);
 thumbKey.position.set(2, 4, 4); thumbScene.add(thumbKey);
 let dayEnv = null;
+function bakeDay() { const h = lastSky; setSky(11, false, true); skyU.uCloud.value = 0; dayEnv = pmrem.fromScene(envScene, .02, .1, 100); setSky(h < 0 ? 11 : h, U.uSnow.value > .5, true); }
+/* The graphics card may drop the picture (sleep, a new driver, too many tabs): keep the save safe and say so. When it is back, everything that was drawn once and kept has to be drawn again. */
+{
+  let t = 0, shut = null;
+  canvas3d.addEventListener('webglcontextlost', () => { autosave(true); clearTimeout(t); t = setTimeout(() => { shut = dialog({ ic: '🖥️', title: 'The picture is gone', text: 'The graphics card has let go of the game. The picture usually comes back by itself. If it stays away, load the page again. Your family is saved.', esc: NIL, buttons: [['Load the page again', () => location.reload()]] }); }, 1200); });
+  canvas3d.addEventListener('webglcontextrestored', () => { clearTimeout(t); shut?.(); shut = null; if (tmap) closeMap(); lastEnv = -99; bakeDay(); setupTargets(); });
+}
 function snap(obj, from, look, bg, gain = 1.15) {
-  if (!dayEnv) { const h = lastSky; setSky(11, false, true); skyU.uCloud.value = 0; dayEnv = pmrem.fromScene(envScene, .02, .1, 100); setSky(h < 0 ? 11 : h, U.uSnow.value > .5, true); }
+  if (!dayEnv) bakeDay();
   thumbScene.environment = dayEnv.texture;
   const sn = U.uSnow.value, uo = U.uOut.value.clone(), lf = LEAFFALL.visible; U.uSnow.value = 0; LEAFFALL.visible = true; U.uOut.value.setScalar(1.15);
   const holder = new THREE.Group(); holder.position.set(500, 0, 500); holder.add(obj); thumbScene.add(holder);
