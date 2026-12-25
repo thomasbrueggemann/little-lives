@@ -10,6 +10,8 @@ const playFits=(a,p)=>a.includes({toddler:'l',child:'c',teen:'t',adult:'a',elder
 const playLv=(p,sk,e=0)=>clamp(Math.floor((sk?p.skills[sk]:4)*.32+rnd(0,3)-.6+(p._mood||0) / 130+e),0,4);
 const playIdle=q=>!q.away&&!q.svc&&!q.ghost&&!q._hold&&!q._busySoc&&!q._pg&&(q.hh||q.visit>G.t)&&!offNow(q)&&!asleep(q)&&(!q._cur||q._cur.a.auto&&!/sleep|pee|bath|wash|eat|dinner|nap|care|commute|repair/.test(q._cur.a.key||''))&&!q._q.some(a=>!a.auto)&&q.needs.hunger>-25&&q.needs.bladder>-20&&q.needs.energy>-35&&!(q.hh&&dueSoon(q))&&!(q.hh&&bedtime(q));
 const playNear=(p,q,d=7)=>lvl(p.z)===lvl(q.z)&&dist(p,q)<d;
+/** photos, letters, washing and the band belong to one household, not to the town */
+Object.assign(HF,{photos:[],phN:0,mail:[],lau:0,wet:0,dry:0,pink:0,band:null});
 /** something small and dry about what just happened. Asked for: always. Unasked: at most one line in half a day */
 function playSay(p,k,lv,A,v={}){
   const T=playTx(k),l=T[lv]||T[lv-1]||T[lv+1]||T[2];if(!l||!p.hh||G.out)return;const au=A?A.auto:p._cur?.a.auto,id=k+lv;if(au&&(G.plN>G.t-720||G.plL?.includes(id)))return;G.plL=[id,...(G.plL||[]).filter(i=>i!==id)].slice(0,16);if(!au&&p._plS>G.t-6)return;if(au)G.plN=G.t;p._plS=G.t;
