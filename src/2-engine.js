@@ -93,7 +93,7 @@ let FRAG_FACE = `{ vec3 p=vG; float ax=abs(p.x),px=length(fwidth(p))*.6+1e-6,fz=
    // eyes. The two rims of the lids are real strips of skin (vLid), everything else of an eye's surroundings is painted
    vec2 e=vec2(ax-uF1.x,p.y-uF1.y); e.y-=e.x*uF2.y; float u=e.x/uF1.z,uu=clamp(1.-u*u,0.,1.);
    float top=uF1.w*pow(uu,.6)*(1.-.13*u),lo=-uF2.x*pow(uu,.72)*(1.+.2*u)+max(uEx.x,0.)*.0012*uu; float up=mix(lo,top,uEx.w); float in1=step(abs(u),1.);
-   if(abs(vLid.y)<.5&&in1>.5&&e.y<up&&e.y>lo){ if(u>-.74) discard; C=mix(C*vec3(1.05,.62,.6),mix(C,vec3(.5,.36,.33),.7),smoothstep(-.9,-.74,u)); roughnessFactor=.3; }
+   if(abs(vLid.y)<.5&&in1>.5&&e.y<up&&e.y>lo){ float cu=-.8+.1*sq((e.y-(up+lo)*.5)/.003); if(u>cu) discard; C=mix(C*vec3(1.05,.62,.6),mix(C,vec3(.42,.27,.25),.6),smoothstep(cu-.16,cu,u)); roughnessFactor=.3; }
    float dU=e.y-up,dL=lo-e.y,ed=smoothstep(1.16,.9,abs(u));
    float cy=top*(.96+.04*uEx.w)+.0031+.0014*uu,dc=(e.y-cy)/(1.+.9*u*u),cf0=smoothstep(1.25,.65,abs(u-.04));
    float cr=exp(-sq(dc/(dc>0.?.0015:.00075)))*cf0*(.6+.4*uEx.w); C*=mix(vec3(1.),vec3(.70,.59,.57),cr*(.5+.6*uF2.w));
@@ -103,12 +103,12 @@ let FRAG_FACE = `{ vec3 p=vG; float ax=abs(p.x),px=length(fwidth(p))*.6+1e-6,fz=
    float la=smoothstep(lw+px+.00035,lw*.35-px,dU)*step(-.0009,dU)*ed*smoothstep(-1.15,-.1,u); C=mix(C,vec3(.026,.016,.012),la*(.6+.4*min(uF2.z,1.)));
    if(uF2.z>.9){ vec2 w=vec2(e.x-uF1.z*.93,e.y-.0004); float wg=smoothstep(.0009+px,.0,abs(w.y-w.x*.42))*step(0.,w.x)*smoothstep(.0052,.003,w.x); C=mix(C,vec3(.026,.016,.012),wg*.8); }
    C*=1.-.2*smoothstep(.0009+px,.0,abs(dL-.0009))*ed*smoothstep(-.7,.3,u)*(.4+.6*min(uF2.z,1.));
-   float bag=smoothstep(.0032,.0,abs(dL-.0052-.002*uu))*smoothstep(1.2,.5,abs(u)); C*=1.-bag*(.025+.14*old); kH-=bag*(.00015+.0008*old);
-   if(abs(vLid.y)>.5){ float r=abs(vLid.y); if(vLid.y>0.){ float dk=smoothstep(2.,3.,r)*(.4+.6*smoothstep(-1.,.1,u)); C=mix(C,vec3(.034,.02,.016),dk*.92); roughnessFactor=.7; }
+   float bag=smoothstep(.0032,.0,abs(dL-.0052-.002*uu))*smoothstep(1.2,.5,abs(u)); C*=1.-bag*(.025+.08*old); kH-=bag*(.00015+.00045*old);
+   if(abs(vLid.y)>.5){ float r=abs(vLid.y); if(vLid.y>0.){ float dk=smoothstep(1.5,2.7,r)*(.5+.5*smoothstep(-1.,.1,u)); C=mix(C,vec3(.034,.02,.016),dk*.92); roughnessFactor=.7; }
      else { float wet=smoothstep(1.7,3.,r); C=mix(C,C*vec3(1.1,.8,.78)+vec3(.025,.01,.01),wet); roughnessFactor=mix(roughnessFactor,.34,wet); } kH=0.; }
    // brows: soft hair, denser at the inner end, feathered at the edges
    float bu=clamp((ax-uF4.w)/.041,0.,1.),by=uF4.x+.0014*sq(1.-bu)+uF4.z*(bu*(1.24-bu)*2.6)+uEx.z*(.0035-.0052*bu); float bh=uF4.y*mix(1.,.34,smoothstep(.3,1.,bu))*smoothstep(-.06,.16,bu);
-   float bd=(p.y-by),bs=vn(vec3((ax*(.45+.5*bu)-bd*(.9-1.3*bu))*1100.,(bd+ax*.3*(1.-bu))*260.,2.)),bn=vn(p*260.);
+   float bd=(p.y-by),bs=vn(vec3((ax*(.55+.4*bu)-bd*(.83-1.2*bu))*1250.,(bd*(.55+.4*bu)+ax*(.83-1.2*bu))*170.,2.)),bn=vn(p*260.);
    float bm=smoothstep(bh*1.5+px,bh*.1,abs(bd)+(bn-.5)*.0022+(bs-.5)*.0012)*smoothstep(uF4.w-.004,uF4.w+.005,ax+(bs-.5)*.003)*smoothstep(uF4.w+.045,uF4.w+.032,ax);
    float fine=smoothstep(.0009,.0003,px); bm*=mix(.8,smoothstep(.12,.72,bs)*.75+.38,fine); C=mix(C,uBC,clamp(bm,0.,1.)*(.86-.14*bu));
    // nose
@@ -125,7 +125,7 @@ let FRAG_FACE = `{ vec3 p=vG; float ax=abs(p.x),px=length(fwidth(p))*.6+1e-6,fz=
    C*=1.-.15*smoothstep(.0045,.0,abs(-od-m-hL-.0035))*smoothstep(1.,.4,um); kH-=.0011*smoothstep(.0038,.0,ax)*smoothstep(uF3.x+uF3.z,uF3.x+uF3.z+.005,p.y)*smoothstep(-.034,-.040,p.y);
    vec2 a0=vec2(.0180,-.0300),b0=vec2(uF3.y+.0085,uF3.x-.004)-a0,g0=vec2(ax,p.y)-a0; float h0=clamp(dot(g0,b0)/dot(b0,b0),0.,1.),nl=smoothstep(.0050,.0,length(g0-b0*h0))*sin(h0*3.1416); float ns=.75*old+.22*max(uEx.x,0.); C*=1.-.09*nl*ns; kH-=.0012*nl*ns;
    // lines of age
-   if(old>.01){ float fl=smoothstep(.45,1.,sin((p.y+.0035*sin(p.x*55.+p.y*90.)+.006*vn(vec3(p.x*45.,p.y*30.,1.)))*520.))*smoothstep(.25,.6,vn(vec3(p.x*70.,p.y*260.,7.)))*smoothstep(.034,.042,p.y)*smoothstep(.066,.056,p.y)*smoothstep(.045,.03,ax); float cf=.55*smoothstep(.3,1.,sin(atan(e.y,e.x-.008)*13.+.6))*smoothstep(.0165,.0205,e.x)*smoothstep(.0305,.0225,e.x)*smoothstep(.014,.007,abs(e.y)); float ol=max(fl*.8,cf); C*=1.-.085*ol*old; kH-=.0005*ol*old; }
+   if(old>.01){ float fl=smoothstep(.45,1.,sin((p.y+.0035*sin(p.x*55.+p.y*90.)+.006*vn(vec3(p.x*45.,p.y*30.,1.)))*520.))*smoothstep(.25,.6,vn(vec3(p.x*70.,p.y*260.,7.)))*smoothstep(.034,.042,p.y)*smoothstep(.066,.056,p.y)*smoothstep(.045,.03,ax); float cf=.32*smoothstep(.3,1.,sin(atan(e.y,e.x-.008)*13.+.6))*smoothstep(.0165,.0205,e.x)*smoothstep(.0305,.0225,e.x)*smoothstep(.014,.007,abs(e.y)); float ol=max(fl*.8,cf); C*=1.-.085*ol*old; kH-=.0005*ol*old; }
   }
   // stubble and the painted base of a beard: a soft, grainy shadow along jaw and upper lip
   if(uF5.w>.01){ float w0=uF5.w<.4?1.6:1.,nz=(vn(p*240.)-.5)*.007+(vn(p*90.)-.5)*.005,y=p.y+nz,x=ax+nz*.6;
@@ -207,6 +207,9 @@ const FRAG_WEAR = `{ vec3 p=vG,C=diffuseColor.rgb; float q=uD.x,t=uD.y,g=uG.x,ds
   float ao=1.; if(g<20.) ao-=.24*exp(-sq((ax-xm)/.020))*step(y,1.30)*step(1.0,y)*(1.-.0*arm); if(g>20.&&g<30.&&g!=23.&&g!=27.) ao-=.30*smoothstep(.034*t,.0,ax)*smoothstep(.95,.80,y); C*=ao*(.93+.09*ff);
   diffuseColor.rgb=C; roughnessFactor=rg; kH=H; kSheen=g==40.?0.:.30; }`;
 
+/* skin lets light wrap round a little, red furthest: soft shade with a warm edge. Cast shadows still count, they are in the light's colour */
+const SKIN_LIGHT = THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
+  'reflectedLight.directDiffuse += (gSkin>0. ? pow(saturate((vec3(dot(geometry.normal,directLight.direction))+vec3(.46,.32,.26))/vec3(1.46,1.32,1.26)),vec3(1.3))*directLight.color : irradiance) * BRDF_Lambert( material.diffuseColor );');
 /** teach a three.js material about rooms, snow, wind and surface kinds. snow: false none, .15 a dusting, 1 all of it, 1.4 trodden: 40% covered in patches */
 function fx(m, o = {}) {
   const kind = o.kind || '';
@@ -225,16 +228,18 @@ function fx(m, o = {}) {
           float sc=aI.w*(1.-inb*step(.5,rm.b))*(1.-inb*step(.002,max(texture2D(uRoom,(aI.xy+1.+vec2(rd.x,0.))*rq).r,texture2D(uRoom,(aI.xy+1.+vec2(0.,rd.y))*rq).r))); float ca=cos(aI.z),sa=sin(aI.z); vec3 t=transformed; t.xz=mat2(ca,-sa,sa,ca)*t.xz; t.y*=mix(1.,.5,uSnow);
           float wv=sin(uTime*1.7+aI.x*.6+aI.y*.45)+.5*sin(uTime*3.3+aI.x*1.7-aI.y); t.xz+=vec2(.022,.014)*wv*(position.y/.14); transformed=t*sc+vec3(aI.x,0.,aI.y);
           vKR.x=position.y/.14; vG=vec3(aI.x,aI.w,aI.y);` : ''}`)
+      .replace('#include <shadowmap_vertex>', '#include <shadowmap_vertex>' + (o.face ? '\n#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS>0\n vDirectionalShadowCoord[0].z-=.0014*vDirectionalShadowCoord[0].w; // a face ignores the shadow map within 12 cm: its texels are as big as a nose\n#endif' : ''))
       .replace('#include <project_vertex>', `#include <project_vertex>\n{ vec4 w=vec4(transformed,1.);
         #ifdef USE_INSTANCING\n w=instanceMatrix*w;\n#endif\n vWP=(modelMatrix*w).xyz; }`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', '#include <common>\n' + FRAG_PARS + (o.face || kind === 'face' ? PARS_FACE : '') + (kind === 'hair' ? PARS_HAIR : kind === 'wear' ? PARS_WEAR + WEAR_PRN : ''))
+      .replace('#include <lights_physical_pars_fragment>', 'float gSkin=0.;\n' + SKIN_LIGHT)
       .replace('#include <alphamap_fragment>', leaf ? `vec4 cT=texture2D(alphaMap,vUv); vec2 cx=dFdx(vUv)*512.,cy=dFdy(vUv)*512.; float cl=max(0.,.5*log2(max(dot(cx,cx),dot(cy,cy))+1e-6)); float cA=cT.g*(1.+.28*cl); cA=clamp((cA-.5)/max(fwidth(cA),1e-3)+.5,0.,1.)*smoothstep(.9,2.4,length(vViewPosition));` : '#include <alphamap_fragment>')
       .replace('#include <alphatest_fragment>', leaf ? 'if(cA<.04) discard;' : '#include <alphatest_fragment>')
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nfloat kH=0.,kLim=1.6,kSheen=0.,kLeaf=0.,kSkin=0.,kHair=0.,kSnow=1.,kWhite=0.; vec3 kT=vec3(0.);`)
       .replace('#include <normal_fragment_begin>', `${{ leaf: FRAG_LEAF, baked: FRAG_KIND, skin: FRAG_SKIN, hair: FRAG_HAIR, cloth: FRAG_CLOTH, face: FRAG_FACE, wear: FRAG_WEAR.replace('/*PRINT*/', () => WEAR_PRINT).replace('/*CUT*/', () => WEAR_CUT) }[kind] || ''}
         ${kind === 'grass' ? 'diffuseColor.rgb*=mix(.5,1.35,vKR.x)*(.82+.36*vn(vec3(vG.xz*.55,1.))); diffuseColor.r*=.9+.35*vn(vec3(vG.xz*1.7,4.)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.88,.95),uSnow*.72);' : ''}
-        ${o.color || ''}\n#include <normal_fragment_begin>\n${kind === 'grass' ? 'normal=normalize((viewMatrix*vec4(normalize(vec3(0.,1.,0.)+.25*inverseTransformDirection(normal,viewMatrix)),0.)).xyz);' : leaf ? 'normal=geometryNormal=normalize(vNormal);' : 'if(kH!=0.) normal=bumpN(normal,kH,kLim);'}`)
+        ${o.color || ''}\n#include <normal_fragment_begin>\ngSkin=kSkin;\n${kind === 'grass' ? 'normal=normalize((viewMatrix*vec4(normalize(vec3(0.,1.,0.)+.25*inverseTransformDirection(normal,viewMatrix)),0.)).xyz);' : leaf ? 'normal=geometryNormal=normalize(vNormal);' : 'if(kH!=0.) normal=bumpN(normal,kH,kLim);'}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         vec3 wN=inverseTransformDirection(normal,viewMatrix); vec4 rm=vec4(0.);
         if(vWP.x>-1.&&vWP.z>-1.&&vWP.x<${LW}.+1.&&vWP.z<${LD}.+1.) rm=${baked ? `texture2D(uRoom,(vWP.xz+1.+vec2(0.,lvAt()*${LD + 2}.))/${ROOMV})` : 'roomAt(wN)'};
@@ -340,7 +345,7 @@ const P_AO = pass(`uniform sampler2D tD; uniform mat4 uPI; uniform mat4 uP; unif
   void main(){ float d0=texture2D(tD,vUv).x; if(d0>.99995){gl_FragColor=vec4(1.);return;}
     vec3 p=vp(vUv); vec3 l=vp(vUv-vec2(uR.x,0.)),r=vp(vUv+vec2(uR.x,0.)),b=vp(vUv-vec2(0.,uR.y)),t=vp(vUv+vec2(0.,uR.y));
     vec3 dx=abs(l.z-p.z)<abs(r.z-p.z)?p-l:r-p, dy=abs(b.z-p.z)<abs(t.z-p.z)?p-b:t-p; vec3 n=normalize(cross(dx,dy));
-    float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); float rad=.55, pr=rad*uP[1][1]*.5/-p.z; float ao=0.;
+    float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); float rad=.55, pr=rad*uP[1][1]*.5/-p.z; float ao=0.; if(pr>.09){ rad*=.09/pr; pr=.09; } // up close the radius shrinks with the view, or a face gets dark blotches
     for(int i=0;i<12;i++){ float a=(float(i)+ign)*2.39996, q=sqrt((float(i)+.5)/12.); vec2 o=vec2(cos(a),sin(a))*q*pr; o.x*=uR.x/uR.y; vec3 s=vp(vUv+o)-p; float L=length(s); ao+=max(dot(s,n)/(L+1e-4)-.09,0.)*smoothstep(rad*1.6,rad*.3,L); }
     gl_FragColor=vec4(pow(clamp(1.-ao/12.*2.3,0.,1.),1.25),p.z/-220.,0.,1.); }`, { tD: tU(), uPI: { value: new THREE.Matrix4() }, uP: { value: new THREE.Matrix4() }, uR: v2() });
 const P_BLUR = pass(`uniform sampler2D tA; uniform vec2 uR; void main(){ vec2 c=texture2D(tA,vUv).xy; float s=0.,w=0.; for(int x=-2;x<2;x++)for(int y=-2;y<2;y++){ vec2 q=texture2D(tA,vUv+(vec2(x,y)+.5)*uR).xy; float k=exp(-abs(q.y-c.y)*900.)+1e-4; s+=q.x*k; w+=k; } gl_FragColor=vec4(s/w,c.y,0.,1.); }`, { tA: tU(), uR: v2() });
