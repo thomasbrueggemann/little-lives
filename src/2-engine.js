@@ -14,8 +14,9 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(34, 1, .5, 460);
 
 const NLAMPS = 5;
-const roomTexData = new Uint8Array((LW + 2) * (LD + 2) * 4);
-const roomTex = new THREE.DataTexture(roomTexData, LW + 2, LD + 2, THREE.RGBAFormat);
+const ROOMV = `vec2(${LW + 2}.,${(LD + 2) * 3}.)`; // the plan of the rooms, one storey above the other; a storey is 2.8 high
+const roomTexData = new Uint8Array((LW + 2) * (LD + 2) * 3 * 4);
+const roomTex = new THREE.DataTexture(roomTexData, LW + 2, (LD + 2) * 3, THREE.RGBAFormat);
 roomTex.magFilter = roomTex.minFilter = THREE.NearestFilter; roomTex.needsUpdate = true;
 const U = {
   uRoom: { value: roomTex }, uTime: { value: 0 }, uSnow: { value: 0 },
@@ -40,7 +41,8 @@ const FRAG_PARS = GLSL_NOISE + GLSL_SKY + `
 uniform sampler2D uRoom; uniform float uTime,uSnow,uSn; uniform vec3 uOut,uIn,uSunCol,uLA; uniform float uLR[${NLAMPS}];
 varying vec3 vWP; varying vec4 vKR; varying vec3 vG;
 // the room a surface belongs to; right on the line of a wall the indoor side wins, so wall ends stay clean
-vec4 roomAt(vec3 wn){vec2 p=vWP.xz+wn.xz*.13+1.,f=fract(p)-.5,e=sign(f)*step(.42,abs(f))*.15,r=1./vec2(${LW + 2}.,${LD + 2}.); vec4 a=texture2D(uRoom,p*r); if(e!=vec2(0.)){ vec4 b=texture2D(uRoom,(p+e)*r); if(b.r>a.r)a=b; b=texture2D(uRoom,(p+vec2(e.x,0.))*r); if(b.r>a.r)a=b; b=texture2D(uRoom,(p+vec2(0.,e.y))*r); if(b.r>a.r)a=b; } return a;}
+float lvAt(){return clamp(floor((vWP.y+.19)/2.8),0.,2.);} // the slab belongs to the storey above it
+vec4 roomAt(vec3 wn){vec2 p=vWP.xz+wn.xz*.13+1.+vec2(0.,lvAt()*${LD + 2}.),f=fract(p)-.5,e=sign(f)*step(.42,abs(f))*.15,r=1./${ROOMV}; vec4 a=texture2D(uRoom,p*r); if(e!=vec2(0.)){ vec4 b=texture2D(uRoom,(p+e)*r); if(b.r>a.r)a=b; b=texture2D(uRoom,(p+vec2(e.x,0.))*r); if(b.r>a.r)a=b; b=texture2D(uRoom,(p+vec2(0.,e.y))*r); if(b.r>a.r)a=b; } return a;}
 vec3 bumpN(vec3 n,float h,float lim){vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);vec3 a=cross(dy,n),b=cross(n,dx);float d=dot(dx,a);
  vec3 g=sign(d)*(dFdx(h)*a+dFdy(h)*b);g*=min(1.,lim*abs(d)/max(length(g),1e-12));return normalize(abs(d)*n-g+1e-9*n);}
 float gRoom,gIn;
@@ -202,8 +204,8 @@ function fx(m, o = {}) {
         ${baked ? `vKR=aK; vG=aG; if(aK.x>4.5&&aK.x<5.5){ ${sway} }`
           : leaf ? `vKR=vec4(5.,.75,0.,0.); vG=position; ${sway}` : `vKR=vec4(${kind === 'hair' ? 'aE' : '0.'},0.,0.,${o.seed ? 'uSeed' : '0.'}); vG=position;`}${o.face ? VERT_FACE : ''}
         ${kind === 'grass' ? `
-          vec4 rm=texture2D(uRoom,(aI.xy+1.)/vec2(${LW + 2}.,${LD + 2}.)); float inb=step(-1.,aI.x)*step(aI.x,${LW}.+1.)*step(-1.,aI.y)*step(aI.y,${LD}.+1.);
-          vec2 rd=(step(.5,fract(aI.xy))-.5)*.5, rq=1./vec2(${LW + 2}.,${LD + 2}.); // no blade leans through a wall from outside
+          vec4 rm=texture2D(uRoom,(aI.xy+1.)/${ROOMV}); float inb=step(-1.,aI.x)*step(aI.x,${LW}.+1.)*step(-1.,aI.y)*step(aI.y,${LD}.+1.);
+          vec2 rd=(step(.5,fract(aI.xy))-.5)*.5, rq=1./${ROOMV}; // no blade leans through a wall from outside
           float sc=aI.w*(1.-inb*step(.5,rm.b))*(1.-inb*step(.002,max(texture2D(uRoom,(aI.xy+1.+vec2(rd.x,0.))*rq).r,texture2D(uRoom,(aI.xy+1.+vec2(0.,rd.y))*rq).r))); float ca=cos(aI.z),sa=sin(aI.z); vec3 t=transformed; t.xz=mat2(ca,-sa,sa,ca)*t.xz; t.y*=mix(1.,.5,uSnow);
           float wv=sin(uTime*1.7+aI.x*.6+aI.y*.45)+.5*sin(uTime*3.3+aI.x*1.7-aI.y); t.xz+=vec2(.022,.014)*wv*(position.y/.14); transformed=t*sc+vec3(aI.x,0.,aI.y);
           vKR.x=position.y/.14; vG=vec3(aI.x,aI.w,aI.y);` : ''}`)
@@ -219,8 +221,8 @@ function fx(m, o = {}) {
         ${o.color || ''}\n#include <normal_fragment_begin>\n${kind === 'grass' ? 'normal=normalize((viewMatrix*vec4(normalize(vec3(0.,1.,0.)+.25*inverseTransformDirection(normal,viewMatrix)),0.)).xyz);' : leaf ? 'normal=geometryNormal=normalize(vNormal);' : 'if(kH!=0.) normal=bumpN(normal,kH,kLim);'}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         vec3 wN=inverseTransformDirection(normal,viewMatrix); vec4 rm=vec4(0.);
-        if(vWP.x>-1.&&vWP.z>-1.&&vWP.x<${LW}.+1.&&vWP.z<${LD}.+1.) rm=${baked ? `texture2D(uRoom,(vWP.xz+1.)/vec2(${LW + 2}.,${LD + 2}.))` : 'roomAt(wN)'};
-        gRoom=floor(rm.r*255.+.5); gIn=step(.5,gRoom)*step(vWP.y,2.605);
+        if(vWP.x>-1.&&vWP.z>-1.&&vWP.x<${LW}.+1.&&vWP.z<${LD}.+1.) rm=${baked ? `texture2D(uRoom,(vWP.xz+1.+vec2(0.,lvAt()*${LD + 2}.))/${ROOMV})` : 'roomAt(wN)'};
+        gRoom=floor(rm.r*255.+.5); gIn=step(.5,gRoom)*step(vWP.y-lvAt()*2.8,2.605);
         if(uSnow*uSn>.003){ vec3 gN=inverseTransformDirection(geometryNormal,viewMatrix); float lie=uSn>1.?smoothstep(1.8-uSn,2.2-uSn,vn(vWP*1.3)*.65+vn(vWP*4.7)*.35):uSn,sn=uSnow*kSnow*smoothstep(.25,.7,gN.y+.2*(vn(vWP*3.)-.5))*(1.-gIn); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.78,.83)*(.93+.1*vn(vWP*.9)),sn*=lie); roughnessFactor=mix(roughnessFactor,.85,sn); metalnessFactor*=1.-sn; kLeaf*=1.-sn; normal=normalize(mix(normal,geometryNormal,sn*.7)); wN=inverseTransformDirection(normal,viewMatrix); }`)
       .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin
         .replace('getPointLightInfo( pointLight, geometry, directLight );', 'getPointLightInfo( pointLight, geometry, directLight ); directLight.color*=lampMask(uLR[ i ]);'))

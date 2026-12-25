@@ -214,9 +214,10 @@ function* walkTo(p, goals, run, others) {
   const sp = (run ? 3.6 : 2) * (p.age === 'toddler' ? .5 : p.age === 'child' ? .85 : p.age === 'elder' ? .75 : 1);
   pose(p, run ? 'run' : 'walk', p._carry);
   while (path.length) {
+    if (lvl(path[0][1]) !== lvl(p.z)) { const k = links.get(pi(...cellOf(p)))?.find(l => l[0] === pi(...path[0])); if (k) { yield* climbStairs(p, k, sp); path.shift(); } if (!k || pi(...cellOf(p)) !== k[0]) { path = findPath(...cellOf(p), goals); if (!path) { release(p); return false; } } continue; } // up or down the stairs
     const dt = yield; if (ver !== lotVer) { ver = lotVer; path = findPath(Math.floor(p.x), Math.floor(p.z), goals); if (!path) { release(p); return false; } if (!path.length) break; p._to = path[path.length - 1]; }
     let step = sp * dt; p._pose = run ? 'run' : 'walk';
-    while (step > 0 && path.length) { const [gx, gz] = path[0], tx = gx + .5, tz = gz + .5, d = Math.hypot(tx - p.x, tz - p.z); if (d > .001) p.face = angTo(p, tx, tz); if (d <= step) { p.x = tx; p.z = tz; path.shift(); step -= d; } else { p.x += (tx - p.x) / d * step; p.z += (tz - p.z) / d * step; step = 0; } }
+    while (step > 0 && path.length && lvl(path[0][1]) === lvl(p.z)) { const [gx, gz] = path[0], tx = gx + .5, tz = gz + .5, d = Math.hypot(tx - p.x, tz - p.z); if (d > .001) p.face = angTo(p, tx, tz); if (d <= step) { p.x = tx; p.z = tz; path.shift(); step -= d; } else { p.x += (tx - p.x) / d * step; p.z += (tz - p.z) / d * step; step = 0; } }
   }
   pose(p, 'idle', p._carry); return true;
 }
@@ -542,7 +543,7 @@ const CURB = [14, LD + 1];
 const KERB = [0, 1, -1, 2, -2, 3, -3].flatMap(a => [[CURB[0] + a, LD + 1], [CURB[0] + a, LD]]).sort((a, b) => Math.abs(a[0] - CURB[0]) + (LD + 1 - a[1]) * 1.5 - Math.abs(b[0] - CURB[0]) - (LD + 1 - b[1]) * 1.5);
 function toKerb(p) { const t = taken(p), c = KERB.find(c => !t.has(pi(...c))) || CURB; p.x = c[0] + .5; p.z = c[1] + .5; }
 /** which cells can be walked to from here, at most n of them */
-function pocket(x, z, n) { const seen = new Set(), st = [[x, z]]; while (st.length && seen.size < n) { const [a, b] = st.pop(), k = a + ',' + b; if (seen.has(k)) continue; seen.add(k); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (canStep(a, b, i, j)) st.push([a + i, b + j]); } return seen; }
+function pocket(x, z, n) { const seen = new Set(), st = [[x, z]]; while (st.length && seen.size < n) { const [a, b] = st.pop(), k = a + ',' + b; if (seen.has(k)) continue; seen.add(k); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (canStep(a, b, i, j)) st.push([a + i, b + j]); const up = links.get(pi(a, b)); if (up) for (const l of up) st.push([l[0] % PW + PX, Math.floor(l[0] / PW)]); } return seen; }
 /** squeezes past furniture that walls somebody in; a proper room without a door still keeps them */
 function squeezeOut(p) {
   if (p.away || p._on || p.ghost || p.age === 'baby') return; const x = Math.floor(p.x), z = Math.floor(p.z), own = pocket(x, z, 5); if (own.size > 4) return;

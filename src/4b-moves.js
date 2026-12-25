@@ -101,13 +101,13 @@ function kidTo(p, v, dt, S) {
   const c = p._carried, C = c?._r, r = p._r, up = c && p.age === 'toddler', f = c ? [sin(c._f), cos(c._f)] : null, a = c ? (up ? .16 : .2) * C.P.q : 0; let x = p.x, z = p.z, y = p._y, face = p.face;
   if (c) { x = C.g.position.x + f[0] * a; z = C.g.position.z + f[1] * a; y = up ? C.P.q * .98 : p._y; face = up ? c._f + Math.PI : c._f + Math.PI / 2; } if (p.age === 'baby') { const k = 1.62 - r.P.tall / 2; x += sin(face) * k; z += cos(face) * k; }
   const n = v.kn === undefined || Math.hypot(v.x - x, v.z - z) > 2.4 ? 1 : 1 - Math.exp(-dt * S * (c && v.kn > .98 ? 40 : 6)); v.kn = c ? Math.min(1, (v.c === c ? v.kn || 0 : 0) + dt * S * 1.5) : 0; v.c = c; v.x += (x - v.x) * n; v.z += (z - v.z) * n; v.y = v.y === undefined ? y : v.y + (y - v.y) * n;
-  p._f += turnTo(face - p._f) * n; p._show = up ? 'carried' : p._pose; p._sy = up ? v.y - r.P.hip : v.y; r.hop = 0; r.back = 0; v.u = null; v.path = []; r.g.position.set(v.x, 0, v.z); r.g.rotation.y = p._f;
+  p._f += turnTo(face - p._f) * n; p._show = up ? 'carried' : p._pose; p._sy = up ? v.y - r.P.hip : v.y; r.hop = 0; r.back = 0; v.u = null; v.path = []; r.gy = c && C ? C.gy || 0 : 0; r.g.position.set(v.x, r.gy, v.z); r.g.rotation.y = p._f;
 }
 /** moves the visible body of p towards where the simulation has it; leaves the pose to show in p._show and its height in p._sy */
 function bodyTo(p, dt) {
   const r = p._r, q = r.P.q, on = p._on?.o.type ? p._on : null, key = on ? on.o.id * 10 + on.si[0] + 1 : 0, S = PACE[speed] || 0; let v = p._v, left = dt * S, mv = 0, show = p._pose, y = p._y, face = p.face, hop = 0;
-  const kid = p._carried || p.age === 'baby'; if (!v || v.n < frameNo - 1 || (!kid && (v.c || (!v.path.length && Math.hypot(v.x - p.x, v.z - p.z) > 4)))) { v = p._v = { x: p.x, z: p.z, path: [], key, back: null, t: 0, ox: 0, oz: 0 }; if (key) v.back = wayOnto(p, on.exit ? { x: on.exit[0] + .5, z: on.exit[1] + .5 } : p)[1]; p._f = p.face; }
-  v.n = frameNo; v.u = null; if (kid) return kidTo(p, v, dt, S); const pr = v.pr = pairOf(p); v.px = null; if (pr) show = closeUp(p, v, ...pr, show);
+  const kid = p._carried || p.age === 'baby'; if (!v || v.n < frameNo - 1 || (!kid && !v.cl && !p._st && (v.c || (!v.path.length && Math.hypot(v.x - p.x, v.z - p.z) > 4)))) { v = p._v = { x: p.x, z: p.z, path: [], key, back: null, t: 0, ox: 0, oz: 0 }; if (key) v.back = wayOnto(p, on.exit ? { x: on.exit[0] + .5, z: on.exit[1] + .5 } : p)[1]; p._f = p.face; }
+  v.n = frameNo; v.u = null; if (kid) return kidTo(p, v, dt, S); if ((p._st || v.cl) && stairBody(p, v, left)) return; const pr = v.pr = pairOf(p); v.px = null; if (pr) show = closeUp(p, v, ...pr, show);
   if (key !== v.key) { const up = v.key && v.back && !v.path[0]?.walk ? v.back : []; v.path = [...up]; v.back = null; if (key) { const [a, b] = wayOnto(p, up.length ? up[up.length - 1] : v); v.path.push(...a); v.back = b; } v.t = 0; v.key = key; }
   while (v.path.length) {
     const k = v.path[0]; if (k.walk) { const dx = k.x - v.x, dz = k.z - v.z, d = Math.hypot(dx, dz), sp = 2.1 * (.4 + .6 * q); if (d > sp * left) { v.x += dx / (d || 1) * sp * left; v.z += dz / (d || 1) * sp * left; mv += sp * left; left = 0; show = 'walk'; y = 0; face = d > .05 ? Math.atan2(dx, dz) : k.f; break; } v.x = k.x; v.z = k.z; left -= d / sp; mv += d; v.path[0] = { x: k.x, z: k.z, f: k.f, dur: Math.abs(turnTo(k.f - p._f)) * .12 + .01, pose: 'idle', y: 0 }; v.t = 0; continue; }
@@ -129,7 +129,7 @@ function bodyTo(p, dt) {
     const ks = 1 - Math.exp(-dt * S * 7); v.ox += (ax - v.ox) * ks; v.oz += (az - v.oz) * ks; const tx = bx + v.ox, tz = bz + v.oz, dx = tx - v.x, dz = tz - v.z, d = Math.hypot(dx, dz), cap = left * (p._pose === 'run' ? 5.2 : 3) * (LIE[p._pose] ? 3 : 1), st = Math.min(d, cap); if (d > 1e-5) { v.x += dx / d * st; v.z += dz / d * st; } mv += st;
     if (d - st > .06 && !LIE[show]) { if (!go) show = 'walk'; face = Math.atan2(dx, dz); }
   } else v.bx = p.x, v.bz = p.z;
-  r.phase += mv * 4.3 / q; p._show = show; p._sy = y; r.hop = hop; r.back = key && SIT[show] && !v.path.length && SOFT[on.o.type] || 0;
+  r.gy = 0; r.phase += mv * 4.3 / q; p._show = show; p._sy = y; r.hop = hop; r.back = key && SIT[show] && !v.path.length && SOFT[on.o.type] || 0;
   p._f += turnTo(face - p._f) * (1 - Math.exp(-dt * 10 * Math.max(1, speed))); r.g.position.set(v.x, 0, v.z); r.g.rotation.y = p._f;
 }
 
@@ -164,7 +164,7 @@ function pairHands(p, r, v, n, t, body, hd, L, R) {
 /** finds out what the hands of p are doing in the pose that is shown, and puts them there */
 function grips(p, t, dt) {
   const r = p._r, P = r.P, q = P.q, v = p._v, n = p._show, prop = r.propName, seated = SIT[n] && !v.path.length; let L = null, R = null, lean = 0; if (p.age === 'baby') return;
-  const g = r.g.position, cs = cos(p._f), sn = sin(p._f), hy = r.y + P.hip, body = (x, y, z) => new THREE.Vector3(g.x + x * cs + z * sn, y, g.z - x * sn + z * cs), wag = (h, i) => h[4] ? [sin(t * h[5] + i * 2) * h[4], cos(t * h[5] * 1.3 + i) * h[4] * .6] : [0, 0];
+  const g = r.g.position, cs = cos(p._f), sn = sin(p._f), hy = r.y + P.hip, body = (x, y, z) => new THREE.Vector3(g.x + x * cs + z * sn, y + g.y, g.z - x * sn + z * cs), wag = (h, i) => h[4] ? [sin(t * h[5] + i * 2) * h[4], cos(t * h[5] * 1.3 + i) * h[4] * .6] : [0, 0];
   r.b.head.updateWorldMatrix(true, false); const hd = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(r.H.matrixWorld), o = v.key && p._on?.o.type ? p._on.o : null, ob = (x, y, z) => { const [X, Z] = toWorld(o, x, z); return new THREE.Vector3(X, y, Z); }; r.H.updateMatrix(); r.H.matrixWorld.multiplyMatrices(r.b.head.matrixWorld, r.H.matrix);
   const sip = e => { const a = body(-.1, r.y + 1.12 * q, .27 * q), m = hd(-.012, -.085, .155); return [a.lerp(m, e), 'cup']; }, ch = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(r.b.chest.matrixWorld);
   if (seated && n !== 'soak' && n !== 'bath') {
@@ -194,7 +194,7 @@ function grips(p, t, dt) {
     const to = h => { const [a, b] = wag(h, h === u.R.L ? 0 : 1); return [new THREE.Vector3(u.x + u.n[1] * (h[0] + a) + u.n[0] * (h[2] + b), h[1] + (h[3] === 'fwd' ? b : 0), u.z - u.n[0] * (h[0] + a) + u.n[1] * (h[2] + b)), h[3]]; };
     if (u.R.L) L = to(u.R.L); if (u.R.R) R = to(u.R.R); if (prop === 'pan' && u.R.R) R[0].y += .01;
   }
-  for (const h of [L, R]) if (h) { const X = Math.hypot(h[0].x - g.x, h[0].z - g.z), Y = h[0].y - hy, l = (P.a + P.fo) * .96 + .06 * P.t, S = P.shy - P.hip; for (let f = 0; f < 1.15; f += .06) { lean = Math.max(lean, f); if (Math.hypot(X - S * sin(f), Y - S * cos(f)) < l) break; } }
+  for (const h of [L, R]) if (h) { const X = Math.hypot(h[0].x - g.x, h[0].z - g.z), Y = h[0].y - g.y - hy, l = (P.a + P.fo) * .96 + .06 * P.t, S = P.shy - P.hip; for (let f = 0; f < 1.15; f += .06) { lean = Math.max(lean, f); if (Math.hypot(X - S * sin(f), Y - S * cos(f)) < l) break; } }
   if (u?.o.type === 'telescope' && n === 'star') lean = Math.acos(clamp((1.44 - P.hip) / (.72 * q), .6, 1));
   r.lean = LIE[n] || n === 'crouch' ? 0 : lean > .05 ? lean : 0;
   r.b.chest.updateWorldMatrix(false, false); armTo(p, 'L', L?.[0], L?.[1], dt, L); armTo(p, 'R', R?.[0], R?.[1], dt, R);
