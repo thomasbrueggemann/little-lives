@@ -1,0 +1,46 @@
+/* German for the standing order "Look after …", see 6y-care.js */
+DE_MORE.push(String.raw`
+Look after {p} = {p} pflegen
+Stop looking after {p} = {p} nicht mehr pflegen
+Ask {p} to look after me = {p} bitten, mich zu pflegen
+Ask {p} to come and look after me = {p} zum Pflegen herbitten
+Tell {p} that is enough nursing = {p} sagen: genug gepflegt
+Look after myself = Mich selbst pflegen
+Get up again = Wieder aufstehen
+One thing at a time = Eins nach dem anderen
+{p} is going to be a model patient, and the nurse as well = {p} will Musterpatient sein und gleich noch die Pflege dazu
+{p} is looking after {q}, until further notice = {p} pflegt {q}, bis auf Weiteres
+{p} is coming to look after {q}, with a face like a district nurse = {p} kommt, um {q} zu pflegen, mit dem Gesicht einer Gemeindeschwester
+comes to look after {p} = kommt, um {p} zu pflegen
+{q} comes to look after {p} = {q} kommt, um {p} zu pflegen
+{p} is back. For a while nobody could say where = {p} ist wieder da. Eine Weile wusste niemand, wo
+{p} missed the lift to work. No wages today, and a look from the boss tomorrow = {p} hat den Wagen zur Arbeit verpasst. Heute kein Lohn, und morgen ein Blick vom Chef
+The school bus left without {p} = Der Schulbus ist ohne {p} gefahren
+The {f} family moved away = Familie {f} ist weggezogen
+{n} small houses are not offered: there are not enough beds for {m}. = {n} kleine Häuser werden nicht angeboten: für {m} Leute reichen die Betten nicht.
+had left the family without a reason = hatte die Familie ohne Grund verlassen
+was away ({x}) with no way back = war weg ({x}) und kam nicht zurück
+family guard: {p} ({n}) {t}, day {m} {k}h = Familienwache: {p} ({n}) {t}, Tag {m} {k} Uhr
+Bills have arrived: {$}. The town has let you off part of them. Click the mailbox to pay = Die Rechnungen sind da: {$}. Die Stadt hat dir einen Teil erlassen. Zum Bezahlen auf den Briefkasten klicken
+Bills have arrived: {$} (house {$}, living {$}, tax on wages {$}). Click the mailbox to pay = Die Rechnungen sind da: {$} (Haus {$}, Leben {$}, Lohnsteuer {$}). Zum Bezahlen auf den Briefkasten klicken
+The bills are still lying there. A late fee of {$} has joined them = Die Rechnungen liegen immer noch da. Dazu kommt jetzt eine Mahngebühr von {$}
+{p} bought a bag of sweets and is not sharing = {p} hat sich eine Tüte Süßes gekauft und teilt nicht
+{p} bought a magazine about other people’s gardens = {p} hat ein Heft über die Gärten anderer Leute gekauft
+{p} ordered a paperback with a very dramatic cover = {p} hat ein Taschenbuch mit sehr dramatischem Umschlag bestellt
+{p} has a new small dinosaur, and it already has a name = {p} hat einen neuen kleinen Dinosaurier, und er hat schon einen Namen
+{p} had cakes delivered. “For the household,” says {p}, chewing = {p} hat Kuchen liefern lassen. „Für alle“, sagt {p} kauend
+{p} bought a scarf that goes with nothing and feels wonderful = {p} hat einen Schal gekauft, der zu nichts passt und sich wunderbar anfühlt
+{p} went halves on cinema tickets with a friend = {p} war halbe-halbe mit einer Freundschaft im Kino
+{p} had somebody come and knead the shoulders = {p} hat sich die Schultern kneten lassen
+{p} bought very good headphones and can no longer hear anybody = {p} hat sehr gute Kopfhörer gekauft und hört niemanden mehr
+There is money in the tin and a suitcase under the bed. Town has holidays = In der Dose ist Geld, unterm Bett ein Koffer. In der Stadt gibt es Urlaub
+Money for treats = Geld für kleine Freuden
+Treats: up to {$} a day = Kleine Freuden: bis {$} am Tag
+Treats: none = Keine kleinen Freuden
+Everybody may now spend up to {$} a day on small joys = Alle dürfen jetzt bis {$} am Tag für kleine Freuden ausgeben
+No more small joys. The purse is shut = Schluss mit kleinen Freuden. Der Beutel bleibt zu
+Buy something really good = Etwas richtig Gutes kaufen
+Go on a holiday = In den Urlaub fahren
+{p} hands back the thermometer = {p} gibt das Fieberthermometer zurück
+{p} is up, against all advice = {p} steht auf, gegen jeden Rat
+`);

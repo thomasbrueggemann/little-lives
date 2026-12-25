@@ -753,7 +753,7 @@ function tickCalls() {
 }
 const needNanny = () => !G.out && fam().some(p => little(p) && !p.away) && !fam().some(p => !p.away && (grown(p) || p.age === 'teen'));
 function* steal(p, o, c) {
-  const k = cellsAround(o); if (!k.length || !(yield* goto(p, k))) { c.d.bad = o.id; return; } const [x, z] = center(o); p.face = angTo(p, x, z); yield* wait(p, 15, { pose: 'crouch', prop: 'sack', tick: dt => { if (chance(dt * .2)) bubble(p, '🤫'); } }); if (!L.objs.includes(o) || o._u?.some(Boolean)) return;
+  const k = cellsAround(o).filter(c => !G.people.some(q => little(q) && !q.away && Math.hypot(q.x - c[0] - .5, q.z - c[1] - .5) < 1.1)); if (!k.length || !(yield* goto(p, k))) { c.d.bad = o.id; return; } const [x, z] = center(o); p.face = angTo(p, x, z); yield* wait(p, 15, { pose: 'crouch', prop: 'sack', tick: dt => { if (chance(dt * .2)) bubble(p, '🤫'); } }); if (!L.objs.includes(o) || o._u?.some(Boolean)) return;
   c.d.loot.push({ type: o.type, x: o.x, z: o.z, r: o.r, c: o.c }); removeObj(o); lotVer++; refreshRooms(); p._carry = 'sack'; pose(p, 'idle', 'sack');
 }
 /** somebody runs at the burglar; ch = chance to catch */
@@ -942,7 +942,7 @@ function hourly(H) {
   if (H === 8 && G.stock < 5 && !G.deliver) note('The fridge is almost empty. Order groceries at the fridge or by phone', '🛒');
   if (H === 9) for (const [k, v] of [['cleaner', 60], ['gardener', 35]]) if (G.subs[k]) { if (G.money >= v) { if (call(k, 60)) pay(-v); } else { G.subs[k] = false; note(`No money for ${SVC[k].n} any more`, '💸', null, 1); } }
   if (H === 10) {
-    if (D && D % 3 === 0) { const tax = Math.round(Math.max(0, G.money - 20000) * .05 + Math.max(0, G.money - 60000) * .05); G.bill = (G.bill || 0) + Math.round(40 + lotWorth(homeLot()) * .013 + fam().length * 15) + tax; G.billDay = G.billDay ?? D; note(tax ? `Bills have arrived: ${money(G.bill)}, with ${money(tax)} wealth tax. Click the mailbox to pay` : `Bills have arrived: ${money(G.bill)}. Click the mailbox to pay`, '✉️'); }
+    if (D && D % 3 === 0) { const tax = Math.round(Math.max(0, G.money - 15000) * .07 + Math.max(0, G.money - 60000) * .05), B = houseBill(); G.bill = (G.bill || 0) + B.house + B.live + B.tax + tax; G.billDay = G.billDay ?? D; note(tax ? `Bills have arrived: ${money(G.bill)}, with ${money(tax)} wealth tax. Click the mailbox to pay` : B.eased ? `Bills have arrived: ${money(G.bill)}. The town has let you off part of them. Click the mailbox to pay` : `Bills have arrived: ${money(G.bill)} (house ${money(B.house)}, living ${money(B.live)}, tax on wages ${money(B.tax)}). Click the mailbox to pay`, '✉️'); }
     if (G.billDay != null && D - G.billDay === 3) note('The bills are overdue. In two days the bailiff takes something', '✉️', null, 1);
     if (G.billDay != null && D - G.billDay >= 5 && !G.out) { const c = L.objs.filter(o => OBJ[o.type].p > 150 && !OBJ[o.type].stair && !o._u.some(Boolean) && !o.out && !o._run && !o._go).sort((a, b) => OBJ[b.type].p - OBJ[a.type].p)[1]; if (c) { note(`Unpaid bills: the bailiff took the ${thing(c.type)}`, '📦', null, 1); removeObj(c); lotVer++; refreshRooms(); for (const p of fam()) ev(p, 'repo'); } G.bill = 0; G.billDay = null; }
     for (const p of fam()) { if (p.pension && (p.age === 'elder' || !p.job)) pay(p.pension); if (p.job && (onLeave(p) || p.offD === D) && !jobOff(p).includes(weekday())) pay(jobPay(p)); }
@@ -1046,7 +1046,7 @@ function cottage() {
   O('fridge', 16, 10); O('counter', 17, 10); O('stove', 18, 10); O('ksink', 19, 10); O('table', 16, 13); O('chair', 16, 12, 0); O('chair', 17, 12, 0); O('chair', 16, 14, 2); O('chair', 17, 14, 2); O('plant', 19, 14); O('lamp', 13, 14, 0, 1);
   O('bed2', 7, 5, 0, 1); O('nightstand', 6, 5); O('nightstand', 9, 5); O('dresser', 6, 8, 1); O('mirror', 10, 6, 3); O('painting', 10, 8, 3);
   O('toilet', 11, 5); O('basin', 12, 5); O('shower', 13, 5); O('tub', 13, 7, 3); O('lamp', 11, 8, 0, 2);
-  O('bed1', 14, 5, 0, 2); O('bed1', 19, 5, 0, 0); O('computer', 16, 5); O('easel', 18, 8, 3); O('lamp', 14, 8, 0, 0); O('toybox', 19, 9, 3);
+  O('bed1', 14, 5, 0, 2); O('bed1', 19, 5, 0, 0); O('computer', 16, 5); O('easel', 18, 8, 3); O('lamp', 14, 8, 0, 0); O('toybox', 18, 7, 3);
   O('grill', 23, 11, 3); O('bench', 21, 14, 2); O('mailbox', 12, LD - 1); O('tree', 2, 3); O('pine', 23, 2); O('tree', 2, 17, 0, 1); O('pine', 4, 9); O('roses', 7, 15); O('roses', 8, 15, 0, 1); O('roses', 12, 15, 0, 2); O('roses', 16, 15); O('roses', 17, 15, 0, 1); O('lantern', 9, 18); O('lantern', 15, 20); O('hedge', 0, LD - 1); O('hedge', 1, LD - 1); O('hedge', 2, LD - 1); O('hedge', 3, LD - 1); O('hedge', 22, LD - 1); O('hedge', 23, LD - 1); O('hedge', 24, LD - 1); O('hedge', 25, LD - 1); O('tree', 20, 18, 0, 2);
   return L;
 }

@@ -269,7 +269,7 @@ const shopNow = B => B.now?.[0] === day() ? B.now : (B.now && (B.days.push(B.now
 function shopOf(p) { return G.biz || (G.biz = { n: `${G.fam} & Co.`, open: 0, auto: 0, price: 0, stars: 2.5, tot: 0, staff: p ? [p.id] : [], regs: {}, days: [], now: null, vis: 0 }); }
 /** something made at home goes onto the market table instead of being sold for whatever it brings */
 function workSell(k, v, p, t) {
-  p.own = (p.own || 0) + v; const g = G.work.glut; g[k] = (g[k] || 0) + 1; const o = p.hh && !G.out && L.objs.find(o => o.type === 'markettable' && (o.goods || []).length < shopCap(o)); if (!o || k === 'veg' && v < 12) return false;
+  p.own = (p.own || 0) + v; if (p.hh) G.earn += v; const g = G.work.glut; g[k] = (g[k] || 0) + 1; const o = p.hh && !G.out && L.objs.find(o => o.type === 'markettable' && (o.goods || []).length < shopCap(o)); if (!o || k === 'veg' && v < 12) return false;
   shopOf(p); (o.goods = o.goods || []).push([k, Math.round(v * 1.25), p.id]); meshObj(o); if (k !== 'veg') note(`${GOODS[k][0][0].toUpperCase() + GOODS[k][0].slice(1)} by ${p.first} lies on the market table now`, GOODS[k][1], p); return true;
 }
 /** the lane has only so many walls: who sells the same thing every day gets less for it */
