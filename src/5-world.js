@@ -325,12 +325,17 @@ const laneZ = c => ROADZ + swerve(c.x) - (c.stop !== undefined ? (ROADZ - KERBSI
 function carPath(o) { const [w, d] = foot(o), xc = o.x + w / 2, zc = o.z + d / 2, R1 = 3.1, sg = o.r === 0 ? 1 : -1, zA = ROADZ - R1, a = Math.max(0, zA - zc), end = a + R1 * Math.PI / 2; return { end, x1: xc + sg * R1, zone: [Math.min(xc - 1.4, xc + sg * R1 - (sg < 0 ? 2.6 : 0)), Math.max(xc + 1.4, xc + sg * R1 + (sg > 0 ? 2.6 : 0))], at(s) { if (s <= a) return [xc, zc + s, sg > 0 ? 0 : Math.PI, 0]; const t = (s - a) / R1; return [xc + sg * R1 * (1 - Math.cos(t)), zA + R1 * Math.sin(t), sg > 0 ? t : Math.PI - t, clamp(Math.min(s - a, end - s) * 1.6, 0, .52)]; } }; }
 /** the cells under a parked car and between it and the road */
 function laneCells(o, from = o.z) { const w = foot(o)[0], l = []; for (let z = from; z < LD + 2; z++) for (let x = o.x; x < o.x + w; x++) l.push([x, z]); return l; }
-const onCells = l => { const t = new Set(l.map(c => pi(...c))); return G ? G.people.filter(p => !p.away && !p._ride && !p.ghost && !p._on && (t.has(pi(Math.floor(p.x), Math.floor(p.z))) || p._v && t.has(pi(Math.floor(p._v.x), Math.floor(p._v.z))))) : []; };
+const onCells = l => { const t = new Set(l.map(c => pi(...c))); return G ? G.people.filter(p => !p.away && !p._ride && !p.ghost && !p._carried && (!p._on || p._cur?.a.key === 'faint') && (t.has(pi(Math.floor(p.x), Math.floor(p.z))) || p._on?.exit && t.has(pi(...p._on.exit)) || p._v && t.has(pi(Math.floor(p._v.x), Math.floor(p._v.z))))) : []; };
 const freeLane = c => { if (c.claim) for (const i of c.claim) carLane.delete(i); if (c.claim) { c.claim = null; blockDirty = true; lotVer++; } };
 /** may the car cross lawn and pavement now? Whoever stands there is asked to move, and nobody walks in while it moves */
 function takeLane(c, dt) {
-  if (c.claim) return true; const l = laneCells(c.o), who = onCells(l); c.held = (c.held || 0) + dt; if (who.length) { if ((c.ask = (c.ask || 0) - dt) < 0) { c.ask = 1.2; for (const p of who) if (!p._cur && !p._hold && !p._q?.length) enqueue(p, makeRoom(l)); if (c.held > 5 && !c.honk) { c.honk = 1; snd('horn'); } } return false; }
+  if (c.claim) return true; const l = laneCells(c.o), who = onCells(l); c.held = (c.held || 0) + dt; if (who.length) { if ((c.ask = (c.ask || 0) - dt) < 0) { c.ask = 1.2; for (const p of who) if (!p._cur && !p._hold && !p._q?.length && p.age !== 'baby') enqueue(p, makeRoom(l)); else if (c.honk && !p._hold) wakeLane(p, l); if (c.held > 5 && !c.honk) { c.honk = 1; snd('horn'); } } return false; }
   c.claim = l.map(q => pi(...q)); c.claim.forEach(i => carLane.add(i)); blockDirty = true; lotVer++; return true;
+}
+/** the horn wakes whoever sleeps on the drive and ends what somebody does there for fun; a baby is laid beside it. Whoever only walks across goes on */
+function wakeLane(p, l) {
+  if (p.age === 'baby' || p._cur?.a.key === 'faint') { const g = beside(l, taken(p)).sort((a, b) => Math.hypot(a[0] + .5 - p.x, a[1] + .5 - p.z) - Math.hypot(b[0] + .5 - p.x, b[1] + .5 - p.z))[0]; if (g) { p.x = g[0] + .5; p.z = g[1] + .5; if (p._on) p._on.exit = g; } return; }
+  const a = p._cur?.a; if (a && !p._to && a.n !== 'Make room' && (a.auto || asleep(p))) { stopAll(p); enqueue(p, makeRoom(l)); }
 }
 /** an own car: out of the drive (dir 1) or into it (dir -1) */
 function ownCar(c, dt) {
