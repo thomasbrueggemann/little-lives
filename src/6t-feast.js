@@ -143,8 +143,10 @@ Object.assign(TASTE,{bake:p=>1+p.skills.cooking*.2,helpcook:()=>1,tea:()=>.6});
 SOCIAL.famrec={n:'Show the family recipe',ic:'📜',cat:'Friendly',base:90,up:[7,5],down:[-2,0],dur:22,b:['📜','🧂','🥄'],if:(p,q)=>{const F=G.fst?.fam;return!!F&&F.k.includes(p.id)&&!F.k.includes(q.id)&&q.hh&&big(q);}};
 {const f=ev;ev=function(p,k,a){f(p,k,a);if(k==='soc:famrec'){const F=G.fst?.fam,q=byId(a);if(!F||!q||F.k.includes(q.id)||!F.k.includes(p.id))return;F.k.push(q.id);const T=`${q.first} can cook it now: ${dishName(F.i)}`;note(T,'📜',q);chronicle('📜',T);remember(q,'📜',`Learned the secret from ${p.first}: ${dishName(F.i)}`,1);ev(p,'famrec');}};}
 
+let fedAt=[]; // the meal of a minute ago: tick() takes an eaten one away before anybody here sees it
 function foodMinute(){
-  const F=G.food,o=F?.o&&objById(F.o);if(F?.o&&!o)F.o=null;if(o){if(F.n<1){removeObj(o);F.o=null;}else if(G.t<F.until)o.n=F.n;else{o.f=0;F.o=null;}}
+  const F=G.food,[E,l]=fedAt,e=E&&E!==F&&l===L&&objById(E.o);fedAt=[F,L];if(e?.f){if(E.n<1)removeObj(e);else e.n=E.n;}
+  const o=F?.o&&objById(F.o);if(F?.o&&!o)F.o=null;if(o)o.n=F.n;for(const o of L.objs)if(o.type==='platter'&&o.f&&F?.o!==o.id)o.f=0; // from here on it is a rest: it goes off, and somebody clears it away
   for(const o of L.objs){if(o.type==='platter'&&!o.f){if(!o.bad&&G.t>o.u)o.bad=1;if(o.bad&&chance(.5))burst(o.x+.5 +(o.ox||0),(o.y||.8)+ .2,o.z+.5 +(o.oz||0),1,['#222222'],{v:.5,up:.1,g:0,size:.025,life:2});if(o.bad&&G.t>o.u+1500){removeObj(o);break;}}if(o.oven){if(chance(.35))burst(o.x+.5,1.05,o.z+.5,1,[G.t>o.oven.t+40?'#555555':'#fff4dc'],{v:.1,up:.5,g:-.1,size:.2,glow:.5,life:1.6});if(!o.oven.r&&G.t>o.oven.t){o.oven.r=1;snd('timer');}if(o.oven.t<G.t-400)o.oven=null;}}
 }
 function foodNight(){const F=FG(),old=F.left.filter(l=>day()- l.d>4);if(old.length){F.left=F.left.filter(l=>!old.includes(l));if(sayOnce('hair',8))note(`Something at the back of the fridge has grown hair: ${FOOD[old[0].i].R[0]}. It is gone now`,'🥡');}const R=F.fam;if(R&&!R.lost&&!fam().some(p=>R.k.includes(p.id))){R.lost=1;const T=`Nobody knows any more what belongs in it: ${dishName(R.i)}`;note(T,'📜',null,1);chronicle('📜',T);F.fam=null;}}
