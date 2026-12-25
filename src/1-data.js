@@ -60,14 +60,14 @@ const LIKES = {
   artsy: ['artists', p => p.skills.creativity >= 3], rich: ['high earners', p => p.job && p.job.level >= 6],
 };
 
-/* ---------- aspirations ---------- */
+/* ---------- life goals (p.asp). The names are only for showing, saves keep the keys ---------- */
 const ASPS = {
-  family: { n: 'Family', ic: '🏡', c: '#5fae6a', d: 'A full table and a loud house.' },
-  romance: { n: 'Romance', ic: '🌹', c: '#d9486b', d: 'Butterflies, always butterflies.' },
-  fortune: { n: 'Fortune', ic: '💰', c: '#d9a52e', d: 'Career ladders and nice sofas.' },
-  knowledge: { n: 'Knowledge', ic: '🔭', c: '#4a86c5', d: 'Learn everything. Then more.' },
-  popularity: { n: 'Popularity', ic: '🎉', c: '#e07b39', d: 'Know everyone. Be known.' },
-  pleasure: { n: 'Pleasure', ic: '🛁', c: '#9a62b8', d: 'Hot tubs, naps and good food.' },
+  family: { n: 'Home', ic: '🏡', c: '#5fae6a', d: 'A full table and a loud house.' },
+  romance: { n: 'Love', ic: '🌹', c: '#d9486b', d: 'Butterflies, always butterflies.' },
+  fortune: { n: 'Wealth', ic: '💰', c: '#d9a52e', d: 'Career ladders and nice sofas.' },
+  knowledge: { n: 'Wisdom', ic: '🔭', c: '#4a86c5', d: 'Learn everything. Then more.' },
+  popularity: { n: 'Friends', ic: '🎉', c: '#e07b39', d: 'Know everyone. Be known.' },
+  pleasure: { n: 'Joy', ic: '🛁', c: '#9a62b8', d: 'Hot tubs, naps and good food.' },
   growup: { n: 'Growing up', ic: '🎈', c: '#48a9a6', d: 'Play, learn, be loved.' },
 };
 /* three per aspiration; everyone gets one of them for life (p.lw) */
@@ -77,7 +77,7 @@ const LIFEWANTS = {
   fortune: [{ t: 'Reach the top of a career', f: p => p.job && !p.job.pt && p.job.level >= 9 }, { t: 'Have $60,000 in the bank', f: () => G.money >= 60000 }, { t: 'Earn $20,000 in wages', f: p => (p.st.earned || 0) >= 20000 }],
   knowledge: [{ t: 'Master three skills', f: p => Object.values(p.skills).filter(s => s >= 10).length >= 3 }, { t: 'Reach level 5 in all seven skills', f: p => Object.values(p.skills).every(s => s >= 5) }, { t: 'Meet a ghost and discover a comet', f: p => p.st.ghost && p.st.comet }],
   popularity: [{ t: 'Have eight friends at once', f: p => friendsOf(p).length >= 8 }, { t: 'Throw five great parties', f: p => (p.st.party || 0) >= 5 }, { t: 'Have three best friends at once', f: p => G.people.filter(q => q !== p && isBest(p, q) && !p.rel[q.id].kin).length >= 3 }],
-  pleasure: [{ t: 'Make thirty wants come true', f: p => (p.wantsDone || 0) >= 30 }, { t: 'Eat fifteen splendid meals', f: p => (p.st.feast || 0) >= 15 }, { t: 'Have eight wonderful outings', f: p => (p.st.outing || 0) >= 8 }],
+  pleasure: [{ t: 'Make thirty wishes come true', f: p => (p.wantsDone || 0) >= 30 }, { t: 'Eat fifteen splendid meals', f: p => (p.st.feast || 0) >= 15 }, { t: 'Have eight wonderful outings', f: p => (p.st.outing || 0) >= 8 }],
 };
 
 /* ---------- careers: levels 0..6 ---------- */
