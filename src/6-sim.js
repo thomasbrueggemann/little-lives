@@ -291,7 +291,7 @@ const pickRecipe = p => pick(RECIPES.filter(R => R[2] <= p.skills.cooking).slice
 const dishQ = (p, R, st) => 1 + R[2] * .55 + p.skills.cooking * .45 + (Qo(st) > 1 ? 1 : 0);
 const cooked = (p, R) => { const b = 1 << RECIPES.indexOf(R); if (!(p.rec & b)) { p.rec = (p.rec || 0) | b; ev(p, 'newdish'); } ev(p, 'cook'); bump(p, 'dishes'); };
 function* serveFood(p, at, amt, q, n, label, ic = '🍽️') {
-  G.food = { at, amt, q, n, until: G.t + 300 }; note(`${label} is served`, ic, p); snd('dinner');
+  G.food = { at, amt, q, n, until: G.t + 300 }; note(`Food is ready: ${label}`, ic, p); snd('dinner');
   for (const f of present()) if (f !== p && (f.hh || f.visit) && !little(f) && !asleep(f) && f.needs.hunger < 70) enqueue(f, { n: 'Eat', ic, auto: false, key: 'eatserved', gen: grabFood });
 }
 function* grabFood(p) { const F = G.food; if (!F || F.n <= 0 || G.t > F.until) { bubble(p, '🍽️'); return; } if (!(yield* goto(p, F.at, 0, 1))) return; if (F.n <= 0) return; F.n--; yield* wait(p, 1); yield* eat(p, F.amt, F.q, G.out ? 'ate:out' : 'ate:dinner'); }
