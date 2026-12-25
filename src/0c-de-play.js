@@ -404,7 +404,7 @@ Mr. Crumb = Krümel
 Pillow = Kissen
 Captain = Käpt’n
 Toffee = Karamell
-Mrs. Flap = Schlappohr
+Mrs. Flap = Schlappohr`;
   const rows = (s, f) => s.split('\n').map(l => f(...l.split('|')));
   DE_MORE.push({ toString: () => {
     const tx = PLAYTX.trim().split('\n').map(l => { const m = /^(\w+) \d \S+ (.+)$/.exec(l); return /^cuddly/.test(m[1]) ? m[2].replaceAll('{q}', '{t}') : m[1] === 'gig' ? m[2].replace('{x}', '{t}') : m[2]; }), de = lines.split('\n');
