@@ -150,7 +150,7 @@ const FRAG_HAIR = `if(uTip.y<0.){ // beard: single hairs that thin out at the ed
   if(uFl.w>.5&&uFl.w<1.5&&(p.z<-.121||abs(p.x)>.1)){ float tl=clamp((.06-p.y)/.21,0.,1.); vec2 tc=p.z<-.121?vec2(.003+.009*tl,-.184+.026*tl):vec2(sign(p.x)*.108,-.02); s=.026*atan(p.x-tc.x,p.z-tc.y)+.004*sin(p.y*40.); } else if(uFl.w<.5){ float z=p.z+uFl.w*smoothstep(.03,.135,-p.y)*smoothstep(-.11,-.03,p.z); s=z>uFl.z?uFl.z+.08*atan(z-uFl.z,dx):(z<uFl.y?uFl.y-.08*atan(uFl.y-z,dx):z); if(uFl.w>0.) s+=.8*dx*(1.-smoothstep(-.01,.045,p.y))*smoothstep(-.02,.045,z); if(p.x<uFl.x) s=2.*uFl.y-.2513-s; } else if(uFl.w<1.5){ s=.085*atan(p.x,p.y-.042+.11*step(.5,uFl.x)); lng=p.z; } else { s=p.x*.6+p.z*.6+p.y*.5+.010*sin(p.y*110.+p.x*60.); }
   s+=max(uTip.y,0.)*sin(lng*62.)*.6; if(uFl.w<1.5) s+=(vn(vec3(s*24.,lng*15.,1.))-.5)*.007;
   float a=vn(vec3(s*85.,lng*4.,2.)),b=vn(vec3(s*300.,lng*7.,5.)),c=vn(vec3(s*1150.,lng*12.,9.)),k=vn(vec3(s*47.,lng*6.5,4.)); float f1=smoothstep(.010,.003,px),f2=smoothstep(.0022,.0006,px);
-  if(uFl.w>1.5){ vec3 q=p+(vec3(vn(p*75.),vn(p*75.+7.),vn(p*75.+13.))-.5)*.016; k=vn(q*105.); float g=vn(q*235.); a=clamp((k-.5)*1.7+.5+(g-.5)*.8,0.,1.); b=mix(.5,vn(q*520.),.95); c=mix(.5,vn(p*900.),.9); }
+  if(uFl.w>1.5){ vec3 q=p+(vec3(vn(p*75.),vn(p*75.+7.),vn(p*75.+13.))-.5)*.016; k=vn(q*105.); float g=vn(q*235.),far=smoothstep(.0045,.0015,px); a=clamp((k-.5)*(.8+.7*far)+.5+(g-.5)*.8*far,0.,1.); k=mix(.5,k,.4+.6*far); b=mix(.5,vn(q*520.),f2); c=mix(.5,vn(p*900.),f2); }
   if(uFl.w>.5&&uFl.w<1.5){ float m=smoothstep(.012,.075,length(p.xy-vec2(0.,.042))); k=mix(.55,k,m); b=mix(.5,b,m); c=mix(.5,c,m); }
   float nv=abs(dot(normalize(vNormal),normalize(vViewPosition)));
   if(vKR.x<uTip.x*(.08+1.7*b*b+.4*a+.9*(c-.5)*f2) || nv<.4*f1*min(uTip.x*2.,1.)*smoothstep(.34,.72,b*.55+c*.45)) discard;
@@ -268,7 +268,7 @@ function fx(m, o = {}) {
           reflectedLight.indirectDiffuse+=li*rim*kSheen;
           reflectedLight.indirectDiffuse+=kLeaf*diffuseColor.rgb*uSunCol*.10;
           reflectedLight.indirectDiffuse+=kSkin*(li*vec3(.05,.0,-.02)+li*rim*vec3(.22,.07,.04));
-          if(kHair>.1){ vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); vec3 hh=normalize(up*1.1+geometry.viewDir); float tt=dot(kT,hh)+(kHair-.7)*.30,sp=pow(max(1.-tt*tt,0.),15.)*smoothstep(-.1,.5,dot(normal,hh)); vec3 ht=diffuseColor.rgb; reflectedLight.directSpecular*=ht*1.7+.10; reflectedLight.indirectSpecular*=ht*1.5+.18; reflectedLight.indirectSpecular+=(ht*1.8+.016)*(li*.55+.02)*sp; } }`)
+          if(kHair>.1){ vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); vec3 hh=normalize(up*1.1+geometry.viewDir); float tt=dot(kT,hh)+(kHair-.7)*.30,sp=pow(max(1.-tt*tt,0.),15.)*smoothstep(-.1,.5,dot(normal,hh)); vec3 ht=diffuseColor.rgb; reflectedLight.directSpecular*=ht*1.7+.10; reflectedLight.indirectSpecular*=ht*1.5+.18; reflectedLight.indirectSpecular+=(min(ht,vec3(.22))*1.8+.016)*(li*.55+.02)*sp; } }`)
       .replace('#include <output_fragment>', `#include <output_fragment>\n${leaf ? 'gl_FragColor.a=cA;' : ''}${o.out || ''}`)
       .replace('#include <fog_fragment>', '#ifdef USE_FOG\n gl_FragColor.rgb=mix(gl_FragColor.rgb,skyCol(normalize(vWP-cameraPosition)),smoothstep(fogNear,fogFar,vFogDepth));\n#endif');
   };

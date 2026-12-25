@@ -362,7 +362,7 @@ function beardOf(k, m, nr) {
 /** the colour of a beard follows the head: a shade darker and warmer; dyed in a colour no hair grows in, it keeps that of nature. grey = share of white hairs */
 function beardLook(l, age, m) {
   const c = l.hairc, odd = c === 8 || c === 9 || c > 13 && c < 17, white = c === 7 || c === 10 || c === 11;
-  const col = new THREE.Color(odd ? '#4a2f21' : c === 12 ? '#4d443d' : HAIRC[c]); if (!odd && !white) col.multiplyScalar(c === 5 || c === 4 ? .66 : .82).multiply(new THREE.Color(1.04, .93, .86)); else if (white) col.multiplyScalar(.93);
+  const col = new THREE.Color(odd ? '#4a2f21' : c === 12 ? '#4d443d' : HAIRC[c]); if (!odd && !white) col.multiplyScalar(c === 5 || c === 4 ? .54 : .82).multiply(new THREE.Color(1.04, .93, .86)); else if (white) col.multiplyScalar(.93);
   return ['#' + col.getHexString(), { fl: [m.my, m.mw, white ? 0 : Math.max(l.grey || 0, c === 12 ? .45 : age === 'elder' ? .25 : 0), 0], tip: [0, -1] }];
 }
 let headKey = (l, age, g) => ['h', age === 'teen' || age === 'adult' ? 1 : age, PROP[age][3], g === 'f' ? 1 : 0, ...['fw', 'cheek', 'jaw', 'chin', 'nose', 'noseW', 'lips', 'eyeS'].map(k => l[k].toFixed(2)), l.eyeT.toFixed(1)].join();
