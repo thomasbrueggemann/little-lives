@@ -116,7 +116,7 @@ ACTS.lanepull={n:'Pull out the forks',ic:'🍴',ad:{room:8},auto:p=>big(p)?3+p.p
 /* ---------- an evening at their house ---------- */
 const laneNb=()=>G.homes.find(h=>h.id===G.lv?.nb);
 Object.defineProperty(PLACES,'nb',{configurable:true,enumerable:false,get:()=>({n:'The house next door',ic:'🏠',d:'It smells of somebody else’s soup there.',h:[9,24],fee:0,crowd:[0,0]})}); // not listed among the places of the town
-Object.defineProperty(LOTS,'nb',{configurable:true,enumerable:false,value:()=>{const h=laneNb(),m=h?membersOf(h):[];L=h?.lot?JSON.parse(JSON.stringify(h.lot)):h?homeDecor(h,HOUSES[h.k](m)):emptyLot();}});
+Object.defineProperty(LOTS,'nb',{configurable:true,enumerable:false,value:()=>{const h=laneNb(),m=h?membersOf(h):[];L=h?.lot?JSON.parse(JSON.stringify(h.lot)):h?streetLot(h):emptyLot();}});
 /** why nobody opens, or nothing */
 function laneShut(h){const m=membersOf(h).filter(q=>atHome(q)&&big(q));return!m.length?'Nobody is in':hour()<9||hour()>21?'Too late to ring there, or too early':!m.some(q=>fam().some(p=>p.rel[q.id]?.met&&rel(q,p).d>-15))&&laneSays('sharp')+ laneSays('scandal')>60?'Somebody is in. The curtain has just moved':'';}
 function laneVisitHome(h,party){
