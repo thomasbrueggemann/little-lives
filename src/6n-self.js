@@ -322,7 +322,7 @@ const selfUrgent = p => !little(p) && p.needs.bladder < -52;
 let selfOpen = null; const selfOdd = {};
 /** adds what p would like to do without any furniture: [pull, activity] */
 function ownWill(p, c) {
-  const hurry = present().filter(q => q !== p && selfUrgent(q)).map(q => q.first); for (let i = c.length; hurry.length && i--;) if (c[i][1].key?.startsWith('soc:') && hurry.includes(c[i][1].who)) c.splice(i, 1);
+  const hurry = present().filter(q => q !== p && selfUrgent(q)).map(q => q.first); for (let i = c.length; hurry.length && i--;) if (c[i][1]?.key?.startsWith('soc:') && hurry.includes(c[i][1].who)) c.splice(i, 1);
   const me = p.me, n = p.needs; if (!me || !p.hh || little(p) || p.brk || Math.min(n.hunger, n.bladder, n.energy) < -40 || p.ill && sev(p) > .45) return; const H = hour(), fun = pull(n.fun), md = moodOf(p), out = !!G.out, did = p._did || [], leis = (md ? SELFMOODS[md].leis : 1) * .9, K = {}, T = selfHobThings(); let work = false;
   const t = H < 12 ? H + 24 : H, bed = bedHour(p); if (!out && !G.trip) { if (dueRite(p, 'rm', H > 4 && H < 11.5, n.energy > 45 && n.bladder > -20)) c.push([26 * rnd(.85, 1.15), selfDo(me.f.rm, true)]); if (dueRite(p, 're', t > bed - 1.1 && t < bed + 1.4, n.energy > -35)) c.push([64, selfDo(me.f.re, true)]); work = dueSoon(p); } if (work || bedtime(p) && n.energy < 60) return;
   // decide() takes one of the best three, so only the best are looked at closely
