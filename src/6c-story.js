@@ -220,7 +220,7 @@ const MOMENTS = {
 };
 listen('growUp', (_, p) => { if (p.hh) moment('🎂', { toddler: `${p.first} can stand now. The vases have moved up`, child: `${p.first} has teeth and opinions`, teen: `${p.first}, who is too old for photographs`, adult: `${p.first}, grown up, allegedly`, elder: `${p.first}, now with a cushion of ${p.g === 'f' ? 'her' : 'his'} own` }[p.age], [p], 3, { toddler: `${p.first} turned into a toddler`, child: `${p.first} turned into a child`, teen: `${p.first} turned into a teenager`, adult: `${p.first} turned into an adult`, elder: `${p.first} turned into an elder` }[p.age], 3); });
 listen('birth', () => { const k = fam().at(-1); if (k?.age === 'baby') chronicle('👶', `${k.first} was born`); });
-listen('adoptNow', () => { const k = fam().at(-1); if (k) { chronicle('🧒', `${k.first} joined the family`); moment('🧒', `${k.first}, first day, new shoes`, [k], 3, null, 4); } });
+{ const f = adoptNow; adoptNow = function () { const n = G.people.length; f(); const k = G.plot && G.people.length > n && G.people.at(-1); if (k) { chronicle('🧒', `${k.first} joined the family`); moment('🧒', `${k.first}, first day, new shoes`, [k], 3, null, 4); } }; }
 listen('moveOut', h => { if (h) for (const p of membersOf(h).filter(grown)) chronicle('📦', `${p.first} moved out and took the good pan`); });
 listen('travelNow', () => { if (G.out) { const l = fam().filter(p => !p.away || p.away.k === 'trip').slice(0, 4); moment('🚗', `A day at ${PLACES[G.out.pl].n}`, l, 1, null, 14); } });
 
