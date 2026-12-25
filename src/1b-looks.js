@@ -17,7 +17,7 @@ const BEARDS = ['none', 'stubble', 'moustache', 'goatee', 'full beard'];
 const MAKEUP = ['none', 'natural', 'rosy', 'red lips', 'smoky'];
 /** face and figure sliders, all 0 to 1 with .5 in the middle: [label, tab] */
 const SLIDERS = { build: 'Build', fw: 'Face width', cheek: 'Cheekbones', jaw: 'Jaw', chin: 'Chin', nose: 'Nose length', noseW: 'Nose width', lips: 'Lips', eyeS: 'Eye size', eyeT: 'Eye tilt', brow: 'Brows' };
-const isDress = l => l.top === 'dress' || l.top === 'sundress';
+const ONEPIECE = { dress: 1, sundress: 1 }, isDress = l => !!ONEPIECE[l.top];
 /** older saves and hand-written looks lack the newer fields: sliders are derived from the three
     original ones, so everybody still gets a face of their own, and styling starts plain */
 function fullLook(l) {
