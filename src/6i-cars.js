@@ -49,7 +49,7 @@ function wayOf(t, x, z, r, me) {
   if (!block) for (const o of L.objs) { if (o === me || OBJ[o.type].layer) continue; const [ow, od] = foot(o); if (x < o.x + ow && x + w > o.x && z + d < o.z + od && o.z < LD && o.z + od > z) { block = o; break; } } return { block, bare: bare2, cost: bare2.length * FLOORS.drive[1] };
 }
 /** is this on somebody's way to the street? */
-const onDrive = (t, x, z, r, me) => { const [w, d] = foot({ type: t, r }); return L.objs.some(o => { if (o === me || !isCar(o)) return false; const f = foot(o); return x < o.x + f[0] && x + w > o.x && z + d > o.z; }); };
+const onDrive = (t, x, z, r, me) => { const [w, d] = foot({ type: t, r }); return z < LD && L.objs.some(o => { if (o === me || !isCar(o)) return false; const f = foot(o); return x < o.x + f[0] && x + w > o.x && z + d > o.z; }); };
 carHook('canPlace', (g, t, x, z, r, me) => g(t, x, z, r, me) && (OBJ[t].car ? !wayOf(t, x, z, r, me).block : !!OBJ[t].layer || !onDrive(t, x, z, r, me)));
 carHook('noRoom', (g, t, x, z, r) => {
   if (!OBJ[t].car) return !OBJ[t].layer && onDrive(t, x, z, r) ? 'The car needs this way to the street' : g(t, x, z, r); const b = wayOf(t, x, z, r).block, [w, d] = foot({ type: t, r }); if (x < 0 || z < 0 || x + w > LW || z + d > LD) return g(t, x, z, r);
