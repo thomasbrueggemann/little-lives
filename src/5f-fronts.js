@@ -22,6 +22,8 @@ const FRONTS = {
   concrete: ['Fair-faced concrete', 6, 'fconcrete', ['#bebcb6'], ['#8f9294']],
 };
 { const l = {}; for (const k in FRONTS) { const [n, p, kd, ...c] = FRONTS[k]; c.forEach(([a, b], i) => l['fr' + k + i] = [n, p, kd, a, b || a, 'front']); } buildHide(PAPERS, l); }
+/** draws a front with its heights into two canvases of 1024 × 1331 */
+let frontDraw;
 {
   const dark = roofHex, T = 1024, H = 1331; let s = 1; const r = () => (s = s * 16807 % 2147483647) / 2147483647, r2 = (a, b) => a + r() * (b - a);
   /** a block with its height; blocks that stick out on the right come in again on the left */
@@ -45,7 +47,8 @@ const FRONTS = {
     fivy(x, hx, a, b) { bricks(x, hx, a, b, 0, H); for (let i = 0; i < 1500; i++) { const X = r() * T, Y = H - Math.pow(r(), 1.25) * H * (.62 + .36 * Math.sin(X / T * 12.566)) , q = r2(9, 24), g = r2(120, 255) | 0, c = dark(['#4f7f3c', '#3c6a35', '#6f9a48'][i % 3], r2(.7, 1.2)); for (const o of [x, hx]) { o.fillStyle = o === x ? c : `rgb(${g},${g},${g})`; o.beginPath(); for (let k = 0; k < 5; k++) { const t = k * 1.257 + i; o.lineTo(X + Math.cos(t) * q, Y + Math.sin(t) * q); o.lineTo(X + Math.cos(t + .63) * q * .55, Y + Math.sin(t + .63) * q * .55); } o.fill(); } } },
     fconcrete(x, hx, a) { x.fillStyle = a; x.fillRect(0, 0, T, H); for (let i = 0; i < 500; i++) { x.fillStyle = `rgba(${i % 2 ? '255,255,255' : '40,40,40'},.02)`; x.beginPath(); x.ellipse(r() * T, r() * H, r2(20, 160), r2(20, 160), 0, 0, 7); x.fill(); } for (const Y of [0, H / 2]) { x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, Y, T, 5); hx.fillStyle = '#222'; hx.fillRect(0, Y, T, 6); for (const X of [150, 874]) for (const q of [90, H / 2 - 90]) { x.fillStyle = 'rgba(0,0,0,.4)'; x.beginPath(); x.arc(X, Y + q, 13, 0, 7); x.fill(); hx.fillStyle = '#111'; hx.beginPath(); hx.arc(X, Y + q, 13, 0, 7); hx.fill(); } } x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, 0, 5, H); hx.fillRect(0, 0, 6, H); },
   };
-  const g = window.paperMat; window.paperMat = id => { const P = PAPERS[id]; if (!P || !DRAW[P[2]]) return g(P ? id : 'siding'); if (texMat['w' + id]) return texMat['w' + id]; s = 77; const m = texMat['w' + id] = pbr(T, H, (x, hx) => DRAW[P[2]](x, hx, P[3], P[4]), { fashlar: .8, fhung: .6, fconcrete: .7 }[P[2]] || .9, { frubble: .03, flog: .04, frough: .016, fscale: .02, flarch: .012, fboard: .018, fashlar: .012, ftimber: .014, fivy: .03, fplaster: .003, fhung: .012, fconcrete: .004 }[P[2]] || .014); m.map.repeat.x = m.bumpMap.repeat.x = .5; return m; };
+  frontDraw = (x, hx, id) => { const [, , k, a, b] = PAPERS[id]; s = 77; k === 'brick' ? bricks(x, hx, a, b, 0, H) : k === 'siding' ? DRAW.flarch(x, hx, a) : DRAW[k](x, hx, a, b); };
+  buildHook('paperMat', (g, id) => { const P = PAPERS[id]; if (!P || !DRAW[P[2]]) return g(P ? id : 'siding'); if (texMat['w' + id]) return texMat['w' + id]; const m = texMat['w' + id] = pbr(T, H, (x, hx) => frontDraw(x, hx, id), { fashlar: .8, fhung: .6, fconcrete: .7 }[P[2]] || .9, { frubble: .03, flog: .04, frough: .016, fscale: .02, flarch: .012, fboard: .018, fashlar: .012, ftimber: .014, fivy: .03, fplaster: .003, fhung: .012, fconcrete: .004 }[P[2]] || .014); m.map.repeat.x = m.bumpMap.repeat.x = .5; return m; });
 }
 /** every piece of wall with its outside: [edge, 'a' or 'b']. at: only what belongs to the side of the house one points at */
 function frontFaces(at) { const l = []; for (const k in L.walls) sides(k).forEach((c, i) => { const n = lvl(+k.split(',')[1]), z = c[1] - n * STOREY; if (z < 0 || z >= LD || c[0] < 0 || c[0] >= LW ? !roomAt(...sides(k)[1 - i]) : roomAt(...c)) return; if (roomAt(...sides(k)[1 - i]) || !at) l.push([k, i ? 'b' : 'a', n]); }); return at ? l.filter(at) : l; }
