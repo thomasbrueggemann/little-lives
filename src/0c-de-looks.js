@@ -318,7 +318,7 @@ well-dressed people = gut angezogene Leute
 
 # ---------- what happens in them ----------
 {p} went to work in pyjamas. Two colleagues asked where one can buy them = {p} war im Schlafanzug bei der Arbeit. Zwei Kollegen haben gefragt, wo es den gibt
-{p} went to work dressed for the bathroom. The boss has decided not to have seen it = {p} ist im Badezimmer-Aufzug zur Arbeit gegangen. Die Chefin hat beschlossen, nichts gesehen zu haben
+{p} went to work dressed for the bathroom. The boss has decided not to have seen it = {p} ging zur Arbeit, angezogen fürs Badezimmer. Die Chefetage hat beschlossen, nichts gesehen zu haben
 Went to work in pyjamas = Im Schlafanzug zur Arbeit gegangen
 Went to work in a swimsuit = In Badesachen zur Arbeit gegangen
 Went to work in a bathrobe = Im Bademantel zur Arbeit gegangen
