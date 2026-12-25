@@ -257,6 +257,10 @@ The bench by the pond is a little too wide now. = Die Bank am Teich ist jetzt ei
 The {f} family has moved in. {t} = Familie {f} ist eingezogen. {t}
 #: ~came one
 {p} has moved in. {t} = {p} ist eingezogen. {t}
+#: ~stay
+{q} has come to stay with {p}. A grandchild, one suitcase, one frog = {q} wohnt jetzt bei {p}. Ein Enkelkind, ein Koffer, ein Frosch
+{p} has a grandchild staying, for the summer or for good: {q} = {p} hat ein Enkelkind im Haus, für den Sommer oder für immer: {q}
+{q} got off the bus with a label round the neck. {p} was on the label = {q} ist mit einem Schild um den Hals aus dem Bus gestiegen. Auf dem Schild stand {p}
 #: ~came why
 It was only going to be a U-turn, but then the light was so nice. = Eigentlich sollte es nur ein Wendemanöver werden, aber dann war das Licht so schön.
 It was because of the garden, officially, and because of the rent. = Es war wegen des Gartens, offiziell, und wegen der Miete.
