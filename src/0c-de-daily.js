@@ -107,4 +107,13 @@ One sleeve of {p.s} shirt is for a longer person = Ein Ärmel an {p.s} Hemd ist 
 The mast stands up inside the glass and {p} dares not breathe = Der Mast richtet sich im Glas auf, und {p} wagt nicht zu atmen
 {p} raises all sails with one pull of the thread = {p} setzt mit einem Zug am Faden alle Segel
 {p} was allowed to glue the sea = {p} durfte das Meer kleben
+{p} is sleeping on the sofa and wants that noticed = {p} schläft auf dem Sofa und möchte, dass das auffällt
+{p} has closed a door. With emphasis = {p} hat eine Tür geschlossen. Mit Nachdruck
+{p} sighs. {q} is meant to hear it = {p} seufzt. {q} soll es hören
+Sleep on the sofa = Auf dem Sofa schlafen
+Sulk behind a closed door = Hinter verschlossener Tür schmollen
+Sigh loudly = Laut seufzen
+At the table {p} looks at everything except {q} = Am Tisch schaut {p} überall hin, nur nicht zu {q}
+Pool heater = Poolheizung
+Keeps the pool from freezing over, and the neighbours talking. = Hält den Pool eisfrei und die Nachbarn im Gespräch.
 `);
