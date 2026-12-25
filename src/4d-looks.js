@@ -194,7 +194,7 @@ function sewTop(P,F,c,k) {
   };
   const keep = (x,y,z) => {
     let k = y - (lg ? lg[1] : hem)*q;
-    if (sl) { const al = along(x,y);if (al > sl - .05) { const a = F.sleeve(x,y,z);const off = o + so + (c.puff || 0);if (a < (off + .02)*t && MX(a - off*t + .002,.018*t) < drape(T1(x,y,z),x,y,z,c.cone ? L1*.5 : L1) - o*t) k = MN(k,sl - al); }}
+    if (sl) { const al = along(x,y);if (al > sl - .05) { const a = F.sleeve(x,y,z);const off = o + so + (c.puff || 0);if (a < (off + .02)*t && MX(a - off*t + .002,.0095*t) < drape(T1(x,y,z),x,y,z,c.cone ? L1*.5 : L1) - o*t) k = MN(k,sl - al); }}
     if (c.nape) k = MN(k,c.nape*q - y + MX(0,z - .02*t)*2);if (c.roll) k = MN(k,1.474*q - y);if (c.cutTop) k = MN(k,(c.cutTop - .012*CS(MN(1,AB(x)/(.09*t))*3.1))*q - y);
     if (c.hood) k = MN(k,sdE(x,y - 1.49*q,z - .012,(nk || .066)*t,.085*t,.068*t)); else if (nk) k = MN(k,sdE(x,y - (1.47 + nd)*q,z - .02,nk*t,.075*t,nk*1.05*t));
     if (c.hole) k = MN(k,sdE(AB(x) - P.shx - .012*t,y - P.shy + .02*q,z,c.hole*t,.085*t,.12*t));
