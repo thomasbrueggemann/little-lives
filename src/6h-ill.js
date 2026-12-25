@@ -205,11 +205,17 @@ function* toBedside(p, q) {
   const o = LIE[q._pose] && q._on?.o; if (!o?.type || OBJ[o.type].cat !== 'bed') return yield* approach(p, q); const x = q.x - Math.sin(q.face) * 1.3, z = q.z - Math.cos(q.face) * 1.3, far = c => Math.hypot(c[0] + .5 - x, c[1] + .5 - z), g = cellsAround(o), l = g.filter(c => far(c) < Math.min(1.5, Math.min(...g.map(far)) + .3));
   if (p._on || !l.length || l.some(c => c[0] === Math.floor(p.x) && c[1] === Math.floor(p.z)) || !(yield* goto(p, l))) return yield* approach(p, q); return !q.away && dist(p, q) < 2.6;
 }
+/** in the shower, in the bath or on the toilet: everybody else waits */
+const washing = q => OBJ[q._on?.o?.type]?.cat === 'bath';
 /** like withPerson, but also for people who lie in bed or sleep */
 function* byBed(p, q, f) {
-  if (q !== p) { if (p._on && dist(p, q) > 1.6) release(p); if (!(yield* toBedside(p, q))) { bubble(p, '🤷'); return false; } yield* ownSpot(p); let w = 0; while ((q._hold || q._busySoc) && w < 14) { w += yield; pose(p, 'idle', p._carry); } if (q._hold || q.away || p._hold) return false; }
+  if (q !== p) {
+    if (p._on && dist(p, q) > 1.6) release(p); for (let w = 0, at = 0; !at;) { if (!(yield* toBedside(p, q))) { bubble(p, '🤷'); return false; } yield* ownSpot(p); at = 1; while (q._hold || q._busySoc || washing(q)) { if (w > (washing(q) ? 45 : 14)) { bubble(p, '🤷'); return false; } at = 0; w += yield; pose(p, 'idle', p._carry); } }
+    if (q.away || p._hold) return false;
+  }
   if (q === p) { yield* f(); return true; } q._hold = p; p._busySoc = 1; const old = q._pose, op = q._r?.propName; const lie = q._on && LIE[q._pose] ? 1 : 0; p.face = angTo(p, q.x - Math.sin(q.face) * lie, q.z - Math.cos(q.face) * lie); if (!q._on && q.age !== 'baby') q.face = angTo(q, p.x, p.z);
-  try { yield* f(); } finally { q._hold = null; p._busySoc = 0; if (!q.away) { q._pose = q._on || q._cur ? old : 'idle'; if (q._r) setProp(q._r, q._cur ? op : null); } } return true;
+  const g = f(); try { for (let r = g.next(); !r.done; r = g.next(yield r.value)) if (q._hold !== p) return false; } // the bus or a car may take q away in the middle of it
+  finally { g.return(); p._busySoc = 0; if (q._hold === p) { q._hold = null; if (!q.away) { q._pose = q._on || q._cur ? old : 'idle'; if (q._r) setProp(q._r, q._cur ? op : null); } } } return true;
 }
 const inBed = q => LIE[q._pose] || (q._on?.o.type && OBJ[q._on.o.type].cat === 'bed'), mealPose = q => inBed(q) ? 'bedeat' : q._on?.o.type ? 'siteat' : 'eat';
 /** p has done something for q: hours of recovery, thanks, and the memory of it */
@@ -317,7 +323,7 @@ function kindness(p, q) {
   if (grown(p) || p.age === 'teen') { const w = [p, ...sick].find(q => unwell(q) && q.ill.k === 'lungs' && q.ill.st < 78 && G.t - (q.ill.doc ?? -9999) > 1200), ph = w && nearest(p, 'phone'); if (ph && PHONE.doctor.ok(p) && h > 6.5 && h < 22 && G.money > 400) return phoneAct('doctor', ph); }
   if (!sick.length || own && sev(p) > .4) return null; for (const q of sick) if (p.pers.neat > 6 && ILLS[q.ill.k].c && rel(p, q).l < 55 && !under(q)) p._bad['who:' + q.first] = G.t; // keeps away, politely
   if (h < 6.8 || h > 22.5 || p._nurse > G.t - 70 || Math.min(n.hunger, n.bladder, n.energy) < -30 || dueSoon(p) || present().some(q => q !== p && String(q._cur?.a.key).startsWith('ill:'))) return null; p._nurse = G.t;
-  for (const q of sick.sort((a, b) => sev(b) - sev(a))) { if (little(q) || q._hold || q._busySoc) continue; const a = kindness(p, q); if (a) return a; } return null;
+  for (const q of sick.sort((a, b) => sev(b) - sev(a))) { if (little(q) || q._hold || q._busySoc || q._rush || washing(q)) continue; const a = kindness(p, q); if (a) return a; } return null;
 }; }
 
 /* ---------- wants, fears, small stories ---------- */
