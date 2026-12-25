@@ -168,7 +168,7 @@ function* changeInto(p,o,k,by) {
   if (!(yield* use(p,o))) return;yield* wait(p,2.5,{ pose: 'cook' });if (big(p) && p.pers.playful + p.pers.outgoing > 6 && !calm.matches) { try { p._try = undies(p);yield* wait(p,3,{ pose: 'model' });} finally { p._try = null;} }
   if (by) dress(p,k,300,1);else p.fit = null;yield* wait(p,2,{ pose: 'model' });const s = fitScore(p,fitLook(p,k));bubble(p,s > 0 ? '✨' : s < 0 ? '🥴' : '👌');
 }
-for (const t of ['dresser','mirror']) OBJ[t].acts = [...OBJ[t].acts,'getdressed','tryon'];ACTS.dress.n = 'Plan the outfits';ACTS.dress.ic = '👗';
+for (const t in OBJ) if (['dresser','mirror'].includes(OBJ[t].as || t)) OBJ[t].acts = [...OBJ[t].acts,'getdressed','tryon'];ACTS.dress.n = 'Plan the outfits';ACTS.dress.ic = '👗';
 TASTE.tryon = p => 1.1 + chicLover(p);if (typeof HOBBY_OF !== 'undefined') HOBBY_OF.tryon = 'style';
 SOCIAL.outfit = { n: 'Praise the outfit',ic: '👗',cat: 'Friendly',base: 34,up: [8,2],down: [-4,-1],dur: 7,b: ['👗','✨','🧵','👒'] };
 {

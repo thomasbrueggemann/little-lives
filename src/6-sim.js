@@ -27,7 +27,7 @@ const info = id => byId(id) || G.tree[id], bump = (p, k, n = 1) => p.st[k] = (p.
 /* ---------- people ---------- */
 function randomLook(g, age) {
   const old = age === 'elder';
-  return { skin: irnd(0, 6), hair: pick(g === 'f' ? ['bob', 'long', 'ponytail', 'bun', 'braids', 'curly', 'short'] : ['short', 'crop', 'spiky', 'curly', 'short', 'long']), hairc: old ? 7 : irnd(0, 6), eyes: irnd(0, 5), top: pick(g === 'f' ? ['tee', 'long sleeve', 'hoodie', 'dress'] : ['tee', 'long sleeve', 'hoodie']), topc: irnd(0, 9), bottom: pick(g === 'f' ? BOTTOMS : ['trousers', 'shorts']), botc: pick([4, 6, 9, 10, 11]), shoe: pick([0, 9, 10, 11]), fw: rnd(), jaw: g === 'f' ? rnd(.6) : rnd(.35, 1), nose: rnd(), glasses: chance(.15) };
+  return { skin: irnd(0, 6), hair: pick(g === 'f' ? ['bob', 'long', 'ponytail', 'bun', 'braids', 'curly', 'short'] : ['short', 'crop', 'spiky', 'curly', 'short', 'long']), hairc: old ? 7 : irnd(0, 6), eyes: irnd(0, 5), top: pick(g === 'f' ? ['tee', 'long sleeve', 'hoodie', 'dress'] : ['tee', 'long sleeve', 'hoodie']), topc: irnd(0, 9), bottom: pick(g === 'f' ? BOTTOMS.filter(n => !BOTTOMS2[n]?.hid && forAge(n, age)) : ['trousers', 'shorts']), botc: pick([4, 6, 9, 10, 11]), shoe: pick([0, 9, 10, 11]), fw: rnd(), jaw: g === 'f' ? rnd(.6) : rnd(.35, 1), nose: rnd(), glasses: chance(.15) };
 }
 const newName = g => { const used = new Set(G.people.map(p => p.first)), l = NAMES[g].filter(n => !used.has(n)); return pick(l.length ? l : NAMES[g]); };
 function mkPerson(o) {
@@ -37,10 +37,10 @@ function mkPerson(o) {
   const needs = {}; Object.keys(NEEDS).forEach(n => needs[n] = irnd(35, 75));
   return { id: G.nid++, first: o.first || newName(g), last: o.last || pick(LASTS), g, age, days: o.days || 0, hh: !!o.hh, look: fullLook(o.look ? { ...randomLook(g, age), ...o.look } : moreLook(randomLook(g, age), g, age)), pers, asp: o.asp || (age === 'child' || little({ age }) ? 'growup' : pick(['family', 'romance', 'fortune', 'knowledge', 'popularity', 'pleasure'])), likes: o.likes || [lk[0], lk[1]], dislike: o.dislike || lk[2], needs, skills, rel: {}, job: null, grade: 70, wants: [], fears: [], aspS: 20, aspPts: 0, wantsDone: 0, mem: [], kissed: [], parents: o.parents || [], bio: o.bio || '', x: 13, z: LD + 1, face: 0, away: null, life: irnd(0, 8), hid: o.hid ?? (o.hh ? G.home || 1 : 0), int: [i1, i2, i3], ugh: i4, lw: irnd(0, 2), st: {}, wed: [], born: day() - (o.days || 0) };
 }
-function initRun(p) { p._q = []; p._cur = null; p._pose = 'idle'; p._y = 0; p._idle = 0; p._bad = {}; p._f = p.face || 0; p._on = p._hold = p._to = p._st = p._seat = p._use = null; p._mood = 50; p._carried = p._carry = null; p._busySoc = p._rush = p._dying = 0; }
+function initRun(p) { p._q = []; p._cur = null; p._pose = 'idle'; p._y = 0; p._idle = 0; p._bad = {}; p._f = p.face || 0; p._on = p._hold = p._to = p._st = p._seat = p._use = null; p._mood = 50; p._carried = p._carry = null; p._hidden = false; p._busySoc = p._rush = p._dying = 0; }
 /** takes a body off the stage and frees what only it used; shared shapes stay in the cache */
-function dropRig(r) { if (!r) return; peopleG.remove(r.g); const keep = new Set(Object.values(geoCache).flat()); r.g.traverse(o => { o.skeleton?.dispose(); if (o.geometry && !keep.has(o.geometry)) o.geometry.dispose(); }); }
-function freshRig(p) { dropRig(p._r); p._wear = null; p._r = buildRig(p.look, p.age, p.g); p._r.elder = p.age === 'elder'; p._r.phase = 0; peopleG.add(p._r.g); const k = JSON.stringify([p.look, p.age]); if (k !== p._seen) p._pic = null; p._seen = k; }
+function dropRig(r) { if (!r) return; peopleG.remove(r.g); const keep = new Set(Object.values(geoCache).flat()); r.g.traverse(o => { o.skeleton?.dispose(); o.userData.own?.dispose(); if (o.geometry && !keep.has(o.geometry)) o.geometry.dispose(); }); }
+function freshRig(p) { dropRig(p._r); p._wear = p._sew = p._turn = null; /* an outfit being sewn or put on belongs to the old body */ p._r = buildRig(p.look, p.age, p.g); p._r.elder = p.age === 'elder'; p._r.phase = 0; peopleG.add(p._r.g); const k = JSON.stringify([p.look, p.age]); if (k !== p._seen) p._pic = null; p._seen = k; }
 const rel = (a, b) => a.rel[b.id] || (a.rel[b.id] = { d: 0, l: 0 });
 /** friendship needs two: enough of it together, and neither side may be missing (o: friends since an older save) */
 const isFriend = (a, b) => { const r = a.rel[b.id], s = b.rel[a.id]; if (!r || !s) return false; const m = r.d + r.l, n = s.d + s.l; return r.o ? m >= 76 : m + n >= 152 && Math.min(m, n) >= 44; };
@@ -401,7 +401,7 @@ function* withPerson(p, q, f) {
   if (!(p._on && dist(p, q) < 1.6) && !(yield* approach(p, q))) { bubble(p, '🤷'); return; }
   let w = 0; while ((q._hold || q._busySoc) && w < 14) { w += yield; pose(p, 'idle'); } if (dist(p, q) > 3 && (p._on || !(yield* approach(p, q)))) { bubble(p, '🤷'); return; } if (q._hold || q.away || p._hold || p._cur?.a.auto && offNow(q)) return; if (asleep(q) && !little(q)) { bubble(p, '🤫'); return; }
   q._hold = p; p._busySoc = 1; p._soc = q._soc = G.t; const old = q._pose, op = q._r?.propName; if (q._pose === 'walk' || q._pose === 'run') q._pose = 'idle'; if (!p._on) p.face = angTo(p, q.x, q.z); if (!q._on && q.age !== 'baby') q.face = angTo(q, p.x, p.z);
-  try { yield* f(); } finally { q._hold = null; p._busySoc = 0; if (q._carried === p) { q._carried = null; placeLittle(q, p); } if (!q.away) { q._pose = q._on || q._cur ? old : 'idle'; if (q._r) setProp(q._r, q._cur ? op : null); } }
+  try { yield* f(); } finally { q._hold = null; p._busySoc = 0; if (p._nudge) { p._nudge = 0; p.x = Math.floor(p.x) + .5; p.z = Math.floor(p.z) + .5; if (dist(p, q) < .5) { const c = around(q)[0]; if (c) { p.x = c[0] + .5; p.z = c[1] + .5; } } } if (q._carried === p) { q._carried = null; placeLittle(q, p); } if (!q.away) { q._pose = q._on || q._cur ? old : 'idle'; if (q._r) setProp(q._r, q._cur ? op : null); } }
 }
 const reactPose = (q, n) => { if (q._on) { if (q._pose === 'sit' || q._pose === 'sittalk') q._pose = n === 'talk' ? 'sittalk' : 'sit'; } else q._pose = n; };
 const socialAct = (key, q, auto) => ({ n: `${SOCIAL[key].n}`, ic: SOCIAL[key].ic, who: q.first, key: 'soc:' + key, auto, gen: p => doSocial(p, q, key) });
@@ -432,7 +432,6 @@ function* doSocial(p, q, key) {
     if (ok && S.rom) { hearts(p, q); caught(p, q); } if (ok && key === 'sorry') calmDown(q, p); if (S.mean && !isMad(q, p) && rel(q, p).d < -45 && chance(.6 - q.pers.nice * .05)) fury(q, p, 10);
     if (ok && S.status) { for (const x of [p, q]) { const o = partnerOf(x); if (o && o !== p && o !== q) breakUp(x, o); } rel(p, q).s = rel(q, p).s = S.status; if (S.status === 'steady') { bump(p, 'steady'); bump(q, 'steady'); } if (S.status === 'married') { p.wed.push(q.id); q.wed.push(p.id); if (G.event) score(35); news(`${full(p)} and ${full(q)} got married`, '💒'); } const k = { steady: 'steady', engaged: 'engage', married: 'marry' }[S.status], t = { steady: 'are going steady', engaged: 'are engaged', married: 'got married' }[S.status]; note(`${p.first} and ${q.first} ${t}!`, S.ic, p); snd(S.status === 'married' ? 'fanfare' : 'want'); for (const [a, b] of [[p, q], [q, p]]) { ev(a, k, b.id); remember(a, S.ic, `${{ steady: 'Going steady with', engaged: 'Engaged to', married: 'Married' }[S.status]} ${b.first}`, 1); } if (S.status === 'married') { for (const w of present()) if (w !== p && w !== q && big(w) && !asleep(w)) { stopAll(w); enqueue(w, { n: 'Celebrate', ic: '🎉', auto: true, gen: function* (a) { yield* ownSpot(a); yield* wait(a, 10, { pose: 'cheer' }); } }); } if (p.hh !== q.hh) moveIn(p.hh ? q : p); } }
     if (S.split) breakUp(p, q);
-    if (p._nudge) { p._nudge = 0; p.x = Math.floor(p.x) + .5; p.z = Math.floor(p.z) + .5; if (dist(p, q) < .5) { const c = around(q)[0]; if (c) { p.x = c[0] + .5; p.z = c[1] + .5; } } }
   });
 }
 function breakUp(a, b) { rel(a, b).s = rel(b, a).s = null; if (!isMad(a, b)) fury(b, a, rel(b, a).c > 1 ? 36 : 18); rel(a, b).c = 0; for (const [x, y] of [[a, b], [b, a]]) { ev(x, 'breakup'); if (x.hh) remember(x, '💔', `Broke up with ${y.first}`, 0); } note(`${a.first} and ${b.first} broke up`, '💔', a, 1); }
@@ -610,8 +609,10 @@ function chanceCard(p) {
 function payBills(p) { if (G.money < G.bill) { note('There is not enough money for the bills', '✉️', p, 1); return; } pay(-G.bill); G.bill = 0; G.billDay = null; note('Bills paid', '✉️', p); ui('money'); }
 
 /* ---------- ages ---------- */
+/** outfits for special days that nobody of this age wears */
+const outgrown = p => { for (const k in p.fits) if (!forAge(p.fits[k].top, p.age) || !forAge(p.fits[k].bottom, p.age)) delete p.fits[k]; };
 function growUp(p, silent) {
-  const i = STAGES.indexOf(p.age); if (i >= STAGES.length - 1) return; const was = p.age, fare = fareWell(p); p.age = STAGES[i + 1]; p.days = 0; if (p._cur) finish(p, true); if (p._on) release(p); p._y = 0; p._carried = null;
+  const i = STAGES.indexOf(p.age); if (i >= STAGES.length - 1) return; const was = p.age, fare = fareWell(p); p.age = STAGES[i + 1]; p.days = 0; outgrown(p); if (p._cur) finish(p, true); if (p._on) release(p); p._y = 0; p._carried = null;
   if (p.age === 'adult' && p.job?.pt) p.job.pt = 0; if (p.age === 'adult' && p.hh) { p.grad = letter(p.grade); if (p.grad === 'A') { pay(500); note(`${p.first} leaves school with top marks: $500, and a head start in any career`, '🎓', p); } }
   if (p.age === 'elder') { p.look.oldHair = p.look.hairc; p.look.hairc = 7; if (p.job) { p.pension = pensionOf(p); note(`${p.first} retires with a pension of ${money(p.pension)} a day`, '🌅', p); p.job = null; } } else if (was !== 'adult') { const l = randomLook(p.g, p.age); Object.assign(p.look, { top: l.top, topc: l.topc, bottom: l.bottom, botc: l.botc, shoe: l.shoe }); if (was === 'baby') p.look.hair = l.hair; }
   for (const n in NEEDS) if (n !== 'room') p.needs[n] = Math.max(p.needs[n], 50); if (was === 'baby') { p.x = Math.floor(p.x) + .5; p.z = Math.floor(p.z) + .5; if (blockDirty) refreshBlock(); const c = findNearCell(p); p.x = c[0] + .5; p.z = c[1] + .5; }
@@ -830,7 +831,7 @@ function townDay() {
   if (towns().filter(grown).length < 7 || (G.homes.length < 9 && chance(.05))) newcomers();
 }
 /** a birthday behind closed doors */
-function offGrow(p) { const i = STAGES.indexOf(p.age); p.age = STAGES[i + 1]; p.days = 0; dropRig(p._r); p._r = null; p._pic = null; if (p.age === 'elder') { p.look.oldHair = p.look.hairc; p.look.hairc = 7; p.job = null; } else { const l = randomLook(p.g, p.age); Object.assign(p.look, { top: l.top, topc: l.topc, bottom: l.bottom, botc: l.botc }); if (i === 0) p.look.hair = l.hair; } if (p.age === 'teen' || (p.age === 'adult' && p.asp === 'growup')) p.asp = pick(['family', 'romance', 'fortune', 'knowledge', 'popularity', 'pleasure']); if (!p.bio) p.bio = pick(BIOS); }
+function offGrow(p) { const i = STAGES.indexOf(p.age); p.age = STAGES[i + 1]; p.days = 0; outgrown(p); dropRig(p._r); p._r = null; p._pic = null; if (p.age === 'elder') { p.look.oldHair = p.look.hairc; p.look.hairc = 7; p.job = null; } else { const l = randomLook(p.g, p.age); Object.assign(p.look, { top: l.top, topc: l.topc, bottom: l.bottom, botc: l.botc }); if (i === 0) p.look.hair = l.hair; } if (p.age === 'teen' || (p.age === 'adult' && p.asp === 'growup')) p.asp = pick(['family', 'romance', 'fortune', 'knowledge', 'popularity', 'pleasure']); if (!p.bio) p.bio = pick(BIOS); }
 
 /* ---------- goals for the whole street: [key, text, icon, reward, test] ---------- */
 const anyFam = f => fam().some(f), GOALS = [
@@ -973,7 +974,7 @@ function fillDefaults(G) {
   if (old) { G.homes.push({ id: G.home, n: G.fam, k: 'cottage', lot: null, played: 1, st: {} }); const by = {}; for (const p of G.people) if (!p.hh && !p.svc && !p.hid) { (by[p.last] = by[p.last] || []).push(p); if (!p.job) offJob(p); } for (const n in by) addHome(n, by[n]); }
 }
 const autoRel = (a, b) => { const A = STAGES.indexOf(a.age), B2 = STAGES.indexOf(b.age); return grown(a) && !grown(b) ? 'parent' : !grown(a) && grown(b) ? 'child' : !grown(a) && !grown(b) ? 'sibling' : 'friend'; };
-function clearWorld() { if (G) for (const p of G.people) { dropRig(p._r); p._r = p._cov = null; } wipe(wallG); wipe(floorG); wipe(roofG); wipe(shadowG); objG.clear(); peopleG.clear(); cars.forEach(c => scene.remove(c.g)); cars.length = 0; roomOf.fill(0); L = null; showStorey(0); }
+function clearWorld() { if (G) for (const p of G.people) if (p._cur) try { p._cur.it.return(); } catch (e) { console.error(e); } /* whoever was busy puts everything back first */ if (G) for (const p of G.people) { dropRig(p._r); p._r = p._cov = null; } wipe(wallG); wipe(floorG); wipe(roofG); wipe(shadowG); objG.clear(); peopleG.clear(); cars.forEach(c => scene.remove(c.g)); cars.length = 0; roomOf.fill(0); L = null; showStorey(0); }
 function startWorld(fresh) { L.objs.forEach(o => { o._u = []; o._m = null; meshObj(o); }); wallMode = G.opts.walls || 'cut'; rebuildLot(); refreshBlock(); G.people.forEach(p => { initRun(p); if (p.hh || !p.away || p.away.k !== 'off') freshRig(p); }); lastMin = lastHour = -1; if (!fresh) G.people = G.people.filter(p => !p.ghost || dropRig(p._r)); if (!fresh) G.people.forEach(p => { if (p.away) return; if (p.age === 'baby' && p.crib) { const c = objById(p.crib); if (c) sitOn(p, c, 0, 'baby'); else lieAt(p, p.x, p.z, 0, 0); } else if (p.age === 'baby') lieAt(p, p.x, p.z, 0, 0); if (!p.hh && !(p.visit > G.t) && !(p.svc && (p.svc === 'staff' ? G.out : G.calls.some(c => c.id === p.id && c.st)))) p.away = { k: 'off' }; }); L.objs.forEach(vegShow); lastSky = -99; }
 /** another lot, the same clock: nothing that already happened this hour happens twice */
 function changeLot() { const m = lastMin, h = lastHour; startWorld(false); lastMin = m; lastHour = h; }
