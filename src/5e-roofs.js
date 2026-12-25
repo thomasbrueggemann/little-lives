@@ -65,7 +65,7 @@ function roofDormer(Z, [cx, cz], y, deep, i, M, real, g, low) {
 /** a flat roof: a lid, and a low wall around it wherever nothing is higher */
 function roofFlat(Z, inside, over, R, base, M, n) {
   const real = M !== shadowOnly, oz = n * STOREY, y = base + .02, h = .42; for (let z = 0; z < LD; z++) for (let x = 0; x < LW; x++) { if (!inside(x, z)) continue; Z.quad(M, [x, y, z + 1], [x + 1, y, z + 1], [x + 1, y, z], [x, y, z], [0, 1, 0], [x / 1.6, -(z + 1) / 1.6, (x + 1) / 1.6, -(z + 1) / 1.6, (x + 1) / 1.6, -z / 1.6, x / 1.6, -z / 1.6]);
-    for (const [dx, dz, i] of [[-1, 0, 'a'], [1, 0, 'b'], [0, -1, 'a'], [0, 1, 'b']]) { if (inside(x + dx, z + dz) || over(x + dx, z + dz)) continue; const k = edgeTo(x, z + oz, dx, dz), m = real ? paperMat(L.walls[k]?.[i] || 'siding') : M, t = .09, X = dx > 0 ? x + 1 : x, W = dz > 0 ? z + 1 : z, e = q => inside(x + (dx ? 0 : q), z + (dx ? q : 0)) && !inside(x + dx + (dx ? 0 : q), z + dz + (dx ? q : 0)) ? 0 : t, a = [WALLH - .02, base + h]; const v = [a[0] / WALLH, a[1] / WALLH];
+    for (const [dx, dz, i] of [[-1, 0, 'a'], [1, 0, 'b'], [0, -1, 'a'], [0, 1, 'b']]) { if (inside(x + dx, z + dz) || over(x + dx, z + dz)) continue; const k = edgeTo(x, z + oz, dx, dz), m = real ? paperMat((roofLot || L).walls[k]?.[i] || 'siding') : M, t = .09, X = dx > 0 ? x + 1 : x, W = dz > 0 ? z + 1 : z, e = q => inside(x + (dx ? 0 : q), z + (dx ? q : 0)) && !inside(x + dx + (dx ? 0 : q), z + dz + (dx ? q : 0)) ? 0 : t, a = [WALLH - .02, base + h]; const v = [a[0] / WALLH, a[1] / WALLH];
       const A = dx ? [X, z - e(-1), z + 1 + e(1)] : [W, x - e(-1), x + 1 + e(1)], s = dx || dz, pt = (u, yy, o) => dx ? [X + o * t * s, yy, u] : [u, yy, W + o * t * s], nn = [dx, 0, dz], q = (...a) => roofQuad(Z, ...a);
       for (const o of [1, -1]) q(m, pt(A[1], a[0], o), pt(A[2], a[0], o), pt(A[2], a[1], o), pt(A[1], a[1], o), nn.map(c => c * o), [A[1], v[0], A[2], v[0], A[2], v[1], A[1], v[1]]); const c = real ? slabMat : M, u = .13; if (dx) boxQ(Z, c, X - u, a[1], A[1] - .03, X + u, a[1] + .06, A[2] + .03); else boxQ(Z, c, A[1] - .03, a[1], W - u, A[2] + .03, a[1] + .06, W + u); } }
 }
@@ -76,14 +76,21 @@ function roofChimneys(n, g, M) {
     ray.set(new THREE.Vector3(x, 30, z), new THREE.Vector3(0, -1, 0)); g.updateMatrixWorld(true); const oy = n * FLOORH, hit = ray.intersectObjects(g.children.filter(m => m.isMesh), false)[0], y = hit ? hit.point.y - oy : WALLH, col = 'brick:' + bare(OBJ[o.type].cols[o.c || 0] || '#b06b4f'), h = y + .95, m = geoObj('chim' + col + Math.round(h * 10), () => [slim(.62, h - WALLH + .1, .5, col, 0, WALLH - .1), slim(.76, .09, .64, 'stone:#cfc6b4', 0, h - .02), C(.1, .24, 'paint:#b5583a', -.14, h + .07, 0), C(.1, .24, 'paint:#b5583a', .14, h + .07, 0)]);
     m.position.set(x, 0, n * STOREY + z); m.rotation.y = f[0] ? Math.PI / 2 : 0; m.traverse(q => { q.userData.own = false; if (!real && q.isMesh) q.material = shadowOnly; }); if (real) chimneys.push({ x, y: h + .35 + oy - 0, z: z + n * STOREY, n, o: o.id }); g.add(m); }
 }
+/** the little houses on the town tray: their own roof, and water, sand, flowers and fences around them */
+let roofLot = null; buildHook('miniLot', (g, l, ...a) => {
+  const own = [], floor = l.floor.map((f, i) => i < STOREY * LW && (GROUNDS[f] || POOLS[f]) ? (own.push([i, f]), null) : f); roofLot = l; let m; try { m = g({ ...l, floor }, ...a); } finally { roofLot = null; } const Z = new Quads(), col = (c, o) => tm('b' + c, () => stdMat({ color: c, roughness: .9, ...o }));
+  for (const [i, f] of own) quadF(Z, POOLS[f] ? col('#4fb0cd', { roughness: .15 }) : f === 'flowers' ? col('#b5626f') : col(GROUNDS[f][3]), i % LW, i / LW | 0);
+  for (const k in l.fence || {}) { const F = FENCES[l.fence[k].k], [h, x, vz] = fenceXZ(k), z = wzOf(vz), y = wyOf(vz), c = F.cols[l.fence[k].c || 0]; if (l.fence[k].g) continue; boxQ(Z, col(bare(c)), h ? x : x - .06, y, h ? z - .06 : z, h ? x + 1 : x + .06, y + F.h * .8, h ? z + .06 : z + 1); }
+  const q = new THREE.Group(); Z.build(q); q.children.forEach(c => c.castShadow = true); m.add(q); return m;
+});
 buildHook('rebuildRoof', g => { chimneys = []; g(); });
 buildHook('roofOver', (g, room, deck, n, slope, base, M, G2) => {
-  const R = L.roof || {}, oz = n * STOREY, s = ROOFSHAPES[R.s] ? R.s : 'hip', real = M !== shadowOnly, mat = real ? roofMat(R.c || 'brown') : M; if (s === 'hip' && !R.d) g(room, deck, n, PITCH[R.p ?? 1], base + (R.p === 2 ? .03 : 0), mat, G2);
+  if (roofLot && !roofLot.roof) return g(room, deck, n, slope, base, M, G2); const R = (roofLot || L).roof || {}, oz = n * STOREY, s = ROOFSHAPES[R.s] ? R.s : 'hip', real = M !== shadowOnly, mat = real ? roofMat(R.c || 'brown') : M; if (s === 'hip' && !R.d) g(room, deck, n, PITCH[R.p ?? 1], base + (R.p === 2 ? .03 : 0), mat, G2);
   else { const over = n < NLV - 1 ? (x, z) => inLot(x, z) && deck(x, z + oz + STOREY) : () => false, inside = (x, z) => x >= 0 && z >= 0 && x < LW && z < LD && room(x, z + oz) > 0 && !over(x, z), Z = new Quads(), box = new THREE.Group(); box.position.z = oz; let any = 0; for (let i = 0; i < LW * LD && !any; i++) any = inside(i % LW, i / LW | 0); if (any) {
     if (s === 'flat') roofFlat(Z, inside, over, R, base, M === shadowOnly ? M : R.c ? mat : roofMat('coal'), n);
     else roofRects(inside).forEach((r, j) => { const sd = [0, 0, 0, 0]; for (let i = 0; i < 4; i++) { const l = []; if (i < 2) for (let z = r[1]; z < r[3]; z++) l.push([i ? r[2] : r[0] - 1, z]); else for (let x = r[0]; x < r[2]; x++) l.push([x, i === 3 ? r[3] : r[1] - 1]); const c = l.map(([x, z]) => over(x, z) ? room(x, z + oz + STOREY) ? 2 : 1 : 0), k = c.filter(v => v === 2).length; sd[i] = k > l.length * .34 ? 2 : c.some(Boolean) ? 1 : 0; } const dm = (x, z) => inside(Math.floor(x), Math.floor(z)); dm.g = box; roofPart(Z, r, { ...R, s }, !j, base, mat, sd, n, dm); });
     Z.build(box, true); [...box.children].forEach(m => { m.position.z += oz; G2.add(m); }); } }
-  roofChimneys(n, G2, M);
+  if (!roofLot) roofChimneys(n, G2, M);
 });
 /** the fire is lit when it is cold or evening and somebody is at home; one sees it above the roof */
 let smokeIn = 0; buildHook('syncView', (g, dt, t) => { g(dt, t); if (!chimneys.length || !speed || !G || (smokeIn -= dt * Math.min(3, speed)) > 0) return; smokeIn = .32; if (!isWinter() && hour() > 9 && hour() < 18 || !(G.out || present().length)) return; for (const c of chimneys) burst(c.x, c.y - c.n * FLOORH, c.z, 1, ['#c9c6c0', '#b5b2ad', '#dcd9d4'], { v: .12, up: .75, g: -.12, size: rnd(.16, .3), life: rnd(1.6, 2.6), w: .4 }); });
