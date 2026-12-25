@@ -115,7 +115,7 @@ function playHome(h, done) { if (G.out || G.trip) { note('Go home first', '🏠'
 const redraw = (b, f) => { const q = () => [...b.querySelectorAll('button')], i = q().indexOf(document.activeElement); f(); if (i >= 0) q()[i]?.focus({ preventScroll: true }); };
 function openTown(t) {
   if (!G) return; tipDid('town'); if (mode !== 'live') setMode('live'); if (t) townTab = t; const b = el('div', 'town'), s = el('div', 'seg'), c = el('div', 'tbody'); let close; b.append(s, c);
-  const draw = () => { s.innerHTML = c.innerHTML = ''; c.scrollTop = 0; for (const k in TOWN) { const e = btn(TOWN[k][0], () => { townTab = k; redraw(s, draw); }, k === townTab ? 'on' : ''); e.setAttribute('aria-pressed', k === townTab); s.append(e); } TOWN[townTab][1](c, () => close()); }; draw(); close = dialog({ title: 'The town', body: b, wide: 1, own: 1 });
+  const draw = () => { s.innerHTML = c.innerHTML = ''; c.scrollTop = 0; for (const k in TOWN) { const e = btn(TOWN[k][0], () => { townTab = k; redraw(s, draw); }, k === townTab ? 'on' : ''); e.setAttribute('aria-pressed', k === townTab); s.append(e); } TOWN[townTab][1](c, () => { close(); closeMap(); }); }; draw(); close = dialog({ title: 'The town', body: b, wide: 1, own: 1 });
 }
 const headHome = () => travel('home', fam().filter(p => canGo(p, 'home')).map(p => p.id));
 /** who comes along, and what kind of outing is it? */
