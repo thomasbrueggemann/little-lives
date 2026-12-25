@@ -68,11 +68,11 @@ const PROP = { baby: [.3, .56, .8, 1], toddler: [.44, .63, .93, .85], child: [.7
 function proportions(age, g, build = .5, pr = 0) {
   let [q, t, hs, b] = PROP[age]; const f = g === 'f', big = age === 'adult' || age === 'elder' || age === 'teen'; if (f && big) { q *= .955; hs *= .975; }
   const bu = (Math.round(build * 8) / 8 - .5) * 2, w = (q + t) / 2, shx = (f && big ? .14 : big ? .166 : .152) * w * (1 + .03 * bu), a = .265 * q, fo = .235 * q, s = Math.sin(APOSE), c = Math.cos(APOSE), shy = 1.385 * q;
-  return { q, t, hs, b, bu, pr, big, hand: t * (f && big ? .98 : 1.07) * (b > .8 ? 1.06 : 1), old: age === 'elder', f: f && big, w, shx, shy, a, fo, el: [shx + s * a, shy - c * a], wr: [shx + s * (a + fo), shy - c * (a + fo)], hip: .9 * q, hx: .082 * w, knee: .49 * q, ank: .088 * q, waist: 1.06 * q, chest: 1.24 * q, neck: 1.42 * q, head: 1.5 * q, tall: 1.5 * q + .2 * hs, nr: (f && big ? .044 : big ? .053 : .047) * (1 + .07 * bu) };
+  return { q, t, hs, b, bu, pr, big, hand: t * (f && big ? .98 : 1.07) * (b > .8 ? 1.06 : 1), old: age === 'elder', f: f && big, w, shx, shy, a, fo, el: [shx + s * a, shy - c * a], wr: [shx + s * (a + fo), shy - c * (a + fo)], hip: .9 * q, hx: .082 * w, knee: .49 * q, ank: .088 * q, waist: 1.06 * q, chest: 1.24 * q, neck: 1.42 * q, head: 1.5 * q, tall: 1.5 * q + .2 * hs, nr: (f && big ? .045 : big ? .057 : .047) * (1 + .07 * bu) };
 }
 /** half width, half depth and forward shift of the trunk, from the crotch to the neck */
 const TRUNK = {
-  m: [[.8, .085, .07, -.006], [.85, .142, .104, -.01], [.9, .154, .112, -.012], [.96, .146, .105, -.004], [1.02, .137, .1, .002], [1.07, .132, .096, .004], [1.13, .138, .1, .004], [1.2, .15, .108, .002], [1.27, .158, .11, -.004], [1.33, .148, .096, -.012], [1.38, .104, .072, -.018], [1.43, .054, .052, -.018]],
+  m: [[.8, .085, .07, -.006], [.85, .142, .104, -.01], [.9, .154, .112, -.012], [.96, .146, .105, -.004], [1.02, .137, .1, .002], [1.07, .132, .096, .004], [1.13, .138, .097, .003], [1.2, .15, .102, .001], [1.27, .16, .105, -.004], [1.33, .15, .095, -.012], [1.38, .104, .072, -.018], [1.43, .054, .052, -.018]],
   f: [[.8, .085, .072, -.008], [.85, .148, .104, -.012], [.9, .163, .11, -.013], [.96, .15, .101, -.008], [1.02, .122, .087, .002], [1.07, .108, .08, .005], [1.13, .113, .083, .005], [1.2, .124, .09, .001], [1.27, .132, .089, -.005], [1.33, .122, .08, -.013], [1.38, .086, .062, -.018], [1.43, .046, .046, -.018]],
   k: [[.8, .085, .075, 0], [.85, .138, .11, -.004], [.9, .147, .118, -.006], [.98, .142, .115, .004], [1.06, .137, .113, .01], [1.13, .137, .11, .007], [1.2, .139, .106, .001], [1.28, .137, .096, -.005], [1.34, .12, .082, -.012], [1.39, .08, .062, -.016], [1.44, .05, .05, -.016]],
 };
@@ -83,7 +83,7 @@ function lathe(pts, P, loose = 0) {
     const y = y0 + (y1 - y0) * i / (N - 1); let s = 0; while (s < pts.length - 2 && pts[s + 1][0] < y) s++;
     const A = pts[Math.max(0, s - 1)], B2 = pts[s], C2 = pts[s + 1], E = pts[Math.min(pts.length - 1, s + 2)], u = (y - B2[0]) / (C2[0] - B2[0]);
     const cr = k => { const m0 = (C2[k] - A[k]) / (C2[0] - A[0]) * (C2[0] - B2[0]), m1 = (E[k] - B2[k]) / (E[0] - B2[0]) * (C2[0] - B2[0]), u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * B2[k] + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * C2[k] + (u3 - u2) * m1; };
-    const g = Math.exp(-(((y - 1.04) / .1) ** 2)), pg = P.pr * Math.exp(-(((y - 1.06) / .105) ** 2)); let W = cr(1) * (1 + bu * .085 + be * .1 * g), dp = cr(2) * (1 + bu * .09 + be * .24 * g) + pg * .036, Z = cr(3) + be * .022 * g + pg * .032; W += pg * .008;
+    const g = Math.exp(-(((y - (P.old ? .99 : 1.04)) / .1) ** 2)), pg = P.pr * Math.exp(-(((y - 1.06) / .105) ** 2)); let W = cr(1) * (1 + bu * .085 + be * .1 * g), dp = cr(2) * (1 + bu * .09 + be * .24 * g) + pg * .036, Z = cr(3) + be * .022 * g + pg * .032; W += pg * .008;
     if (loose && y < 1.2) { const k = loose * sstep(.8, .86, y); W = lerp(W, Math.max(W, c[1] * (1 + bu * .085) * .99), k); dp = lerp(dp, Math.max(dp, c[2] * (1 + bu * .09) * 1.02), k); Z = lerp(Z, Math.max(Z, .004), k); }
     T[i * 3] = W * t; T[i * 3 + 1] = dp * t; T[i * 3 + 2] = Z * t;
   }
@@ -95,7 +95,7 @@ function bodyFns(P) {
   const torsoOf = loose => {
     const L0 = lathe(pts, P, loose), k = (.045 + .05 * loose) * t; return (x, y, z) => {
       const ax = Math.abs(x); let d = L0(x, y, z);
-      if (y > 1.1 * q) { d = smin(d, sdC(ax, y, z, .028 * t, (fr ? 1.408 : 1.418) * q, -.024 * t, P.shx - .012 * t, 1.372 * q, -.01 * t, .029 * t, .033 * t * la), .045 * t); if (fr) d = smin(d, sdE(ax - .053 * w, y - 1.245 * q, z - .06 * t, .046 * t * la, .046 * t * la, .041 * t * la), k); else if (big) d = smin(d, sdE(ax - .062 * w, y - 1.272 * q, z - .056 * t, .074 * t, .05 * t, .031 * t), k); }
+      if (y > 1.1 * q) { d = smin(d, sdC(ax, y, z, .028 * t, (fr ? 1.408 : big ? 1.428 : 1.418) * q, -.024 * t, P.shx - .012 * t, 1.372 * q, -.01 * t, .029 * t, .033 * t * la), .045 * t); if (fr) d = smin(d, sdE(ax - .053 * w, y - 1.245 * q, z - .06 * t, .046 * t * la, .046 * t * la, .041 * t * la), k); if (big && y > 1.35 * q && y < 1.45 * q) d = smin(d, sdC(ax, y, z, .012 * t, (fr ? 1.381 : 1.386) * q, (fr ? .037 : .047) * t, (fr ? .084 : .1) * t, (fr ? 1.39 : 1.395) * q, (fr ? .016 : .022) * t, .0072 * t, .006 * t), .011 * t); }
       else d = smin(d, sdE(ax - .066 * w, y - .888 * q, z + .046 * t, (big ? fr ? .074 : .068 : .068) * t * lt, (big ? .08 : .07) * t * lt, (big ? fr ? .074 : .067 : .066) * t * lt), .05 * t);
       return d;
     };
@@ -107,8 +107,11 @@ function bodyFns(P) {
   const ru = u => (.0316 + .0135 * bump(u, .13, .22) + .0068 * bump(u, .55, .2)) * am, rf = u => lerp((.0262 + .0115 * bump(u, .2, .25) + .005 * (1 - u)) * am, wr, sstep(.45, 1, u));
   const rt = u => (.0455 + (fr ? .0405 : .036) * (1 - u) ** .9 + .0045 * bump(u, .5, .25)) * lm, rs = u => (.0312 + .0095 * bump(u, 0, .15) + (fr ? .0175 : .0195) * bump(u, .3, .2)) * lm;
   const arm = (x, y, z) => { const ax = Math.abs(x); return smin(limb(ax, y, z, P.shx, P.shy, 0, P.el[0], P.el[1], -.006 * t, ru), limb(ax, y, z, P.el[0], P.el[1], -.006 * t, P.wr[0], P.wr[1], 0, rf), .007 * t); };
-  const leg = (x, y, z) => { const ax = Math.abs(x), u = (y - P.knee) / q + .11, calf = u > -.15 && u < .15 ? (1 - u * u * 44) ** 2 : 0, d = smin(limb(ax, y, z, P.hx, P.hip, -.002, .09 * w, P.knee, .006 * t, rt), limb(ax, y, z + .01 * t * calf, .09 * w, P.knee, .002 * t, .094 * w, P.ank, -.012 * t, rs) + .28 * Math.max(0, z) * sstep(P.ank, .2 * q, y) * sstep(P.knee, .4 * q, y), .011 * t); return Math.abs(y - P.knee) < .08 * q ? smin(d, sdE(ax - .09 * w, y - P.knee - .004 * q, z - .019 * t, .027 * lm, .036 * lm, .023 * lm), .016 * t) : d; };
-  return { torso, torsoOf, neck, arm, leg };
+  const bare = (x, y, z) => { const ax = Math.abs(x), u = (y - P.knee) / q + .11, calf = u > -.15 && u < .15 ? (1 - u * u * 44) ** 2 : 0, d = smin(limb(ax, y, z, P.hx, P.hip, -.002, .09 * w, P.knee, .006 * t, rt), limb(ax, y, z + .01 * t * calf, .09 * w, P.knee, .002 * t, .094 * w, P.ank, -.012 * t, rs) + .28 * Math.max(0, z) * sstep(P.ank, .2 * q, y) * sstep(P.knee, .4 * q, y), .011 * t); return Math.abs(y - P.knee) < .08 * q ? smin(d, sdE(ax - .09 * w, y - P.knee - .004 * q, z - .019 * t, .027 * lm, .036 * lm, .023 * lm), .016 * t) : d; };
+  // what trousers follow: no knee cap, no hollow below it
+  const rg = u => (u < .3 ? lerp(.0462, .0525, sstep(0, .3, u)) : lerp(.0525, .0345, sstep(.3, 1, u) * .5 + (u - .3) / 1.4)) * lm, rh = u => (.046 + (fr ? .0405 : .036) * (1 - u) ** .9 + .0045 * bump(u, .5, .25)) * lm;
+  const leg = (x, y, z) => { const ax = Math.abs(x), u = (y - P.knee) / q + .11; return smin(limb(ax, y, z, P.hx, P.hip, -.002, .09 * w, P.knee, .004 * t, rh), limb(ax, y, z + (u > -.2 && u < .2 ? .006 * t * (1 - u * u * 25) ** 2 : 0), .09 * w, P.knee, .003 * t, .094 * w, P.ank, -.012 * t, rg), .006 * t); };
+  return { torso, torsoOf, neck, arm, leg, bare };
 }
 /** clothing shapes as distance functions; the fine detail is in the 'wear' shader */
 const GID = { tee: 1, 'long sleeve': 2, hoodie: 3, suit: 4, dress: 5, shirt: 6, tank: 7, polo: 8, jacket: 9, turtleneck: 10, sundress: 11, swimsuit: 7, trousers: 21, shorts: 22, skirt: 23, jeans: 24, joggers: 25, leggings: 26, 'pencil skirt': 27 };
@@ -422,7 +425,7 @@ function buildRig(l0, age, g) {
   if (swim) { if (g !== 'f') T.top = null; else T.bottom = null; } else if (l.top === 'swimsuit') T.top = 'tank';
   const one = isDress(T), key = [age, g === 'f' && P.f, P.bu + 'b' + P.pr, T.top, one ? '' : T.bottom].join(), K = clothFns(P, F, T.top, one ? null : T.bottom), q = P.q, X = P.wr[0] + .05, hh = .0132 * Math.max(.62, P.t), wx = 1 + .1 * Math.max(0, P.bu), lo = [-X, .05 * q, -.25 * P.t * wx - .02], hi = [X, 1.62 * q, .24 * P.t * wx + .02], G0 = new THREE.Matrix4();
   const body = shape('body' + key, () => {
-    const f = (x, y, z) => { let d = F.torso(x, y, z); if (y > .7 * q) d = smin(d, F.arm(x, y, z), .032 * P.t); if (y < 1.05 * q) d = smin(d, F.leg(x, y, z), .03 * P.t); return y > 1.25 * q ? smin(d, F.neck(x, y, z), .04 * P.t) : d; };
+    const f = (x, y, z) => { let d = F.torso(x, y, z); if (y > .7 * q) d = smin(d, F.arm(x, y, z), .032 * P.t); if (y < 1.05 * q) d = smin(d, F.bare(x, y, z), .03 * P.t); return y > 1.25 * q ? smin(d, F.neck(x, y, z), .04 * P.t) : d; };
     const hide = (x, y, z) => (K.top && K.top(x, y, z) < -.007) || (K.bottom && K.bottom(x, y, z) < -.007);
     const m = skin(meshSDF(f, lo, hi, hh, hide, 1), P), hand = handGeo(), s = P.hand, parts = [[m, G0, null]];
     for (const [sx, b] of [[1, BI.handL], [-1, BI.handR]]) parts.push([hand, new THREE.Matrix4().makeTranslation(sx * P.wr[0], P.wr[1], 0).multiply(new THREE.Matrix4().makeRotationZ(sx * APOSE)).multiply(new THREE.Matrix4().makeScale(s * sx, s, s)), b]);
@@ -504,16 +507,27 @@ function stride(T, r, p, D, st, hh, z0, up, off) {
     T['leg' + k][0] = -th; T['shin' + k][0] = kn; T['foot' + k][0] = f + th - kn; T['leg' + k][2] = k === 'L' ? -.035 : .035;
   }
 }
-/** standing like a person: the weight on one leg, hips and shoulders tilted against each other, the free knee eased.
-    Every figure has its own rhythm; sex, age, character and mood change the stance. r.sx = sideways shift of the hips */
+/** standing like a person: the weight on one leg, hips and shoulders tilted against each other, the free knee bent and turned out.
+    Every figure has its own rhythm; sex, age, character and mood change the stance. r.sx = sideways shift of the hips;
+    r.stand = what the hands do for a while (grips() in 4b-moves puts them there) */
 function standing(T, t, r) {
-  const P = r.P, f = P.f, sd = r.seed, p = r.who?.pers, out = (p?.outgoing ?? 5) - 5, kid = P.big ? 0 : 1, low = Math.max(0, -(r.face?.s ?? .3)) + Math.max(0, r.face?.tired || 0), teen = r.who?.age === 'teen' ? 1 : 0;
-  const per = 7 + (sd * 1.7 % 1) * 8 - ((p?.active ?? 5) - 5) * .5 - kid * 2.5, w = clamp(sin(t * 3.14159 / per + sd * 5) * 4, -1, 1), a = r.elder ? .5 : f ? 1.15 : P.bu > .4 ? .6 : .8, br = sin(t * (1.55 + kid * .5) + sd), drift = sin(t * .23 + sd * 3);
-  const hip = .042 * w * a, dx = .022 * w * a * P.q, k = dx / P.hip, stance = f ? -.006 : .034;
-  T.root[2] = hip; T.root[1] = drift * .035; T.chest[2] = -hip * 1.35; T.head[2] = hip * .35 + sin(t * .31 + sd) * .02; r.sx = dx;
+  const P = r.P, f = P.f, sd = r.seed, p = r.who?.pers, out = (p?.outgoing ?? 5) - 5, kid = P.big ? 0 : 1, low = Math.max(0, -(r.face?.s ?? .3)) + Math.max(0, r.face?.tired || 0), age = r.who?.age, teen = age === 'teen' ? 1 : 0, main = r.pose === 'idle';
+  const per = 8 + (sd * 1.7 % 1) * 9 - ((p?.active ?? 5) - 5) * .5 - kid * 2.5, w = clamp(sin(t * 3.14159 / per + sd * 5) * 4, -1, 1), a = (r.elder ? .55 : f ? 1.1 : P.bu > .4 ? .7 : .9) * (main ? 1 : .4), br = sin(t * (1.55 + kid * .5) + sd), drift = sin(t * .23 + sd * 3);
+  const hip = .105 * w * a, dx = .058 * w * a * P.q, k = dx / P.hip, stance = f ? -.02 : .02, tilt = -hip * 1.9;
+  T.root[2] = hip; T.root[1] = drift * .05 - hip * .5; T.chest[2] = tilt; T.chest[1] = hip * .5; T.head[2] = -(hip + tilt) * .8 + sin(t * .31 + sd) * .03; r.sx = dx; r.bob = -.009 * Math.abs(w) * a * P.q;
+  // hands: every 10 to 40 seconds something else, as character and mood would have it
+  let h = 0; if (main && !kid && r.who) {
+    const dur = 13 + (sd * 7.3 % 1) * 20, n = Math.floor((t + sd * 41) / dur), v = Math.abs(sin(n * 91.7 + sd * 47.3) * 4375.85) % 1;
+    const W = [3, out < 0 ? 1.6 : .7, out > 0 ? 1.5 : .6, (low > .15 ? 1.8 : .5) + ((p?.nice ?? 5) < 4 ? .8 : 0), teen || out < 0 || !f ? 1.1 : .5, (p?.playful ?? 5) < 5 ? .7 : .3]; if (r.elder) W[3] = W[4] = 0;
+    let x = v * W.reduce((a, b) => a + b); while (h < 5 && (x -= W[h]) > 0) h++; if (n % 2 === 0) h = h < 3 ? h : 0;
+  }
+  r.stand = h; r.side = sin(sd * 13.7) > 0 ? 1 : -1;
   for (const [K, s] of [['L', 1], ['R', -1]]) {
-    const free = Math.max(0, -w * s) * (r.elder ? .5 : 1); T['leg' + K][2] = -hip - k + s * (stance + free * .03); T['foot' + K][2] = k - s * (stance + free * .03); T['leg' + K][0] = -.12 * free; T['shin' + K][0] = .25 * free; T['foot' + K][0] = -.13 * free; T['leg' + K][1] = s * (f ? .03 : .09) + s * free * .12;
-    const idle = Math.max(0, -w * s); T['arm' + K][2] = s * ((f ? .17 : .18) + .02 * P.bu + out * .006 + br * .007 - s * hip * .8); T['arm' + K][0] = (f ? -.03 : .03) + sin(t * (.8 + kid) + sd + s) * (.025 + kid * .05); T['fore' + K][0] = -(f ? .3 : .24) - idle * .12; T['hand' + K][0] = -.1; T['hand' + K][1] = -s * .22;
+    const free = Math.max(0, -w * s) * (r.elder ? .5 : 1) * (main ? 1 : .5), turn = (f ? .02 : .12) + free * .38, side = stance + free * (f ? .12 : .15), mine = s === r.side ? 1 : 0;
+    T['leg' + K][2] = -hip - k + s * side; T['foot' + K][2] = k - s * side; T['leg' + K][0] = -.19 * free; T['shin' + K][0] = .34 * free; T['foot' + K][0] = -.15 * free; T['leg' + K][1] = s * turn; T['foot' + K][1] = s * free * .1;
+    // the upper arm hangs almost straight down whatever chest and hips do; left and right differ a little
+    T['arm' + K][2] = s * ((f ? .125 : .105) + .025 * Math.max(0, P.bu) + out * .004 + br * .006) - hip - tilt;
+    T['arm' + K][0] = (mine ? -.09 : .03) + sin(t * (.8 + kid) + sd + s) * (.02 + kid * .06); T['fore' + K][0] = -(mine ? .34 : .18) - free * .08 - kid * .05; T['fore' + K][2] = -s * .015; T['hand' + K][0] = -.08; T['hand' + K][1] = -s * .08;
   }
   T.chest[0] = br * .012 - out * .006 + low * .1 + teen * .03; T.head[0] = -br * .006 + low * .12 - out * .006 - teen * .02; T.head[1] = sin(t * .37 + sd) * .1;
 }
@@ -574,7 +588,7 @@ function carLegs(T, r, h, floor) {
 }
 function animate(r, name, t, dt, y = 0) {
   for (const n of BONES) { const a = T0[n]; a[0] = a[2] = a[1] = 0; } T0.armL[2] = .1; T0.armR[2] = -.1; r.bob = 0; r.drop = 0; r.sx = 0;
-  (POSE[name] || POSE.idle)(T0, t, r); const car = r.knee = SIT[name] ? carOf(r) : 0; if (car) r.knee = carLegs(T0, r, y + .075 * r.P.t, car.van ? .33 : .27);
+  r.pose = name; r.stand = 0; (POSE[name] || POSE.idle)(T0, t, r); const car = r.knee = SIT[name] ? carOf(r) : 0; if (car) r.knee = carLegs(T0, r, y + .075 * r.P.t, car.van ? .33 : .27);
   if (r.back) { T0.spine[0] -= r.back; T0.head[0] += r.back * .7; } if (r.lean) { T0.spine[0] += r.lean * .6; T0.chest[0] = r.lean * .4; T0.head[0] -= r.lean * .35; }
   if (r.elder && !LIE[name]) { T0.chest[0] += .1; T0.head[0] -= .08; }
   const k = 1 - Math.exp(-dt * 11), P = r.P, g = r.gw = r.gait ? Math.min(1, (r.gw || 0) + dt * 5) : 0, kl = k + (1 - k) * g; r.gait = 0; // walking legs follow their feet exactly
@@ -589,20 +603,3 @@ function animate(r, name, t, dt, y = 0) {
   E.set(n.s < 0 ? .26 + n.s * 1.4 : .26 + n.s * .74, n.o, n.b + .3 * (1 - abs(n.b)), E.w + (clamp(open, 0, 1.1) - E.w) * (1 - Math.exp(-dt * 34))); r.mouth.visible = E.y > .02;
 }
 
-/* ---------- a cat ---------- */
-function buildCat(c) {
-  const f = (x, y, z) => { const ax = abs(x); let d = sdC(x, y, z, 0, .2, -.12, 0, .21, .1, .068, .058); d = smin(d, sdS(x, y - .29, z - .17, .056), .05); d = smin(d, sdE(x, y - .275, z - .215, .026, .02, .022), .02); d = smin(d, sdC(ax, y, z, .03, .325, .165, .043, .372, .16, .02, .003), .012); return d; };
-  const m = stdMat({ color: c }, { kind: 'cloth', color: 'diffuseColor.rgb*=.78+.4*smoothstep(-.2,.6,sin(vG.z*70.+sin(vG.y*30.)*1.5)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.92,.86),smoothstep(.17,.14,vG.y));' });
-  const g = new THREE.Group(), add = (q, M = m, p = g) => { const o = new THREE.Mesh(q, M); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
-  add(geo('cat', () => meshSDF(f, [-.12, .08, -.24], [.12, .42, .28], .009)));
-  const lg = geo('catleg', () => meshSDF((x, y, z) => smin(sdC(x, y, z, 0, 0, 0, 0, -.14, 0, .026, .016), sdE(x, y + .152, z - .008, .018, .013, .025), .01), [-.05, -.19, -.05], [.05, .05, .05], .008));
-  const legs = [[.038, .1], [-.038, .1], [.04, -.12], [-.04, -.12]].map(([x, z]) => { const l = add(lg); l.position.set(x, .165, z); return l; });
-  const tail = []; let par = g; for (let i = 0; i < 6; i++) { const t = add(geo('cattail', () => { const q = new THREE.SphereGeometry(.019, 10, 8); q.scale(1, 1, 2); return q; }), m, par); t.position.set(0, i ? 0 : .23, i ? -.045 : -.18); par = t; tail.push(t); }
-  for (const s of [1, -1]) { const e = add(geo('cateye', () => new THREE.SphereGeometry(.0085, 10, 8)), softMat('#8fc45a', .05)); e.position.set(s * .022, .3, .217); const p = add(geo('catpup', () => { const q = new THREE.SphereGeometry(.0055, 8, 8); q.scale(.55, 1.2, 1); return q; }), softMat('#0a0a0a', .05)); p.position.set(s * .0225, .3, .2215); }
-  const n = add(geo('catnose', () => new THREE.SphereGeometry(.0055, 8, 6)), softMat('#d98a8a', .3)); n.position.set(0, .285, .237);
-  return { g, legs, tail };
-}
-function animCat(c, t, walking, sit) {
-  c.legs.forEach((l, i) => l.rotation.x = walking ? sin(t * 11 + (i === 0 || i === 3 ? 0 : Math.PI)) * .55 : sit && i > 1 ? -1.1 : 0); c.g.children[0].rotation.x = sit && !walking ? -.42 : 0; c.g.children[0].position.y = sit && !walking ? -.03 : 0;
-  c.tail.forEach((l, i) => { l.rotation.x = (i ? .2 : .75) + sin(t * 1.6 - i * .5) * .1; l.rotation.y = sin(t * 2 - i * .6) * .22; });
-}

@@ -58,7 +58,7 @@ const Life = (() => {
   function things(l) {
     const add = (k, n, x, z, v, r) => { const h = hear(x, z); l.push([k, n, h.k * v, h.p, h.w ? 1 : 0, r]); }; let smoke = 0;
     for (const o of L.objs) {
-      if (o._cat) { const c = o._cat; if (!c.hold && after('meow' + o.id, 18, 60)) snd('meow', c); } if (!o.fire && !o.broken && !o.on && !HUM[asT(o)]) continue; const [x, z] = center(o);
+      if (!o.fire && !o.broken && !o.on && !HUM[asT(o)]) continue; const [x, z] = center(o);
       if (o.fire) { add(o, 'fire', x, z, .75); smoke = 1; } else if (o.broken) { if (!WET.test(asT(o))) add(o, 'buzz', x, z, .09); else if (after('leak' + o.id, .5, 1.4, .2)) snd('drip', { x, z }); } else if (isA(o, 'tv') && G.t - (o.on ?? -99) < .6) add(o, 'tv', x, z, .26); else if (HUM[asT(o)]) add(o, ...[HUM[asT(o)][0], x, z, HUM[asT(o)][1]]);
     }
     if (smoke) for (const o of L.objs) if (o.type === 'smoke') { const [x, z] = center(o); add(o, 'smoke', x, z, .12); }
