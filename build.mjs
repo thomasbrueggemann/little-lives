@@ -5,7 +5,7 @@ import { readFileSync as r, writeFileSync as w, readdirSync, mkdirSync, copyFile
 import { createHash } from 'node:crypto';
 const d = new URL('.', import.meta.url), read = f => r(new URL(f, d), 'utf8');
 /* Files whose blanks and comments stay out of the page: about a fifth smaller. Strings, templates and regular expressions are left as they are. */
-const TIGHT = /-pets\.js$/;
+const TIGHT = /-(pets|street)\.js$/;
 function tight(s) {
   let o = '', i = 0, K = [0], P = 0; const n = s.length, W = /[\w$]/, last = () => o[o.length - 1] || '';
   const str = q => { let j = i + 1; while (s[j] !== q) { if (s[j] === '\\') j++; j++; } const r = s.slice(i, j + 1); i = j + 1; return r; };
