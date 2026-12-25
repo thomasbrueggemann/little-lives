@@ -536,20 +536,3 @@ function animate(r, name, t, dt, y = 0) {
   E.set(n.s < 0 ? .26 + n.s * 1.4 : .26 + n.s * .74, n.o, n.b + .3 * (1 - abs(n.b)), E.w + (clamp(open, 0, 1.1) - E.w) * (1 - Math.exp(-dt * 34))); r.mouth.visible = E.y > .02;
 }
 
-/* ---------- a cat ---------- */
-function buildCat(c) {
-  const f = (x, y, z) => { const ax = abs(x); let d = sdC(x, y, z, 0, .2, -.12, 0, .21, .1, .068, .058); d = smin(d, sdS(x, y - .29, z - .17, .056), .05); d = smin(d, sdE(x, y - .275, z - .215, .026, .02, .022), .02); d = smin(d, sdC(ax, y, z, .03, .325, .165, .043, .372, .16, .02, .003), .012); return d; };
-  const m = stdMat({ color: c }, { kind: 'cloth', color: 'diffuseColor.rgb*=.78+.4*smoothstep(-.2,.6,sin(vG.z*70.+sin(vG.y*30.)*1.5)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.92,.86),smoothstep(.17,.14,vG.y));' });
-  const g = new THREE.Group(), add = (q, M = m, p = g) => { const o = new THREE.Mesh(q, M); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
-  add(geo('cat', () => meshSDF(f, [-.12, .08, -.24], [.12, .42, .28], .009)));
-  const lg = geo('catleg', () => meshSDF((x, y, z) => smin(sdC(x, y, z, 0, 0, 0, 0, -.14, 0, .026, .016), sdE(x, y + .152, z - .008, .018, .013, .025), .01), [-.05, -.19, -.05], [.05, .05, .05], .008));
-  const legs = [[.038, .1], [-.038, .1], [.04, -.12], [-.04, -.12]].map(([x, z]) => { const l = add(lg); l.position.set(x, .165, z); return l; });
-  const tail = []; let par = g; for (let i = 0; i < 6; i++) { const t = add(geo('cattail', () => { const q = new THREE.SphereGeometry(.019, 10, 8); q.scale(1, 1, 2); return q; }), m, par); t.position.set(0, i ? 0 : .23, i ? -.045 : -.18); par = t; tail.push(t); }
-  for (const s of [1, -1]) { const e = add(geo('cateye', () => new THREE.SphereGeometry(.0085, 10, 8)), softMat('#8fc45a', .05)); e.position.set(s * .022, .3, .217); const p = add(geo('catpup', () => { const q = new THREE.SphereGeometry(.0055, 8, 8); q.scale(.55, 1.2, 1); return q; }), softMat('#0a0a0a', .05)); p.position.set(s * .0225, .3, .2215); }
-  const n = add(geo('catnose', () => new THREE.SphereGeometry(.0055, 8, 6)), softMat('#d98a8a', .3)); n.position.set(0, .285, .237);
-  return { g, legs, tail };
-}
-function animCat(c, t, walking, sit) {
-  c.legs.forEach((l, i) => l.rotation.x = walking ? sin(t * 11 + (i === 0 || i === 3 ? 0 : Math.PI)) * .55 : sit && i > 1 ? -1.1 : 0); c.g.children[0].rotation.x = sit && !walking ? -.42 : 0; c.g.children[0].position.y = sit && !walking ? -.03 : 0;
-  c.tail.forEach((l, i) => { l.rotation.x = (i ? .2 : .75) + sin(t * 1.6 - i * .5) * .1; l.rotation.y = sin(t * 2 - i * .6) * .22; });
-}

@@ -176,7 +176,7 @@ const Band = (() => {
   function scene() {
     if (mode === 'title' || !G) return mode === 'cas' ? ['cas', .9] : ['title', 1]; if (mode === 'cas') return ['cas', .9]; if (mode === 'buy' || mode === 'build') return [mode, .8];
     let o = null, bk = .05; for (const s of L.objs) if (s.music && (isA(s, 'stereo') || isCar(s)) && !s.broken && G.t - (s.on || -999) < 300) { const [x, z] = center(s), h = hear(x, z); if (h.k > bk) { bk = h.k; o = h; } } const calm = speed ? 1 : .6; if (o) return ['radio', .95 * Math.min(1, .25 + o.k) * calm, o.p * .6, o.w]; if (solos.size && [...solos.values()].some(s => s.near)) return null;
-    if (G.out) { const p = G.out.pl, ins = p === 'park' || roomAt(cam.x, cam.z) > 0; return [p, (p === 'club' || p === 'gym' ? .85 : p === 'library' ? .35 : .55) * calm * (ins ? 1 : .55), 0, ins ? 0 : 1]; }
+    if (G.out) { const p = TWTUNE[G.out.pl] || G.out.pl, ins = p === 'park' || roomAt(cam.x, cam.z) > 0; return [p, (p === 'club' || p === 'gym' ? .85 : p === 'library' ? .35 : .55) * calm * (ins ? 1 : .55), 0, ins ? 0 : 1]; }
     if (G.event?.k === 'date') return ['date', .6 * calm]; const h = hour(); return h > 6 && h < 20.5 ? ['day', .5 * calm] : ['night', .5 * calm];
   }
   function tick() {
