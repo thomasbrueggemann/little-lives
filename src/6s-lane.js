@@ -164,7 +164,7 @@ function laneFlow(){
     const mine=p=>fam().some(q=>kin(p,q)||rel(p,q).s||q.parents.includes(p.id)||p.parents.includes(q.id)||rel(q,p).c||rel(q,p).l>65),l=H.filter(h=>{const m=membersOf(h);return!h.wait&&!h.hol&&!(D-h.came<30)&&!(D<90&&(h.tale||m.some(laneOurs)))&&m.some(grown)&&!m.some(p=>laneSoft(p)||mine(p)||p.preg||p.mate||!atHome(p)||G.hearts.mail.some(x=>x.a===p.id||x.b===p.id));});
     const h=chance(.03+Math.max(0,n-16,all-23)*.03 +(G.homes.length>10?.05:0))&&laneDraw(l,h=>(streetMix().kids<.22&&membersOf(h).some(p=>!grown(p))?.1:1)*(1+membersOf(h).filter(p=>laneFeud(p)).length*2 +(membersOf(h).some(p=>laneTies(p).some(([,T])=>T.k==='pals'))?0:1.5)+(h.tale?0:1)));if(h)laneLeave(h);
   }
-  const M=streetMix();if((all<24||M.kids<.18&&all<28)&&G.homes.length<12&&chance(all<18||G.homes.length<8?.6:M.kids<.2?.3:all<21?.14:G.homes.length<9?.12:.03)){const m=laneCome(),p=m.find(grown),w=streetWhy([m.some(q=>!grown(q))?'stin kid':m.length>1?'stin two':'stin one','stin any']);S.plan.push([irnd(9,13),'van',p.id,0,1]);laneTell('came',[p],{t:w?w[1]:''},0);}
+  const M=streetMix();if((all<24||M.kids<.18&&all<28)&&G.homes.length<12&&chance(all<18||G.homes.length<8?.6:M.kids<.2?.3:all<21?.14:G.homes.length<9?.12:.03)){const m=laneCome(),p=m.find(grown),w=streetWhy([m.some(q=>!grown(q))?'stin_kid':m.length>1?'stin_two':'stin_one','stin_any']);S.plan.push([irnd(9,13),'van',p.id,0,1]);laneTell('came',[p],{t:w?w[1]:''},0);}
   const kn=towns().filter(p=>!grown(p)&&homeOf(p)).length;if(kn<6&&chance(kn<3?.2:.08)){const p=laneDraw(H.map(laneHead).filter(p=>p?.age==='elder'&&!laneSoft(p)&&laneLives(p)&&membersOf(homeOf(p)).length<4),p=>p.pers.nice);if(p){const k=laneKid(p.last,[p],pick(['child','child','teen']),p.hid,[]);laneTell('stay',[p,k]);S.plan.push([irnd(9,13),'van',k.id,0,1]);}}
 }
 /** one more child in a house; without parents it is the grandchild */
@@ -178,7 +178,7 @@ function laneCome(){
   h.k=streetPick(h);oneRoof();return[...m,...kids];
 }
 function laneLeave(h){
-  const S=laneState(),m=membersOf(h),p=laneHead(h),f=m.map(p=>laneFeud(p)).find(Boolean),cats=f?['feud']:m.some(p=>p.age==='elder')?['sea','gran','quiet']:['sea','job','gran','quiet','inherit'],w=streetWhy(cats.filter(c=>c!==S.why).map(c=>'stout '+c),{q:f});if(!w)return;const c=S.why=w[0].slice(6),e=laneTell('leave',[p],{t:w[1],f:h.n});S.left=day();laneGone(p,w[1],m.map(p=>p.first).join(', ')+ ' ' + h.n);S.van=[m.map(p=>({first:p.first,last:p.last,g:p.g,age:p.age,look:p.look})),day()];
+  const S=laneState(),m=membersOf(h),p=laneHead(h),f=m.map(p=>laneFeud(p)).find(Boolean),cats=f?['feud']:m.some(p=>p.age==='elder')?['sea','gran','quiet']:['sea','job','gran','quiet','inherit'],w=streetWhy(cats.filter(c=>c!==S.why).map(c=>'stout_'+c),{q:f});if(!w)return;const c=S.why=w[0].slice(6),e=laneTell('leave',[p],{t:w[1],f:h.n});S.left=day();laneGone(p,w[1],m.map(p=>p.first).join(', ')+ ' ' + h.n);S.van=[m.map(p=>({first:p.first,last:p.last,g:p.g,age:p.age,look:p.look})),day()];
   const pal=fam().filter(q=>m.some(p=>rel(q,p).l>25)).length;if(pal)S.card=[day()+ irnd(6,11),p.first,c];for(const p of m)laneGo(p);G.homes=G.homes.filter(x=>x!==h);if(e&&pal)for(const q of fam())if(big(q)&&m.some(p=>rel(q,p).d>45))remember(q,'🚚',`${p.first} moved away`,0);
 }
 /** gone for good, but the family tree keeps whoever still has somebody here */

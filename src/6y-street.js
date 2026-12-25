@@ -3,7 +3,7 @@
 
    G.lv  said { key: day it was last used } · away [{ p: who has left, at: day they may come back }] · vi { kind: variant at the door } */
 
-{const B=laneBook();for(const bl of DE_MORE.find(t=>typeof t==='string'&&t.includes('\n#: ~stin ')).split('\n#: ~').slice(1)){const[h,...ls]=bl.split('\n'),l=B[h.trim()]=[];for(const s of ls){const i=s.indexOf(' = ');if(i<0||s[0]==='#')break;l.push(s.slice(0,i));}}}
+{const B=laneBook();for(const bl of DE_MORE.find(t=>typeof t==='string'&&t.includes('\n#: ~stin_')).split('\n#: ~').slice(1)){const[h,...ls]=bl.split('\n'),l=B[h.trim()]=[];for(const s of ls){const i=s.indexOf(' = ');if(i<0||s[0]==='#')break;l.push(s.slice(0,i));}}}
 Object.assign(LANEIC,{stleave:'🎒',stkinleave:'🧳',stret:'🚲',stownmove:'📦',stexpect:'👶'});
 
 /* ---------- nothing is said twice within two months ---------- */

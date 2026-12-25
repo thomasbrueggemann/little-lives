@@ -3,7 +3,7 @@
    but h.own (the house has been chosen), h.has (the telltale things) and h.hasD (when they last changed). */
 
 /* key: [fewest, most, money 0-2, styles that like it, front paper] */
-const STREETL={studio:[1,2,0,'st mi','brick'],bungalow:[1,3,0,'st co','sidblue'],cottage:[3,8,0,'co wo','siding'],hut:[1,2,0,'wo gr','frlog0'],rock:[1,3,0,'co gr','frrubble0'],surf:[1,3,1,'se wo','frboard0'],red:[1,3,1,'co se','frclap1'],town:[1,3,1,'mi mo','frband0'],farm:[2,5,1,'gr wo','frtimber0'],home:[3,6,1,'co el','frclap2'],tall:[3,8,1,'mo se','siding'],court:[2,5,2,'el mo','frplaster0'],glass:[2,4,2,'mo mi','frconcrete0'],villa:[3,8,2,'el se','frplaster1'],manor:[3,8,2,'gr el','frashlar0']};
+const STREETL={studio:[1,2,0,'st+mi','brick'],bungalow:[1,3,0,'st+co','sidblue'],cottage:[3,8,0,'co+wo','siding'],hut:[1,2,0,'wo+gr','frlog0'],rock:[1,3,0,'co+gr','frrubble0'],surf:[1,3,1,'se+wo','frboard0'],red:[1,3,1,'co+se','frclap1'],town:[1,3,1,'mi+mo','frband0'],farm:[2,5,1,'gr+wo','frtimber0'],home:[3,6,1,'co+el','frclap2'],tall:[3,8,1,'mo+se','siding'],court:[2,5,2,'el+mo','frplaster0'],glass:[2,4,2,'mo+mi','frconcrete0'],villa:[3,8,2,'el+se','frplaster1'],manor:[3,8,2,'gr+el','frashlar0']};
 /** the layout that suits these people best and that the lane has least of. up: they want something bigger */
 function streetPick(h,up=0){
   const m=membersOf(h),n=clamp(m.length,1,8),tier=clamp((h.st.money<2800?0:h.st.money<8500?1:2)+up,0,2),used=k=>G.homes.filter(q=>q!==h&&q.k===k).length;

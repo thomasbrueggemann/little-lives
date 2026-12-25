@@ -1,6 +1,6 @@
 /* German for 6y/6z-street: why people come and go, more doorstep dialogs, short words for the homes. Blocks as in 0c-de-lane.js */
 DE_MORE.push(String.raw`
-#: ~stin any
+#: ~stin_any
 It was only going to be a look round, and then somebody offered coffee. = Man wollte sich nur umsehen, und dann gab es Kaffee.
 The old flat had a drip that kept perfect time. = In der alten Wohnung tropfte es, und zwar im Takt.
 The landlord wanted the old place back for his trumpet. = Der Vermieter brauchte die alte Wohnung für seine Trompete.
@@ -11,49 +11,49 @@ A great-aunt once lived on this lane and only said nice things. = Eine Großtant
 The old town had no baker who was awake before nine. = In der alten Stadt gab es keinen Bäcker, der vor neun wach war.
 They wanted a garden, and got one with a garden shed thrown in. = Sie wollten einen Garten und bekamen den Schuppen gleich dazu.
 The new job is five minutes away, on a good day. = Die neue Stelle ist fünf Minuten entfernt, an guten Tagen.
-#: ~stin kid
+#: ~stin_kid
 The school here is closer, and it has a climbing frame. = Die Schule ist hier näher, und sie hat ein Klettergerüst.
 The children were promised one room each. = Den Kindern wurde je ein eigenes Zimmer versprochen.
 There is room here for a sandpit and for the noise. = Hier ist Platz für einen Sandkasten und den dazugehörigen Lärm.
 Grandmother lives nearer now, and has offered to babysit. She may regret it. = Oma wohnt jetzt näher und hat angeboten aufzupassen. Vielleicht bereut sie es.
 The old street had a lot of lorries and no conkers. = In der alten Straße gab es viele Laster und keine Kastanien.
 Somebody heard that the children here still play outside. = Es hieß, hier spielten die Kinder noch draußen.
-#: ~stin one
+#: ~stin_one
 One wanted a fresh start, preferably with a porch. = Ein Neuanfang sollte es sein, am liebsten mit Vordach.
 The last flatmate practised tuba. = Die letzte Mitbewohnerin übte Tuba.
 There was a breakup, and then there was an advertisement. = Erst gab es eine Trennung, dann eine Anzeige.
 A first place of one’s own, with one of everything. = Die erste eigene Bleibe, von allem genau ein Stück.
-#: ~stin two
+#: ~stin_two
 They wanted a kitchen where two can stand at once. = Sie wollten eine Küche, in der zwei gleichzeitig stehen können.
 They married the idea of this house before anything else. = In dieses Haus haben sie sich verliebt, noch vor allem anderen.
 Both wanted the window seat, so they found a house with two. = Beide wollten den Fensterplatz, also suchten sie ein Haus mit zwei.
 The last neighbours knew their timetable by heart. = Die alten Nachbarn kannten ihren Tagesablauf auswendig.
-#: ~stout sea
+#: ~stout_sea
 The sea is calling, and it can be heard from the new kitchen, if one opens the tap. = Das Meer ruft, und man hört es in der neuen Küche, wenn man den Hahn aufdreht.
 A boat came up for sale, and it floats, mostly. = Ein Boot stand zum Verkauf, und es schwimmt, größtenteils.
 The doctor recommended salt air, and nobody argued. = Der Arzt hat Seeluft empfohlen, und niemand hat widersprochen.
 A lighthouse needs keepers, and they can keep very well. = Ein Leuchtturm sucht Wärter, und warten können sie gut.
-#: ~stout job
+#: ~stout_job
 There is work in another town, and a flat with a lift. = Anderswo gibt es Arbeit und eine Wohnung mit Aufzug.
 Somebody was promoted to a branch nobody has heard of. = Jemand wurde in eine Filiale befördert, von der niemand gehört hat.
 A firm wants somebody who can count spoons, full time. = Eine Firma sucht jemanden, der Löffel zählen kann, ganztags.
 The commute had started to have its own commute. = Der Arbeitsweg hatte inzwischen selbst einen Arbeitsweg.
-#: ~stout gran
+#: ~stout_gran
 A grandmother with eleven rooms and one cat has asked for company. = Eine Oma mit elf Zimmern und einer Katze hat um Gesellschaft gebeten.
 An uncle cannot manage the stairs any more, and they can. = Ein Onkel schafft die Treppe nicht mehr, sie schon.
 The family farm needs hands, and these are some. = Der Hof der Familie braucht Hände, und hier sind welche.
 A sister has had twins and is not sleeping. Help is coming. = Die Schwester hat Zwillinge und schläft nicht. Hilfe ist unterwegs.
-#: ~stout quiet
+#: ~stout_quiet
 It was too quiet here. Nobody had noticed. = Hier war es zu ruhig. Niemand hatte es bemerkt.
 The city has a night bus, and somebody wants to take it. = In der Stadt fährt ein Nachtbus, und jemand will damit fahren.
 They had done everything on this lane, twice. = Sie hatten in dieser Straße alles erledigt, zweimal.
 The hills are calling, at some volume. = Die Berge rufen, und zwar ziemlich laut.
-#: ~stout inherit
+#: ~stout_inherit
 There is a mill to be inherited. It does not turn, but it has a view. = Eine Mühle wurde vererbt. Sie dreht sich nicht, hat aber Aussicht.
 An inheritance came in: a flat above a sweet shop. = Ein Erbe kam: eine Wohnung über einem Süßwarenladen.
 A cousin left them a house, with all the doors sticking. = Ein Vetter hat ihnen ein Haus vermacht, alle Türen klemmen.
 An aunt’s orchard cannot pick itself. = Der Obstgarten der Tante pflückt sich nicht von allein.
-#: ~stout feud
+#: ~stout_feud
 One of the two had to go, and {q} has the better hedge. = Einer von beiden musste weg, und {q} hat die bessere Hecke.
 After the business with {q}, the street got rather short. = Nach der Sache mit {q} wurde die Straße ziemlich kurz.
 {q} waves too cheerfully, and that was the last straw. = {q} winkt viel zu fröhlich, das hat das Fass zum Überlaufen gebracht.
