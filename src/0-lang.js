@@ -16,7 +16,7 @@
 const Lang = (() => {
   const ALL = { de: 'Deutsch', en: 'English' }, ATTR = ['title', 'aria-label', 'placeholder', 'alt'], ATTRS = ATTR.map(a => `[${a}]`).join();
   const NAME_AT = '.face span,.pf span,.pf small,#pname b,.relc b,.home small,.fam button:not(.add),.faces img';
-  let id = 'en', D = null;
+  let id = 'en', D = null; const TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches; // a finger taps, it does not click
   const kept = new WeakMap(), done = new Map(); // node or element → its English and German texts · English text → German
 
   /* ---------- reading the list of translations ---------- */
@@ -91,7 +91,7 @@ const Lang = (() => {
   function look(s, g) { gaps = []; uses = 0; lost.clear(); let v = find(s, g); if (v == null && !person(s)) { v = tryAll(D.pats, s, g, 1) ?? tryAll(D.vague, s, g, 1); if (v == null) gaps = [s]; } return { v: v == null ? s : figures(v), uses, gaps }; }
   /** what node shall show instead of the English text s */
   function say(s, node) {
-    if (!/[\p{L}$]|\d,\d/u.test(s)) return s; const c = s.trim(), e = node.nodeType === 3 ? node.parentElement : node, now = (G ? names(G.people) : '') + '/' + names(drafts()); if (now !== folkOf || done.size > 5000) { done.clear(); folk = null; folkOf = now; }
+    if (!/[\p{L}$]|\d,\d/u.test(s)) return s; if (id === 'en') return s.replace(/\b([Cc])lick\b(?! from)/g, (m, c) => c === 'C' ? 'Tap' : 'tap'); const c = s.trim(), e = node.nodeType === 3 ? node.parentElement : node, now = (G ? names(G.people) : '') + '/' + names(drafts()); if (now !== folkOf || done.size > 5000) { done.clear(); folk = null; folkOf = now; }
     if (e?.closest('[translate=no]') || e?.matches(NAME_AT) && !(node === e && e.matches('button'))) return s;
     if (e?.matches('.ptitle') && e.parentElement?.querySelector('.hub img') || e?.matches('.pitem') && e.firstElementChild?.textContent === '👤') { if (person(c)) return s; } // a person's own menu, or a list of people
     let r; const put = v => s.replace(c, () => v); if (e?.matches('.act span')) { const i = c.indexOf(' · '); if (i > 0) return s.replace(c.slice(0, i), say(c.slice(0, i), document.body)); }
@@ -104,11 +104,11 @@ const Lang = (() => {
   function text(n) { const k = kept.get(n), en = k && k.de === n.data ? k.en : n.data; if (kept.get(n.parentElement?.closest('p'))?.html) return; const de = say(en, n); if (de !== en) kept.set(n, { en, de }); else kept.delete(n); if (n.data !== de) n.data = de; }
   function attr(e, a) { const now = e.getAttribute(a); if (!now) return; const k = kept.get(e) || {}, en = k[a]?.de === now ? k[a].en : now, de = say(en, e); if (de !== en) { k[a] = { en, de }; kept.set(e, k); } if (de !== now) e.setAttribute(a, de); }
   /** a paragraph with bold words or keys in it is one text */
-  function para(p) { const now = p.innerHTML, k = kept.get(p)?.html, en = k?.de === now ? k.en : now, de = D.html.get(en); if (de == null) return; if (now !== de) p.innerHTML = de; kept.set(p, { ...kept.get(p), html: { en, de: p.innerHTML } }); }
+  function para(p) { const now = p.innerHTML, k = kept.get(p)?.html, en = k?.de === now ? k.en : now, de = id === 'en' ? null : D.html.get(en); if (de == null) return; if (now !== de) p.innerHTML = de; kept.set(p, { ...kept.get(p), html: { en, de: p.innerHTML } }); }
   const each = (root, q, f) => { if (root.matches(q)) f(root); root.querySelectorAll(q).forEach(f); };
   /** shows root and everything in it in the chosen language */
   function show(root) {
-    if (id === 'en' || !D) return; if (root.nodeType === 3) { if (!/^(SCRIPT|STYLE|TEXTAREA)$/.test(root.parentElement?.tagName)) text(root); return; } if (root.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|svg|IMG|CANVAS)$/.test(root.tagName) && !root.matches(ATTRS)) return;
+    if (id === 'en' ? !TOUCH : !D) return; if (root.nodeType === 3) { if (!/^(SCRIPT|STYLE|TEXTAREA)$/.test(root.parentElement?.tagName)) text(root); return; } if (root.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|svg|IMG|CANVAS)$/.test(root.tagName) && !root.matches(ATTRS)) return;
     each(root, 'p', p => { if (p.firstElementChild) para(p); }); const w = document.createTreeWalker(root, 4); let n; while ((n = w.nextNode())) if (/\S/.test(n.data) && !/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentElement.tagName)) text(n); each(root, ATTRS, e => ATTR.forEach(a => attr(e, a)));
   }
   function english(root) {
@@ -117,7 +117,7 @@ const Lang = (() => {
   }
   const eye = new MutationObserver(l => { for (const r of l) { if (r.type === 'childList') { for (const n of r.addedNodes) if (n.isConnected) show(n); } else if (r.type === 'attributes') attr(r.target, r.attributeName); else if (r.target.isConnected) show(r.target); } eye.takeRecords(); });
   function turn(to) {
-    if (!ALL[to]) return; if (id !== 'en') { eye.disconnect(); english(document.body); } id = to; document.documentElement.lang = to; if (to !== 'en') { D = D || read([DE, ...DE_MORE].join('\n')); show(document.body); eye.observe(document.body, { childList: true, characterData: true, attributes: true, attributeFilter: ATTR, subtree: true }); }
+    if (!ALL[to]) return; if (id !== 'en' || TOUCH) { eye.disconnect(); english(document.body); } id = to; document.documentElement.lang = to; if (to !== 'en' || TOUCH) { if (to !== 'en' && !D) { let s = [DE, ...DE_MORE].join('\n'); if (TOUCH) s = s.replace(/\bKlick\b/g, 'Tipp').replace(/\bklick\b/g, 'tipp').replace(/anklicken/g, 'antippen').replace(/ klicken/g, ' tippen'); D = read(s); } show(document.body); eye.observe(document.body, { childList: true, characterData: true, attributes: true, attributeFilter: ATTR, subtree: true }); }
     document.querySelectorAll('.lang button').forEach(b => { b.classList.toggle('on', b.lang === to); b.setAttribute('aria-pressed', b.lang === to); });
   }
   /** the player's choice, or else what the browser asks for */
