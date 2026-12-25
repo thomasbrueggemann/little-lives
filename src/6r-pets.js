@@ -306,6 +306,7 @@ function* petCourse(p, q) {
     const t = Math.round((G.t - t0) * 2.2 + (100 - sk) * .25 + rnd(6)); q.ag = Math.min(100, sk + 5 + q.tr.cl * .5); petNeed(q, 'fun', 45); petNeed(q, 'rest', -15); petLike(q, p, 7); learn(p, 'body', 10); if (s.length > 1 && (!q.best || t < q.best)) { q.best = t; petSay(q, `${q.name} needed ${t} seconds for the obstacles. A record in this garden`, '🏅', 1); if (q.ag > 60) deed('petcourse', [p.id]); } else petSay(q, pick([`${q.name} took every obstacle. Two of them from the wrong side`, `${q.name} went into the tunnel and had to be called out again`]), '🏅'); yield* wait(p, 3, { pose: 'cheer' }); } finally { petLet(p, q); }
 }
 function* petStroll(p, q) {
+  q.wk = p._wk = G.t - 200; // also when it comes to nothing
   if (!(yield* petMeet(p, q))) return; yield* wait(p, 1.4, { pose: 'petstroke' }); petLead(q, p); q._h = p; const s = chance(.5) ? 1 : -1, xs = [CURB[0] + s * 3, CURB[0] + s * 8, CURB[0] + s * 13, CURB[0] + s * 18, CURB[0] + s * 11, CURB[0] + s * 4]; let met = 0;
   try {
     if (!(yield* goto(p, [CURB]))) return; if (!G.out && q._md !== day() && hour() > 7 && hour() < 21 && chance(.7)) { q._md = day(); petWalker(s, xs[1]); }
