@@ -263,7 +263,7 @@ const SHOP = {
   markettable: { n: 'Own goods', ic: '🧺', do: 'Make something to sell', sk: 'creativity', cost: 6, val: 24, cap: 8, per: 2, mins: 55, pose: 'cook', fade: 0, own: 1, b: ['🧺', '🖼️', '🧸'] },
 };
 const GOODS = { painting: ['a painting', '🖼️'], novel: ['a novel', '📕'], machine: ['a machine', '⚙️'], veg: ['a basket of vegetables', '🥕'], jam: ['a jar of jam', '🍯'], pot: ['a crooked pot', '🏺'], toy: ['a wooden duck', '🦆'], sock: ['a pair of socks', '🧦'], honey: ['a jar of honey', '🍯'] };
-const shopThings = () => L.objs.filter(o => SHOP[o.type]), shopTill = () => L.objs.find(o => o.type === 'shoptill'), shopRank = B => B.tot >= 160 ? 4 : B.tot >= 80 ? 3 : B.tot >= 35 ? 2 : B.tot >= 10 ? 1 : 0;
+const shopThings = () => L.objs.filter(o => SHOP[o.type]), shopTill = () => L.objs.find(o => o.type === 'shoptill'), shopRank = B => !B ? 0 : B.tot >= 160 ? 4 : B.tot >= 80 ? 3 : B.tot >= 35 ? 2 : B.tot >= 10 ? 1 : 0;
 const RANKS = ['A table by the road', 'Known on the lane', 'Known in the village', 'People come by bus', 'An institution'], shopCap = o => SHOP[o.type].cap + (shopRank(G.biz) > 2 ? 4 : 0), shopFull = o => SHOP[o.type].own ? (o.goods || []).length : o.st || 0;
 const shopNow = B => B.now?.[0] === day() ? B.now : (B.now && (B.days.push(B.now), B.days.length > 14 && B.days.shift()), B.now = [day(), 0, 0, 0]);
 function shopOf(p) { return G.biz || (G.biz = { n: `${G.fam} & Co.`, open: 0, auto: 0, price: 0, stars: 2.5, tot: 0, staff: p ? [p.id] : [], regs: {}, days: [], now: null, vis: 0 }); }
