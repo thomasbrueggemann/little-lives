@@ -296,7 +296,7 @@ const carHat = k => geoObj('carhat' + k, () => k === 'taxi' ? [R(.42, .15, .16, 
 /** somebody behind the wheel, seen through the glass */
 const carDummy = i => geoObj('cardum' + i, () => { const c = ['#c9553f', '#3f6f8f', '#d9c7a8', '#4f8f4f'][i], s = ['#e8b48f', '#a9714f', '#f0c9a4', '#6d452f'][i], h = ['#4a2f22', '#1d1a19', '#b98a4a', '#2a201c'][i]; return [R(.34, .46, .2, 'fab:' + c, 0, .04, 0, .09), S(.1, s, 0, .67, .02, 1, 1.2, 1.05), S(.112, h, 0, .705, -.018, 1, 1.05, 1), ...[-1, 1].map(k => { const m = C(.042, .36, 'fab:' + c, 0, 0, 0); m.position.set(k * .17, .3, .16); m.rotation.x = 1.25; return m; })]; });
 /** a car drives in, optionally stops at x, then leaves */
-function sendCar(color, stopX, wait = 0, model) {
+function sendCar(color = '#e9e4d6', stopX, wait = 0, model) {
   const [k, hat] = model ? [model] : wait === 6 && color === '#d9362f' ? ['carpip', 'pizza'] : CARLOOK[color] || [pick(['carjun', 'carjun', 'carpip', 'carbarge'])], g = buildCar(k, color, 1), c = { g, k, x: -45, stop: stopX, wait, v: 9, len: CARS[k].L }; carStand(g, -45, ROADZ, Math.PI / 2); const d = carDummy(irnd(0, 3)), s = CARS[k].seats[0]; d.position.set(s[0], s[1], s[2]); g.add(d);
   if (hat) { const h = carHat(hat); h.position.set(0, carSkin(carShape(k).outer, 'y', 0, -.3) + .02, -.3); g.add(h); } scene.add(g); cars.push(c); return c;
 }

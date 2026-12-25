@@ -14,7 +14,7 @@ Object.assign(OBJ, {
   carjun: { n: 'Marlow saloon', pn: 1, cat: 'car', car: 1, p: 3900, w: 2, d: 5, env: 3, q: 1.15, cols: ['#3d5a98', '#8a8f94', '#7a1f2b', '#2f4f3f', '#e9e4d6'], slots: carSeats('carjun'), acts: CARDO, d1: 'So sensible that thieves ask twice. Seats five and has a cup holder for four of them.' },
   carbarge: { n: 'Barge estate', pn: 1, cat: 'car', car: 1, p: 6200, w: 2, d: 5, env: 3, q: 1.25, cols: ['#c9a35a', '#3f7f86', '#6b3f2f', '#d9d4c8'], slots: carSeats('carbarge'), acts: CARDO, d1: 'Room for eight, a cello and everything that was only going to stay in the boot until spring.' },
   carvesper: { n: 'Vesper sports car', pn: 1, cat: 'car', car: 1, p: 14800, w: 2, d: 4, env: 9, q: 1.7, cols: ['#c9302c', '#e9a13b', '#22252b', '#5b3a86'], slots: carSeats('carvesper'), acts: CARDO, d1: 'Seats two and one opinion. The boot holds a toothbrush. The neighbours will suddenly need to water something.' },
-  carduchess: { n: 'The Duchess', pn: 1, cat: 'classic', car: 1, p: 7200, w: 2, d: 5, env: 10, q: 1.5, sys: 1, cols: ['#2f6f5a', '#7a1f2b', '#efe2c8', '#27405f'], slots: carSeats('carduchess'), acts: CARDO, d1: 'Restored by hand, at weekends, with words that are not in the manual.' },
+  carduchess: { n: 'Duchess', pn: 1, cat: 'classic', car: 1, p: 7200, w: 2, d: 5, env: 10, q: 1.5, sys: 1, cols: ['#2f6f5a', '#7a1f2b', '#efe2c8', '#27405f'], slots: carSeats('carduchess'), acts: CARDO, d1: 'Restored by hand, at weekends, with words that are not in the manual.' },
   carport: { n: 'Carport', cat: 'car', p: 480, w: 2, d: 5, env: 1, layer: 'roof', cols: ['#8a6a4c', '#e9e4d6', '#4a4f55'], acts: [], d1: 'A roof on six legs. Keeps off rain, rust and pigeons with a grudge.' },
   caralarm: { n: 'Car alarm', cat: 'car', p: 240, w: 1, d: 1, env: 0, cols: ['#3a3d42'], acts: [], d1: 'Watches every car within five steps. Goes off for thieves, and once a year for a hedgehog.' },
 });
@@ -23,7 +23,7 @@ MODEL.caralarm = c => [C(.1, .05, STEEL, 0, 0, 0), C(.035, .95, 'metal:' + c, 0,
 
 /* ---------- small helpers ---------- */
 const carHook = (n, f) => { const g = window[n]; window[n] = function (...a) { return f(g, ...a); }; };
-const isCar = o => !!OBJ[o.type]?.car, carKind = t => t === 'carwreck' ? 'carduchess' : t, carById = id => homeLot()?.objs.find(o => o.id === id && isCar(o)), carColor = o => OBJ[o.type].cols[o.c || 0];
+const isCar = o => !!OBJ[o.type]?.car, carKind = t => t === 'carwreck' ? 'carduchess' : t, carById = id => homeLot()?.objs.find(o => o.id === id && isCar(o)), carColor = o => OBJ[o.type].cols[o.c || 0] || OBJ[o.type].cols[0];
 const canDrive = p => grown(p) || (p.age === 'teen' && p.drv >= 100), inCar = (p, o) => p.away?.car === o.id;
 /** at home, in one piece and not on its way */
 const carHome = o => !o.out && !o._go && !o._run && !o.fire && !G.out && L?.objs.includes(o), carFine = o => carHome(o) && o.type !== 'carwreck' && !o.broken && !wayOf(o.type, o.x, o.z, o.r, o).block;
@@ -42,7 +42,7 @@ const resale = o => isCar(o) ? carWorth(o) : OBJ[o.type].p * .8;
 /* ---------- a place to park: a car needs a paved way that goes straight to the street ---------- */
 /** the way of a car from its place to the street: what is in the way, which cells need paving, and what that costs */
 function wayOf(t, x, z, r, me) {
-  const [w, d] = foot({ type: t, r }), bare2 = []; let block = r & 1 ? 'turn' : null;
+  const [w, d] = foot({ type: t, r }), bare2 = []; let block = r & 1 ? 'turn' : z >= LD ? 'out' : null;
   for (let b = z; b < LD; b++) for (let a = x; a < x + w; a++) { if (!inLot(a, b)) { block ||= 'out'; continue; } const e = L.walls[edgeTo(a, b, 0, 1)], f = a > x && L.walls[edgeTo(a, b, -1, 0)]; if (e || f) block ||= 'wall'; if (!L.floor[idx(a, b)]) bare2.push(idx(a, b)); }
   if (!block) for (const o of L.objs) { if (o === me || OBJ[o.type].layer) continue; const [ow, od] = foot(o); if (x < o.x + ow && x + w > o.x && z + d < o.z + od && o.z < LD && o.z + od > z) { block = o; break; } } return { block, bare: bare2, cost: bare2.length * FLOORS.drive[1] };
 }
@@ -51,8 +51,9 @@ const onDrive = (t, x, z, r, me) => { const [w, d] = foot({ type: t, r }); retur
 carHook('canPlace', (g, t, x, z, r, me) => g(t, x, z, r, me) && (OBJ[t].car ? !wayOf(t, x, z, r, me).block : !!OBJ[t].layer || !onDrive(t, x, z, r, me)));
 carHook('noRoom', (g, t, x, z, r) => {
   if (!OBJ[t].car) return !OBJ[t].layer && onDrive(t, x, z, r) ? 'The car needs this way to the street' : g(t, x, z, r); const b = wayOf(t, x, z, r).block, [w, d] = foot({ type: t, r }); if (x < 0 || z < 0 || x + w > LW || z + d > LD) return g(t, x, z, r);
-  return b === 'wall' ? 'A wall is in the way to the street' : b?.type ? `No way to the street: ${OBJ[b.type].n}` : g(t, x, z, r);
+  return wayText(b) || g(t, x, z, r);
 });
+const wayText = b => b === 'wall' ? 'A wall is in the way to the street' : b?.type ? `No way to the street: ${OBJ[b.type].n}` : '';
 carHook('refreshBlock', g => { g(); for (const o of L.objs) if (isCar(o) && o.out) { const [w, d] = foot(o); for (let a = 0; a < w; a++) for (let b = 0; b < d; b++) cost[pi(o.x + a, o.z + b)] = 1; } for (const i of carLane) cost[i] = -1; });
 /** a car in the hand looks for the nearest place where it could stand */
 carHook('placeCell', (g, at) => { const c = g(at), t = tool.t; if (!OBJ[t]?.car || canPlace(t, ...c, tool.r)) return c; let best = null, bd = 6.5; for (let a = -5; a < 6; a++) for (let b = -6; b < 7; b++) { const D = Math.hypot(a, b); if (D < bd && canPlace(t, c[0] + a, c[1] + b, tool.r)) { bd = D; best = [c[0] + a, c[1] + b]; } } return best || c; });
@@ -71,7 +72,7 @@ function newCar(o) {
 }
 
 /* ---------- what stands and moves on the screen ---------- */
-carHook('objModel', (g, t, c) => { if (!OBJ[t]?.car) return g(t, c); const m = buildCar(carKind(t), OBJ[t].cols[c || 0]); dressCar(m, { type: t, wear: t === 'carpip' ? 42 : 0, dirt: t === 'carwreck' ? 40 : 0 }); return m; });
+carHook('objModel', (g, t, c) => { if (!OBJ[t]?.car) return g(t, c); const m = buildCar(carKind(t), carColor({ type: t, c })); dressCar(m, { type: t, wear: t === 'carpip' ? 42 : 0, dirt: t === 'carwreck' ? 40 : 0 }); return m; });
 const carHostOf = o => o._run?.g || o._kerb?.g || (o.out ? null : o._m), carAtLocal = (g, x, z) => { const c = Math.cos(g.rotation.y), s = Math.sin(g.rotation.y); return [g.position.x + x * c + z * s, g.position.z - x * s + z * c]; };
 const carDoorZ = k => (CARS[k].door[0] + CARS[k].door[1]) / 2;
 /** the same car once more, for driving; the parked one hides meanwhile */
@@ -214,7 +215,7 @@ Object.assign(ACTS, {
   cartown: { n: 'Drive into town', ic: '🗺️', ok: (p, o) => carFine(o) && !G.trip && fam().some(q => canDrive(q) && !q.away) && big(p), gen: function* (p) { if (p.hh) openMap(); } },
   carspin: { n: 'Go for a drive', ic: '🛣️', ad: { fun: 40, social: 4 }, auto: (p, o) => leavesKids([p.id]) || dueSoon(p) || hourDark() || isWinter() && !(p.pers.active > 7) || o._spin > G.t - 1200 ? -99 : 0, ok: (p, o) => carFine(o) && canDrive(p) && p.hh && !G.trip, gen: function* (p, o, x, A) {
     const q = freeMate(p, q => rel(p, q).d > 5 && (little(q) ? 0 : 1) && !(leavesKids([p.id, q.id]))) || (leavesKids([p.id]) ? freeMate(p, q => q.age === 'child') : null), ids = [p.id, ...(q && OBJ[o.type].slots.length > 1 ? [q.id] : [])]; if (leavesKids(ids)) { note('Somebody has to stay with the children', '🧸', p); return; } o._spin = G.t; const R0 = o._go = A.run = { k: 'spin', by: p.id, ids, until: G.t + 80, n: 'Go for a drive', t: G.t }; if (q && ids.length > 1) { stopAll(q); if (q._on) release(q); enqueue(q, carAct(o, R0)); } yield* boardCar(p, o, R0); } },
-  carlesson: { n: 'Driving lesson', nm: p => { const [t, s] = tutorOf(p); return pupil(p) ? `Driving lesson with ${t?.first || '?'}` : `Teach ${s?.first || '?'} to drive`; }, ic: '🔰', ad: { fun: 1 }, auto: (p, o) => p.age === 'teen' && !hourDark() && !(o._spin > G.t - 1000) && weekday() > 4 && !dueSoon(p) ? 9 : -99, ok: (p, o) => { if (!carFine(o) || G.trip || !p.hh || !big(p) || OBJ[o.type].slots.length < 2) return false; const [t, s] = tutorOf(p); return !!t && !!s; }, gen: function* (p, o, x, A) {
+  carlesson: { n: 'Driving lesson', nm: p => { const [t, s] = tutorOf(p); return !t || !s ? 'Driving lesson' : pupil(p) ? `Driving lesson with ${t.first}` : `Teach ${s.first} to drive`; }, ic: '🔰', ad: { fun: 1 }, auto: (p, o) => p.age === 'teen' && !hourDark() && !(o._spin > G.t - 1000) && weekday() > 4 && !dueSoon(p) ? 9 : -99, ok: (p, o) => { if (!carFine(o) || G.trip || !p.hh || !big(p) || OBJ[o.type].slots.length < 2) return false; const [t, s] = tutorOf(p); return !!t && !!s; }, gen: function* (p, o, x, A) {
     const [t, s] = tutorOf(p); if (!t || !s) return; if (leavesKids([t.id, s.id])) { note('Somebody has to stay with the children', '🧸', p); return; } o._spin = G.t; const R0 = o._go = A.run = { k: 'lesson', l: 1, by: s.id, ids: [s.id, t.id], until: G.t + 90, n: 'Driving lesson', t: G.t }, q = p === t ? s : t; stopAll(q); if (q._on) release(q); enqueue(q, carAct(o, R0, '🔰')); yield* boardCar(p, o, R0); } },
   carsit: { n: 'Sit in the car', nm: (p, o) => { const q = carMate(p, o); return q ? `Sit in the car with ${q.first}` : 'Sit in the car'; }, ic: '🚙', ad: { fun: 14, comfort: 14, social: 8 }, auto: (p, o) => p.age === 'teen' && !isWinter() ? 3 : isWinter() || hourDark() && !partnerOf(p) ? -30 : 0, ok: (p, o) => carHome(o) && p.hh && big(p), gen: function* (p, o) {
     const q = carMate(p, o); if (q) { stopAll(q); if (q._on) release(q); enqueue(q, { n: 'Sit in the car', ic: '🚙', auto: false, gen: function* (a) { if (yield* use(a, o, 1)) yield* wait(a, 55, { until: () => p._on?.o !== o && !p._cur?.a.o, r: { comfort: .5 } }); } }); } if (!(yield* use(p, o, 0))) return; const s0 = G.t; p._cur.a.o = o; if (!q) { yield* wait(p, 30, { r: { fun: .7, comfort: .9 }, tick: dt => { if (chance(dt * .12)) bubble(p, pick(['🛣️', '🎵', '🗺️', '💭'])); }, until: () => enough(p, s0) }); ev(p, 'do:carsit'); return; }
@@ -240,7 +241,7 @@ const bonnetCells = o => { const [x, z] = carAtLocal(o._m, 0, CARS[carKind(o.typ
 function* wreckWork(p, o, k) {
   const eng = k === 'eng', all = cellsAround(o); if (!(yield* goto(p, eng ? bonnetCells(o) : all, 0, 1))) return; const S = CARS.carduchess, at = eng ? carAtLocal(o._m, 0, S.L - .7) : null, mate = () => present().find(q => q !== p && q._cur?.a.o === o && (q._cur.a.key === 'carbody' || q._cur.a.key === 'careng')); let turn = 0; const face = () => { const [cx, cz] = center(o); p.face = at ? angTo(p, ...at) : Math.abs(p.x - cx) > foot(o)[0] / 2 ? (p.x < cx ? Math.PI / 2 : -Math.PI / 2) : (p.z < cz ? 0 : Math.PI); }; face();
   const was = o[k] || 0; let told = 0; yield* wait(p, p._cur?.a.auto ? 80 : 200, { pose: eng ? 'cook' : 'scrub', prop: eng ? 'wrench' : 'sponge', skill: 'mechanical', rate: 1.35, r: { fun: .25 + p.skills.mechanical * .05, hygiene: -.35 }, tick: dt => {
-    const q = mate(); o[k] = Math.min(100, (o[k] || 0) + dt * (.11 + p.skills.mechanical * .022) * (q ? 1.3 : 1)); if (q && p.id < q.id) { const A = rel(p, q), B1 = rel(q, p); A.d = clamp(A.d + .08 * dt); B1.d = clamp(B1.d + .08 * dt); A.l = clamp(A.l + .02 * dt); B1.l = clamp(B1.l + .02 * dt); p.needs.social = clamp(p.needs.social + .4 * dt); q.needs.social = clamp(q.needs.social + .4 * dt); if (chance(dt * .05)) bubble(pick([p, q]), pick(['🔩', '😄', '🔧', '💡', '🎵'])); }
+    const q = mate(); o[k] = Math.min(100, (o[k] || 0) + dt * (.045 + p.skills.mechanical * .009) * (q ? 1.35 : 1)); if (q && p.id < q.id) { const A = rel(p, q), B1 = rel(q, p); A.d = clamp(A.d + .08 * dt); B1.d = clamp(B1.d + .08 * dt); A.l = clamp(A.l + .02 * dt); B1.l = clamp(B1.l + .02 * dt); p.needs.social = clamp(p.needs.social + .4 * dt); q.needs.social = clamp(q.needs.social + .4 * dt); if (chance(dt * .05)) bubble(pick([p, q]), pick(['🔩', '😄', '🔧', '💡', '🎵'])); }
     if ((turn += dt) > 45 && !eng) turn = 0; if (chance(dt * .8)) { const [x, z] = at || [lerp(p.x, center(o)[0], .4), lerp(p.z, clamp(p.z, o.z + .4, o.z + foot(o)[1] - .4), .8)]; eng ? burst(x, .95, z, 3, ['#ffd36b', '#ffffff'], { glow: 3, size: .03, g: 4 }) : burst(x, .7, z, 3, ['#b5673a', '#8a4a2c', '#d9c4a8'], { v: .5, up: .5, size: .05, g: 3 }); } if (chance(dt * .02) && !told) { told = 1; bubble(p, pick(['🤔', '🔩', '😤'])); }
   }, until: () => o[k] >= 100 || p.needs.energy < -45 || p.needs.hunger < -50 || p.needs.bladder < -55 });
   o._did = { ...o._did, [p.id]: 1 }; o.by = [...new Set([...(o.by || []), p.id])]; if ((o.fix || 0) >= 100 && (o.eng || 0) >= 100) return carReborn(o, p); const tell = [[50, 'The wreck stands on four wheels of its own', '🛞'], [85, 'The rust is gone. What is left is a car', '🎨']]; if (!eng) for (const [v, t, ic] of tell) if (was < v && o.fix >= v) note(t, ic, p); if (eng && was < 60 && o.eng >= 60) { snd('carfail', o); note('The engine coughed. It has not done that for thirty years', '⚙️', p); } if (o[k] >= 100 && was < 100) note(eng ? 'The engine runs. Now the body' : 'The body is done. Now the engine', eng ? '⚙️' : '🎨', p);
@@ -297,4 +298,8 @@ WANTS.push(
 FEARS.push(['carstolen', () => 'The car being stolen', '🎭', 1600, p => p.age !== 'child' && ownsCar() ? [null] : []], ['carscratch', () => 'A scratch in the paint', '💥', 700, p => grown(p) && ownsCar() && fam().some(pupil) ? [null] : []]);
 GOALS.push(['car', 'Own a car', '🚗', 150, () => ownsCar()], ['reborn', 'Restore the Rusty Duchess', '🏆', 600, () => G.st.reborn]);
 /** a car under a carport is what somebody means who clicks the roof */
-carHook('objMenu', (g, o, x, y) => { if (o.type === 'carport') { const c = L.objs.find(q => isCar(q) && !q.out && Math.abs(q.x - o.x) < 2 && Math.abs(q.z - o.z) < 5); if (c) return g(c, x, y); } return g(o, x, y); });
+carHook('objMenu', (g, o, x, y) => {
+  if (o.type === 'carport') o = L.objs.find(q => isCar(q) && !q.out && Math.abs(q.x - o.x) < 2 && Math.abs(q.z - o.z) < 5) || o; if (!isCar(o)) return g(o, x, y); if (o.out || o._run) return; const b = o.type !== 'carwreck' && wayText(wayOf(o.type, o.x, o.z, o.r, o).block); if (b) note(b, '🚧', null, 1); return g(o, x, y);
+});
+/** a car that is on the road, or about to be, can be neither moved nor sold */
+carHook('moveObj', (g, o) => { if (isCar(o) && (o.out || o._run || o._go)) { snd('deny'); note('The car is on the road right now', '🚗'); return; } return g(o); });
