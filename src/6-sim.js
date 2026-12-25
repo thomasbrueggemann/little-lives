@@ -698,7 +698,7 @@ function tickTrip() {
 /** a free spot indoors; at a public place somewhere in its main hall, or on the lawn of the park */
 function insideCell(up) { if (blockDirty) refreshBlock(); const big1 = G.out ? rooms.reduce((m, q, i) => i && q.cells > (rooms[m]?.cells || 0) && m ? i : m || (i ? i : 0), 0) : 0, l = []; for (let z = L.open ? 6 : 0; z < (up ? ROWS : LD); z++) for (let x = 0; x < LW; x++) { const q = roomOf[idx(x, z)]; if ((L.open ? !q : big1 ? q === big1 : q) && walkable(x, z) && cost[pi(x, z)] < 4) l.push([x, z]); } return l.length ? pick(l) : [13, LD - 3]; }
 function travelNow() {
-  const T = G.trip || { to: 'home', ids: [], guests: [] }, home = T.to === 'home', was = G.out; G.trip = null; G.t += 10; G.food = null; G._pz = null;
+  const T = G.trip || { to: 'home', ids: [], guests: [] }, home = T.to === 'home', was = G.out; if (!was) G.calls = G.calls.map(again); G.trip = null; G.t += 10; G.food = null; G._pz = null;
   const who = fam().filter(p => p.away?.k === 'car' || (home && !p.away && !little(p))); for (const p of G.people) if (!p.hh && !p.away) p.away = { k: 'off' }; G.people = G.people.filter(p => !p.ghost || dropRig(p._r));
   const lot = home ? was.lot : placeLot(T.to); if (home) G.out = null; else if (was) { was.pl = T.to; was.t = G.t; } else G.out = { pl: T.to, lot: L, t: G.t }; clearWorld(); L = G.lot = lot; computeRooms(); refreshBlock();
   who.forEach((p, i) => { p.away = null; toKerb(p); p.face = Math.PI; }); if (home) for (const p of fam()) if (p.away?.k === 'home') { p.away = null; const c = insideCell(); p.x = c[0] + .5; p.z = c[1] + .5; if (p.age === 'baby') p.crib = L.objs.find(o => isA(o, 'crib') && !fam().some(q => q !== p && q.crib === o.id))?.id || null; } if (!home) for (const p of fam()) if (!p.away && !who.includes(p)) p.away = { k: 'home' };
@@ -733,6 +733,8 @@ const SVC = {
 function svcPerson(k) { let q = G.people.find(p => p.svc === k); if (!q) { const g = pick(['f', 'm']); q = mkPerson({ g, age: 'adult', first: SVC[k].names[g === 'f' ? 0 : 1], look: { ...SVC[k].look, ...(g === 'm' && SVC[k].look.bottom === 'skirt' ? { bottom: 'trousers' } : {}) }, bio: `Comes by as ${SVC[k].n}.` }); q.svc = k; q.away = { k: 'off' }; initRun(q); G.people.push(q); } return q; }
 /** ask for somebody; they come in that many minutes */
 function call(k, mins, d = {}) { if (G.calls.some(c => c.k === k)) return false; G.calls.push({ k, t: G.t + mins, st: 0, d }); return true; }
+/** whoever has been paid and is interrupted, because everybody leaves, comes again later */
+const again = c => c.st === 1 && ['cleaner', 'gardener', 'fixer', 'pest', 'doctor'].includes(c.k) && !c.d.done ? { k: c.k, t: G.t + 30, st: 0, d: c.d } : c;
 function tickCalls() {
   for (const c of [...G.calls]) {
     const S = SVC[c.k]; if (!c.st) { if (G.t < c.t - (S.quiet ? 0 : 8)) continue; if (G.out || G.trip) { c.t = G.t + 30; continue; } if (!S.quiet && !carHere(c, c.t, S.car, CURB[0] - 3, 12)) continue; const q = svcPerson(c.k); if (!atHome(q)) { q.away = { k: 'off' }; } c.id = q.id; c.st = 1; c.at = G.t; bring(q, S.quiet ? (chance(.5) ? -9 : LW + 9) : CURB[0] - 2.5); if (!S.quiet) outOf(q, c._c); S.start?.(q, c); continue; }
@@ -781,15 +783,15 @@ function bury(p, how = 'age') {
 const news = (t, ic) => { G.news.unshift({ d: day() + 1, t, ic }); G.news.length = Math.min(G.news.length, 40); };
 
 /* ---------- households: one is played, the others live their own lives ---------- */
-const HF = { money: 3000, bill: 0, billDay: null, stork: null, adopt: null, stock: 24, subs: {}, deliver: null, thanks: null, unl: {}, pizza: null };   // what belongs to a household
+const HF = { money: 3000, bill: 0, billDay: null, stork: null, adopt: null, stock: 24, subs: {}, deliver: null, thanks: null, unl: {}, pizza: null, calls: [] };   // what belongs to a household
 const homeOf = p => G.homes.find(h => h.id === p.hid), membersOf = h => G.people.filter(p => p.hid === h.id && !p.svc && !p.ghost);
 const lotWorth = l => l ? l.objs.reduce((s, o) => s + OBJ[o.type].p, 0) + Object.keys(l.walls).length * 40 : 12000;
 function addHome(n, people, st = {}) { const h = { id: G.nhid++, n, k: pick(people.length < 2 ? ['studio', 'bungalow'] : people.length < 4 ? ['bungalow'] : ['cottage']), lot: null, played: 0, st: { ...JSON.parse(JSON.stringify(HF)), money: irnd(12, 60) * 100, ...st } }; G.homes.push(h); for (const p of people) p.hid = h.id; return h; }
 const storeHome = () => { const h = G.homes.find(h => h.id === G.home); h.n = G.fam; h.left = G.t; h.st = {}; for (const k in HF) h.st[k] = G[k]; h.lot = JSON.parse(JSON.stringify(homeLot(), (k, v) => k[0] === '_' ? undefined : v)); h.played = 1; return h; };
 /** leave this family and take over another one */
 function switchHome(id) {
-  if (!fam().length) G.out = G.trip = null; if (id === G.home || G.out || G.trip) return; const h = G.homes.find(h => h.id === id), m = h && membersOf(h); if (!m?.length) return; endEvent(); if (fam().length) storeHome(); else G.homes = G.homes.filter(o => o.id !== G.home);
-  for (const p of G.people) { if (p.hh || !p.away) { p.hh = false; p.visit = null; p.away = { k: 'off' }; } } G.people = G.people.filter(p => !p.ghost || dropRig(p._r)); G.calls = []; G.food = G._pz = G.event = null;
+  if (!fam().length) G.out = G.trip = null; if (id === G.home || G.out || G.trip) return; const h = G.homes.find(h => h.id === id), m = h && membersOf(h); if (!m?.length) return; endEvent(); G.calls = G.calls.map(again).filter(c => !c.st); if (fam().length) storeHome(); else G.homes = G.homes.filter(o => o.id !== G.home);
+  for (const p of G.people) { if (p.hh || !p.away) { p.hh = false; p.visit = null; p.away = { k: 'off' }; } } G.people = G.people.filter(p => !p.ghost || dropRig(p._r)); G.food = G._pz = G.event = null;
   for (const k in HF) G[k] = h.st[k] ?? JSON.parse(JSON.stringify(HF[k])); const gone = h.left ? day() - Math.floor(h.left / 1440) : 0; if (G.billDay != null) G.billDay += gone; for (const x of [G.stork, G.adopt, ...m.map(p => p.preg)]) if (x) { x.t += gone * 1440; if (x.t0) x.t0 += gone * 1440; } G.home = id; G.fam = h.n; clearWorld(); L = G.lot = h.lot || HOUSES[h.k](m); h.lot = null; h.played = 1; computeRooms(); refreshBlock();
   for (const p of m) { p.hh = true; p.away = null; if (!p.parents.length && !G.st.root.includes(p.id)) G.st.root.push(p.id); const c = insideCell(); p.x = c[0] + .5; p.z = c[1] + .5; p.crib = null; p.starve = 0; p.jDay = p.jBack = p.wDay = p.back = day(); for (const n in NEEDS) p.needs[n] = Math.max(p.needs[n], 20); if (p.age === 'baby') p.crib = L.objs.find(o => isA(o, 'crib') && !m.some(q => q !== p && q.crib === o.id))?.id || null; if (big(p) && p.wants.length < 4) rollWants(p); }
   G.sel = (m.find(grown) || m[0]).id; changeLot(); splash(`The ${h.n} family`, '🏡'); ui('all'); autosave();
