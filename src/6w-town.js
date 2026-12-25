@@ -558,11 +558,11 @@ buildHook('hourly',(g,...a)=>{twLarder(0);g(...a);twLarder(1);});
 for(const x of[ACTS.groceries,PHONE.food]){const f=x.ok;x.ok=(...a)=>G.out?.own==null&&f(...a);}
 buildHook('travelNow',(g,...a)=>{
   const T=G.trip,H=twHol(),to=T?.to||'home';for(const p of G.people)p._sw=0;const at=L,O=G.out&&L.objs.filter(o=>o.type==='urn'&&G.tree[o.who]);twLarder(0);g(...a);twLarder(1);if(L!==at){if(twD())twLeft(twD());if(O?.length)twAll('urn',[]).push(...O.map(o=>[o.who,o.name]));if(!G.out)twUrns();for(const p of G.people){p._tkite=p._tw=p._bus=p._dk=0;p._wh=null;p._hidden=false;}if(G.tw)G.tw.night=null;}if(T?.hol&&G.out){const o=T.hol;G.out.hol={pl:G.out.pl,d0:day(),until:(day()+ o.d)*1440+11*60,n:o.d,pack:o.pack,wat:o.wat,day:day(),adv:0};for(const p of fam())if(!p.away){p.hs=0;p._card=0;}twPass(110);for(const p of fam()){p._cur||(p._pose='idle');if(!p.away){p.offD=day();twFun(p,'fun',o.pack.includes('bread')?35:15);if(o.pack.includes('bread'))twFun(p,'hunger',40);}}note(twSay('hol-in-' + G.out.pl),PLACES[G.out.pl].ic);autosave(true);}
-  if(H&&!G.out)twHolHome(H,fam().filter(p=>p.offD===day()||p.offD===day()- 1));
+  if(H&&!G.out)twHolHome(H,fam().filter(p=>H.ids?.includes(p.id)));
 });
 /** one minute of a holiday; the place never closes, but the days there are counted */
 function twHolTick(){
-  const H=twHol(),l=fam().filter(p=>!p.away),D=day(),pl=G.out.pl;if(G.trip)return;for(const p of l){p.offD=p.wDay=p.back=p.jDay=p.jBack=D;}
+  const H=twHol(),l=fam().filter(p=>!p.away),D=day(),pl=G.out.pl;if(G.trip)return;for(const p of l){if(!H.ids?.includes(p.id))(H.ids||(H.ids=[])).push(p.id);p.offD=p.wDay=p.back=p.jDay=p.jBack=D;}
   if(G.t>=H.until){note(twSay('hol-end'),'🧳');travel('home',l.map(p=>p.id));return;}if(Math.floor(G.t)%10)return;const h=hour();
   if(H.day!==D&&h>=8.5){H.day=D;const i=irnd(0,3);note(twSay(`day-${pl}-${i}`),PLACES[pl].ic);H.rain=i?0:D;for(const p of l)twFun(p,'fun',i?12:H.pack.includes('rain')?8:-12);if(H.pack.includes('photo')&&chance(.7))moment('📸',twPic(pl),l,3,true);for(const p of l)if(!p.hs&&!H.pack.includes('toy')&&chance((kid(p)?.5:.12)+(p.age==='elder'?.1:0))){p.hs=1;note(twSay('hol-sick',{p:p.first}),'🏠',p);break;}}
   if(H.card!==D&&h>20&&h<23&&H.pack.includes('cards')&&l.length>1){H.card=D;for(const p of l){twFun(p,'fun',25);twFun(p,'social',25);bubble(p,'🃏');for(const q of l)q!==p&&changeRel(p,q,4,2);}note(twSay('hol-cards',{p:pick(l).first}),'🃏');}
