@@ -193,6 +193,11 @@ ACTS.rest = { n: 'Stay in bed', ic: '🛌', nm: (p, o) => OBJ[o.type].cat === 'b
   while (!up()) { const n = p.needs.energy < 45 || (bedtime(p) && p.needs.energy < 88); yield* wait(p, n ? 240 : 45, { pose: n ? 'sleep' : 'abed', r: { energy: n ? .36 * Qo(o) - NEEDS.energy.dec : .02, comfort: .6 * Qo(o), fun: n ? 0 : .12 }, tick: n ? zzz(p) : dt => { if (chance(dt * .05)) bubble(p, pick(['🛌', '🫖', '📖', '🧦'])); }, until: () => up() || (n && p.needs.energy > (bedtime(p) ? 99 : 90)) }); }
   if (!p.ill) bubble(p, '🌤️');
 } }; for (const t in OBJ) if (OBJ[t].cat === 'bed' && OBJ[t].acts.includes('sleep') || OBJ[t].as === 'sofa' || t === 'sofa') OBJ[t].acts.push('rest');
+/** a baby that cries also gets somebody out of the sickbed, whoever is best on their feet, when all the others are in bed as well */
+{ const f = nightCall; nightCall = function (b) {
+  const l = present().filter(q => q.hh && (grown(q) || q.age === 'teen')); if (b._hold || !l.some(atRest) || !l.every(q => atRest(q) || asleep(q) && q._cur?.a.auto)) return f(b);
+  const w = l.sort((x, y) => sev(x) - sev(y))[0], k = [['feed', 'hunger'], ['change', 'hygiene'], ['cuddle', 'social']].sort((x, y) => b.needs[x[1]] - b.needs[y[1]])[0][0]; stopAll(w); enqueue(w, careAct(k, b, true));
+}; }
 /** the best place for p to lie down: their own bed first */
 const sickbed = p => L.objs.filter(o => OBJ[o.type].acts.includes('rest') && !(p._bad[o.id] > G.t - 60) && (p._on?.o === o || freeSlot(p, o) >= 0)).sort((a, b) => bedRank(p, b) - bedRank(p, a))[0], bedRank = (p, o) => (p.bed === o.id ? 9 : 0) + (OBJ[o.type].cat === 'bed' ? 5 : 0) - (wideBed(o) && !partnerOf(p) ? 2 : 0) - (fam().some(q => q !== p && q !== partnerOf(p) && q.bed === o.id) ? 4 : 0) - dist(p, o) * .05;
 /** nobody trains, dances or gives a concert with a fever, unless told to */
