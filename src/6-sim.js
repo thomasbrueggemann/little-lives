@@ -378,7 +378,7 @@ const ACTS = {
   browse: { n: 'Look around', ic: '👀', ad: { fun: 26 }, v: 1, ok: big, gen: function* (p, o) { if (!(yield* use(p, o))) return; yield* wait(p, 14, { pose: 'idle', r: { fun: 1.2 }, tick: dt => { if (chance(dt * .12)) bubble(p, pick(['🍎', '🧀', '💐', '🤔', '💸'])); } }); } },
 };
 function* strum(p, o, mins) { const iv = { t: 0 }, pn = o.type === 'piano'; yield* wait(p, mins, { pose: pn ? 'piano' : 'strum', prop: pn ? null : 'guitar', skill: 'creativity', r: { fun: .6 }, tick: dt => { iv.t -= dt; if (iv.t < 0) { iv.t = rnd(.3, .7); snd(pn ? 'piano' : 'strum', p, p.skills.creativity); } if (chance(dt * .1)) bubble(p, '🎶'); for (const q of present()) if (q !== p && dist(p, q) < 5 && !asleep(q)) q.needs.fun = clamp(q.needs.fun + dt * .05 * p.skills.creativity); }, until: () => p.needs.bladder < -60 || p.needs.energy < -50 }); }
-const vegShow = o => { if (!o._m) return; if (o._veg) o._m.remove(o._veg); o._veg = null; if (o.g) { o._veg = vegModel(clamp(Math.floor((o.g - 1) * .75), 0, 3)); o._m.add(o._veg); } };
+const vegShow = o => { if (!o._m) return; if (o._veg) o._m.remove(o._veg); o._veg = null; if (o.g) { o._veg = cropModel(o); o._m.add(o._veg); } };
 const menuOf = () => MENU[G.out?.pl] || MENU.cafe;
 /** whoever came along: the family and the guests of the day */
 const company = p => present().filter(q => q !== p && big(q) && (q.hh || G.event?.ids.includes(q.id)));
