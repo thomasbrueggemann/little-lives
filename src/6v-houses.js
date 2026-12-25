@@ -10,7 +10,7 @@ const HOMESETS = {
   fire: 'fireplace 0,0,1;rug 1,0;sofa 3,0,3', dbl: 'nightstand 0,0;bed2 1,0;nightstand 3,0', wdbl: 'nightstand 0,0,1;bed2 0,1,1;nightstand 0,3,1', wash: 'toilet 0,0;basin 1,0;shower 2,0', row: 'hedge 0,0;hedge 1,0;hedge 2,0;hedge 3,0',
 };
 /** things of one kind go together, but no two houses have the same colours; and something hangs above beds, telephones and sofas */
-const HOMETONE = { sofa: 1, armchair: 2, bed1: 1, bed2: 1, rug: 3, chair: 4, table: 4, coffee: 4, counter: 1, ksink: 1, fridge: 3, range: 2, dresser: 5, nightstand: 5, bookcase: 6, tv: 6, lamp: 2, sconce: 2, toybox: 1, carpip: 1, tub: 3, toilet: 3, basin: 3, phone: 1, stove: 3, larder: 1, vase: 1 }, HOMEART = { bed1: 'poster', bed2: 'painting', bed3: 'bigart', phone: 'painting', stereo: 'poster', sofa: 'painting', toybox: 'poster' };
+const HOMETONE = { sofa: 1, armchair: 2, bed1: 1, bed2: 1, rug: 3, chair: 4, table: 4, coffee: 4, counter: 1, ksink: 1, fridge: 3, range: 2, dresser: 5, nightstand: 5, bookcase: 6, tv: 6, lamp: 2, sconce: 2, toybox: 1, carpip: 1, tub: 3, toilet: 3, basin: 3, phone: 1, stove: 3, larder: 1, vase: 1 }, HOMEART = { bed1: 'poster', bed2: 'painting', phone: 'painting', stereo: 'poster', sofa: 'painting', toybox: 'poster' };
 function housePlan(front, rooms2, open, things, o) {
   return m => {
     L = newLot(); const own = new Map(), num = t => t.split(',').map(Number), each = (s, f) => s && s.split('|').forEach((l, n) => l.split(';').forEach(t => t.trim() && f(t.trim().split(/ +/), n * STOREY))); let id = 0;
