@@ -239,6 +239,7 @@ function clothFns(P, F, top, bottom) {
 }
 const BONES = ['root', 'spine', 'chest', 'neck', 'head', 'armL', 'foreL', 'handL', 'armR', 'foreR', 'handR', 'legL', 'shinL', 'footL', 'legR', 'shinR', 'footR'];
 const BI = Object.fromEntries(BONES.map((b, i) => [b, i]));
+const bothKnees = (T, r) => { T.legL[0] = T.legR[0] = -.12; T.shinL[0] = T.shinR[0] = 1.69; T.footL[0] = T.footR[0] = .7; r.drop = .415 * r.P.q; }; // in a skirt: on one knee the other leg comes through the cloth
 function skin(g, P, mode) {
   const p = g.attributes.position, A = p.array, si = new Uint16Array(p.count * 4), sw = new Float32Array(p.count * 4), { q, t } = P, kn = .09 * P.w, an = .094 * P.w;
   // trunk bones, then arm and leg; the last number tells right-hand bones apart
@@ -249,8 +250,8 @@ function skin(g, P, mode) {
   for (let i = 0, o = 0; i < p.count; i++, o += 4) {
     const x = A[i * 3], y = A[i * 3 + 1], z = A[i * 3 + 2], ax = Math.abs(x), R1 = x > 0 ? 0 : 1;
     if (mode === 'skirt' && y < 1.0 * q) { const s = sstep(1.0 * q, .8 * q, y), l = sstep(-.09 * P.w, .09 * P.w, x); si[o] = BI.root; sw[o] = 1 - s; si[o + 1] = BI.legL; sw[o + 1] = s * l; si[o + 2] = BI.legR; sw[o + 2] = s * (1 - l); continue; }
-    // keep the side of the chest from following the arm, and the other way round
-    const xm = (P.shx + (P.shy - y) * Math.tan(APOSE) + .08 * t) / 2 + .012 * t, below = sstep(P.shy - .005 * q, P.shy - .06 * q, y), arm = sstep(xm - .018 * t, xm + .018 * t, ax), fa = lerp(1, arm, below), ft = lerp(1, 1 - arm, below); let m = 9;
+    // keep the side of the chest from following the arm, and the other way round; wide enough that the cloth of the armpit does not fold through itself when the arm goes forward
+    const xm = (P.shx + (P.shy - y) * Math.tan(APOSE) + .08 * t) / 2 + .012 * t, below = sstep(P.shy - .005 * q, P.shy - .06 * q, y), sb = (.07 + .05 * sstep(.02 * t, -.04 * t, z)) * t, arm = sstep(xm - sb, xm + sb, ax), fa = lerp(1, arm, below), ft = lerp(1, 1 - arm, below); let m = 9;
     for (let k = 0; k < n; k++) { const s = seg[k]; D[k] = sdC(ax, y, z, s[1], s[2], 0, s[3], s[4], 0, s[5]); W[k] = k === 4 || k === 5 ? fa : ft; if (W[k] > .4 && D[k] < m) m = D[k]; }
     for (let k = 0; k < n; k++) { const v = Math.max(0, 1 - (D[k] - m) / bl); W[k] *= v * v; }
     // only what lies outside the shoulder goes up with a raised arm, the chest keeps its side
@@ -741,7 +742,7 @@ const POSE = {
   wave(T, t) { T.armR[2] = -2.5; T.foreR[2] = -.35 + sin(t * 9) * .45; T.head[2] = .08; },
   flirt(T, t, r) { POSE.idle(T, t, r); T.root[2] = .07; T.chest[2] = -.1; T.head[2] = .16; T.head[1] = 0; T.armR[0] = -.5; T.armR[2] = -.35; T.foreR[0] = -2.1; T.armL[2] = .5; T.foreL[2] = -1.1; },
   sing(T, t) { T.armL[2] = .9 + sin(t * 1.4) * .2; T.armR[0] = -.8; T.foreR[0] = -1.8; T.armR[2] = .2; T.head[0] = -.16; T.chest[2] = sin(t * 1.4) * .08; T.root[2] = sin(t * 1.4) * .04; },
-  kneel(T, t, r) { T.legL[0] = -1.5; T.shinL[0] = 1.5; T.legR[0] = .12; T.shinR[0] = 1.6; T.armR[0] = -1.15; T.foreR[0] = -.7; T.armL[0] = -.9; T.foreL[0] = -.9; T.head[0] = -.3; r.drop = .4 * r.P.q; },
+  kneel(T, t, r) { T.legL[0] = -1.5; T.shinL[0] = 1.5; T.legR[0] = .12; T.shinR[0] = 1.6; T.armR[0] = -1.15; T.foreR[0] = -.7; T.armL[0] = -.9; T.foreL[0] = -.9; T.head[0] = -.3; r.drop = .4 * r.P.q; if (r.skirt) bothKnees(T, r); },
   crouch(T, t, r) { T.legL[0] = T.legR[0] = -1.75; T.shinL[0] = T.shinR[0] = 2.2; T.footL[0] = T.footR[0] = -.45; T.chest[0] = .35; T.spine[0] = .2; T.armL[0] = -.85 + sin(t * 3) * .15; T.armR[0] = -.9 + sin(t * 3.7) * .2; T.foreL[0] = T.foreR[0] = -.7; T.head[0] = -.1; r.drop = .53 * r.P.q; },
   cook(T, t) { T.armR[0] = -.7; T.foreR[0] = -.9 + sin(t * 6) * .12; T.armR[1] = sin(t * 6) * .2; T.armL[0] = -.45; T.foreL[0] = -1; T.head[0] = .28; T.chest[0] = .06; },
   scrub(T, t) { T.chest[0] = .3; T.spine[0] = .15; T.armR[0] = -1 + sin(t * 9) * .18; T.foreR[0] = -.5; T.armL[0] = -.7; T.foreL[0] = -.6; T.head[0] = .1; },
