@@ -183,7 +183,7 @@ function laneLeave(h){
 }
 /** gone for good, but the family tree keeps whoever still has somebody here */
 function laneGo(p){
-  const need=G.people.some(q=>q!==p&&q.hid!==p.hid&&(q.parents.includes(p.id)||q.wed.includes(p.id)||p.parents.includes(q.id)));if(need)G.tree[p.id]={id:p.id,first:p.first,last:p.last,g:p.g,age:p.age,look:p.look,parents:p.parents,wed:p.wed,born:p.born,died:day(),nice:p.pers.nice,how:'left'};
+  const need=G.people.some(q=>q!==p&&q.hid!==p.hid&&(q.parents.includes(p.id)||q.wed.includes(p.id)||p.parents.includes(q.id)));if(need)G.tree[p.id]={id:p.id,first:p.first,last:p.last,g:p.g,age:p.age,look:p.look,parents:p.parents,wed:p.wed,born:p.born,nice:p.pers.nice,how:'left'};
   dropRig(p._r);if(p._cov)peopleG.remove(p._cov);G.people=G.people.filter(q=>q!==p);for(const q of G.people)delete q.rel[p.id];laneForget(p.id);
 }
 function laneForget(id){const S=laneState();for(const k in S.tie)if(k.split(':').includes(String(id)))delete S.tie[k];S.gos=S.gos.filter(g=>!g.a.includes(id));for(const g of S.gos){delete g.kn[id];if(g.w===id)g.w=0;}S.plan=S.plan.filter(x=>x[2]!==id&&x[3]!==id);}
@@ -247,6 +247,6 @@ function laneHand(g,p,q){let n=g.kn[p.id][0];if(n<2&&chance(.3))n++;if(n===2&&!g
 /** what q would say about it */
 function laneTale(g,q){const[n]=g.kn[q.id]||[0],[a,b]=g.a.map(info);if(!a)return '';const wrong=n>1&&g.w&&byId(g.w);return laneTx(`g ${g.k} ${n > 0 ? 1 : 0}`,{p:wrong||a,q:b&&b===wrong?a:b,f:homeOf(a)?.n||G.fam},g.i+n);}
 
-listen('fillDefaults',()=>{laneState();});
+listen('fillDefaults',()=>{laneState();for(const t of Object.values(G.tree))if(t.how==='left')delete t.died;});
 buildHook('townDay',g=>{g();if(G.plot)laneDay();});
 listen('hourly',(_,H)=>{const S=laneState();if(!H)return;for(const x of S.plan.filter(x=>x[0]<=H&&!x[5])){x[5]=1;laneDo(x);}});
