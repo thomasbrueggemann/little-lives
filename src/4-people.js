@@ -221,7 +221,7 @@ function faceOf(l, age, g) {
   // what the sliders do not say comes out of them all the same, so that no two faces are alike
   const h = i => hash1(Math.round(l.fw * 100) * 7 + Math.round(l.jaw * 100) * 13 + Math.round(l.nose * 100) * 29 + i * 71) - .5;
   const W = (.985 + .068 * k(l.fw)) * (1 - .03 * F1 * (1 - b)), eS = 1 + .085 * k(l.eyeS) + .24 * b + .085 * F1 * (1 - b);
-  return { b, W, f: F1, old, jaw: Math.max(0, l.jaw * (1 - .55 * F1) + .06 * (1 - F1) + .85 * h(17) * (1 - b)), cheek: k(l.cheek) + 1.1 * h(13), chin: (k(l.chin) + 1.3 * h(14)) * kd, nose: (k(l.nose) + 1.1 * h(15)) * kd, noseW: (1 + .24 * k(l.noseW) + .26 * h(16)) * (1 - .15 * F1 + .02 * old) * (1 - .1 * b),
+  return { b, W, f: F1, old, jaw: Math.max(0, l.jaw * (1 - .55 * F1) + .06 * (1 - F1) + .85 * h(17) * (1 - b)), cheek: k(l.cheek) + 1.1 * h(13), chin: (k(l.chin) + .8 * h(14) * (1.2 - F1)) * kd, nose: (k(l.nose) + 1.1 * h(15)) * kd, noseW: (1 + .24 * k(l.noseW) + .26 * h(16)) * (1 - .15 * F1 + .02 * old) * (1 - .1 * b),
     len: (1.3 * h(1) + .25 * k(l.chin)) * (1 - b), tipUp: h(2) * 2, bw: h(3), ex: .0315 * (.97 + .03 * W) + .001 * b + .0028 * h(4) * kd, ey: .003 - .0115 * b + .0018 * h(5) * kd, ny: -.0015 * b, ew: .0146 * eS, eu: .0062 * eS * (1 + .1 * b - .14 * old) * (.93 + .14 * hash1(l.fw * 97 + l.jaw * 53 + l.nose * 31 + 7)), el: .0053 * eS * (1 + .1 * b - .08 * old), tilt: .036 + .13 * k(l.eyeT) + .045 * F1 * (1 - b),
     my: -.0615 + .002 * b + .0036 * h(6) * kd, mw: (.0251 - .0012 * F1 + .0012 * k(l.lips) + .0046 * h(7)) * (1 - .3 * b), lu: (.0049 + .0019 * F1 + .0025 * k(l.lips) + .0014 * h(8)) * (1 - .1 * b) * (1 - .3 * old), ll: (.0073 + .0019 * F1 + .0028 * k(l.lips) + .0014 * h(9)) * (1 - .12 * b) * (1 - .2 * old),
     by: .0247 - .0085 * b + .0012 * F1 + .0026 * h(10) * kd, bt: (.0034 - .0013 * F1 + .0013 * k(l.brow) + .0016 * h(18)) * (1 - .4 * b), arch: .0042 + .0028 * F1 - .001 * b + .0034 * h(11), bx: .0118 + .001 * F1 + .002 * h(12) };
@@ -236,7 +236,7 @@ function headF(m, nr) {
     d = smin(d, sdE(x, y + .03, z - .02, .0585 * W, .066, .0565), .03);                                               // middle of the face
     d = smin(d, sdC(ax, y, z, jx - .003, jy + .002, .006, cw, cy, cz - .003, .013 - .001 * f, .0135 - .0015 * f), .042);                                      // jaw line
     d = smin(d, sdC(x, y, z, -cw * .6, cy + .0025, cz - .006, cw * .6, cy + .0025, cz - .006, .0125 - .0015 * f - .003 * b, .0125 - .0015 * f - .003 * b), .014);      // under the chin, or it parts in two
-    d = smin(d, sdE(x, y - cy - .002 * f * k1 - .002 * b, z - cz, (.0175 + .006 * jaw * k1 - .003 * f * k1) * (1 - .15 * b), .0145 - .003 * b, .0148 - .002 * b), .026);                                    // chin
+    d = smin(d, sdE(x, y - cy - .002 * f * k1 - .002 * b, z - cz, (.0175 + .006 * jaw * k1 - .003 * f * k1) * (1 - .15 * b), .0145 - .003 * b, .0138 - .002 * b), .03);                                    // chin
     d = smin(d, sdE(ax - (.045 + .0034 * cheek + .003 * m.bw) * W, y + .0215 - .002 * cheek, z - .0465, .0205 + .0025 * cheek + .004 * b, .0165 + .007 * b, .0205 + .0025 * cheek + .003 * b), .031); // cheekbones
     d = smin(d, sdE(ax - .041 * W, y + .042, z - .018, .019, .03, .032), .04);
     d = smin(d, sdC(ax, y, z, .053 * W, -.015, .036, .062 * W, -.008, .01, .0085, .005), .032);

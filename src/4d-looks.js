@@ -443,7 +443,7 @@ VERT_FACE = VERT_FACE.replace(/\}\s*$/,` float mo=exp(-sq((p.y-uF3.x)/.013)-sq(a
   rep('// nose',`if(uM1.x>.05) { float fw=smoothstep(.5,1.,sin((p.y+.35*ax)*430.))*smoothstep(.038,.043,p.y)*smoothstep(.062,.054,p.y)*smoothstep(.026,.012,ax); kH-=.0007*fw*uM1.x; C*=1.-.1*fw*uM1.x; } if(uM1.z>.05){ float nl2=smoothstep(.45,1.,sin(p.y*560.+ax*200.))*smoothstep(-.012,-.004,p.y)*smoothstep(.016,.008,p.y)*smoothstep(.013,.006,ax); kH-=.0008*nl2*uM1.z; C*=1.-.13*nl2*uM1.z; }
    if(uM2.x>4.5&&uM2.x<5.5&&p.x>0.){ float sc2=smoothstep(.0011+px,.0004,abs(p.x-.036-(p.y-uF4.x)*.35))*smoothstep(.009,.007,abs(p.y-uF4.x)); C=mix(C,diffuseColor.rgb*vec3(1.1,.95,.9),sc2); }
    // nose`);
-  rep('// lines of age',`if(uM2.x>3.5&&uM2.x<4.5){ float dm=length(vec2(ax-uF3.y-.0135,p.y-uF3.x-.0045)*vec2(1.,.7)); float dk=(.35+.65*max(uEx.x,0.))*smoothstep(.0042,.0008,dm); kH-=.0016*dk; C*=1.-.22*dk; }
+  rep('// lines of age',`if(uM2.x>3.5&&uM2.x<4.5){ float dm=length(vec2(ax-uF3.y-.0135,p.y-uF3.x-.0045)*vec2(1.,.7)); float dk=(.35+.65*max(uEx.x,0.))*smoothstep(.0042,.0008,dm); kH-=.0007*dk; C*=1.-.11*dk; }
    // lines of age`);
 }
 /* ---------- expressions ----------
