@@ -128,7 +128,7 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
 
   /* ---------- long ones ---------- */
   const mend = () => { for (const o of L.objs) if (o.broken) o.broken = false; };
-  tale('tap', [3, 1, 'secret'], () => alone(), [['f5 n3.5', '$-80 n4', 'e-20 n3'],
+  tale('tap', [3, 1, 'secret'], () => some(['Wilma', 'Kranz']) ? null : alone(), [['f5 n3.5', '$-80 n4', 'e-20 n3'],
     (p, q, r, x) => { once(x, () => show(inside('vase'))); return ['f6 n4.5', 'f4 n4.5', () => (mend(), 'f10 n4.5')]; }, ['W.painting f4 n5', 'S-1 s12 n4', 'f3 n5'],
     ['f8 g4:9', [() => { const q = newcomer({ first: 'Wilma', last: 'Kranz', g: 'f', age: 'elder', days: 1, pers: [8, 4, 6, 3, 6], skills: { mechanical: 9 }, look: { hair: 'bun', hairc: 7, glasses: 1, top: 'shirt', topc: 6, bottom: 'jeans', botc: 6 }, bio: TALES().tap3.x[1] }); moveIn(q); G.tl.fix = 0; return 'c0'; }, room8], 'v.key f-4 g4:7'],
     (p, q, r, x) => { const s = x.v.key && L.objs.find(o => isA(o, 'ksink') || isA(o, 'basin')); if (s) once(x, () => s.broken = true); return { tx: s ? 0 : null, o: [() => { mend(); p.skills.mechanical = Math.min(10, p.skills.mechanical + 1); return 'k.mechanical m1'; }, () => { mend(); G.tl.fix = 1; return 'S6 f10 s10 c2'; }] }; }]);
