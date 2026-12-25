@@ -126,11 +126,13 @@ function homecoming(how) {
 
 /* ---------- one thing at a time ---------- */
 const running = k => G.plot.on.some(x => x.k === k), rested1 = (k, n) => !(G.plot.done[k] > day() - n);
-function startPlot(k, who, t = G.t, v = {}) { const x = { k, who: who.map(p => p.id ?? p), s: 0, t, v }; G.plot.on.push(x); return x; }
+function startPlot(k, who, t = G.t, v = {}) { const x = { k, who: who.map(p => p.id ?? p), s: 0, t, v }; x.h = roofs(x); G.plot.on.push(x); return x; }
+/** who of them lives in this house (1), elsewhere (0) or no longer (2): a story ends when that changes, only a will waits for it */
+const roofs = x => x.who.map(i => byId(i) ? byId(i).hh ? 1 : 0 : 2).join(''), moved = x => PLOTS[x.k]?.own ? !byId(x.who[0])?.hh : x.k !== 'will' && !!x.h && x.h !== roofs(x);
 function closePlot(x) { G.plot.on = G.plot.on.filter(q => q !== x); G.plot.done[x.k] = day(); }
 /** puts a step of a plot on the table */
 function tellPlot(x) {
-  const K = PLOTS[x.k], who = x.who.map(i => K?.dead ? info(i) : byId(i)); if (!K || who.some(p => !p)) { closePlot(x); return false; }
+  const K = PLOTS[x.k], who = x.who.map(i => K?.dead ? info(i) : byId(i)); if (!K || who.some(p => !p) || moved(x)) { closePlot(x); return false; }
   const q = K.s[x.s]?.(who, x); if (!q) { closePlot(x); return false; } G.plot.next = G.t + rnd(560, 900); const l = (q.who || who).filter(p => p && p.look), body = () => { const e = el('div', 'cast', faces(l.slice(0, 5))); return e; };
   dialog({ ic: q.ic, title: q.t, text: q.tx, body: body(), esc: false, buttons: q.o.map(([n, f, ok]) => [n, () => { x.nx = 0; const r = f ? f() : ''; if (!x.nx) closePlot(x); delete x.nx; ui('all'); if (r) dialog({ ic: q.ic, title: q.t, text: r, body: body(), buttons: [['Go on', NIL]] }); }, 'tell', ok]) }); snd('mail'); return true;
 }
