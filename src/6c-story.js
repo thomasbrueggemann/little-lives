@@ -86,7 +86,7 @@ function settleTown() {
   for (const k in LANE) {
     const H = LANE[k]; if (!H.who.length || (fresh ? H.only : !(H.late || H.only)) || H.who.some(n => G.cast[n])) continue;
     const l = H.who.map(f => { const n = NEIGHBOURS.find(n => n.first === f), p = mkPerson({ ...n, look: { glasses: 0, beard: 0, shoe: pick([9, 10, 11]), ...n.look } }); p.away = { k: 'off' }; if (n.work) p.job = { t: n.work[0], level: n.work[1], perf: 20 }; initRun(p); G.people.push(p); G.cast[f] = p.id; return p; });
-    const h = addHome(H.n, l, { money: H.$ }); h.k = HOUSES[k] ? k : 'studio'; h.tale = k; h.wait = (day() || 0) + (wait += 3);
+    const h = addHome(H.n, l, { money: H.$ }); h.k = fresh && HOUSES[k + '2'] ? k + '2' : HOUSES[k] ? k : 'studio'; h.tale = k; h.wait = (day() || 0) + (wait += 3);
   }
   const C = lane1, near = n => Object.values(LANE).some(H => H.who.includes(n) && (fresh || H.late || H.only));
   for (const [a, b, d, l, x = {}] of TIES) { const p = C(a), q = C(b); if (!p || !q || !fresh && !(near(a) && near(b))) continue; tuple(p, q, d, l); if (x.m !== 0) rel(p, q).met = rel(q, p).met = 1; if (x.k) setKin(p, q, x.k, x.k2 || { child: 'parent', sibling: 'sibling' }[x.k] || 'family'); if (x.s) { rel(p, q).s = rel(q, p).s = x.s; p.wed.push(q.id); q.wed.push(p.id); p.kissed.push(q.id); q.kissed.push(p.id); } if (x.k === 'child' && x.m !== 0) q.parents.push(p.id); }

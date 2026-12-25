@@ -955,7 +955,7 @@ function tickCats(dt) {
 const FLAT = { version: 1 };
 function newGame(family, houseKind) {
   clearWorld(); G = { v: 1, nid: 1, fam: family.name, money: 0, t: 8 * 60, people: [], opts: { aging: true, will: true, music: .5, sound: .7, season: 'auto', gfx: 'auto', walls: 'cut', ...(window.prefs || {}), aging: true, will: true }, bill: 0, sel: null, home: 1 };
-  L = G.lot = (HOUSES[houseKind] || HOUSES.cottage)(family.members); G.money = houseKind === 'empty' ? 24000 : 6500;
+  L = G.lot = (HOUSES[houseKind] || HOUSES.cottage)(family.members); G.money = { empty: 24000, tall: 1500 }[houseKind] || 6500;
   const kids = []; family.members.forEach((m, i) => { const p = mkPerson({ ...m, last: m.last || family.name, hh: true }); kids.push(p); G.people.push(p); });
   kids.forEach((a, i) => kids.forEach((b, j) => { if (j <= i) return; const am = family.members[i], bm = family.members[j]; let k = am.rel?.[j] || autoRel(a, b); if (k === 'partner') { rel(a, b).s = rel(b, a).s = 'married'; } else if (k === 'parent') { setKin(a, b, 'child', 'parent'); b.parents.push(a.id); } else if (k === 'child') { setKin(a, b, 'parent', 'child'); a.parents.push(b.id); } else if (k === 'sibling') setKin(a, b, 'sibling'); const v = { partner: [70, 60], parent: [55, 50], child: [55, 50], sibling: [40, 35], friend: [45, 35] }[k] || [20, 10]; for (const R of [rel(a, b), rel(b, a)]) { R.d = v[0]; R.l = v[1]; R.met = 1; } if (k === 'partner') { a.kissed.push(b.id); b.kissed.push(a.id); } }));
   fillDefaults(G);
