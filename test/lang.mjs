@@ -10,7 +10,7 @@ import { open } from './cdp.mjs'; import { readFileSync, readdirSync } from 'nod
 const DIR = fileURLToPath(new URL('..', import.meta.url)), PORT = +(process.env.PORT || 9407), arg = a => process.argv.includes('--' + a);
 
 /* Texts that never need German: names, codes and words that only the program sees. Add to it when the list shows more of them. */
-const IGNORE = [/^(sch|shop|day|haggle) [\w \u0001+-]+$/, /^(use strict|Little Lives|Deutsch|English|Ctrl|Escape|Enter|Tab|Shift|Arrow\w+|Control|Backspace|Home|End|Page\w+)$/, /^(dark brown$|could not resume|Offline play is not available:|first frame|goal \u0001$|action \u0001$|Invite$|ghost \w+$|turns )/, /\w\|\w/]; // …class names, chords
+const IGNORE = [/^(sch|shop|day|haggle) [\w \u0001+-]+$|^\u0001 by \u0001 lies on the market/, /^(use strict|Little Lives|Deutsch|English|Ctrl|Escape|Enter|Tab|Shift|Arrow\w+|Control|Backspace|Home|End|Page\w+)$/, /^(dark brown$|could not resume|Offline play is not available:|first frame|goal \u0001$|action \u0001$|Invite$|ghost \w+$|turns )/, /\w\|\w/]; // …class names, chords
 const CSS = new Set([...readdirSync(new URL('../src/', import.meta.url)).filter(f => f.endsWith('.css')).map(f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')).join('').matchAll(/\.([a-z][\w-]*)/g)].map(m => m[1]).concat('gone'));
 const ENGINE = /^(2|3|4|5|7)/; // these files show nothing but the names of the quality levels: only whole sentences count there
 
