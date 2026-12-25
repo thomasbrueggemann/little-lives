@@ -137,6 +137,7 @@ const FX = {
   rotate: (t, o, k) => emit(wave('ratch'), { t, v: .16 * k, out: o }),
   // wants, skills and other milestones: chimes that wait for each other
   want: (t, o) => { tune('glock', [[79, 0, .3], [84, .07, .3], [88, .14, .3], [91, .21, .9]], t, .17, o); tune('vibes', [[60, 0, .9], [64, .07, .9], [72, .21, 1.1]], t, .16, o); FX.sparkle(t + .2, o); return .8; },
+  sweets: (t, o) => { FX.rustle(t, o, .8); tune('glock', [[88, .1, .15], [93, .17, .15], [91, .26, .35]], t, .09, o); },
   sparkle: (t, o) => { for (let i = 0; i < 7; i++) tune('glock', [[pick([91, 93, 96, 98, 100, 103]), i * .055 + rnd(.02), .3, 1 - i * .11]], t, .045, o); },
   skill: (t, o) => { tune('marimba', [[60, 0], [64, .07], [67, .14], [71, .21], [72, .28], [76, .35]], t, .27, o); tune('vibes', [[72, .42, 1], [76, .42, 1], [79, .42, 1]], t, .13, o); return 1; },
   fanfare: (t, o) => { tune('brass', [[67, 0, .12], [67, .14, .12], [72, .28, .5], [76, .28, .5], [79, .28, .55]], t, .13, o); tune('glock', [[84, .28, .6], [91, .42, .8]], t, .1, o); return 1; },

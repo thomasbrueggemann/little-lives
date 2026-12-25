@@ -106,7 +106,7 @@ WANTS.push(
   ['crush', () => 'Fall for somebody', '😍', 1000, { romance: 5, pleasure: 1, popularity: 1 }, p => grown(p) && !partnerOf(p) && !Object.values(p.rel).some(R => R.c) ? [null] : []],
   ['love', q => `Fall in love with ${q}`, '❤️', 2500, { romance: 5, family: 3, pleasure: 1 }, p => names(others(p, q => rel(p, q).c === 1 && (!partnerOf(p) || partnerOf(p) === q)))],
   ['soc:argue', q => `Have it out with ${q}`, '😤', 500, { popularity: .6, romance: .6 }, p => names(others(p, q => isMad(p, q) || rel(p, q).d < -25))],
-  ['soc:sorry', q => `Make up with ${q}`, '🕊️', 900, { family: 3, popularity: 3, growup: 2 }, p => names(others(p, q => rel(p, q).d < -5 && !isMad(p, q)))],
+  ['soc:sorry', q => `Make up with ${q}`, '🕊️', 900, { family: 3, popularity: 3, growup: 2 }, p => names(others(p, q => Math.min(rel(p, q).d, rel(q, p).d) < -5 && !isMad(p, q)))],
   ['teach', q => `Teach ${q} something`, '👣', 900, { family: 5, knowledge: 1.5 }, p => grown(p) ? names(fam().filter(q => q.age === 'toddler' && LESSONS.some(k => !q[k]))) : []],
   ['growwell', () => 'Grow up well', '🌟', 1500, { growup: 5, knowledge: 1 }, p => p.age !== 'elder' && G.opts.aging && STAGE[p.age].days - p.days < 3 ? [null] : []],
 );
