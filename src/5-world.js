@@ -52,7 +52,7 @@ function refreshRooms() {
   for (const r of rooms) { r.env = 0; r.lamps = 0; }
   for (let z = 0; z < LD; z++) for (let x = 0; x < LW; x++) if (L.floor[idx(x, z)]) rooms[roomOf[idx(x, z)]].env += .45;
   const tall = new Uint8Array(LW * LD);
-  for (const o of L.objs) { const d = OBJ[o.type], [w, dd] = foot(o), r = roomAt(o.x + .01, o.z + .01), R = rooms[r]; R.env += d.env * (o.broken ? .3 : 1) - (o.dirt > 60 ? 4 : 0); if (d.light) R.lamps += 1; if (!d.layer && !['tree', 'pine', 'mailbox', 'lantern'].includes(o.type)) for (let a = 0; a < w; a++) for (let b = 0; b < dd; b++) if (inLot(o.x + a, o.z + b)) tall[idx(o.x + a, o.z + b)] = 1; }
+  for (const o of L.objs) { const d = OBJ[o.type], [w, dd] = foot(o), r = roomAt(o.x + .01, o.z + .01), R = rooms[r]; R.env += d.env * (o.broken ? .3 : 1) - (o.dirt > 60 ? 4 : 0); if (d.light) R.lamps += 1; if (!d.layer && !['tree', 'pine', 'mailbox', 'lantern', 'pond', 'veg', 'swing', 'swag'].includes(o.type)) for (let a = 0; a < w; a++) for (let b = 0; b < dd; b++) if (inLot(o.x + a, o.z + b)) tall[idx(o.x + a, o.z + b)] = 1; }
   for (let z = -1; z <= LD; z++) for (let x = -1; x <= LW; x++) {
     const i = ((z + 1) * (LW + 2) + x + 1) * 4, inn = inLot(x, z), r = inn ? roomOf[idx(x, z)] : 0, R = rooms[r];
     roomTexData[i] = r; roomTexData[i + 1] = r ? 255 * clamp(.42 + R.win / Math.sqrt(R.cells) * .75, .42, 1) : 255; roomTexData[i + 2] = inn && (L.floor[idx(x, z)] || r || tall[idx(x, z)]) ? 255 : 0; roomTexData[i + 3] = r ? 255 * clamp(R.lamps / Math.sqrt(R.cells) * 2.4, 0, 1) : 0;

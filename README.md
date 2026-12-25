@@ -15,7 +15,10 @@
 
 - **Create a family** of up to eight people, from babies to elders, with their own looks, personality and aspiration. Or start with the ready-made Applewoods.
 - **Look after them.** People have eight needs, get wants and fears, learn skills and remember what happened to them. With free will on, they also decide for themselves.
-- **Shape their lives.** Find friends, fall in love, marry, have or adopt children, go to school, build a career, throw parties, grow old.
+- **Shape their lives.** Find friends, fall in love, marry, have or adopt children, go to school, build a career in one of ten lines of work, throw parties, grow old. Family trees and memories keep track.
+- **Go out.** Visit the park, café, market, library, gym and club, alone, with friends or on a date.
+- **Live in a town.** The neighbours have homes and lives of their own, and you can switch to another household.
+- **Expect surprises.** Burglars, kitchen fires, broken appliances, job decisions and the odd ghost.
 - **Build and furnish** a house on an empty plot, or move into the furnished cottage. Walls, doors, windows, archways, floors, wallpaper and furniture.
 - **Watch the day go by**, with sunlight through the windows, lamps at night, and snow in winter.
 
@@ -33,6 +36,8 @@
 | `H` | Change the wall view |
 | `R` | Turn an object while placing it |
 | `N` | Next person |
+| `T` | Town: places, homes, goals |
+| `Ctrl` or `Cmd` + `S` | Save |
 
 It needs a browser with WebGL 2, which all current ones have. The picture quality adapts to the computer; you can also set it in the game menu.
 
@@ -46,9 +51,9 @@ This works with the website version. After the first visit it also runs without 
 
 ## Saving
 
-The game saves by itself while you play, and there is a save button in the menu. Families are kept in the browser's local storage on that device, in three slots. Nothing is sent anywhere.
+Use the *Save* button while you play, or let the game save by itself. *Continue* on the title screen picks up where you stopped. Families are kept in the browser's local storage on that device, in three slots, each with a backup. Nothing is sent anywhere.
 
-Clearing the browser's website data also deletes the saved families. To keep a copy, or to move a family to another browser or device, use *Copy save code* in the menu and *Load a save code* on the title screen.
+Clearing the browser's website data also deletes the saved families. To keep a copy, or to move a family to another browser or device, use a save file or save code from the game menu and load it on the title screen.
 
 ## Build
 
@@ -66,7 +71,7 @@ This writes `Little Lives.html`, a single file that works offline with a double 
 | `pwa/` | Logo, icons, app manifest and offline support |
 | `docs/` | The built website. Do not edit it by hand |
 | `vendor/` | three.js |
-| `test/` | Helpers for trying things out in the browser console |
+| `test/` | Helpers for trying things out, in the browser console or with a separate Chrome |
 | `images/` | Screenshots for this page |
 
 ## Credits
