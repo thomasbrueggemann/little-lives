@@ -64,34 +64,40 @@ const Lang = (() => {
   const figures = s => s.replace(/([+−-]?)\$(-?)(\d+(?:,\d{3})*)/g, (m, a, b, n) => (b ? '−' : a) + n + '\u00a0$').replace(/(?<![\d.,])\d+\.\d(?![\d.])|\d{1,3}(?:,\d{3})+(?!\d)/g, n => n.includes('.') ? n.replace('.', ',') : n.replace(/,/g, '.'));
   const two = (v, g) => { const i = v.indexOf('|'); return i < 0 || /\{[^}]*$/.test(v.slice(0, i)) ? v : (uses = 1, g === 'f' ? v.slice(v.lastIndexOf('|') + 1) : v.slice(0, i)); }; // "Koch|Köchin"
   let uses = 0, gaps = [], lost = new Set(); // did the answer depend on the person · parts without a translation · what was already looked for in vain
-  const noun = (o, form) => { if (!form) return o.n; const a = ART[low(form)]['mfn'.indexOf(o.g)]; return (form[0] === up(form[0]) ? up(a) : a) + ' ' + o.n; };
+  /** "das Schwarze Brett" is "Schwarzes Brett" on a label and "dem Schwarzen Brett" in a sentence: the end of a first word that is an adjective */
+  const bend = (o, f) => o.n.replace(/^(\p{Ll}+|\p{Lu}\p{Ll}+)e (?=\p{Lu})/u, (m, a) => a + (!f || f === 'ein' ? { m: 'er', f: 'e', n: 'es' }[o.g] : f === 'einen' && o.g === 'n' ? 'es' : /^(dem|im|zum)$/.test(f) || o.g === 'm' && f !== 'der' ? 'en' : 'e') + ' ');
+  const noun = (o, form) => { if (!form) return bend(o); const a = ART[low(form)]['mfn'.indexOf(o.g)]; return (form[0] === up(form[0]) ? up(a) : a) + ' ' + bend(o, low(form)); };
   const list = (s, f) => { const l = s.split(/, | and | & /).map(f); return l.includes(null) ? null : l.length > 1 ? l.slice(0, -1).join(', ') + ' und ' + l.at(-1) : l[0]; };
-  /** fills a German sentence with what an English pattern has caught */
+  /** fills a German sentence with what an English pattern has caught. {x} is a name or a figure, never the beginning of a sentence ("The horse has" moved out) */
   function fill(p, m, g, any) {
     const V = {}; for (const [i, s] of p.slots.entries()) { const r = m[i + 1], t = kind(s); let v = r;
       if (t === 'p') { v = person(r, any); if (!v) return null; if (s[0] === 'p') g = v.g; } if (t === 'f' && p.vague && !(G && (G.fam === r || G.homes?.some(h => h.n === r)))) return null; if (t === 'P') { v = list(r, n => person(n, any)?.n ?? null); if (!v) return null; }
-      if (t === 'o') { v = D.nouns.get(low(r)); if (!v) return null; } if (t === 'h') v = { g: /^(she|her)$/i.test(r) ? 'f' : 'm' }; if (t === 'O') { v = list(r, n => D.nouns.get(low(n))?.n ?? null); if (!v) return null; } V[s] = v; }
+      if (t === 'x' && /[^.][.!?] \p{Lu}|^(?:The|An?|It|Not|Nobody) \p{Ll}/u.test(r)) return null; if (t === 'o') { v = D.nouns.get(low(r)); if (!v) return null; } if (t === 'h') v = { g: /^(she|her)$/i.test(r) ? 'f' : 'm' }; if (t === 'O') { v = list(r, n => { const o = D.nouns.get(low(n)); return o ? noun(o) : null; }); if (!v) return null; } V[s] = v; }
     for (const s of p.slots) if (kind(s) === 't') { let v = find(V[s], g, 1); if (v == null) { if (!any || p.n < 6) return null; gaps.push(V[s]); v = V[s]; } V[s] = v; }
     return two(p.v, g).replace(/\{(?:([\w$]\d?)(?:\.(\w+))?)?(?:\?([^|}]*)\|([^}]*))?\}/g, (_, s, form, a, b) => {
       if (a != null) { if (!s) uses = 1; const v = s ? V[s] : { g }; return typeof v === 'string' ? (v === '1' ? a : b) : v.g === 'f' ? b : a; } const v = V[s];
       if (kind(s) === 'p') return form === 's' ? v.n + (/([sßxz]|ce)$/i.test(v.n) ? '’' : 's') : v.n; if (kind(s) === 'o') return noun(v, form); return form === 'low' ? low(v[0]) + v.slice(1) : v;
     });
   }
-  const tryAll = (l, s, g, any, i) => { for (const p of l) { if (i ? !low(s).includes(low(p.lit)) : !s.includes(p.lit)) continue; const m = (i ? p.ri : p.re).exec(s), v = m && fill(p, m, g, any); if (v != null) return v; } return null; };
+  let wide = false; // has the last answer put a whole sentence into one slot? Then the text is better taken apart at the full stop
+  const tryAll = (l, s, g, any, i) => { for (const p of l) { if (i ? !low(s).includes(low(p.lit)) : !s.includes(p.lit)) continue; const m = (i ? p.ri : p.re).exec(s), v = m && fill(p, m, g, any); if (v != null) { wide = p.slots.some((s, i) => kind(s) === 't' && /[^.][.!?] (?=\p{Lu})/u.test(m[i + 1])); return v; } } return null; };
   const EDGE = '[\\s\\uFE0F\\u200D•›✓○▶❚+−–★♥☆\\p{Extended_Pictographic}\\u{1F1E6}-\\u{1F1FF}]*', edge = new RegExp(`^(${EDGE})(.*?)(${EDGE})$`, 'su');
   /** the German for s, or null. inner: s is a part of something bigger */
   function find(s, g, inner) {
-    if (!/\p{L}/u.test(s)) return s; if (lost.has(!!inner + s)) return null; let v = D.is.get(s); if (v != null) return two(v, g); if ((v = D.nouns.get(low(s)))) return v.n;
-    if ((v = tryAll(D.pats, s, g)) != null) return v; const e = edge.exec(s); if (e && (e[1] || e[3])) { v = find(e[2], g, 1); if (v != null) return e[1] + v + e[3]; }
+    if (!/\p{L}/u.test(s)) return s; if (lost.has(!!inner + s)) return null; let v = D.is.get(s); if (v != null) return two(v, g); if ((v = D.nouns.get(low(s)))) return s[0] === up(s[0]) ? up(noun(v)) : noun(v);
+    const all = tryAll(D.pats, s, g); if (all != null && !wide) return all; const e = edge.exec(s); if (e && (e[1] || e[3])) { v = find(e[2], g, 1); if (v != null) return e[1] + v + e[3]; }
     if (/[^.]\.$/.test(s) && (v = find(s.slice(0, -1), g, 1)) != null) return v + (/[.!?…]$/.test(v) ? '' : '.');
     if (s.includes(' · ')) { const l = s.split(' · ').map(x => find(x, g, 1)); if (!l.includes(null)) return l.join(' · '); }
     for (const c of [...s.matchAll(/[.!?”…] (?=\S)/gu)].reverse()) { const a = find(s.slice(0, c.index + 1), g, 1), b = a != null && find(s.slice(c.index + 2), g, 1); if (a != null && b != null) return a + ' ' + b; }
+    if (all != null) return all;
     if ((v = tryAll(D.vague, s, g)) != null) return v; if (inner) { if ((v = D.low.get(low(s))) != null) return two(v, g); if ((v = tryAll(D.pats, s, g, 0, 1)) != null) return v; } lost.add(!!inner + s); return null;
   }
-  function look(s, g) { gaps = []; uses = 0; lost.clear(); let v = find(s, g); if (v == null && !person(s.replace(/[\s\uFE0F\p{Extended_Pictographic}]+$/u, ''))) { v = tryAll(D.pats, s, g, 1) ?? tryAll(D.vague, s, g, 1); if (v == null) gaps = [s]; } return { v: v == null ? s : figures(v), uses, gaps }; }
+  /** animals are called what they are called: a dog named Olive is not olive green, and a line about it says Olive too */
+  const petFolk = () => !G ? [] : [...(G.pets || []), ...(petToday.l || []), ...(G.petstray?.q ? [G.petstray.q] : [])].map(q => q.name);
+  function look(s, g) { gaps = []; uses = 0; lost.clear(); if (petFolk().includes(s)) return { v: s, uses, gaps }; let v = find(s, g); if (v == null && !person(s.replace(/[\s\uFE0F\p{Extended_Pictographic}]+$/u, ''))) { v = tryAll(D.pats, s, g, 1) ?? tryAll(D.vague, s, g, 1); if (v == null) gaps = [s]; } return { v: v == null ? s : figures(v), uses, gaps }; }
   /** what node shall show instead of the English text s */
   function say(s, node) {
-    if (!/[\p{L}$]|\d[.,]\d/u.test(s)) return s; if (id === 'en') return s.replace(/\b([Cc])lick\b(?! from)/g, (m, c) => c === 'C' ? 'Tap' : 'tap'); const c = s.trim(), e = node.nodeType === 3 ? node.parentElement : node, now = (G ? names(G.people) : '') + '/' + names(drafts()); if (now !== folkOf || done.size > 5000) { done.clear(); folk = null; folkOf = now; }
+    if (!/[\p{L}$]|\d[.,]\d/u.test(s)) return s; if (id === 'en') return s.replace(/\b([Cc])lick\b(?! from)/g, (m, c) => c === 'C' ? 'Tap' : 'tap'); const c = s.trim(), e = node.nodeType === 3 ? node.parentElement : node, now = (G ? names(G.people) + petFolk() : '') + '/' + names(drafts()); if (now !== folkOf || done.size > 5000) { done.clear(); folk = null; folkOf = now; }
     if (e?.closest('[translate=no]') || e?.matches(NAME_AT) && !(node === e && e.matches('button'))) return s;
     if (e?.matches('.ptitle') && e.parentElement?.querySelector('.hub img') || e?.matches('.pitem') && e.firstElementChild?.textContent === '👤') { if (person(c)) return s; } // a person's own menu, or a list of people
     let r; const put = v => s.replace(c, () => v); if (e?.matches('.act span')) { const i = c.indexOf(' · '); if (i > 0) return s.replace(c.slice(0, i), say(c.slice(0, i), document.body)); }

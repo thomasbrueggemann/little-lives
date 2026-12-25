@@ -2,6 +2,12 @@
 DE_MORE.push(String.raw`
 Stands behind the counter. = Steht hinter der Theke.
 Comes from the animal home, with biscuits in every pocket. = Kommt vom Tierheim, mit Keksen in jeder Tasche.
+the night census = die nächtliche Volkszählung
+the guest of the longest night = der Gast der längsten Nacht
+the man with the barrel organ = der Mann mit der Drehorgel
+the woman with the suitcase = die Frau mit dem Koffer
+the gentleman with the watches = der Herr mit den Uhren
+the mourner nobody knows = der Trauergast, den niemand kennt
 Yes = Ja
 No = Nein
 Later on = Später
