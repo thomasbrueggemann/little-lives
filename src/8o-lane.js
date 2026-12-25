@@ -10,6 +10,7 @@ Object.assign(PROPS, {
   lanepaper: () => [G3(C(.03, .26, 'paper:#ece6d6', 0, -.13, 0), C(.031, .03, 'paper:#c9364f', 0, -.02, 0)), 'R', [0, -.1, .03], [1.4, 0, .2]],
   laneshovel: () => [G3(C(.012, 1.05, 'wood:#c98f55', 0, -.62, 0), rot(R(.4, .3, .02, 'metal:#5a86a8', 0, -.86, .05, .01), .25), B(.13, .025, .025, 'wood:#c98f55', 0, .43, 0)), 'R', [0, -.08, 0]],
   lanecake: () => [G3(Lt([[0, 0], [.13, 0], [.15, .018], [.13, .01], [0, .01]], 'cer:#ffffff', 0, 0, 0), Lt([[0, .01], [.11, .01], [.115, .06], [.1, .085], [0, .08]], 'stone:#a9713f'), ...[0, 1, 2, 3, 4, 5].map(i => S(.017, 'plas:#7a3a6b', Math.cos(i * 1.05) * .07, .09, Math.sin(i * 1.05) * .07)), S(.02, 'plas:#7a3a6b', 0, .092, 0)), 'both', [0, -.02, .34]],
+  lanebowl: () => [PROPS.bowl()[0], 'both', [0, -.02, .34]],
   laneflowers: () => [G3(cone(.075, .2, 'paper:#f3e6cf', 0, -.02, 0, 12).rotateX(Math.PI), ...[[0, 0, '#d9364f'], [.05, .02, '#f2b84b'], [-.045, .03, '#e88fb0'], [.01, -.05, '#f2b84b'], [.02, .055, '#d9364f'], [-.03, -.035, '#fff3e0']].flatMap(([x, z, c]) => [S(.03, 'fab:' + c, x, .16 + Math.abs(x) * .3, z), C(.003, .12, 'leaf:#4c8a4a', x * .6, .04, z * .6)])), 'R', [0, -.09, .06], [.5, 0, 0]],
   laneladder: () => [G3(...[-.17, .17].map(y => B(.035, .05, 2.1, 'wood:#d9a96a', 0, y, 0)), ...[-.85, -.5, -.15, .2, .55, .9].map(z => C(.014, .34, 'wood:#c98f55', 0, -.16, z))), 'both', [.33, -.42, .1]],
   lanecase: () => [G3(R(.12, .36, .5, 'fab:#7a4a3a', 0, -.42, 0, .03), B(.125, .37, .03, 'fab:#c98f55', 0, -.42, .13), B(.125, .37, .03, 'fab:#c98f55', 0, -.42, -.13), rot(B(.02, .02, .14, 'fab:#5b3a26', 0, -.045, 0), 0)), 'R', [0, -.1, .02]],
@@ -28,6 +29,7 @@ POSE.lanepush = (T, t, r) => { POSE.walk(T, t, r); T.armL[0] = T.armR[0] = -.75;
 POSE.lanehandL = (T, t, r) => { POSE.walk(T, t, r); T.armL[0] = -.08; T.armL[2] = .42; T.foreL[0] = -.12; T.foreL[2] = -.1; T.head[1] = .28; };
 POSE.lanehandR = (T, t, r) => { POSE.walk(T, t, r); T.armR[0] = -.08; T.armR[2] = -.42; T.foreR[0] = -.12; T.foreR[2] = .1; T.head[1] = -.2; };
 POSE.laneside = (T, t, r) => { POSE.walk(T, t, r); T.armR[0] = -.06; T.armR[2] = -.16; T.foreR[0] = -.12; };
+POSE.lanehold = (T, t, r) => { POSE.carry(T, t, r); T.legL[0] = T.legR[0] = T.shinL[0] = T.shinR[0] = T.root[0] = 0; r.bob = 0; T.head[1] = sin(t * .8) * .1; };
 POSE.lanehang = (T, t, r) => { POSE.idle(T, t, r); const s = sin(t * 2.2) * .1; T.armL[0] = T.armR[0] = -2.45 + s; T.armL[2] = .12; T.armR[2] = -.12; T.foreL[0] = T.foreR[0] = -.35; T.head[0] = -.32; };
 POSE.lanelean = (T, t, r) => { POSE.idle(T, t, r); T.root[2] = .05; T.armR[0] = -.5; T.foreR[0] = -1.7; T.armL[2] = .12; T.foreL[0] = -.4; T.head[0] = .3; T.head[1] = -.1; };
 POSE.lanehop = (T, t, r) => { POSE.idle(T, t, r); const k = Math.abs(sin(t * 5)); T.legL[0] = -.5; T.shinL && (T.shinL[0] = 1.2); T.armL[2] = .9 + k * .3; T.armR[2] = -.9 - k * .3; T.chest[0] = .08; };
@@ -79,7 +81,7 @@ const LANESHOW = {
   },
   /** a couple goes for a walk: hand in hand, or with some air in between */
   walk(a, b) {
-    const T = laneTie(a, b), cold = T?.k === 'hurt' || rel(a, b).d < 10, s = chance(.5) ? 1 : -1, x0 = s > 0 ? -14 : LW + 14, z = LD + .95; const go = (A, S, i) => function* () { const st = [LW * .3, LW * .62][s > 0 ? 0 : 1] + rnd(-3, 3), dz = cold ? 0 : i ? -.27 : .27, lag = cold && i ? -s * 2.6 : 0, P = cold ? 'walk' : (i ? 1 : -1) * s > 0 ? 'lanehandR' : 'lanehandL'; A.z = z + dz; A.x = x0 + lag; yield* laneGo1(A, st + lag, z + dz, 1.15, P); if (cold) yield* laneDo1(A, i ? 'folded' : 'idle', 5, { bub: ['💭', '😔'] }); else yield* laneDo1(A, i ? 'laugh' : 'talk', 6, { at: S.on[1 - i], bub: ['❤️', '😄', '🌙'] }); yield* laneGo1(A, -x0 + LW + lag, z + dz, 1.15, P); }();
+    const T = laneTie(a, b), cold = T?.k === 'hurt' || rel(a, b).d < 10, s = chance(.5) ? 1 : -1, x0 = s > 0 ? -14 : LW + 14, z = LD + .95; const go = (A, S, i) => function* () { const st = S.v.st ||= [LW * .3, LW * .62][s > 0 ? 0 : 1] + rnd(-3, 3), dz = cold ? 0 : i ? -.27 : .27, lag = cold && i ? -s * 2.6 : 0, P = cold ? 'walk' : (i ? 1 : -1) * s > 0 ? 'lanehandR' : 'lanehandL'; const v = 1.15 / (.45 + .55 * A._r.P.q); A.z = z + dz; A.x = x0 + lag; yield* laneGo1(A, st + lag, z + dz, v, P); if (cold) yield* laneDo1(A, i ? 'folded' : 'idle', 5, { bub: ['💭', '😔'] }); else yield* laneDo1(A, i ? 'laugh' : 'talk', 6, { at: S.on[1 - i], bub: ['❤️', '😄', '🌙'] }); yield* laneGo1(A, -x0 + LW + lag, z + dz, v, P); }();
     return lanePlay('walk', [a, b], [[x0, z], [x0, z]], [(A, S) => go(A, S, 0), (B, S) => go(B, S, 1)]);
   },
   jog(p) { const s = chance(.5) ? -1 : 1, W = isWinter() ? 2.6 : 3.3; return lanePlay('jog', [p], [[s < 0 ? -14 : LW + 14, LD + .8]], [function* (A) { for (let i = 0; i < 3; i++) { yield* laneGo1(A, (i % 2 ? s : -s) < 0 ? -13 : LW + 13, LD + .8, W, 'run'); yield* laneDo1(A, i < 2 ? 'hips' : 'tired', 3, { bub: ['💦', '⏱️'] }); } }]); },
@@ -100,9 +102,9 @@ const LANESHOW = {
   },
   /** somebody brings something to somebody: flowers, cake, soup. good: it is welcome */
   bring(a, b, what, good) {
-    const s = laneYard(b) || laneSide(), X = laneYX(s, 14.6), Z = LD + .6; return lanePlay('bring', [a, b], [[s < 0 ? LW + 8 : -8, LD + 1.1], [laneYX(s, 12.6), 14.6]], [function* (A, S) {
-      yield* laneGo1(A, X - s * .5, Z, 1.4, what === 'laneflowers' || what === 'lanecase' ? 'walk' : 'carry', what); S.v.a = 1; yield* laneWait(() => S.v.b, 30, A, 'idle'); yield* laneDo1(A, what === 'laneflowers' ? 'flirt' : 'talk', 5, { at: S.on[1], bub: [what === 'laneflowers' ? '💐' : what === 'lanecake' ? '🍰' : '🍲'] }); A._prop = null; S.on[1]._prop = what; S.v.g = 1; if (good) { yield* laneDo1(A, 'cheer', 3, { bub: ['😊'] }); yield* laneDo1(A, 'talk', 9, { at: S.on[1], bub: LANETALK }); } else yield* laneDo1(A, 'sigh', 6, { bub: ['💔', '😔'] }); yield* laneGo1(A, s < 0 ? LW + 8 : -8, LD + 1.1, good ? 1.5 : 1);
-    }, function* (B, S) { yield* laneWait(() => S.v.a, 40, B); yield* laneGo1(B, X + s * .5, 21.4, 1.5); yield* laneGo1(B, X + s * .42, Z, 1.5); S.v.b = 1; yield* laneDo1(B, 'listen', 4, { at: S.on[0] }); yield* laneWait(() => S.v.g, 9, B, 'listen'); if (good) { yield* laneDo1(B, 'laugh', 3, { bub: ['😊', '🥰'] }); yield* laneDo1(B, 'listen', 8, { at: S.on[0] }); } else { yield* laneDo1(B, 'folded', 5, { bub: ['🙅'] }); } yield* laneGo1(B, laneYX(s, 12.6), 14.6, 1.4, 'walk'); }]);
+    const s = laneYard(b) || laneSide(), X = laneYX(s, 14.6), Z = LD + .6, two = what !== 'laneflowers', has = p => two ? p === 'walk' ? 'carry' : 'lanehold' : p; return lanePlay('bring', [a, b], [[s < 0 ? LW + 8 : -8, LD + 1.1], [laneYX(s, 12.6), 14.6]], [function* (A, S) {
+      yield* laneGo1(A, X - s * .5, Z, 1.4, has('walk'), what); S.v.a = 1; yield* laneWait(() => S.v.b, 30, A, has('idle')); yield* laneDo1(A, has('flirt'), 5, { at: S.on[1], bub: [!two ? '💐' : what === 'lanecake' ? '🍰' : '🍲'] }); A._prop = null; S.on[1]._prop = what; S.v.g = 1; if (good) { yield* laneDo1(A, 'cheer', 3, { bub: ['😊'] }); yield* laneDo1(A, 'talk', 9, { at: S.on[1], bub: LANETALK }); } else yield* laneDo1(A, 'sigh', 6, { bub: ['💔', '😔'] }); yield* laneGo1(A, s < 0 ? LW + 8 : -8, LD + 1.1, good ? 1.5 : 1);
+    }, function* (B, S) { yield* laneWait(() => S.v.a, 40, B); yield* laneGo1(B, X + s * .5, 21.4, 1.5); yield* laneGo1(B, X + s * .42, Z, 1.5); S.v.b = 1; yield* laneDo1(B, 'listen', 4, { at: S.on[0] }); yield* laneWait(() => S.v.g, 9, B, 'listen'); if (good) { yield* laneDo1(B, has('laugh'), 3, { bub: ['😊', '🥰'] }); yield* laneDo1(B, has('listen'), 8, { at: S.on[0] }); } else { yield* laneDo1(B, 'folded', 5, { bub: ['🙅'] }); } yield* laneGo1(B, laneYX(s, 12.6), 14.6, 1.4, has('walk')); }]);
   },
   /** a couple has words in the front garden. bag: one of them comes out with a suitcase */
   row(a, b, bag) {
@@ -156,7 +158,7 @@ const laneQueue = [], laneShow = (k, ...v) => { if (laneSeen()) laneQueue.push([
 buildHook('laneDo', (g, x) => {
   const v = g(x), [, k, i, j] = x, S = laneState(), a = byId(i), b = byId(j); if (k === 'van') { if (x[4] && a && laneLives(a)) laneShow('van', membersOf(homeOf(a)), 1); return v; } if (!a || !b || !a.away || !b.away) return v;
   if (k === 'meet' || k === 'chat') { if (!grown(a) && !grown(b) && v > 0 && a.age !== 'teen') laneShow('play', a, b); else laneShow('chat', a, b, v > 9 && laneTie(a, b)?.k === 'pals' ? 2 : +(v > 0)); }
-  if (k === 'fall') laneShow('chat', a, b, 0); if (k === 'flowers') laneShow('bring', a, b, 'laneflowers', v > 0); if (k === 'cake') laneShow('bring', a, b, 'lanecake', v); if (k === 'soup') laneShow('bring', a, b, 'bowl', 1); if (k === 'row') laneShow('row', a, b); if (k === 'shout') laneShow('row', a, b, 1); if (k === 'wed' && v) laneShow('wed', a, b); return v;
+  if (k === 'fall') laneShow('chat', a, b, 0); if (k === 'flowers') laneShow('bring', a, b, 'laneflowers', v > 0); if (k === 'cake') laneShow('bring', a, b, 'lanecake', v); if (k === 'soup') laneShow('bring', a, b, 'lanebowl', 1); if (k === 'row') laneShow('row', a, b); if (k === 'shout') laneShow('row', a, b, 1); if (k === 'wed' && v) laneShow('wed', a, b); return v;
 });
 /** the habits of the hour, and people who move out */
 function laneHour(H) {
