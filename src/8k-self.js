@@ -35,7 +35,7 @@ function selfCard(p, q) {
     const F = me.f, o = F.seat && objById(F.seat); row('In the morning', `<q>${PASTIMES[F.rm].ic}<b>${PASTIMES[F.rm].n}</b></q>`); row('Before going to bed', `<q>${PASTIMES[F.re].ic}<b>${PASTIMES[F.re].n}</b></q>`); if (RECIPES[F.dish]) row('Favourite dish', `<q>${RECIPES[F.dish][1]}<b>${RECIPES[F.dish][0]}</b></q>`); row('Favourite song', `<q>🎵<b>${SELFSONGS[F.song]}</b></q>`); row('Favourite colour', `<q><s style="background:${SELFCOLS[F.col][1]}"></s><b>${SELFCOLS[F.col][0]}</b></q>`);
     if (o) row('Own seat', `<q>👑<b>${o.nm ? o.nm + ' · ' : ''}${OBJ[o.type].n}</b></q>`); if (me.n) row('Collection', `<q>${SELFFINDS[F.find][1]}<b>${SELFFINDS[F.find][0]}</b> ${me.n}</q>`);
   }
-  if ((grown(q) || q.age === 'teen') && q.likes?.length && (own || (R.l || 0) > 25)) { row('Finds attractive', q.likes.filter(k => LIKES[k]).map(lk).join(''), 1); if (LIKES[q.dislike]) row('Is put off by', lk(q.dislike), 1); } return b;
+  if (grown(q) && q.likes?.length && (own || (R.l || 0) > 25)) { row('Finds attractive', q.likes.filter(k => LIKES[k]).map(lk).join(''), 1); if (LIKES[q.dislike]) row('Is put off by', lk(q.dislike), 1); } return b;
 }
 listen('drawPanel', () => { const p = selP(); if (tab !== 'me' || !p) return; const b = $('#pbody'); if (little(p) || !p.me) { b.innerHTML = ''; b.append(el('p', 'hint', 'Too small to be anybody in particular. That starts soon enough')); return; } b.append(selfCard(p, p)); });
 let selfUi = 0; listen('updateUI', () => { if (tab !== 'me' || mode === 'title' || mode === 'cas') return; const t = performance.now(); if (t < selfUi) return; selfUi = t + 4000; if (!$('#pbody').matches(':hover') && !held && !$('#pie')) drawPanel(); });
