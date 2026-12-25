@@ -243,7 +243,7 @@ const NURSE = {
   } },
   temp: { n: 'Take the temperature', ic: '🌡️', min: 5, ok: (p, q) => p !== q && big(p) && p.age !== 'child' && q.ill.k !== 'hic', do: function* (p, q) {
     const ok = yield* byBed(p, q, function* () { pose(p, 'care', 'thermo'); if (!inBed(q)) reactPose(q, 'listen'); yield* wait(p, 6, { tick: dt => { if (chance(dt * .25)) bubble(chance(.5) ? p : q, '🌡️'); } }); }); if (!ok || !q.ill) return;
-    const c = (36.7 + sev(q) * { cold: 1.6, flu: 2.9, belly: 1.2, lungs: 2.9 }[q.ill.k] + rnd(0, .2)).toFixed(1), h = +c; nursedBy(p, q, 'temp', 1, 4, 2); note(h < 37.4 ? `${c} degrees. ${q.first} is nearly well, and slightly disappointed` : h < 38.6 ? `${c} degrees. ${q.first} stays at home today` : `${c} degrees. ${q.first} has to go to bed at once`, '🌡️', q, h > 39);
+    const c = (36.7 + sev(q) * { cold: 1.6, flu: 2.9, belly: 1.2, lungs: 2.9 }[q.ill.k] + rnd(0, .2)).toFixed(1), h = +c; nursedBy(p, q, 'temp', 1, 4, 2); note(h < 37.4 && q.ill.pts < ILLS[q.ill.k].need * .4 ? `${c} degrees. ${q.first} is nearly well, and slightly disappointed` : h < 38.6 ? `${c} degrees. ${q.first} stays at home today` : `${c} degrees. ${q.first} has to go to bed at once`, '🌡️', q, h > 39);
   } },
   tuck: { n: 'Tuck in', ic: '🛏️', min: 4, ok: (p, q) => p !== q && !little(q) && inBed(q) && big(p), do: function* (p, q) {
     const ok = yield* byBed(p, q, function* () { pose(p, 'care'); yield* wait(p, 5, { tick: dt => { if (chance(dt * .3)) bubble(p, pick(['🧸', '🌙', '💛'])); } }); }); if (!ok || !q.ill) return; q.needs.comfort = clamp(q.needs.comfort + 35); q.needs.social = clamp(q.needs.social + 10); nursedBy(p, q, 'tuck', 1, 6, 3); bubble(q, '😌'); if (under(q)) remember(q, '🧸', `${p.first} sat by the bed until the fever fell asleep`, 1);
