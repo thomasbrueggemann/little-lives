@@ -480,7 +480,7 @@ function standing(T, t, r) {
   T.root[2] = hip; T.root[1] = drift * .035; T.chest[2] = -hip * 1.35; T.head[2] = hip * .35 + sin(t * .31 + sd) * .02; r.sx = dx;
   for (const [K, s] of [['L', 1], ['R', -1]]) {
     const free = Math.max(0, -w * s) * (r.elder ? .5 : 1); T['leg' + K][2] = -hip - k + s * (stance + free * .03); T['foot' + K][2] = k - s * (stance + free * .03); T['leg' + K][0] = -.12 * free; T['shin' + K][0] = .25 * free; T['foot' + K][0] = -.13 * free; T['leg' + K][1] = s * (f ? .03 : .09) + s * free * .12;
-    const idle = Math.max(0, -w * s); T['arm' + K][2] = s * ((f ? .12 : .17) + .02 * P.bu + out * .006 + br * .007 - s * hip * .8); T['arm' + K][0] = .045 + sin(t * (.8 + kid) + sd + s) * (.025 + kid * .05); T['fore' + K][0] = -(f ? .3 : .24) - idle * .12; T['hand' + K][0] = -.1; T['hand' + K][1] = -s * .22;
+    const idle = Math.max(0, -w * s); T['arm' + K][2] = s * ((f ? .17 : .18) + .02 * P.bu + out * .006 + br * .007 - s * hip * .8); T['arm' + K][0] = (f ? -.03 : .03) + sin(t * (.8 + kid) + sd + s) * (.025 + kid * .05); T['fore' + K][0] = -(f ? .3 : .24) - idle * .12; T['hand' + K][0] = -.1; T['hand' + K][1] = -s * .22;
   }
   T.chest[0] = br * .012 - out * .006 + low * .1 + teen * .03; T.head[0] = -br * .006 + low * .12 - out * .006 - teen * .02; T.head[1] = sin(t * .37 + sd) * .1;
 }
