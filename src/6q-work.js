@@ -183,7 +183,8 @@ function bossRules() {
 carHook('decide', (g, p) => {
   if (!p.hh) { const a = workGuest(p); if (a) return a; } const E = G.event;
   const ch = p.hh && G.biz?.open && G.biz.staff.includes(p.id) && G.opts.will !== false && L.objs.find(o => SHOP[o.type]?.chair && ACTS.shopcut.ok(p, o) && !byId(o._w)._cust?.cut); if (ch) return objAct('shopcut', ch, true); // somebody sits there and waits
-  if (E?.k === 'boss' && E.host === p.id && !E.cook && !(G.food?.n > 0) && G.opts.will !== false) { E.cook = 1; const o = L.objs.find(o => !o.broken && !o.fire && OBJ[o.type].acts.includes('dinner')); if (o && ACTS.dinner.ok(p, o)) return objAct('dinner', o, true); } // nobody lets the boss go hungry
+  const bd = E?.k === 'boss' ? E : G.bossD && G.t > G.bossD.t - 70 ? G.bossD : null; if (bd && bd.host === p.id && !bd.cook && !(G.food?.n > 0) && G.opts.will !== false) { bd.cook = 1; const o = L.objs.find(o => !o.broken && !o.fire && OBJ[o.type].acts.includes('dinner')); if (o && ACTS.dinner.ok(p, o)) return objAct('dinner', o, true); } // nobody lets the boss go hungry
+  if (E?.k === 'boss' && E.host === p.id && E.fed && !E.ate && G.food?.n > 0 && p.needs.hunger < 90 && G.opts.will !== false) { E.ate = 1; return { n: 'Eat', ic: '🍽️', auto: true, key: 'eatserved', gen: grabFood }; } // or eat alone
   return g(p);
 });
 /** what the boss does at dinner, and what customers do in a shop */
@@ -295,7 +296,8 @@ function shopStranger() {
   if (chance(.45)) return q; const g = pick(['f', 'm']), n = mkPerson({ g, age: chance(.2) ? 'elder' : 'adult' }); for (const k of ['g', 'age', 'first', 'last', 'look', 'pers', 'likes', 'dislike', 'asp', 'int', 'ugh']) q[k] = n[k]; q.hairWas = null; q.rel = {}; for (const p of G.people) delete p.rel[q.id]; if (q._r) { dropRig(q._r); q._r = null; } q._pic = null; return q;
 }
 function shopRules() {
-  const B = G.biz; if (!B || G.out) return; const h = hour(), st = B.staff.map(byId).filter(p => p?.hh && !p.away && !asleep(p));
+  const B = G.biz; if (!B || G.out) return; for (const q of G.people) if (q._cust && q.away) { if (q._cust.o._w === q.id) q._cust.o._w = 0; q._cust = null; } // they left by another way, for example because the family drove to town
+  const h = hour(), st = B.staff.map(byId).filter(p => p?.hh && !p.away && !asleep(p));
   if (!B.open) { if (B.auto && h >= 9 && h < 17 && !(B.shut === day()) && G.opts.will !== false && st.length && shopThings().length && L.objs.some(o => o.type === 'shopsign') && !G.event) shopOpen(1, st[0]); return; }
   if (h >= 19 || h < 7 || B.auto && !st.length || !L.objs.some(o => o.type === 'shopsign') || G.event && isParty(G.event)) { shopOpen(0, st[0]); return; }
   const inn = present().filter(q => q._cust); if (inn.length >= 2 + (shopRank(B) >> 1) + (shopThings().length > 2 ? 1 : 0)) return; const rate = .016 * (.45 + B.stars / 3.4) * (1 + shopRank(B) * .22) * [1.2, 1, .75][B.price + 1] * (G.opts.season === 3 ? .85 : 1) * (h < 9 || h > 18 ? .4 : 1) * Math.min(1.35, .8 + shopThings().length * .15); if (!chance(rate)) return;

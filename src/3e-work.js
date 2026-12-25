@@ -1,6 +1,6 @@
 /* ============================================================
    Things for work: the six career rewards of the new careers, the
-   furniture of the own shop, the diploma, hats and work clothes.
+   furniture of the own shop and the diploma.
    Rules: 6q-work.js. What lies on a counter is an extra mesh that
    shopShow() renews, everything else is baked like all furniture.
    ============================================================ */
