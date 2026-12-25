@@ -36,7 +36,7 @@ function bubbleArt(p, ic, think) {
 let muse = 9;
 /** now and then somebody with nothing to do thinks of what they want, or of what they would rather not see */
 function tickThoughts(dt) {
-  nextCard(); if (!speed || speed > 2 || film || modal || (muse -= dt) > 0) return; muse = rnd(7, 15); const l = fam().filter(p => !p.away && p._r && big(p) && !asleep(p) && !p._hold && !p._busySoc && !overs.some(o => o.p === p && o.k === 'b') && p.wants.length); if (!l.length) return; const p = pick(l), bad = p._mood < 0 && p.fears.length && chance(.4), w = pick(bad ? p.fears : p.wants), o = { p, k: 'b', el: el('div', 'bub think wish' + (bad ? ' dread' : ''), wishPic(w)), t: 3.4 }; o.el.setAttribute('aria-hidden', 'true'); $('#overs').append(o.el); overs.push(o);
+  nextCard(); if (!G || !speed || speed > 2 || film || modal || (muse -= dt) > 0) return; muse = rnd(7, 15); const l = fam().filter(p => !p.away && p._r && big(p) && !asleep(p) && !p._hold && !p._busySoc && !overs.some(o => o.p === p && o.k === 'b') && p.wants.length); if (!l.length) return; const p = pick(l), bad = p._mood < 0 && p.fears.length && chance(.4), w = pick(bad ? p.fears : p.wants), o = { p, k: 'b', el: el('div', 'bub think wish' + (bad ? ' dread' : ''), wishPic(w)), t: 3.4 }; o.el.setAttribute('aria-hidden', 'true'); $('#overs').append(o.el); overs.push(o);
 }
 
 /* ---------- who is selected: a small house over the head, because everybody needs a roof ---------- */
