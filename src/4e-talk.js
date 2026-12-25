@@ -22,7 +22,7 @@ const V=p._mv,m=V.m,r=p._r,R=m?._r,g=r.g.position,G2=R?.g.position,A=V.i?G2:g,B=
 const c={p,m,r,R,i:V.i,v:V.v,V,q:r.P.q,mq:R?.P.q||r.P.q,w:r.P.w,mw:R?.P.w||r.P.w,sit:!!p._on,kn:mvKneels(p,m),mkn:R&&mvKneels(m,p),sg:V.i?-1:1};
  /** a point of my own: x to my left, y up, z forward */
  c.me=(x,y,z)=>{const cs=cos(p._f),sn=sin(p._f);return new THREE.Vector3(g.x+x*cs+z*sn,y,g.z-x*sn+z*cs)};
-c.it=(x,y,z)=>{const C=cos(m._f),S=sin(m._f);return new THREE.Vector3(G2.x+x*C+z*S,y,G2.z-x*S+z*C)};
+c.it=(x,y,z)=>{const C=cos(m._f),S=sin(m._f),l=m._on?0:R.lean||0,h=y-R.P.hip-(m._y||0);if(l&&h>0){const e=z;z=e*cos(l)+h*sin(l);y+=h*(cos(l)-1)-e*sin(l)}return new THREE.Vector3(G2.x+x*C+z*S,y,G2.z-x*S+z*C)}; // on the back of somebody who bends over, not where it would be if they stood upright
  /** a point mvBoth know: al from 0 (the first) to 1 (the second), s to the left of the first */
  c.mid=(al,y,s=0)=>{const dx=B.x-A.x,dz=B.z-A.z,d=Math.hypot(dx,dz)||1;return new THREE.Vector3(A.x+dx*al+dz/d*s,y,A.z+dz*al-dx/d*s)};
 c.hy=k=>{const a=R&&!c.sit?own(r.P,c.kn,k):k*r.P.q-(c.sit?.42*r.P.q:0),b=R?own(R.P,c.mkn,k)-(m._on?.42*R.P.q:0):a,lo=Math.min(a,b);return lo+Math.abs(a-b)*.2};
@@ -60,7 +60,8 @@ if(p._mount?._r&&!p._mount.away)return mountTo(p,dt);f(p,dt);const c=p._load;if(
 {const f=closeUp;closeUp=function(p,v,m,k,first,show){
 const V=p._mv,M=V&&MOVE[V.k];if(!M||k!=='mv')return f(p,v,m,k,first,show);if(!V.m||p._on||M.free)return show;
 const A=V.i?m:p,B=V.i?p:m,dx=B.x-A.x,dz=B.z-A.z,d=Math.hypot(dx,dz)||1;if(d>2.6)return show;const u=talkT-V.t0,D=moveGap(M,A,B)+(M.dt?M.dt(u)*(.3+.35*(A._r.P.q+B._r.P.q)):0),an=Math.atan2(dx,dz)+(M.spin?M.spin*u*6.283:0),ax=sin(an),az=cos(an),s=(M.s?.[V.i]||0)*p._r.P.q*(M.b!=null&&A._r.P.q<.8&&B._r.P.q<.8?2.3:1);
-if(m._on){v.px=m.x-(V.i?-1:1)*ax*D;v.pz=m.z-(V.i?-1:1)*az*D;return show}const e=Math.min(D,Math.max(d,1.2))/2*(V.i?1:-1);v.px=(A.x+B.x)/2+ax*e+az*s;v.pz=(A.z+B.z)/2+az*e-ax*s;
+if(m._on){const E=Math.max(D,.56*m._r.P.q);v.px=m.x-(V.i?-1:1)*ax*E;v.pz=m.z-(V.i?-1:1)*az*E;return show} // in front of the knees, not in them
+const e=Math.min(D,Math.max(d,1.2))/2*(V.i?1:-1);v.px=(A.x+B.x)/2+ax*e+az*s;v.pz=(A.z+B.z)/2+az*e-ax*s;
 if(M.spin||M.turn||M.f)p.face=an+(V.i?Math.PI:0)+(M.f?.[V.i]||0)+(M.turn?M.turn(u,V.i):0);return show
 }}
 /* where the hands are */
