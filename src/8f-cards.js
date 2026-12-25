@@ -52,13 +52,13 @@ function showMarker(p, t) {
 
 /* ---------- the catalogue: by kind or by room, with marks for what a thing is good for ---------- */
 const BYROOM = { living: 'Living room', kitchen: 'Kitchen', bedroom: 'Bedroom', bath: 'Bathroom', study: 'Study', kids: 'Kids’ room', garden: 'Outside' }, inRoom = {
-  living: 'coffee tv tvs tvl stereo bookcase piano lamp sconce bar pinball nightstand', kitchen: 'chair table counter lamp phone smoke plant', bedroom: 'nightstand lamp mirror rug plant armchair', bath: 'mirror lamp plant', study: 'computer phone lamp chair armchair crate bookcase', kids: 'bed0 crate poster lamp bookcase', garden: 'lantern grill statue bench fountain table chair' };
+  living: 'coffee tv tvs tvl stereo bookcase piano lamp sconce bar pinball nightstand', kitchen: 'chair table counter lamp phone smoke plant curtain clamp', bedroom: 'nightstand lamp mirror rug plant armchair curtain clamp tlamp', bath: 'mirror lamp plant curtain clamp', study: 'computer phone lamp chair armchair crate bookcase desk curtain clamp tlamp', kids: 'bed0 crate poster lamp bookcase desk curtain clamp tlamp', garden: 'lantern grill statue bench fountain table chair' };
 const HOMEOF = { seat: 'living', table: 'living', kitchen: 'kitchen', bath: 'bath', bed: 'bedroom', tech: 'living', hobby: 'study', play: 'study', band: 'living', kids: 'kids', decor: 'living', light: 'living', garden: 'garden', safe: 'kitchen' }; let byRoom = false;
-const belongs = (t, k) => { const d = OBJ[t]; return k.startsWith('r:') ? !['career', 'reward'].includes(d.cat) && (inRoom[k.slice(2)].split(' ').includes(t) || HOMEOF[d.cat] === k.slice(2) && !(t === 'phone' || k === 'r:living' && (t === 'chair' || inRoom.garden.split(' ').includes(t)))) : d.cat === k; };
+const belongs = (t, k) => { const d = OBJ[t]; return k.startsWith('r:') ? !['career', 'reward'].includes(d.cat) && (inRoom[k.slice(2)].split(' ').includes(k === 'r:garden' ? t : d.as || t) || HOMEOF[d.cat] === k.slice(2) && !(t === 'phone' || k === 'r:living' && (asT({ type: t }) === 'chair' || inRoom.garden.split(' ').includes(t)))) : d.cat === k; };
 /** the tabs of the catalogue */
-const shelves = () => byRoom ? { ...Object.fromEntries(Object.entries(BYROOM).map(([k, n]) => ['r:' + k, n])), career: CATS.career, reward: CATS.reward } : CATS;
+const shelves = () => byRoom ? { ...Object.fromEntries(Object.entries(BYROOM).map(([k, n]) => ['r:' + k, n])), career: CATS.career, reward: CATS.reward, ...homeSeen() } : { ...CATS, ...homeSeen() };
 function sortBy(room) { if (byRoom === room) return; const t = tool?.k === 'place' && !tool.moving ? tool.t : null; byRoom = room; if (!['career', 'reward'].includes(buyCat)) buyCat = Object.keys(shelves()).find(k => t ? belongs(t, k) : 1); drawCatalog(); }
-const goodsIn = k => Object.keys(OBJ).filter(t => !OBJ[t].sys && belongs(t, k)).sort((a, b) => (OBJ[a].asp || OBJ[a].p) - (OBJ[b].asp || OBJ[b].p));
+const goodsIn = k => homeSift(k, Object.keys(OBJ).filter(t => !OBJ[t].sys && belongs(t, k)));
 /** marks out of five for each thing it is good for. The numbers are the ones the game reckons with */
 const MARKS = { hunger: ['Hunger', 156], comfort: ['Comfort', 77], energy: ['Energy', 189], hygiene: ['Hygiene', 105], bladder: ['Bladder', 130], fun: ['Fun', 78], social: ['Social', 34] };
 function marksOf(t) {

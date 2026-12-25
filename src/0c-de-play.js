@@ -13,7 +13,7 @@ jigsaw|der Puzzletisch|Tausend Teile Himmel und eines mit Kuh.
 hopscotch|das Hüpfkästchen|Kreide, ein Stein und sehr strenge Schiedsrichter.
 marbles|der Murmelkreis|Die erste findet man selbst, nachts, barfuß.
 dollhouse|das Puppenhaus|Die Familie darin hat auch ein kleineres Haus. Da schaut man besser nicht zu lange hinein.
-railway|die Modelleisenbahn|Für Kinder. Sie dürfen zusehen.
+railway|die Eisenbahnplatte|Für Kinder. Sie dürfen zusehen.
 bricks|der Bausteinhaufen|Jeden Turm plant einer, und ein anderer prüft ihn.
 kite|der Drachen|Fünfzig Meter Schnur und ein Baum, der schon wartet.
 den|die Deckenhöhle|Zwei Stühle, eine Decke, eigene Gesetze. Hier beginnt auch das Versteckspiel.
@@ -38,7 +38,7 @@ pushcart|der Schiebewagen|Trägt Bausteine, Mut und ab und zu die Katze.
 xylo|das Xylofon|Ein Geschenk von Verwandten, die weit weg wohnen.
 picbooks|die Bilderbuchecke|Die Ente findet ihren Hut. Jeden einzelnen Abend.
 cuddly|das Kuscheltier|Es wird jemandem gehören. Nicht eine Woche lang, sondern für immer.
-rocker|das Schaukelpferd|Galoppiert seit vierzig Jahren und ist immer noch im selben Zimmer.
+playhorse|das Schaukelpferd|Galoppiert seit vierzig Jahren und ist immer noch im selben Zimmer.
 crayons|der Maltisch|Papier ist genug da. Manche Künstler bevorzugen Wände.
 project|der Basteltisch|Ein Vulkan, fällig morgen. Es ist immer morgen.
 sciencekit|der Forscherkasten|Ab acht Jahren. Vorhänge sind nicht im Lieferumfang.
@@ -57,11 +57,11 @@ massage|der Massagesessel|Sechs Programme. Nummer fünf heißt „Teig“.
 hammock|die Hängematte|Hinein braucht man Talent. Heraus braucht man Glück.
 campfire|die Feuerstelle|Lieder, Äpfel am Stock und Geschichten, die länger werden.
 tripod|die Kamera|Drei, zwei, eins. Jemand blinzelt. Es ist immer derselbe.
-photowall|die Fotowand|Zeigt, was die Kamera gesehen hat. Leere Rahmen nennt man modern.
+photowall|die Schnappschusswand|Zeigt, was die Kamera gesehen hat. Leere Rahmen nennt man modern.
 typewriter|die Schreibmaschine|Hat kein Internet. Genau darum geht es.
-desk|der Schreibtisch|Für Briefe. Gute brauchen drei Anläufe, ehrliche nur einen.
+writedesk|der Schreibtisch|Für Briefe. Gute brauchen drei Anläufe, ehrliche nur einen.
 numbers|das Zahlenbild|Vierzehn ist keine Farbe. Nach einer Stunde doch.
-pottery|die Töpferscheibe|Ton merkt sich jeden Fehler und zeigt ihn dem Besuch.
+pottery|die Töpferecke|Ton merkt sich jeden Fehler und zeigt ihn dem Besuch.
 shipkit|das Flaschenschiff|Niemand weiß, wie es hineinkommt. Am wenigsten, wer es baut.
 chemset|die Chemieecke|Als Erstes hat sich die Anleitung aufgelöst.
 crystalset|das Detektorradio|Läuft mit gar nichts. Spricht am besten nachts und meistens ausländisch.
