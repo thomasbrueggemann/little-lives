@@ -208,9 +208,10 @@ function drawQueue() { const p = selP(), q = $('#queue'); q.innerHTML = ''; if (
 const jobAct = p => { const c = p.age === 'adult' && nearest(p, 'computer'), t = nearest(p, 'phone'); return c ? objAct('job', c) : t ? phoneAct('job', t) : null; };
 /** small screens: the panel gives way to the house, its tabs stay */
 const fold = v => { const e = $('#panel'), f = v ?? !e.classList.contains('fold'); e.classList.toggle('fold', !!f); $('#pfold').setAttribute('aria-expanded', !f); };
-let uiT = 0;
+let uiT = 0, held = 0; // held: since when is a button down there? A panel that is built anew under a finger swallows the click
+addEventListener('pointerdown', e => { if (e.target.closest?.('#family,#panel,#queue,#event')) held = performance.now(); }, true); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { const h = held; setTimeout(() => { if (held === h) held = 0; }, 80); }, true);
 function updateUI(dt) {
-  if (!G || mode === 'title' || mode === 'cas') { dirtyUI.clear(); return; } uiT -= dt; const all = dirtyUI.has('all');
+  if (!G || mode === 'title' || mode === 'cas') { dirtyUI.clear(); return; } uiT -= dt; if (held && performance.now() - held < 1500) return; const all = dirtyUI.has('all');
   if (all) drawFamily(); if (all || (dirtyUI.has('wants') && tab === 'wants')) drawPanel(); if (all || dirtyUI.has('queue')) drawQueue(); dirtyUI.clear();
   if (mode === 'buy' && (all || uiT <= 0)) markGoods(); if (all || uiT <= 0) { drawChip(); drawTip(); } if (uiT > 0) return; uiT = .3; const p = selP(), h = hour(), hh = Math.floor(h), mi = Math.floor((h % 1) * 60 / 5) * 5; setTx($('#clock'), `${String(hh).padStart(2, '0')}:${String(mi).padStart(2, '0')}`); setTx($('#dayl'), `${DAYS[weekday()]}, day ${day() + 1}`); setTx($('#money'), money(G.money)); $('#money').title = `${Math.floor(G.stock)} portions of food in the fridge`; $('#money').classList.toggle('neg', G.money < 0);
   if (p) { if (tab === 'needs') document.querySelectorAll('#pbody .need').forEach(e => { const v = p.needs[e.dataset.n], i = e.querySelector('i'); i.style.width = (v + 100) / 2 + '%'; i.style.background = moodCol(v); }); $('#mood').style.setProperty('--m', (p._mood + 100) / 2 + '%'); $('#mood').style.setProperty('--c', moodCol(p._mood)); if (['skills', 'people', 'work', 'wants'].includes(tab) && (drawPanel.n = (drawPanel.n || 0) + 1) % 12 === 0 && !$('#pbody').matches(':hover')) drawPanel(); }
