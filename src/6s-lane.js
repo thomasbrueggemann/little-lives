@@ -161,11 +161,11 @@ function laneContest(){
 /* ---------- coming and going ---------- */
 function laneFlow(){
   const S=laneState(),D=day(),n=towns().filter(p=>grown(p)&&homeOf(p)&&!homeOf(p).played&&!laneStays(p)).length,all=towns().filter(p=>homeOf(p)).length,H=laneHomes();
-  if((n>13||all>27)&&G.homes.length>8&&!(S.left>D-9)){
+  if((n>11||all>21)&&G.homes.length>8&&!(S.left>D-9)){
     const mine=p=>fam().some(q=>kin(p,q)||rel(p,q).s||q.parents.includes(p.id)||p.parents.includes(q.id)||rel(q,p).c||rel(q,p).l>65),l=H.filter(h=>{const m=membersOf(h);return!h.wait&&!h.hol&&!(D<90&&(h.tale||m.some(laneOurs)))&&m.some(grown)&&!m.some(p=>laneSoft(p)||mine(p)||p.preg||p.mate||!atHome(p)||G.hearts.mail.some(x=>x.a===p.id||x.b===p.id));});
-    const h=chance(.03+Math.max(0,n-13,all-26)*.012 +(G.homes.length>12?.08:0))&&laneDraw(l,h=>1+membersOf(h).filter(p=>laneFeud(p)).length*2 +(membersOf(h).some(p=>laneTies(p).some(([,T])=>T.k==='pals'))?0:1.5)+(h.tale?0:1));if(h)laneLeave(h);
+    const h=chance(.03+Math.max(0,n-11,all-20)*.02 +(G.homes.length>10?.08:0))&&laneDraw(l,h=>1+membersOf(h).filter(p=>laneFeud(p)).length*2 +(membersOf(h).some(p=>laneTies(p).some(([,T])=>T.k==='pals'))?0:1.5)+(h.tale?0:1));if(h)laneLeave(h);
   }
-  if(all<30&&G.homes.length<14&&(n<9||all<22?chance(.35):n<13?chance(.12):G.homes.length<9?chance(.12):chance(.02))){const m=laneCome(),p=m.find(grown);S.plan.push([irnd(9,13),'van',p.id,0,1]);laneTell('came',[p],{t:laneTx('came why')},0);}
+  if(all<24&&G.homes.length<12&&(n<8||all<16?chance(.35):n<11?chance(.12):G.homes.length<9?chance(.12):chance(.02))){const m=laneCome(),p=m.find(grown);S.plan.push([irnd(9,13),'van',p.id,0,1]);laneTell('came',[p],{t:laneTx('came why')},0);}
   if(towns().filter(p=>!grown(p)&&homeOf(p)).length<6&&chance(.1)){const p=laneDraw(H.map(laneHead).filter(p=>p?.age==='elder'&&!laneSoft(p)&&laneLives(p)&&membersOf(homeOf(p)).length<4),p=>p.pers.nice);if(p){const k=laneKid(p.last,[p],pick(['child','child','teen']),p.hid,[]);laneTell('stay',[p,k]);S.plan.push([irnd(9,13),'van',k.id,0,1]);}}
 }
 /** one more child in a house; without parents it is the grandchild */

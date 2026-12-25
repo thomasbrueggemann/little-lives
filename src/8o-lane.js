@@ -41,7 +41,7 @@ const lanePlayers=()=>laneCast.flatMap(s=>s.on),laneMax=()=>gfx.q>1?5:3;
 const laneSeen=()=>G&&!G.out&&!G.trip&&mode!=='title'&&mode!=='cas'&&speed<3;
 function laneDouble(p,x,z){
   const a=Object.create(p);Object.assign(a,{real:p,away:null,x,z,face:0,_f:0,_r:null,_pose:'idle',_pic:null,_wear:null,_seen:null,_on:null,_v:null,_cold:undefined,_prop:null,_cur:null,_q:[],_hold:null,_rate:1});
-  freshRig(a);a._r.g.position.set(x,0,z);a._r.g.visible=false;return a;
+  return a; // the body is built in laneFrame, one per picture
 }
 const laneOff=s=>{for(const a of s.on)dropRig(a._r);for(const m of s.things)peopleG.remove(m);s.on=[];s.things=[];const i=laneCast.indexOf(s);if(i>=0)laneCast.splice(i,1);};
 function laneClear(){for(const s of[...laneCast])laneOff(s);for(const b of laneBubs)b.el.remove();laneBubs=[];}
@@ -131,7 +131,9 @@ function*laneHop(A,x,z){A.face=Math.PI / 2;const x0=A.x;for(let i=1;i<=6;i++){co
 /* ---------- every frame ---------- */
 function laneFrame(dt,t){
   const dm=clamp(G.t-laneLast,0,.7);laneLast=G.t;if(!laneCast.length&&!laneBubs.length)return;if(!laneSeen()&&speed>0||G.out){laneClear();return;}
+  const nu=lanePlayers().find(a=>!a._r);if(nu){freshRig(nu);nu._r.g.visible=false;}
   for(const s of[...laneCast]){
+    if(s.on.some(a=>!a._r))continue;
     if(G.t-s.t>460||s.on.some(a=>a.real.id>=0&&(!G.people.includes(a.real)||!a.real.away))){laneOff(s);continue;}
     if(dm){let left=0;s.it.forEach((it,i)=>{if(!it)return;if(it.next(s.v.began?dm:0).done){s.it[i]=null;const a=s.on[i];a.gone=1;}else left++;});s.v.began=1;s.v.after?.(dm);if(!left){laneOff(s);continue;}}
     for(const a of s.on){
