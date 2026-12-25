@@ -208,7 +208,7 @@ function keepPic(u, t, ic, w = 2) {
 /** the player's camera puts its picture into the album with this */
 function snapAlbum(t) { const u = expose(camera); if (u) keepPic(u, t, '📷', 5); ui('panel'); }
 /** remembers a moment. Few and good ones: small moments wait until the album has been left alone for a while */
-function moment(ic, t, who, w = 2, line, later = 0) { if (line) chronicle(ic, line === true ? t : line); if (shots.some(s => s.t === t) || G.pics.some(p => p.t === t) || G._pic > G.t - (w < 3 ? 1000 : w < 4 ? 90 : 0)) return; G._pic = G.t; shots.push({ ic, t, who: who.filter(Boolean).map(p => p.id), w, at: G.t + later }); }
+function moment(ic, t, who, w = 2, line, later = 0) { if (line) chronicle(ic, line === true ? t : line); if (ic !== '👶' && (shots.some(s => s.t === t) || G.pics.some(p => p.t === t)) || G._pic > G.t - (w < 3 ? 1000 : w < 4 ? 90 : 0)) return; G._pic = G.t; shots.push({ ic, t, who: who.filter(Boolean).map(p => p.id), w, at: G.t + later }); }
 listen('tick', () => { if (G._hello && !modal) { G._hello = 0; if (ownTale()) openTale(ownTale()); } const i = shots.findIndex(s => G.t >= s.at); if (i < 0) return; const s = shots.splice(i, 1)[0], l = s.who.map(byId).filter(Boolean); let u = ''; try { u = snapOf(l); } catch (e) { console.error('album', e); } if (!u && s.w > 2 && (s.n = (s.n || 0) + 1) < 12) { s.at = G.t + 45; shots.push(s); return; } if (u || s.w > 2) { keepPic(u, s.t, s.ic, s.w); ui('panel'); } });
 /** what is worth a picture, and what is worth a line in the chronicle */
 const MOMENTS = {
