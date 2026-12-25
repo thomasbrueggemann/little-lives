@@ -509,9 +509,16 @@ const POSE = {
 };
 const LEGB = { root: 1, legL: 1, legR: 1, shinL: 1, shinR: 1, footL: 1, footR: 1 }, LIE = { sleep: 1, baby: 1 }, SIT = { sit: 1, sittalk: 1, type: 1, piano: 1, think: 1, siteat: 1, sitread: 1, soak: 1, bath: 1 };
 /** advance one figure: name = pose, y = height of the seat/bed/floor it is on */
+/** the car somebody sits in, on the way or parked */
+const carOf = r => { const p = G?.people.find(q => q._r === r), R = p?._ride, o = R ? R.o : p?._on?.o; return CARS[R?.c ? R.c.k : OBJ[o?.type]?.car ? carKind(o.type) : 0]; };
+/** legs in a car are stretched forward, so that the feet stay on its floor and do not hang out below. h = height of the hips; returns how far the knees go up */
+function carLegs(T, r, h, floor) {
+  const a = r.b.shinL.position.length(), b = r.b.footL.position.length(), y = Math.max(-b, floor + .1 * r.P.q - h), e = clamp(1.3 * (1 + y / b), 0, 1), z = lerp(a, .84 * (a + b), e), D = Math.min(Math.hypot(z, y), (a + b) * .99), up = Math.acos(clamp((a * a + D * D - b * b) / (2 * a * D), -1, 1)) + Math.atan2(y, z), kn = Math.PI - Math.acos(clamp((a * a + b * b - D * D) / (2 * a * b), -1, 1));
+  T.legL[0] = T.legR[0] = -Math.PI / 2 - up; T.shinL[0] = T.shinR[0] = kn; T.footL[0] = T.footR[0] = Math.PI / 2 + up - kn - .6 * e; return Math.sin(up);
+}
 function animate(r, name, t, dt, y = 0) {
   for (const n of BONES) { const a = T0[n]; a[0] = a[2] = a[1] = 0; } T0.armL[2] = .1; T0.armR[2] = -.1; r.bob = 0; r.drop = 0;
-  (POSE[name] || POSE.idle)(T0, t, r);
+  (POSE[name] || POSE.idle)(T0, t, r); const car = r.knee = SIT[name] ? carOf(r) : 0; if (car) r.knee = carLegs(T0, r, y + .075 * r.P.t, car.van ? .33 : .27);
   if (r.back) { T0.spine[0] -= r.back; T0.head[0] += r.back * .7; } if (r.lean) { T0.spine[0] += r.lean * .6; T0.chest[0] = r.lean * .4; T0.head[0] -= r.lean * .35; }
   if (r.elder && !LIE[name]) { T0.chest[0] += .1; T0.head[0] -= .08; }
   const k = 1 - Math.exp(-dt * 11), P = r.P, g = r.gw = r.gait ? Math.min(1, (r.gw || 0) + dt * 5) : 0, kl = k + (1 - k) * g; r.gait = 0; // walking legs follow their feet exactly

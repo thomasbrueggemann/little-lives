@@ -168,7 +168,7 @@ function grips(p, t, dt) {
   r.b.head.updateWorldMatrix(true, false); const hd = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(r.H.matrixWorld), o = v.key && p._on?.o.type ? p._on.o : null, ob = (x, y, z) => { const [X, Z] = toWorld(o, x, z); return new THREE.Vector3(X, y, Z); }; r.H.updateMatrix(); r.H.matrixWorld.multiplyMatrices(r.b.head.matrixWorld, r.H.matrix);
   const sip = e => { const a = body(-.1, r.y + 1.12 * q, .27 * q), m = hd(-.012, -.085, .155); return [a.lerp(m, e), 'cup']; }, ch = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(r.b.chest.matrixWorld);
   if (seated && n !== 'soak' && n !== 'bath') {
-    const th = s => [body(s * .1 * P.w, hy + .098 * P.t, .3 * q), 'down']; if (n !== 'swing' && n !== 'drum') { L = th(1); R = th(-1); }
+    const th = s => [body(s * .1 * P.w, hy + .098 * P.t + .3 * q * (r.knee || 0), .3 * q), 'down']; if (n !== 'swing' && n !== 'drum') { L = th(1); R = th(-1); }
     if (o && (o.type === 'armchair' || o.type === 'recliner') && q > .8 && n === 'sit') { L = [ob(.36, .665, .2), 'down']; if (p.id % 3) R = [ob(-.36, .665, .2), 'down']; }
     if (n === 'sittalk') R = null; if (n === 'drum') L = R = null;
     if (o?.type === 'computer' && n !== 'sit' && n !== 'sittalk') { L = [ob(.045 - .06, .8 + Math.max(0, sin(t * 17)) * .012, -.4), 'down']; R = sin(t * .7 + p.id) > .75 ? [ob(-.31, .79, -.42), 'down'] : [ob(-.155, .8 + Math.max(0, sin(t * 15 + 1)) * .012, -.4), 'down']; }
