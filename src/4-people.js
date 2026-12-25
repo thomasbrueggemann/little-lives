@@ -56,8 +56,10 @@ const shapeKeys = new Set();
 function shape(k, f) {
   shapeKeys.delete(k); shapeKeys.add(k);
   if (shapeKeys.size > 360) { const o = shapeKeys.values().next().value, g = geoCache[o]; shapeKeys.delete(o); delete geoCache[o]; if (g) for (const q of [g].flat()) q.dispose(); }
-  return geo(k, f);
+  if (needle && !geoCache[k] && needle.n-- < 1) throw needle; return geo(k, f);
 }
+let needle = null; // {n}: how many new shapes may be made before the tailor puts the work down
+
 
 /* ---------- proportions ---------- */
 const APOSE = .56;
@@ -312,7 +314,7 @@ function hairOf(style, m, over = 0) { // over: long hair ends inside a hood (1),
     case 'bun': { const c = slick(); return out(c, back, { f: (x, y, z) => { const bx = x, by = y - .122, bz = z + .074, a = Math.atan2(bx, by), r = Math.hypot(bx, by); return smin(c.f(x, y, z), sdE(bx, by, bz, .0405, .037, .037) - .0032 * Math.sin(a * 2 + r * 260 + bz * 90), .007); }, edge: c.hem, tip: [.4, 0], e0: .001, lo: [-.13, -.1, -.16], hi: [.13, .18, .13] }); }
     case 'braids': { const c = slick({ side: .0115 }); return out(c, [0, -.02, .02, 0], { f: (x, y, z) => { let d = c.f(x, y, z); const ax = Math.abs(x); if (ax > .05 && y < .03) for (let i = 0; i < 11; i++) d = smin(d, sdE(ax - .086 - (i % 2 ? .0042 : -.0042), y + .022 + i * .0165, z + .012 - i * .0034, .0135 - i * .0005, .0135, .0135 - i * .0005), .004); return d; }, edge: (x, y, z) => y < -.03 ? y + .21 : c.hem(x, y, z), lo: [-.13, -.225, -.14], sym: 1, tip: [.4, 0], e0: .001 }); }
   }
-  return null;
+  return HAIR2[style]?.({ cap, hang, out, sweep, tail, slick, O, S0, W, ear, line, m, over, A2, back, mess, frizz }) || null;
 }
 const hash1 = n => NZ[(n * 37 | 0) & 511];
 /** beards and moustaches: thin shells over the lower face */
@@ -323,11 +325,11 @@ function beardOf(k, m, nr) {
   const cut = (x, y, z) => { const a = k === 2 ? mo(x, y) : k === 3 ? Math.min(mo(x, y), goat(x, y, z)) : Math.min(mo(x, y), full(x, y, z)); return Math.max(a, z > .04 ? lip(x, y) * .009 : -1, -.118 - y); };
   return { f: (x, y, z) => smax(H1(x, y, z) - (k === 4 ? .0046 + .0025 * sstep(-.07, -.1, y) : .0036) - .0022 * (nz2(Math.abs(x) * 190, y * 60) - .5) * 2, cut(x, y, z), .004), cut };
 }
-const headKey = (l, age, g) => ['h', age === 'teen' || age === 'adult' ? 1 : age, PROP[age][3], g === 'f' ? 1 : 0, ...['fw', 'cheek', 'jaw', 'chin', 'nose', 'noseW', 'lips', 'eyeS'].map(k => l[k].toFixed(2)), l.eyeT.toFixed(1)].join();
+let headKey = (l, age, g) => ['h', age === 'teen' || age === 'adult' ? 1 : age, PROP[age][3], g === 'f' ? 1 : 0, ...['fw', 'cheek', 'jaw', 'chin', 'nose', 'noseW', 'lips', 'eyeS'].map(k => l[k].toFixed(2)), l.eyeT.toFixed(1)].join();
 /** fine near the face, and only half worked out */
 const headGeo = (l, age, g, m, nr) => shape(headKey(l, age, g) + nr.toFixed(3), () => meshSDF(headF(m, nr), [-.1, -.165, -.125], [.1, .135, .115], .0047, null, 1));
 function hairGeo(style, m, d, over) {
-  return shape('hair' + style + (over || '') + m.W.toFixed(2) + m.b, () => { const S0 = skullF(m), g = meshSDF(d.f, over === 2 ? [d.lo[0], d.lo[1], d.lo[2] - .02] : d.lo, d.hi, d.h, (x, y, z) => S0(x, y, z) < -.006, d.sym), p = g.attributes.position, e = new Float32Array(p.count); for (let i = 0; i < p.count; i++) e[i] = clamp((d.edge(p.getX(i), p.getY(i), p.getZ(i)) - d.e0) / .021, 0, 1); g.setAttribute('aE', new THREE.BufferAttribute(e, 1)); return g; });
+  return shape('hair' + style + (over || '') + m.W.toFixed(2) + m.b + (m.hat || ''), () => { const S0 = skullF(m), g = meshSDF(d.f, over === 2 ? [d.lo[0], d.lo[1], d.lo[2] - .02] : d.lo, d.hi, d.h, (x, y, z) => S0(x, y, z) < -.006, d.sym), p = g.attributes.position, e = new Float32Array(p.count); for (let i = 0; i < p.count; i++) e[i] = clamp((d.edge(p.getX(i), p.getY(i), p.getZ(i)) - d.e0) / .021, 0, 1); g.setAttribute('aE', new THREE.BufferAttribute(e, 1)); return g; });
 }
 const eyeMats = {};
 function eyeMat(ci) {
@@ -346,8 +348,8 @@ const softMat = (c, r = .5) => charMats['p' + c + r] || (charMats['p' + c + r] =
 const V4 = (...a) => ({ value: new THREE.Vector4(...a) }), COL = c => ({ value: new THREE.Color(c) });
 const hairMat = (c, d, face) => { const mk = () => stdMat({ color: c, side: THREE.DoubleSide }, { kind: 'hair', snow: .05, face: !!face, uniforms: { uFl: V4(...d.fl), uTip: { value: new THREE.Vector2(...d.tip) }, ...face } }); return face ? mk() : charMats['h' + c + d.fl + d.tip] || (charMats['h' + c + d.fl + d.tip] = mk()); };
 /** cloth with seams, prints and folds placed by the wearer's proportions */
-function wearMat(P, c, id, ds = 0, c2 = '#f7f3ea', nk = .078, nd = 0, at = null) {
-  const k = ['w', c, id, ds, c2, P.q, P.t, P.shx, nk, nd].join(); return charMats[k] || (charMats[k] = stdMat({ color: c }, { kind: 'wear', snow: .15, uniforms: { uD: V4(P.q, P.t, 0, 0), uS: at ? V4(...at, 0, 0) : V4(P.shx, P.shy, P.a, P.fo), uC2: COL(c2), uNk: { value: new THREE.Vector3(nk, nd, 0) }, uG: { value: new THREE.Vector2(id, ds) } } }));
+function wearMat(P, c, id, ds = 0, c2 = '#f7f3ea', nk = .078, nd = 0, at = null, ct = [0]) { // ct: which cut, height of the hem, length of the sleeve, extra
+  const k = ['w', c, id, ds, c2, P.q, P.t, P.shx, nk, nd, ...ct].join(); return charMats[k] || (charMats[k] = stdMat({ color: c }, { kind: 'wear', snow: .15, uniforms: { uD: V4(P.q, P.t, 0, 0), uS: at ? V4(...at, 0, 0) : V4(P.shx, P.shy, P.a, P.fo), uC2: COL(c2), uNk: { value: new THREE.Vector3(nk, nd, ct[0]) }, uCt: V4(ct[1] || 0, ct[2] || 0, ct[3] || 0, ct[4] || 0), uG: { value: new THREE.Vector2(id, ds) } } }));
 }
 const lipMat = () => charMats.lip || (charMats.lip = stdMat({ vertexColors: true, roughness: .35 }, { snow: false }));
 const LIPS = ['#b0524e', '#b45f58', '#cf5f74', '#b3202f', '#9c4656'], SHADOW = ['#8a6a5c', '#9b7a68', '#c08a86', '#a98a72', '#3a3036'];
@@ -386,14 +388,14 @@ function buildRig(l0, age, g) {
     for (const [sx, b] of [[1, BI.handL], [-1, BI.handR]]) parts.push([hand, new THREE.Matrix4().makeTranslation(sx * P.wr[0], P.wr[1], 0).multiply(new THREE.Matrix4().makeRotationZ(sx * APOSE)).multiply(new THREE.Matrix4().makeScale(s * sx, s, s)), b]);
     return joinRigid(parts);
   });
-  const top = K.top && shape('top' + key, () => skin(meshSDF(K.top, [lo[0], (K.dress ? .4 : .75) * q, lo[2] - (K.dress ? .04 : 0)], [hi[0], 1.55 * q, hi[2] + (K.dress ? .03 : 0)], hh * .88, null, 1), P, K.dress ? 'skirt' : ''));
-  const bw = K.skirt ? .28 : .22 * wx, bot = K.bottom && shape('bot' + key, () => skin(meshSDF(K.bottom, [-bw * P.t, .05 * q, lo[2]], [bw * P.t, 1.05 * q, hi[2]], hh, null, 1), P, K.skirt ? 'skirt' : ''));
+  const top = K.top && shape('top' + key, () => skin(meshSDF(K.top, [lo[0], (K.y0 ?? (K.dress ? .4 : .75)) * q, lo[2] - (K.wd ?? (K.dress ? .04 : 0))], [hi[0], 1.55 * q, hi[2] + (K.wd ?? (K.dress ? .03 : 0))], hh * (K.fine || .88), null, 1), P, K.skin ?? (K.dress ? 'skirt' : '')));
+  const bw = K.bw || (K.skirt ? .28 : .22 * wx), bot = K.bottom && shape('bot' + key, () => skin(meshSDF(K.bottom, [-bw * P.t, .05 * q, lo[2] - (K.bz || 0)], [bw * P.t, 1.05 * q, hi[2] + (K.bz || 0)], hh, null, 1), P, K.bskin ?? (K.skirt ? 'skirt' : '')));
   const rigidTo = (g1, b) => { const n = g1.attributes.position.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = b; sw[i * 4] = 1; } g1.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g1.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); return g1; };
-  const shirt = K.shirt && shape('shirt' + key, () => skin(meshSDF(K.shirt, [-.15, 1 * q, -.02], [.15, 1.55 * q, .22], .009, null, 1), P));
+  const shirt = K.shirt && shape('shirt' + key, () => skin(meshSDF(K.shirt, [-.15, (K.sy || 1) * q, -.02], [.15, 1.55 * q, .22], .009, null, 1), P));
   const collar = K.collar && shape('collar' + key, () => rigidTo(meshSDF(K.collar, [-.12 * P.t, 1.37 * q, -.12 * P.t], [.12 * P.t, 1.52 * q, .12 * P.t], .0046 * Math.max(.7, P.t), null, 1), BI.chest));
-  const sk0 = l.outfit || age === 'baby' ? 3 : l.shoes, low = sk0 === 2 && !one && !/skirt|shorts/.test(T.bottom) ? 1 : 0, feet = (n, G) => geo(n + sk0 + low + [age, P.f].join(), () => joinRigid([1, -1].map(s => [G, new THREE.Matrix4().makeTranslation(s * .094 * P.w, P.ank, 0).multiply(new THREE.Matrix4().makeRotationY(s * .12)).multiply(new THREE.Matrix4().makeScale(s * P.t * (P.f ? .92 : 1), P.ank / .086, P.t * (P.f ? .93 : 1))), s > 0 ? BI.footL : BI.footR])));
+  const sk0 = l.outfit || age === 'baby' ? 3 : l.shoes, low = (sk0 === 2 || sk0 === 9) && longLegs(T, one) ? 1 : 0, feet = (n, G) => geo(n + sk0 + low + [age, P.f].join(), () => joinRigid([1, -1].map(s => [G, new THREE.Matrix4().makeTranslation(s * .094 * P.w, P.ank, 0).multiply(new THREE.Matrix4().makeRotationY(s * .12)).multiply(new THREE.Matrix4().makeScale(s * P.t * (P.f ? .92 : 1), P.ank / .086, P.t * (P.f ? .93 : 1))), s > 0 ? BI.footL : BI.footR])));
 
-  const root = new THREE.Group(), bodyG = new THREE.Group(); root.add(bodyG);
+  const root = new THREE.Group(), bodyG = new THREE.Group(); root.add(bodyG); root.userData.rig = 1;
   const b = {}; BONES.forEach(n => { b[n] = new THREE.Bone(); b[n].name = n; });
   const link = (p, c, x, y, z = 0) => { b[c].position.set(x, y, z); p.add(b[c]); };
   link(bodyG, 'root', 0, P.hip); link(b.root, 'spine', 0, P.waist - .06 * q - P.hip); link(b.spine, 'chest', 0, P.chest - P.waist + .06 * q); link(b.chest, 'neck', 0, P.neck - P.chest); link(b.neck, 'head', 0, P.head - P.neck);
@@ -405,24 +407,25 @@ function buildRig(l0, age, g) {
   const sk = new THREE.Skeleton(BONES.map(n => b[n]));
   const add = (g, m) => { if (!g) return; const s = new THREE.SkinnedMesh(g, m); s.bind(sk, G0); s.castShadow = s.receiveShadow = true; s.frustumCulled = false; bodyG.add(s); return s; };
   const sc = SKINS[l.skin], tc = CLOTH[l.topc], c2 = CLOTH[l.topc2], smk = skinMat(sc);
-  add(body, smk); add(top, wearMat(P, tc, GID[T.top], l.topd, c2, K.nk, K.nd)); add(bot, wearMat(P, CLOTH[l.botc], GID[T.bottom], swim ? 1 : 0, '#f7f3ea', 0, 0));
-  add(shirt, wearMat(P, '#f4f1ea', 30, 0, l.topc2 === 9 ? '#8c2f39' : c2)); add(collar, wearMat(P, T.top === 'suit' ? '#f4f1ea' : T.top === 'polo' && l.topd ? c2 : tc, 50));
-  const shc = CLOTH[l.shoe ?? 11]; add(feet('shoe', shoeGeo(sk0, low)), sk0 === 3 ? smk : wearMat(P, shc, 40, sk0, '#efe9dc', 0, 0, [.094 * P.w, P.ank])); if (sk0 < 3) add(feet('sole', soleGeo(sk0)), softMat(sk0 ? '#2a211c' : '#efe9dc', sk0 ? .5 : .75));
+  add(body, smk); add(top, wearMat(P, tc, K.id ?? GID[T.top], l.topd, c2, K.nk, K.nd, null, K.ct)); add(bot, wearMat(P, CLOTH[l.botc], K.bid ?? GID[T.bottom], swim ? 1 : l.botd || 0, CLOTH[l.botc2] || '#f7f3ea', 0, 0, null, K.bct));
+  add(shirt, K.under ? wearMat(P, c2, K.under, 0, c2, .074, 0) : wearMat(P, '#f4f1ea', 30, 0, l.topc2 === 9 ? '#8c2f39' : c2)); add(collar, wearMat(P, K.colc ? CLOTH[l[K.colc]] : T.top === 'suit' ? '#f4f1ea' : T.top === 'polo' && l.topd ? c2 : tc, 50));
+  const shc = CLOTH[l.shoe ?? 11]; if (SHOE2[sk0]) SHOE2[sk0]({ feet, add, P, smk, shc, l }); else add(feet('shoe', shoeGeo(sk0, low)), sk0 === 3 ? smk : wearMat(P, shc, 40, sk0, '#efe9dc', 0, 0, [.094 * P.w, P.ank])); if (sk0 < 3) add(feet('sole', soleGeo(sk0)), softMat(sk0 ? '#2a211c' : '#efe9dc', sk0 ? .5 : .75));
 
   // head
-  const m = faceOf(l, age, g), H = new THREE.Group(), nr = P.nr * P.t / P.hs, hs = l.hair === 'bald' ? null : l.hair, thin = age === 'baby', style = thin && hs ? 'buzz' : hs, over = ['long', 'waves', 'fringe'].includes(style) ? { hoodie: 1, jacket: 2 }[T.top] || 0 : 0, d = style && hairOf(style, m, over); H.position.set(0, .082 * P.hs, .022 * P.hs); H.scale.setScalar(P.hs); b.head.add(H);
+  const m = faceOf(l, age, g), H = new THREE.Group(), nr = P.nr * P.t / P.hs, hs = l.hair === 'bald' ? null : l.hair, thin = age === 'baby', style = thin && hs ? 'buzz' : hs, over = LONGHAIR.includes(style) ? K.over ?? ({ hoodie: 1, jacket: 2 }[T.top] || 0) : 0, d = style && hairOf(style, m, over); H.position.set(0, .082 * P.hs, .022 * P.hs); H.scale.setScalar(P.hs); b.head.add(H);
   const grown2 = P.big && age !== 'teen', mk = P.big ? l.make : 0, bd = grown2 ? l.beard : 0, hc = HAIRC[l.hairc], brc = new THREE.Color(l.hairc === 7 && age !== 'elder' ? '#5b5350' : l.hairc > 7 ? '#3a2a22' : hc).multiplyScalar(l.hairc === 7 ? .8 : l.hairc === 5 || l.hairc === 4 ? .5 : .62), hcol = new THREE.Color(hc).multiplyScalar(.82);
-  const ex = V4(.3, 0, 0, 1), fu = { uF1: V4(m.ex, m.ey, m.ew, m.eu), uF2: V4(m.el, m.tilt, g === 'f' ? (mk > 1 ? 1.35 : P.big ? 1 : .75) : .35, .34 + .1 * m.old), uF3: V4(m.my, m.mw, m.lu, m.ll), uF4: V4(m.by, m.bt, m.arch, m.bx), uF5: V4((mk === 2 ? .55 : mk ? .28 : 0) + .2 * m.b, l.freck, m.old, [0, .34, 0, 0, .8][bd]), uF6: V4(d ? d.line : 0, style === 'buzz' ? (thin ? .4 : .88) : d ? d.paint : 0, m.W, .0042 * m.nose - .0085 * m.b), uEx: ex, uHC: { value: hcol }, uBC: { value: brc }, uLC: COL(LIPS[mk]), uSC: COL(SHADOW[mk]), uMk: { value: new THREE.Vector4([0, .4, .6, .92, .55][mk], [0, .22, .4, .2, .72][mk], m.noseW * (1 - .12 * m.b), m.ny) } };
+  const ex = V4(.3, 0, 0, 1), fu = { uF1: V4(m.ex, m.ey, m.ew, m.eu), uF2: V4(m.el, m.tilt, g === 'f' ? (mk > 1 ? 1.35 : P.big ? 1 : .75) : .35, .34 + .1 * m.old), uF3: V4(m.my, m.mw, m.lu, m.ll), uF4: V4(m.by, m.bt, m.arch, m.bx), uF5: V4((mk === 2 ? .55 : mk ? .28 : 0) + .2 * m.b, l.freck, m.old, [0, .34, 0, 0, .8][bd]), uF6: V4(d ? d.line : 0, style === 'buzz' ? (thin ? .4 : .88) : d ? d.paint : 0, m.W, .0042 * m.nose - .0085 * m.b), uEx: ex, uHC: { value: hcol }, uBC: { value: brc }, uLC: COL(LIPS[mk]), uSC: COL(SHADOW[mk]), uMk: { value: new THREE.Vector4([0, .4, .6, .92, .55][mk], [0, .22, .4, .2, .72][mk], m.noseW * (1 - .12 * m.b), m.ny) }, ...faceExtra(l, m) };
   const put = (g1, m1, sh = true) => { const o = new THREE.Mesh(g1, m1); o.castShadow = sh; o.receiveShadow = true; H.add(o); return o; };
   put(headGeo(l, age, g, m, nr), stdMat({ color: sc }, { kind: 'face', face: true, snow: false, uniforms: fu }));
   if (d) put(hairGeo(style, m, d, over), hairMat(hc, d));
-  if (bd > 1) { const bf = beardOf(bd, m, nr), fl = { fl: [0, -.02, .02, 0], tip: [.4, -1] }; put(shape('beard' + bd + headKey(l, age, g), () => { const g1 = meshSDF(bf.f, [-.085, -.135, -.03], [.085, .02, .12], .0046, null, 1), p = g1.attributes.position, e = new Float32Array(p.count); for (let i = 0; i < p.count; i++) e[i] = clamp(-bf.cut(p.getX(i), p.getY(i), p.getZ(i)) / .0045, 0, 1); g1.setAttribute('aE', new THREE.BufferAttribute(e, 1)); return g1; }), hairMat(l.hairc > 7 ? '#3a2a22' : hc, fl, fu), false); }
+  if (bd > 1) { const bf = beardOf(bd, m, nr), fl = { fl: [0, -.02, .02, 0], tip: [.4, -1] }; put(shape('beard' + bd + headKey(l, age, g), () => { const g1 = meshSDF(bf.f, [-.085, bf.lo || -.135, -.03], [.085, .02, .12], .0046, null, 1), p = g1.attributes.position, e = new Float32Array(p.count); for (let i = 0; i < p.count; i++) e[i] = clamp(-bf.cut(p.getX(i), p.getY(i), p.getZ(i)) / .0045, 0, 1); g1.setAttribute('aE', new THREE.BufferAttribute(e, 1)); return g1; }), hairMat(l.hairc > 7 ? '#3a2a22' : hc, fl, fu), false); }
   const eg = geo('eyeball', () => { const g1 = new THREE.SphereGeometry(1, 28, 20), p = g1.attributes.position, u = g1.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getZ(i) > 0 ? clamp(.5 + p.getX(i) * .78, 0, 1) : 0, p.getZ(i) > 0 ? clamp(.5 + p.getY(i) * .78, 0, 1) : 0); return g1; });
   const eyes = [1, -1].map(s => { const e = put(eg, eyeMat(l.eyes), false); e.position.set(s * m.ex, m.ey, eyeZ(m)); e.scale.setScalar(eyeR(m)); return e; });
   const hf = headF(m, nr); let mz = .13; for (let i = 0; i < 30; i++) { const v = hf(0, m.my, mz); if (v < .0004) break; mz -= v * .9; } const mi = put(mouthGeo(), lipMat(), false); mi.position.set(0, m.my, mz - .001); mi.scale.set(m.mw / .0225, 1, 1);
-  if (l.glasses && !tiny) { const gg = shape('specs' + l.glasses + m.ex.toFixed(4) + m.W.toFixed(2), () => glassesGeo(l.glasses, m)); put(gg[0], softMat(l.glasses === 1 ? '#8c7443' : '#231c1a', .28)); const ln2 = put(gg[1], l.glasses === 4 ? softMat('#0d0f12', .08) : charMats.lens || (charMats.lens = stdMat({ color: '#cfdbe2', roughness: .05, transparent: true, opacity: .055, depthWrite: false }, { snow: false })), false); ln2.receiveShadow = false; }
+  if (l.glasses && l.glasses < 5 && !tiny) { const gg = shape('specs' + l.glasses + m.ex.toFixed(4) + m.W.toFixed(2), () => glassesGeo(l.glasses, m)); put(gg[0], softMat(l.glasses === 1 ? '#8c7443' : '#231c1a', .28)); const ln2 = put(gg[1], l.glasses === 4 ? softMat('#0d0f12', .08) : charMats.lens || (charMats.lens = stdMat({ color: '#cfdbe2', roughness: .05, transparent: true, opacity: .055, depthWrite: false }, { snow: false })), false); ln2.receiveShadow = false; }
+  const more = trimmings({ l, l0, age, g, P, F, K, T, q, m, H, b, sk, d, hs, key, tiny, nr, fu, hc, sc, tc, c2, add, put, rigidTo, body, lo, hi, G0 });
   const cur = {}; BONES.forEach(n => cur[n] = [0, 0, n === 'armL' ? .1 : n === 'armR' ? -.1 : 0]);
-  return { g: root, body: bodyG, b, P, H, eyes, ex: ex.value, cur, y: 0, lay: 0, props: {}, blink: rnd(4), look: [0, 0], glance: rnd(1, 6), seed: rnd(9), mouth: mi, face: { s: .3, o: 0, b: 0 }, fNow: { s: .3, o: 0, b: 0 } };
+  return { g: root, body: bodyG, b, P, H, eyes, ex: ex.value, cur, y: 0, lay: 0, props: {}, blink: rnd(4), look: [0, 0], glance: rnd(1, 6), seed: rnd(9), mouth: mi, face: { s: .3, o: 0, b: 0 }, fNow: { s: .3, o: 0, b: 0 }, ...more };
 }
 
 /* ---------- held things ---------- */
