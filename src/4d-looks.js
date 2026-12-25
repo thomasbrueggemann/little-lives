@@ -528,16 +528,6 @@ const PRICES = { neck: [0,18,8,60,45,12,25,25,0,0,0,10,40],over: [0,15,30,20,25]
     const lens = new THREE.BufferGeometry();lens.setAttribute('position',new THREE.Float32BufferAttribute(p,3));lens.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));lens.setIndex(ix);return [joinRigid(fr),lens];
   };
 }
-{ // beards 5 and up
-  const b0 = beardOf;beardOf = (k,m,nr) => {
-    if (k < 5) return b0(k,m,nr);const H1 = headF(m,nr),my = m.my,cy = -.0925 - .0045*m.chin + .0085*m.b,lip = (x,y) => 1 - HY(x/(m.mw*.96),(y - my + .002)/.0068);
-    const mo = (x,y,w = 1.12,d = 0) => { const ax = AB(x);return MX(ax - m.mw*w + (y - my)*.25,y + .0415 + ax*.22,my + .005 - d - MX(0,ax - .008)*.3 - y);},full = (x,y,z) => MX(y + .044 - (AB(x) - .026)*.95,-.002 - z + MX(0,y + .05)*.2,y),chops = (x,y,z) => MX(y + .04 - (AB(x) - .026)*1.3,-.002 - z,y,.036 - AB(x) - (y < -.07 ? 0 : 0),-.098 - y);
-    const cut = (x,y,z) => { const a = k === 5 || k === 11 ? MN(mo(x,y),full(x,y,z)) : k === 6 ? mo(x,y,1.42,.012) : k === 7 ? mo(x,y,1.05) : k === 8 ? MX(full(x,y,z),k === 8 ? MN(.0,-1) : -1,.03 - HY(x*.8,MN(0,y - my)*1.05 + (y > my ? 9 : 0))) : k === 9 ? MX(AB(x) - .0085 - (my - y)*.1,y - my + .0125,cy - .006 - y) : chops(x,y,z);return MX(a,z > .04 && k !== 6 ? lip(x,y)*.009 : -1,-.118 - y);};
-    const thick = k === 5 || k === 11 ? .0062 : k === 6 ? .0088 : k === 10 ? .0064 : .004,hb = k === 7 ? [1,-1].map(s => lock([s*m.mw*.75,my + .009,.086],[s*m.mw*1.35,my + .002,.078],[s*m.mw*1.75,my + .016,.07],.0042,.0012,4)) : 0,lg = k === 5 ? (x,y,z) => smin(sdE(x,y - cy + .034,z - .06 + .22*(y - cy),.046 - .1*MX(0,cy - y),.072,.032),sdE(x,y - cy + .01,z - .052,.055,.04,.04),.02) - .003*(nz2(x*190,y*26) - .5)*2 : 0;
-    const br = k === 11 ? (x,y,z) => { let d = 9;for (let i = 0;i < 7;i++) d = smin(d,sdE(x - (i % 2 ? .0045 : -.0045),y - cy + .012 + i*.0145,z - .072 + i*.002,.0125 - i*.0009,.0115,.0115 - i*.0008),.003);return d;} : 0;
-    return { lo: k === 5 || k === 11 ? -.225 : 0,f: (x,y,z) => { let d = smax(H1(x,y,z) - thick - .0022*(nz2(AB(x)*190,y*60) - .5)*2,cut(x,y,z),.004);if (hb) for (const h of hb) d = smin(d,h(x,y,z),.003);if (lg) d = smin(d,smax(lg(x,y,z),y - cy - .012,.012),.014);if (br) d = smin(d,br(x,y,z),.006);return d;},cut: (x,y,z) => { const c = cut(x,y,z);if (hb && MN(hb[0](x,y,z),hb[1](x,y,z)) < .004 || br && br(x,y,z) < .006) return -.03;return lg && y < cy ? MN(c,-(y - cy + .098)*.5) : c;} };
-  };
-}
 /** everything a figure wears beyond hair, clothes and shoes; called at the end of buildRig */
 function trimmings(c) {
   const { l,age,P,K,T,q,m,H,tiny,nr,fu,hc,sc,d,add,put,key } = c,t = P.t,more = { m1: fu.uM1,m2: fu.uM2 };

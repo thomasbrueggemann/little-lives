@@ -317,13 +317,40 @@ function hairOf(style, m, over = 0) { // over: long hair ends inside a hood (1),
   return HAIR2[style]?.({ cap, hang, out, sweep, tail, slick, O, S0, W, ear, line, m, over, A2, back, mess, frizz }) || null;
 }
 const hash1 = n => NZ[(n * 37 | 0) & 511];
-/** beards and moustaches: thin shells over the lower face */
+/** beards and moustaches: a skin of hair over the lower face. cut = metres to the edge of the growth (negative inside); the mesh reaches
+    3 mm past it for the shadow of the roots, lies on the skin there and gains its volume inwards, most at chin and jaw */
 function beardOf(k, m, nr) {
-  const H1 = headF(m, nr), my = m.my, lip = (x, y) => 1 - Math.hypot(x / (m.mw * .96), (y - my + .002) / .0068);
-  const mo = (x, y) => { const ax = Math.abs(x); return Math.max(ax - m.mw * 1.12 + (y - my) * .25, y + .0415 + ax * .22, my + .005 - Math.max(0, ax - .008) * .3 - y); };
-  const full = (x, y, z) => Math.max(y + .044 - (Math.abs(x) - .026) * .95, -.002 - z + Math.max(0, y + .05) * .2, y - .0), goat = (x, y, z) => Math.max(Math.abs(x) - .0245 - (y < my ? 0 : .003), y - my + .004, -z + .03);
-  const cut = (x, y, z) => { const a = k === 2 ? mo(x, y) : k === 3 ? Math.min(mo(x, y), goat(x, y, z)) : Math.min(mo(x, y), full(x, y, z)); return Math.max(a, z > .04 ? lip(x, y) * .009 : -1, -.118 - y); };
-  return { f: (x, y, z) => smax(H1(x, y, z) - (k === 4 ? .0046 + .0025 * sstep(-.07, -.1, y) : .0036) - .0022 * (nz2(Math.abs(x) * 190, y * 60) - .5) * 2, cut(x, y, z), .004), cut };
+  const H1 = headF(m, nr), my = m.my, mw = m.mw, cy = -.0925 - .0045 * m.chin + .0085 * m.b, W = m.W;
+  const mo = (x, y, w, drop) => { const ax = Math.abs(x), u = ax / (mw * w); return Math.max(ax - mw * w, y - my - .0128 + .0045 * u * u * u, my + .0022 - y - drop * sstep(.35, .8, u) * (1.25 - .45 * u * u * u)); };
+  /** the whole beard: under a line that falls from the sideburn past the cheek to the corner of the mouth */
+  const full = (x, y, z) => { const ax = Math.abs(x), line = y - my + .0035 - .033 * sstep(.02, .071 * W, ax) - .004 * sstep(.05, .064, ax), burn = Math.max(.062 * W - ax, y - .02, z - .036 + y * .25);
+    return Math.max(Math.min(line * .85, burn), -.001 - z + Math.max(0, y + .05) * .2, -.115 - y, cy - .014 + ax * .42 - y - Math.max(0, z - .05)); };
+  const goat = (x, y, z) => { const ax = Math.abs(x); return Math.max(Math.min(Math.max(ax - .023 + Math.max(0, cy + .004 - y) * .5, y - my + .0095), Math.max(Math.abs(ax - mw * 1.08) - .0045, y - my - .006, my - .016 - y)), .03 - z, cy - .016 - y); };
+  const area = [0, 0,
+    (x, y) => mo(x, y, 1.18, .0045), (x, y, z) => Math.min(mo(x, y, 1.12, .006), goat(x, y, z)), (x, y, z) => Math.min(mo(x, y, 1.2, .007), full(x, y, z)), (x, y, z) => Math.min(mo(x, y, 1.2, .007), full(x, y, z)),
+    (x, y) => mo(x, y - .0025, 1.3, .0115) - .001, (x, y) => mo(x, y, 1.05, .002),
+    (x, y, z) => Math.max(full(x, y, z), y > my - .004 ? .036 - Math.abs(x) : .027 - Math.hypot(x * .75, y - my)),
+    (x, y) => Math.hypot(x / (.0085 - (my - .016 - y) * .25), (y - my + .016) / .0085) * .008 - .008,
+    (x, y, z) => Math.max(full(x, y, z), .037 + Math.max(0, -.035 - y) * .25 - Math.abs(x), -.083 - y),
+    (x, y, z) => Math.min(mo(x, y, 1.2, .007), full(x, y, z))][k];
+  const lip = (x, y) => (1 - Math.hypot(x / (mw * 1.02), (y - my + (k === 6 ? .0065 : .0012)) / (k === 6 ? .0055 : .007))) * .007;
+  const cut = (x, y, z) => { const a = area(x, y, z); return z > .04 ? Math.max(a, lip(x, y)) : a; };
+  // thickness: at the edge, inside, and more towards the chin
+  const [vol, chin, ramp] = k === 6 ? [.0085, 0, .008] : k === 2 || k === 7 ? [.0046, 0, .005] : k === 3 ? [.0032, .003, .01] : k === 9 ? [.0026, 0, .006] : k === 10 ? [.0052, 0, .016] : k === 8 ? [.0038, .0035, .013] : [.0036, k === 4 ? .0045 : .0055, .017];
+  let mzz = .125; for (let i = 0; i < 30 && k === 6; i++) { const v = H1(.006, my + .006, mzz); if (v < .0004) break; mzz -= v * .9; }
+  const hb = k === 7 ? [1, -1].map(s => lock([s * mw * .72, my + .0085, .0875], [s * mw * 1.3, my + .001, .08], [s * mw * 1.72, my + .0155, .071], .0036, .001, 4)) : 0;
+  const lg = k === 5 ? (x, y, z) => smin(sdE(x, y - cy + .03, z - .056 + .22 * (y - cy), .042 - .12 * Math.max(0, cy - y), .07, .027), sdE(x, y - cy + .008, z - .05, .05, .034, .036), .02) - .0035 * (nz2(x * 190 + y * 40, y * 34) - .5) * 2 : 0;
+  const br = k === 11 ? (x, y, z) => { let d = 9; for (let i = 0; i < 7; i++) d = smin(d, sdE(x - (i % 2 ? .0038 : -.0038), y - cy + .01 + i * .0138, z - .074 + i * .0016, .0112 - i * .0009, .0112, .0102 - i * .0008), .0025); return d; } : 0;
+  const lobe = (x, y, z) => (nz2(x * 240 + z * 90, y * 150) - .5);
+  return { lo: lg || br ? -.23 : -.135, soft: k === 6 || k === 2 || k === 7 || k === 9 ? .0068 : k === 3 ? .0095 : .015, cut: (x, y, z) => { let c = cut(x, y, z); if (hb) { const h = Math.min(hb[0](x, y, z), hb[1](x, y, z)); if (h < .0035) return k === 7 ? -.03 : Math.min(c, -.0045); } if ( br && y < cy && br(x, y, z) < .006) return -.03; return lg && y < cy - .004 ? Math.min(c, -(y - cy + .096) * .45 - .002) : c; },
+    f: (x, y, z) => { const c = cut(x, y, z), in1 = sstep(.001, ramp, -c), t = .0013 + in1 * (vol + chin * sstep(my - .012, cy, y)) + .0018 * lobe(x, y, z) * in1;
+      let d = smax(H1(x, y, z) - t, c - .0034, .002); if (hb) for (const h of hb) d = smin(d, h(x, y, z), .003); if (lg) d = smin(d, smax(lg(x, y, z), y - cy - .01, .012), .012); if (br) d = smin(d, smax(br(x, y, z), y - cy - .012, .006), .006); return d; } };
+}
+/** the colour of a beard follows the head: a shade darker and warmer; dyed in a colour no hair grows in, it keeps that of nature. grey = share of white hairs */
+function beardLook(l, age, m) {
+  const c = l.hairc, odd = c === 8 || c === 9 || c > 13 && c < 17, white = c === 7 || c === 10 || c === 11;
+  const col = new THREE.Color(odd ? '#4a2f21' : c === 12 ? '#4d443d' : HAIRC[c]); if (!odd && !white) col.multiplyScalar(c === 5 || c === 4 ? .66 : .82).multiply(new THREE.Color(1.04, .93, .86)); else if (white) col.multiplyScalar(.93);
+  return ['#' + col.getHexString(), { fl: [m.my, m.mw, white ? 0 : Math.max(l.grey || 0, c === 12 ? .45 : age === 'elder' ? .25 : 0), 0], tip: [0, -1] }];
 }
 let headKey = (l, age, g) => ['h', age === 'teen' || age === 'adult' ? 1 : age, PROP[age][3], g === 'f' ? 1 : 0, ...['fw', 'cheek', 'jaw', 'chin', 'nose', 'noseW', 'lips', 'eyeS'].map(k => l[k].toFixed(2)), l.eyeT.toFixed(1)].join();
 /** fine near the face, and only half worked out */
@@ -346,7 +373,7 @@ const skinMat = c => charMats['s' + c] || (charMats['s' + c] = stdMat({ color: c
 const clothMat = c => charMats['c' + c] || (charMats['c' + c] = stdMat({ color: c }, { kind: 'cloth', snow: .15 }));
 const softMat = (c, r = .5) => charMats['p' + c + r] || (charMats['p' + c + r] = stdMat({ color: c, roughness: r }, { snow: false }));
 const V4 = (...a) => ({ value: new THREE.Vector4(...a) }), COL = c => ({ value: new THREE.Color(c) });
-const hairMat = (c, d, face) => { const mk = () => stdMat({ color: c, side: THREE.DoubleSide }, { kind: 'hair', snow: .05, face: !!face, uniforms: { uFl: V4(...d.fl), uTip: { value: new THREE.Vector2(...d.tip) }, ...face } }); return face ? mk() : charMats['h' + c + d.fl + d.tip] || (charMats['h' + c + d.fl + d.tip] = mk()); };
+const hairMat = (c, d, face) => { const mk = () => stdMat({ color: c, side: d.tip[1] < 0 ? THREE.FrontSide : THREE.DoubleSide, transparent: d.tip[1] < 0 }, { kind: 'hair', snow: .05, face: !!face, uniforms: { uFl: V4(...d.fl), uTip: { value: new THREE.Vector2(...d.tip) }, ...face } }); return face ? mk() : charMats['h' + c + d.fl + d.tip] || (charMats['h' + c + d.fl + d.tip] = mk()); };
 /** cloth with seams, prints and folds placed by the wearer's proportions */
 function wearMat(P, c, id, ds = 0, c2 = '#f7f3ea', nk = .078, nd = 0, at = null, ct = [0]) { // ct: which cut, height of the hem, length of the sleeve, extra
   const k = ['w', c, id, ds, c2, P.q, P.t, P.shx, nk, nd, ...ct].join(); return charMats[k] || (charMats[k] = stdMat({ color: c }, { kind: 'wear', snow: .15, uniforms: { uD: V4(P.q, P.t, 0, 0), uS: at ? V4(...at, 0, 0) : V4(P.shx, P.shy, P.a, P.fo), uC2: COL(c2), uNk: { value: new THREE.Vector3(nk, nd, ct[0]) }, uCt: V4(ct[1] || 0, ct[2] || 0, ct[3] || 0, ct[4] || 0), uG: { value: new THREE.Vector2(id, ds) } } }));
@@ -418,7 +445,7 @@ function buildRig(l0, age, g) {
   const put = (g1, m1, sh = true) => { const o = new THREE.Mesh(g1, m1); o.castShadow = sh; o.receiveShadow = true; H.add(o); return o; };
   put(headGeo(l, age, g, m, nr), stdMat({ color: sc }, { kind: 'face', face: true, snow: false, uniforms: fu }));
   if (d) put(hairGeo(style, m, d, over), hairMat(hc, d));
-  if (bd > 1) { const bf = beardOf(bd, m, nr), fl = { fl: [0, -.02, .02, 0], tip: [.4, -1] }; put(shape('beard' + bd + headKey(l, age, g), () => { const g1 = meshSDF(bf.f, [-.085, bf.lo || -.135, -.03], [.085, .02, .12], .0046, null, 1), p = g1.attributes.position, e = new Float32Array(p.count); for (let i = 0; i < p.count; i++) e[i] = clamp(-bf.cut(p.getX(i), p.getY(i), p.getZ(i)) / .0045, 0, 1); g1.setAttribute('aE', new THREE.BufferAttribute(e, 1)); return g1; }), hairMat(l.hairc > 7 ? '#3a2a22' : hc, fl, fu), false); }
+  if (bd > 1) { const bf = beardOf(bd, m, nr), [bc, bl] = beardLook(l, age, m); put(shape('beard' + bd + headKey(l, age, g), () => { const g1 = meshSDF(bf.f, [-.085, bf.lo, -.02], [.085, .032, .13], bd < 4 || bd > 5 && bd < 8 || bd === 9 ? .0036 : .0048, null, 1), p = g1.attributes.position, e = new Float32Array(p.count); for (let i = 0; i < p.count; i++) e[i] = clamp((.0031 - bf.cut(p.getX(i), p.getY(i), p.getZ(i))) / bf.soft, 0, 1); g1.setAttribute('aE', new THREE.BufferAttribute(e, 1)); return g1; }), hairMat(bc, bl, fu), false); }
   const eg = geo('eyeball', () => { const g1 = new THREE.SphereGeometry(1, 28, 20), p = g1.attributes.position, u = g1.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getZ(i) > 0 ? clamp(.5 + p.getX(i) * .78, 0, 1) : 0, p.getZ(i) > 0 ? clamp(.5 + p.getY(i) * .78, 0, 1) : 0); return g1; });
   const eyes = [1, -1].map(s => { const e = put(eg, eyeMat(l.eyes), false); e.position.set(s * m.ex, m.ey, eyeZ(m)); e.scale.setScalar(eyeR(m)); return e; });
   const hf = headF(m, nr); let mz = .13; for (let i = 0; i < 30; i++) { const v = hf(0, m.my, mz); if (v < .0004) break; mz -= v * .9; } const mi = put(mouthGeo(), lipMat(), false); mi.position.set(0, m.my, mz - .001); mi.scale.set(m.mw / .0225, 1, 1);
