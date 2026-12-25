@@ -46,7 +46,7 @@ const PACES = { '': ['As usual', '🙂', 'A normal day'], hard: ['Work hard', '�
 const workSeg = (o, now, f) => { const s = el('div', 'seg'); for (const k in o) { const b = btn(o[k][0], () => { f(k); ui('all'); }, k === String(now || '') ? 'on' : ''); if (o[k][2]) b.title = o[k][2]; b.setAttribute('aria-pressed', k === String(now || '')); s.append(b); } return s; };
 const workFaces = (l, f, tx) => { const d = el('div', 'faces'); for (const q of l) { const b = btn(`<img src="${portrait(q)}" alt=""><small>${esc(tx ? tx(q) : q.first)}</small>`, () => f?.(q), 'face1'); d.append(b); } return d; };
 /** what a colleague is to p, for the People tab */
-function workTie(p, q) { if (q.mate === 'school') return p.sch?.foe === q.id ? '🎒 Bully' : p.sch?.pal === q.id ? '🎒 Best friend at school' : '🎒 Classmate'; if (!p.job || q.hh || !(q.mate === p.job.t || q.job?.t === p.job.t)) return ''; return p.job.rival === q.id ? '💼 Rival at work' : q === workBoss(p.job.t) ? '💼 Boss' : '💼 Colleague'; }
+function workTie(p, q) { if (isPupil(p) && p.sch?.foe === q.id) return '🎒 Bully'; if (isPupil(p) && p.sch?.pal === q.id) return '🎒 School friend'; if (q.mate === 'school') return '🎒 Classmate'; if (!p.job || q.hh || !(q.mate === p.job.t || q.job?.t === p.job.t)) return ''; return p.job.rival === q.id ? '💼 Rival at work' : q === workBoss(p.job.t) ? '💼 Boss' : '💼 Colleague'; }
 listen('drawPanel', () => {
   const p = selP(), b = $('#pbody'); if (!p || !b) return; if (tab !== 'work' || little(p)) return; const add = (...l) => b.append(...l.filter(Boolean)), bar = el('div', 'wbar');
   if (p.job && !p.job.pt) {
