@@ -382,7 +382,7 @@ In the bag of {p}: {t}. Now for the right person. = In der Tasche von {p}: {t}. 
 #: tw rummage-1
 Three buttons, a frame, half a train. {p} put it all back. = Drei Knöpfe, ein Rahmen, eine halbe Eisenbahn. {p} hat alles zurückgelegt.
 #: tw found
-{p} bought {o}. It comes to the house tomorrow, with its story. = {p} hat etwas Altes gekauft: {o.ein}. Es kommt morgen ins Haus, samt Geschichte.
+{p} bought something old: {o}. It comes to the house tomorrow, with its story. = {p} hat etwas Altes gekauft: {o.ein}. Es kommt morgen ins Haus, samt Geschichte.
 #: tw found-0
 No room at home: {o}. The dealer took it back and paid a little. = Kein Platz im Haus: {o.ein}. Der Handel hat es zurückgenommen und etwas bezahlt.
 #: tw tale-1
@@ -501,10 +501,18 @@ It worked. {p} is surprised as well. = Es hat gewirkt. {p} ist selbst überrasch
 {q}, from work, without the work face. {p} nearly did not know who it was. = {q} aus der Arbeit, ohne Arbeitsgesicht. {p} hat zweimal hinsehen müssen.
 #: tw meet-mate-1
 {p} and {q} promised not to talk about work. It lasted a minute. = {p} und {q} wollten nicht über die Arbeit reden. Es hielt eine Minute.
+#: tw meet-mate-2
+{q} from work owns a hat like that. {p} will never be able to unsee it. = {q} aus der Arbeit besitzt so einen Hut. {p} wird das nie wieder los.
+#: tw meet-mate-3
+“Nice here,” says {q}. “Nice here,” says {p}. On Monday they will talk about it. = „Schön hier“, sagt {q}. „Schön hier“, sagt {p}. Am Montag werden sie darüber reden.
 #: tw meet-pal-0
 “What are you doing here?” {p} and {q} ask at the same time. = „Was machst du denn hier?“, fragen {p} und {q} gleichzeitig.
 #: tw meet-pal-1
 {q} had been looking for a reason to stop. {p} is one. = {q} hat einen Grund zum Stehenbleiben gesucht. {p} ist einer.
+#: tw meet-pal-2
+{q} waves with both arms from the far end. {p} waves back, a little late. = {q} winkt vom anderen Ende mit beiden Armen. {p} winkt zurück, etwas spät.
+#: tw meet-pal-3
+{q} knows a short way back from here. It is longer than the long one, says {p}. = {q} kennt von hier eine Abkürzung. Sie ist länger als der Umweg, sagt {p}.
 #: tw date-x
 {t} was the right idea for {p} and {q}. = {t}: Das war die richtige Idee für {p} und {q}.
 #: tw date-x-0
