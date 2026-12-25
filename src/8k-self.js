@@ -47,3 +47,6 @@ function selfShow(p) {
   if (n === seen && s && s[0] > innerWidth * .06 && s[0] < innerWidth * .94 && s[1] > innerHeight * .1 && s[1] < (wide ? innerHeight * .94 : Math.min($('#family').getBoundingClientRect().top, r.top)) && !(wide && s[0] < r.right && s[1] > r.top)) { if (!asleep(p)) bubble(p, '👋'); } else focusOn(p);
 }
 $('#family').addEventListener('click', e => { const f = e.target.closest?.('.face'); if (f?.dataset.id) selfShow(byId(+f.dataset.id)); });
+
+/* LOOKS: sport clothes for sport without a machine */
+Object.assign(SPORTY, { 'my:jacks': 1 });
