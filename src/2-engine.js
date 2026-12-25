@@ -160,7 +160,7 @@ const FRAG_WEAR = `{ vec3 p=vG,C=diffuseColor.rgb; float q=uD.x,t=uD.y,g=uG.x,ds
    else if(ds<2.5){ float u1=mix(au,p.z,arm)*26.,v1=sc*26.; float ga=smoothstep(.3,.36,abs(fract(u1)-.5)),gb=smoothstep(.3,.36,abs(fract(v1)-.5)); mk=(ga+gb)*.38; C=mix(C,vec3(1.)-(1.-C)*.5,ln(fract(u1)-.5,.03,px*26.)*.35+ln(fract(v1)-.5,.03,px*26.)*.35); }
    else if(ds<3.5) mk=ln(sc-1.235*q,.034*t,px)*(1.-arm)+ln(sc-1.235*q-.045*t,.004*t,px)*(1.-arm);
    else if(ds<4.5){ vec2 uv=vec2(mix(au,p.z,arm),sc)*24./t; vec2 ce=floor(uv); vec2 o=vec2(h31(vec3(ce,1.)),h31(vec3(ce,2.)))*.5-.25; vec2 d=fract(uv)-.5-o; float r=length(d),pt=.17+.07*cos(atan(d.y,d.x)*5.); float e=px*24.; mk=smoothstep(pt+e,pt-e,r); C=mix(C,vec3(.98,.82,.30),0.); if(r<.065){ mk=1.; P=vec3(.92,.62,.12); } }
-   else if(ds<5.5) mk=arm; else mk=prn(ds,vec2(mix(au,p.z,arm),sc)/t,C,P,px/t);
+   else if(ds<5.5) mk=arm; else mk=prn(ds,vec2(arm>.5?atan(p.z,(ax-uS.x)*.8473+(p.y-uS.y)*.5312)*.052*t:mix(atan(p.x,abs(p.z))*.13,p.x*1.1,smoothstep(1.05,1.28,y)*smoothstep(-.01,.03,abs(p.z))),sc)/t,C,P,px/t);
    C=mix(C,P,clamp(mk,0.,1.)); arm=aB; }
   /*PRINT*/
   K=C;
