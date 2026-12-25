@@ -411,12 +411,12 @@ function beardOf(k, m, nr) {
   const H1 = headF(m, nr), my = m.my, mw = m.mw, cy = -.0925 - .0045 * m.chin + .0085 * m.b, W = m.W;
   const mo = (x, y, w, drop) => { const ax = Math.abs(x), u = ax / (mw * w); return Math.max(ax - mw * w, y - my - .0128 + .0045 * u * u * u, my + .0022 - y - drop * sstep(.35, .8, u) * (1.25 - .45 * u * u * u)); };
   /** the whole beard: under a line that falls from the sideburn past the cheek to the corner of the mouth */
-  const full = (x, y, z) => { const ax = Math.abs(x), line = y - my + .0035 - .033 * sstep(.02, .071 * W, ax) - .004 * sstep(.05, .064, ax), burn = Math.max(.062 * W - ax, y - .02, z - .036 + y * .25);
-    return Math.max(Math.min(line * .85, burn), -.001 - z + Math.max(0, y + .05) * .2, -.115 - y, cy - .014 + ax * .42 - y - Math.max(0, z - .05)); };
+  const full = (x, y, z) => { const ax = Math.abs(x), line = y - my + .0035 - .033 * sstep(.02, .071 * W, ax) - .004 * sstep(.05, .064, ax), burn = Math.max(.062 * W - ax, y - .034, z - .043 + y * .28);
+    return Math.max(smin(line * .85, burn, .018), -.001 - z + Math.max(0, y + .05) * .2, -.115 - y, cy - .014 + ax * .42 - y - Math.max(0, z - .05)); };
   const goat = (x, y, z) => { const ax = Math.abs(x); return Math.max(Math.min(Math.max(ax - .023 + Math.max(0, cy + .004 - y) * .5, y - my + .0095), Math.max(Math.abs(ax - mw * 1.08) - .0045, y - my - .006, my - .016 - y)), .03 - z, cy - .016 - y); };
   const area = [0, 0,
     (x, y) => mo(x, y, 1.18, .0045), (x, y, z) => Math.min(mo(x, y, 1.12, .006), goat(x, y, z)), (x, y, z) => Math.min(mo(x, y, 1.2, .007), full(x, y, z))][k];
-  const lip = (x, y) => (1 - Math.hypot(x / (mw * 1.02), (y - my + .0012) / .007)) * .007, ear = (x, y, z) => .037 - Math.hypot(Math.abs(x) - .079 * W, y + .002, z + .01);
+  const lip = (x, y) => (1 - Math.hypot(x / (mw * 1.02), (y - my + .0012) / .007)) * .007, ear = (x, y, z) => Math.abs(x) < .066 * W ? -1 : (1 - Math.hypot((y + .002) / .037, (z + .012) / .029)) * .031;
   const cut = (x, y, z) => { const a = Math.max(area(x, y, z), ear(x, y, z)); return z > .04 ? Math.max(a, lip(x, y)) : a; };
   // thickness: at the edge, inside, and a little more towards the chin. Kept short, close to the skin
   const [vol, chin, ramp] = k === 2 ? [.0038, 0, .005] : k === 3 ? [.0028, .0022, .01] : [.0026, .0028, .016];
@@ -553,7 +553,7 @@ function buildRig(l0, age, g) {
   // head
   const m = faceOf(l, age, g), H = new THREE.Group(), nr = P.nr * P.t / P.hs * .97, hs = l.hair === 'bald' ? null : l.hair, thin = age === 'baby', style = thin && hs ? 'buzz' : hs, over = LONGHAIR.includes(style) ? K.over ?? ({ hoodie: 1, jacket: 2 }[T.top] || 0) : 0, d = style && hairOf(style, m, over); H.position.set(0, .082 * P.hs, .022 * P.hs); H.scale.setScalar(P.hs); b.head.add(H);
   const grown2 = P.big && age !== 'teen', mk = P.big ? l.make : 0, bd = grown2 ? l.beard : 0, hc = HAIRC[l.hairc], brc = new THREE.Color(l.hairc === 7 && age !== 'elder' ? '#5b5350' : l.hairc > 7 ? '#3a2a22' : hc).multiplyScalar(l.hairc === 7 ? .8 : l.hairc === 5 || l.hairc === 4 ? .5 : .62), hcol = new THREE.Color(hc).multiplyScalar(.82);
-  const ex = V4(.3, 0, 0, 1), fu = { uF1: V4(m.ex, m.ey, m.ew, m.eu), uF2: V4(m.el, m.tilt, g === 'f' ? (mk > 1 ? 1.35 : P.big ? 1 : .75) : .35, .34 + .1 * m.old), uF3: V4(m.my, m.mw, m.lu, m.ll), uF4: V4(m.by, m.bt, m.arch, m.bx), uF5: V4((mk === 2 ? .55 : mk ? .28 : 0) + .2 * m.b, l.freck, m.old, [0, .34, 0, 0, .25][bd]), uF6: V4(d ? d.line : 0, style === 'buzz' ? (thin ? .4 : .88) : d ? d.paint : 0, m.W, .0042 * m.nose - .0085 * m.b), uEx: ex, uHC: { value: hcol }, uBC: { value: brc }, uLC: COL(LIPS[mk]), uSC: COL(SHADOW[mk]), uMk: { value: new THREE.Vector4([0, .4, .6, .92, .55][mk], [0, .22, .4, .2, .72][mk], m.noseW * (1 - .12 * m.b), m.ny) }, ...faceExtra(l, m) };
+  const ex = V4(.3, 0, 0, 1), fu = { uF1: V4(m.ex, m.ey, m.ew, m.eu), uF2: V4(m.el, m.tilt, g === 'f' ? (mk > 1 ? 1.35 : P.big ? 1 : .75) : .35, .34 + .1 * m.old), uF3: V4(m.my, m.mw, m.lu, m.ll), uF4: V4(m.by, m.bt, m.arch, m.bx), uF5: V4((mk === 2 ? .55 : mk ? .28 : 0) + .2 * m.b, l.freck, m.old, [0, .55, 0, 0, .25][bd]), uF6: V4(d ? d.line : 0, style === 'buzz' ? (thin ? .4 : .88) : d ? d.paint : 0, m.W, .0042 * m.nose - .0085 * m.b), uEx: ex, uHC: { value: hcol }, uBC: { value: brc }, uLC: COL(LIPS[mk]), uSC: COL(SHADOW[mk]), uMk: { value: new THREE.Vector4([0, .4, .6, .92, .55][mk], [0, .22, .4, .2, .72][mk], m.noseW * (1 - .12 * m.b), m.ny) }, ...faceExtra(l, m) };
   const put = (g1, m1, sh = true) => { const o = new THREE.Mesh(g1, m1); o.castShadow = sh; o.receiveShadow = true; H.add(o); return o; };
   put(headGeo(l, age, g, m, nr), stdMat({ color: sc }, { kind: 'face', face: true, snow: false, uniforms: fu }));
   if (d) put(hairGeo(style, m, d, over), hairMat(hairTone(l.hairc), d));

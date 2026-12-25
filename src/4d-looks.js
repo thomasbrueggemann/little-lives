@@ -546,7 +546,7 @@ const PRICES = { neck: [0,18,8,60,45,12,25,25,0,0,0,10,40],over: [0,15,30,20,25]
 function trimmings(c) {
   const { l,age,P,K,T,q,m,H,tiny,nr,fu,hc,sc,d,add,put,key } = c,t = P.t,more = { m1: fu.uM1,m2: fu.uM2 };
   if (P.big && MAKE2[l.make]) { fu.uMk.value.x = MAKE2[l.make][0];fu.uMk.value.y = MAKE2[l.make][1];}
-  if (l.hairc > 9) { const dark = { 10: '#d8d2c6',11: '#8f9095',12: '#4d443d',13: '#7a3a1c',17: '#3a1a1f' }[l.hairc] || '#3a2a22';fu.uBC.value.set(dark).multiplyScalar(l.hairc === 10 ? .75 : .7);}
+  if (l.hairc > 9 || l.beard === 1 && (l.hairc === 8 || l.hairc === 9)) { const dark = { 10: '#d8d2c6',11: '#8f9095',12: '#4d443d',13: '#7a3a1c',17: '#3a1a1f' }[l.hairc] || '#3a2a22';fu.uBC.value.set(dark).multiplyScalar(l.hairc === 10 ? .75 : .7);}
   if (l.grey) { const gr = new THREE.Color('#a9a7a4');fu.uBC.value.lerp(gr.clone().multiplyScalar(.7),l.grey*.7);fu.uHC.value.lerp(gr,l.grey*.8);}
   if (l.glasses > 4 && !tiny) { const gg = shape('specs' + l.glasses + m.ex.toFixed(4) + m.ey.toFixed(4) + m.W.toFixed(2),() => glassesGeo(l.glasses,m));put(gg[0],l.glasses === 7 ? softMat('#c8324a',.25) : l.glasses === 6 ? softMat('#5a3421',.28) : metalMat(l.glasses === 10 ? 1 : 0));const ln2 = put(gg[1],l.glasses === 7 || l.glasses === 8 ? softMat(l.glasses === 7 ? '#5e0f1f' : '#23291c',.07) : charMats.lens || (charMats.lens = stdMat({ color: '#cfdbe2',roughness: .05,transparent: true,opacity: .055,depthWrite: false },{ snow: false })),false);ln2.receiveShadow = false;}
   // hats sit on the scalp or on the hair
