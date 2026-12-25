@@ -36,5 +36,5 @@ No stairs any more: {P} had to climb down the drainpipe = Keine Treppe mehr: {P}
 {p} says nothing more and goes upstairs. All fourteen steps can be heard, one by one. = {p} sagt nichts mehr und geht nach oben. Man hört alle vierzehn Stufen, jede einzeln.
 # ---------- the tall house ----------
 The tall house = Das hohe Haus
-Three bedrooms upstairs, a balcony, fourteen steps. $1,500 left over. = Drei Schlafzimmer oben, ein Balkon, vierzehn Stufen. $1.500 bleiben übrig.
+Three bedrooms upstairs, a balcony, fourteen steps. $1,500 left over. = Drei Schlafzimmer oben, ein Balkon, vierzehn Stufen. $1,500 bleiben übrig.
 `);
