@@ -61,7 +61,7 @@ const Lang = (() => {
 
   /* ---------- translating one text ---------- */
   const ART = { der: ['der', 'die', 'das'], den: ['den', 'die', 'das'], dem: ['dem', 'der', 'dem'], ein: ['ein', 'eine', 'ein'], einen: ['einen', 'eine', 'ein'], in: ['in den', 'in die', 'ins'], im: ['im', 'in der', 'im'], zum: ['zum', 'zur', 'zum'] };
-  const figures = s => s.replace(/([+−-]?)\$(-?)(\d+(?:,\d{3})*)/g, (m, a, b, n) => (b ? '−' : a) + n + '\u00a0$').replace(/(?<![\d.,])\d+\.\d(?![\d.])|\d{1,3}(?:,\d{3})+(?!\d)/g, n => n.includes('.') ? n.replace('.', ',') : n.replace(/,/g, '.'));
+  const figures = s => s.replace(/([+−-]?)\$(-?)(\d+(?:,\d{3})*)/g, (m, a, b, n) => (b ? '−' : a) + n + '\u00a0$').replace(/(?<![\d.,])\d+\.\d(?![\d.])|\d{1,3}(?:,\d{3})+(?!\d)/g, n => n.includes('.') ? n.replace('.', ',') : n.replace(/,/g, '.')).replace(/ …/g, '\u00a0…');
   const two = (v, g) => { const i = v.indexOf('|'); return i < 0 || /\{[^}]*$/.test(v.slice(0, i)) ? v : (uses = 1, g === 'f' ? v.slice(v.lastIndexOf('|') + 1) : v.slice(0, i)); }; // "Koch|Köchin"
   let uses = 0, gaps = [], lost = new Set(); // did the answer depend on the person · parts without a translation · what was already looked for in vain
   /** "das Schwarze Brett" is "Schwarzes Brett" on a label and "dem Schwarzen Brett" in a sentence: the end of a first word that is an adjective */
