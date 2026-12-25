@@ -62,10 +62,10 @@ function roofDormer(Z,[cx,cz],y,deep,i,M,real,g,low){
 }
 /** a flat roof: a lid, and a low wall around it wherever nothing is higher */
 function roofFlat(Z,inside,over,R,base,M,n){
-  const real=M!==shadowOnly,oz=n*STOREY,y=base+.02,h=.42;for(let z=0;z<LD;z++)for(let x=0;x<LW;x++){if(!inside(x,z))continue;Z.quad(M,[x,y,z+1],[x+1,y,z+1],[x+1,y,z],[x,y,z],[0,1,0],[x/1.6,-(z+1)/1.6,(x+1)/1.6,-(z+1)/1.6,(x+1)/1.6,-z/1.6,x/1.6,-z/1.6]);
+  const real=M!==shadowOnly,oz=n*STOREY,y=base+.02,h=.42;for(let z=0;z<LD;z++)for(let x=0;x<LW;x++){if(!inside(x,z))continue;Z.quad(M,[x,y,z+1],[x+1,y,z+1],[x+1,y,z],[x,y,z],[0,1,0],[x/1.6,-(z+1)/1.6,(x+1)/1.6,-(z+1)/1.6,(x+1)/1.6,-z/1.6,x/1.6,-z/1.6]);if(real)Z.quad(slabMat,[x,y-.05,z],[x+1,y-.05,z],[x+1,y-.05,z+1],[x,y-.05,z+1],[0,-1,0],[0,0,0,0,0,0,0,0]); // its underside throws the shadow
     for(const[dx,dz,i]of[[-1,0,'a'],[1,0,'b'],[0,-1,'a'],[0,1,'b']]){if(inside(x+dx,z+dz)||over(x+dx,z+dz))continue;const k=edgeTo(x,z+oz,dx,dz),m=real?paperMat((roofLot||L).walls[k]?.[i]||'siding'):M,t=.09,X=dx>0?x+1:x,W=dz>0?z+1:z,e=q=>inside(x+(dx?0:q),z+(dx?q:0))&&!inside(x+dx+(dx?0:q),z+dz+(dx?q:0))?0:t,a=[WALLH-.02,base+h],v=[a[0]/WALLH,a[1]/WALLH];
       const A=dx?[X,z-e(-1),z+1+e(1)]:[W,x-e(-1),x+1+e(1)],s=dx||dz,pt=(u,yy,o)=>dx?[X+o*t*s,yy,u]:[u,yy,W+o*t*s],nn=[dx,0,dz],q=(...a)=>roofQuad(Z,...a);
-      for(const o of[1,-1])q(m,pt(A[1],a[0],o),pt(A[2],a[0],o),pt(A[2],a[1],o),pt(A[1],a[1],o),nn.map(c=>c*o),[A[1],v[0],A[2],v[0],A[2],v[1],A[1],v[1]]);const c=real?slabMat:M,u=.13;if(dx)boxQ(Z,c,X-u,a[1],A[1]-.03,X+u,a[1]+.06,A[2]+.03);else boxQ(Z,c,A[1]-.03,a[1],W-u,A[2]+.03,a[1]+.06,W+u)}}
+      for(const o of[1,-1])q(m,pt(A[1],a[0],o),pt(A[2],a[0],o),pt(A[2],a[1],o),pt(A[1],a[1],o),nn.map(c=>c*o),[A[1],v[0],A[2],v[0],A[2],v[1],A[1],v[1]]);q(m,pt(A[1],a[0],-1),pt(A[2],a[0],-1),pt(A[2],a[0],1),pt(A[1],a[0],1),[0,-1,0],[0,0,0,0,0,0,0,0]);const c=real?slabMat:M,u=.13;if(dx)boxQ(Z,c,X-u,a[1],A[1]-.03,X+u,a[1]+.06,A[2]+.03);else boxQ(Z,c,A[1]-.03,a[1],W-u,A[2]+.03,a[1]+.06,W+u)}}
 }
 /** chimneys grow out of the roof above every fireplace */
 let chimneys=[];
