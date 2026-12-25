@@ -154,7 +154,7 @@ const selfFresh = (p, k, n = 70) => p.me.d?.on === day() && p.me.d.m?.[k] ? 1 / 
 let selfHobV = -1, selfHob = {}; const selfHobThings = () => { if (selfHobV !== lotVer) { selfHobV = lotVer; selfHob = {}; for (const o of L.objs) for (const k of OBJ[o.type].acts || []) { const h = !SELFFEEDS[k] && hobbyAt(k, o); if (h) selfHob[h] = 1; } } return selfHob; };
 /** multiplies what makes p want to do k with o */
 function bent(p, k, o) {
-  const me = p.me; if (!me) return 1; let m = 1; const h = hobbyAt(k, o); if (h) m = SELFFEEDS[k] ? clamp(.8 + hobbyLv(p, h) * .055, .8, 1.35) : selfKeen(p, h, 1) * selfFresh(p, k) * (me.f.am && !p.away ? me.f.am < 0 === hour() < 13 ? 1.08 : .94 : 1); else if (TASTE[k]) m *= selfFresh(p, k); const b = SELFBENT[k]; if (b) m *= b(p);
+  const me = p.me; if (!me) return 1; let m = selfUrgent(p) && !(ACTS[k]?.ad?.bladder > 0) ? .2 : 1; const h = hobbyAt(k, o); if (h) m *= SELFFEEDS[k] ? clamp(.8 + hobbyLv(p, h) * .055, .8, 1.35) : selfKeen(p, h, 1) * selfFresh(p, k) * (me.f.am && !p.away ? me.f.am < 0 === hour() < 13 ? 1.08 : .94 : 1); else if (TASTE[k]) m *= selfFresh(p, k); const b = SELFBENT[k]; if (b) m *= b(p);
   const M = p.hh ? SELFMOODS[moodOf(p)] : null; if (M) m *= M.m[k] ?? (h && !SELFFEEDS[k] || TASTE[k] ? M.leis : 1); for (const q of me.q) { const x = QUIRKS[q]?.x?.[k]; if (x) m *= x; } if (hasQuirk(p, 'dark') && !G.out && hourDark() && o && !roomAt(o.x + .5, o.z + .5)) m *= .15; return m;
 }
 /** and what makes p want to talk to q */
@@ -294,8 +294,12 @@ function* selfGen(p, k, S, A) {
   if (!(yield* selfGo(p, S, c))) { p._bad['my:' + k] = G.t; if (!A.auto) bubble(p, '🤷'); return; } const t0 = G.t, ps = typeof S.ps === 'function' ? S.ps(p) : c.seat && S.sit || S.ps; let sn = rnd(2, 5), was = 0;
   yield* wait(p, rnd(...S.m), { pose: ps, prop: S.pr, r: S.r, skill: S.sk?.[0], rate: S.sk?.[1], tick: (dt, t) => { was = t; if (S.bb && chance(dt * .1)) bubble(p, pick(S.bb)); if (S.snd && (sn -= dt) < 0) { sn = rnd(3, 8); snd(S.snd, p); } if (S.voice && chance(dt * .1)) Voice.act(p, S.voice, .5); S.tick?.(p, dt, c); }, until: () => worn(p) || S.r?.fun > 0 && S.h && p.needs.fun > 97 && G.t - t0 > 25 }); if (was > 4) S.end?.(p, c);
 }
+/** somebody who has to go, and soon: nobody holds them up now, and they start nothing long themselves */
+const selfUrgent = p => !little(p) && p.needs.bladder < -52;
+{ const f = kindness; kindness = function (p, q) { return selfUrgent(q) ? null : f(p, q); }; }
 /** adds what p would like to do without any furniture: [pull, activity] */
 function ownWill(p, c) {
+  const hurry = present().filter(q => q !== p && selfUrgent(q)).map(q => q.first); for (let i = c.length; hurry.length && i--;) if (c[i][1].key?.startsWith('soc:') && hurry.includes(c[i][1].who)) c.splice(i, 1);
   const me = p.me, n = p.needs; if (!me || !p.hh || little(p) || p.brk || Math.min(n.hunger, n.bladder, n.energy) < -40 || p.ill && sev(p) > .45) return; const H = hour(), fun = pull(n.fun), md = moodOf(p), out = !!G.out, did = p._did || [], leis = (md ? SELFMOODS[md].leis : 1) * .9, K = {}, T = selfHobThings(); let work = false;
   const t = H < 12 ? H + 24 : H, bed = bedHour(p); if (!out && !G.trip) { if (dueRite(p, 'rm', H > 4 && H < 11.5, n.energy > 45 && n.bladder > -20)) c.push([26 * rnd(.85, 1.15), selfDo(me.f.rm, true)]); if (dueRite(p, 're', t > bed - 1.1 && t < bed + 1.4, n.energy > -35)) c.push([64, selfDo(me.f.re, true)]); work = dueSoon(p); } if (work || bedtime(p) && n.energy < 60) return;
   for (const k in PASTIMES) {
