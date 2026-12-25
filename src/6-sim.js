@@ -252,7 +252,7 @@ function* use(p, o, only) {
   if (!L.objs.includes(o) || (slotUsed(o, si) && (si = freeSlot(p, o, only)) < 0)) return false; sitOn(p, o, si); yield* wait(p, .3); return true;
 }
 /** false when o was moved while p was on the way to it */
-const isBy = (p, o) => { const [w, d] = foot(o); return p.x > o.x - 1.6 && p.x < o.x + w + 1.6 && p.z > o.z - 1.6 && p.z < o.z + d + 1.6; };
+const isBy = (p, o) => { const [w, d] = foot(o), r = OBJ[o.type].far || 1.6; return p.x > o.x - r && p.x < o.x + w + r && p.z > o.z - r && p.z < o.z + d + r; };
 function sitOn(p, o, si, ps) {
   const s = OBJ[o.type].slots[si], [x, z] = toWorld(o, s.on[0], s.on[2]); o._u[si] = p.id; p._on = { o, si: [si], exit: [Math.floor(p.x), Math.floor(p.z)] }; p.x = x; p.z = z; p._y = s.on[1]; p.face = o.r * Math.PI / 2 + s.on[3] * Math.PI / 2; if (o.type === 'crib') lieAt(p, ...toWorld(o, 0, p.age === 'baby' ? .03 : .09), p._y, p.face); pose(p, ps || s.on[4]);
 }
