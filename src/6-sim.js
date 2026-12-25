@@ -909,7 +909,7 @@ function tick(dt) {
   everyMinute(); if (G.event) tickEvent(); if (G.calls.length) { tickCalls(); tickBurglar(); }
   if (!G.out) {
     if (G.stork && G.t >= G.stork.t) birth(); if (G.adopt && hour() > 8 && hour() < 20 && carHere(G.adopt, G.adopt.t, '#6a9f8a', CURB[0], 8)) adoptNow();
-    if (G.pizza && fam().some(q => !q.away && big(q)) && carHere(G._pz || (G._pz = {}), G.pizza, '#d9362f', CURB[0] - 3, 6)) { G.pizza = G._pz = null; const s = fam().find(q => !q.away && big(q)); if (s) { G.food = { at: [[CURB[0] - 3, LD + 1], [CURB[0] - 4, LD + 1]], amt: 85, q: 5, n: 8, until: G.t + 200 }; note('The pizza is here. It waits by the street', '🍕'); snd('horn'); for (const f of present()) if ((f.hh || f.visit) && big(f) && !asleep(f) && f.needs.hunger < 75) enqueue(f, { n: 'Eat pizza', ic: '🍕', key: 'eatserved', gen: grabFood }); } }
+    if (G.pizza && !G.trip && fam().some(q => !q.away && big(q)) && carHere(G._pz || (G._pz = {}), G.pizza, '#d9362f', CURB[0] - 3, 6)) { G.pizza = G._pz = null; const s = fam().find(q => !q.away && big(q)); if (s) { G.food = { at: [[CURB[0] - 3, LD + 1], [CURB[0] - 4, LD + 1]], amt: 85, q: 5, n: 8, until: G.t + 200 }; note('The pizza is here. It waits by the street', '🍕'); snd('horn'); for (const f of present()) if ((f.hh || f.visit) && big(f) && !asleep(f) && f.needs.hunger < 75) enqueue(f, { n: 'Eat pizza', ic: '🍕', key: 'eatserved', gen: grabFood }); } }
     if (G.deliver && carHere(G.deliver, G.deliver.t, '#6bbf73', CURB[0] - 3, 6)) { G.stock = Math.min(foodCap(), G.stock + G.deliver.n); note(`${G.deliver.n} portions of groceries are in the fridge`, '🛒'); G.deliver = null; ui('money'); }
   }
   const h = Math.floor(G.t / 60); if (h === lastHour) return; lastHour = h; hourly(h % 24); autosave();
