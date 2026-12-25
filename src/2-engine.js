@@ -6,7 +6,12 @@ if ('legacyMode' in THREE.ColorManagement) THREE.ColorManagement.legacyMode = fa
 else THREE.ColorManagement.enabled = true;
 
 const canvas3d = document.getElementById('view');
-const renderer = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: false, powerPreference: 'high-performance', stencil: false });
+const renderer = (() => {
+  try { const r = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: false, powerPreference: 'high-performance', stencil: false }); if (r.capabilities.isWebGL2 && (r.extensions.has('EXT_color_buffer_float') || r.extensions.has('EXT_color_buffer_half_float'))) return r; } catch (e) { }
+  const de = document.documentElement.lang === 'de', b = document.getElementById('busy'); b.style.cssText = 'font-size:18px;font-weight:400;text-align:center;padding:24px'; // nothing else of the game runs after this
+  b.innerHTML = '<div style="max-width:32em;line-height:1.5"><b style="font-size:26px">Little Lives</b><br>' + (de ? 'Das Spiel ist in 3D, und dieser Browser kann es gerade nicht zeichnen (WebGL 2 fehlt). Schalte in den Einstellungen des Browsers die Grafikbeschleunigung ein, oder nimm eine neue Version von Chrome, Edge, Firefox oder Safari. Deine Familien sind noch da.' : 'The game is in 3D, and this browser cannot draw it at the moment (WebGL 2 is missing). Switch on graphics acceleration in the settings of the browser, or use a recent Chrome, Edge, Firefox or Safari. Your families are still there.') + '</div>';
+  throw new Error('no WebGL 2');
+})();
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.info.autoReset = false;
