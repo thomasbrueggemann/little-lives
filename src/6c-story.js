@@ -147,7 +147,7 @@ function newPlot() {
 function storyTime(H) {
   const P = G.plot; if (G.out || G.trip || G.event || modal || $('#pie') || H < 9 || H > 20 || G.t < P.next || P.next && H < 19 && chance(.6) || !fam().some(p => big(p) && !p.away && !asleep(p)) || fam().some(p => p._dying)) return;
   if (!P.next) { P.next = G.t + (ownTale() ? 0 : 900); P.fresh = Math.max(P.fresh, G.t + 1000); if (P.next > G.t) return; }
-  for (let i = 0; i < 4; i++) { const x = P.on.filter(x => G.t >= x.t).sort((a, b) => a.t - b.t)[0] || newPlot(); if (!x) return; if (tellPlot(x)) return; }
+  for (let i = 0; i < 4; i++) { const x = P.on.filter(x => G.t >= x.t && !(byId(x.who[0])?.hh && byId(x.who[0]).away)).sort((a, b) => a.t - b.t)[0] || newPlot(); if (!x) return; if (tellPlot(x)) return; }
 }
 /** the story of the household that is being played, if it has one: key of LANE */
 const ownTale = () => { const h = G.homes.find(h => h.id === G.home); return h?.tale || (G.myst?.elias && G.home === 1 ? 'apple' : null); };
