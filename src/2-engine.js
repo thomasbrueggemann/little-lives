@@ -24,7 +24,7 @@ const roomTexData = new Uint8Array((LW + 2) * (LD + 2) * 3 * 4);
 const roomTex = new THREE.DataTexture(roomTexData, LW + 2, (LD + 2) * 3, THREE.RGBAFormat);
 roomTex.magFilter = roomTex.minFilter = THREE.NearestFilter; roomTex.needsUpdate = true;
 const U = {
-  uRoom: { value: roomTex }, uTime: { value: 0 }, uSnow: { value: 0 },
+  uRoom: { value: roomTex }, uTime: { value: 0 }, uSnow: { value: 0 }, uShel: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, // uShel: x, z, width, depth of what stands dry under glass in the garden, width < 0 = open sides
   uOut: { value: new THREE.Color(1, 1, 1) }, uIn: { value: new THREE.Color(1, 1, 1) },
   uLR: { value: new Array(NLAMPS).fill(-1) }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uLA: { value: new THREE.Color(0, 0, 0) },
   uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSunC: { value: new THREE.Color() }, uDir: { value: new THREE.Vector3(0, 1, 0) },
@@ -43,8 +43,9 @@ const GLSL_SKY = `uniform vec3 uTop,uHor,uSunC,uDir;
 vec3 skyCol(vec3 d){ return (mix(uHor,uTop,pow(max(d.y,0.),.5))+uSunC*pow(max(dot(d,uDir),0.),6.)*.16)*1.3; }
 `;
 const FRAG_PARS = GLSL_NOISE + GLSL_SKY + `
-uniform sampler2D uRoom; uniform float uTime,uSnow,uSn; uniform vec3 uOut,uIn,uSunCol,uLA; uniform float uLR[${NLAMPS}];
+uniform sampler2D uRoom; uniform vec4 uShel[3]; uniform float uTime,uSnow,uSn; uniform vec3 uOut,uIn,uSunCol,uLA; uniform float uLR[${NLAMPS}];
 varying vec3 vWP; varying vec4 vKR; varying vec3 vG;
+float bareUnder(){float a=1.;if(vWP.y<1.66)for(int i=0;i<3;i++){vec4 e=uShel[i];vec2 d=min(vWP.xz-e.xy,e.xy+abs(e.zw)-vWP.xz);float k=min(d.x,d.y);if(k>0.)a*=1.-(e.z<0.&&vWP.y<.07?smoothstep(.1,.85,k+.5*vn(vWP*2.6)-.25)*.9:smoothstep(0.,.05,k));}return a;}
 // the room a surface belongs to; right on the line of a wall the indoor side wins, so wall ends stay clean
 float lvAt(){return clamp(floor((vWP.y+.19)/2.8),0.,2.);} // the slab belongs to the storey above it
 vec4 roomAt(vec3 wn){vec2 p=vWP.xz+wn.xz*.13+1.+vec2(0.,lvAt()*${LD + 2}.),f=fract(p)-.5,e=sign(f)*step(.42,abs(f))*.15,r=1./${ROOMV}; vec4 a=texture2D(uRoom,p*r); if(e!=vec2(0.)){ vec4 b=texture2D(uRoom,(p+e)*r); if(b.r>a.r)a=b; b=texture2D(uRoom,(p+vec2(e.x,0.))*r); if(b.r>a.r)a=b; b=texture2D(uRoom,(p+vec2(0.,e.y))*r); if(b.r>a.r)a=b; } return a;}
@@ -266,13 +267,13 @@ function fx(m, o = {}) {
       .replace('#include <alphatest_fragment>', leaf ? 'if(cA<.04) discard;' : '#include <alphatest_fragment>')
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nfloat kH=0.,kLim=1.6,kSheen=0.,kLeaf=0.,kSkin=0.,kHair=0.,kSnow=1.,kWhite=0.; vec3 kT=vec3(0.);`)
       .replace('#include <normal_fragment_begin>', `${{ leaf: FRAG_LEAF, baked: FRAG_KIND, skin: FRAG_SKIN, hair: FRAG_HAIR, cloth: FRAG_CLOTH, face: FRAG_FACE, wear: FRAG_WEAR.replace('/*PRINT*/', () => WEAR_PRINT).replace('/*CUT*/', () => WEAR_CUT) }[kind] || ''}
-        ${kind === 'grass' ? 'diffuseColor.rgb*=mix(.5,1.35,vKR.x)*(.82+.36*vn(vec3(vG.xz*.55,1.))); diffuseColor.r*=.9+.35*vn(vec3(vG.xz*1.7,4.)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.88,.95),uSnow*.72);' : ''}
+        ${kind === 'grass' ? 'diffuseColor.rgb*=mix(.5,1.35,vKR.x)*(.82+.36*vn(vec3(vG.xz*.55,1.))); diffuseColor.r*=.9+.35*vn(vec3(vG.xz*1.7,4.)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.88,.95),uSnow*.72*bareUnder());' : ''}
         ${o.color || ''}\n#include <normal_fragment_begin>\ngSkin=kSkin;\n${kind === 'grass' ? 'normal=normalize((viewMatrix*vec4(normalize(vec3(0.,1.,0.)+.25*inverseTransformDirection(normal,viewMatrix)),0.)).xyz);' : leaf ? 'normal=geometryNormal=normalize(vNormal);' : 'if(kH!=0.) normal=bumpN(normal,kH,kLim);'}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         vec3 wN=inverseTransformDirection(normal,viewMatrix); vec4 rm=vec4(0.);
         if(vWP.x>-1.&&vWP.z>-1.&&vWP.x<${LW}.+1.&&vWP.z<${LD}.+1.) rm=${baked ? `texture2D(uRoom,(vWP.xz+1.+vec2(0.,lvAt()*${LD + 2}.))/${ROOMV})` : 'roomAt(wN)'};
         gRoom=floor(rm.r*255.+.5); gIn=step(.5,gRoom)*step(vWP.y-lvAt()*2.8,2.605);
-        if(uSnow*uSn>.003){ vec3 gN=inverseTransformDirection(geometryNormal,viewMatrix); float lie=uSn>1.?smoothstep(1.8-uSn,2.2-uSn,vn(vWP*1.3)*.65+vn(vWP*4.7)*.35):uSn,sn=uSnow*kSnow*smoothstep(.25,.7,gN.y+.2*(vn(vWP*3.)-.5))*(1.-gIn); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.78,.83)*(.93+.1*vn(vWP*.9)),sn*=lie); kWhite=sn; roughnessFactor=mix(roughnessFactor,.85,sn); metalnessFactor*=1.-sn; kLeaf*=1.-sn; normal=normalize(mix(normal,geometryNormal,sn*.7)); wN=inverseTransformDirection(normal,viewMatrix); }`)
+        if(uSnow*uSn>.003){ vec3 gN=inverseTransformDirection(geometryNormal,viewMatrix); float lie=uSn>1.?smoothstep(1.8-uSn,2.2-uSn,vn(vWP*1.3)*.65+vn(vWP*4.7)*.35):uSn,sn=uSnow*kSnow*smoothstep(.25,.7,gN.y+.2*(vn(vWP*3.)-.5))*(1.-gIn)*bareUnder(); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.78,.83)*(.93+.1*vn(vWP*.9)),sn*=lie); kWhite=sn; roughnessFactor=mix(roughnessFactor,.85,sn); metalnessFactor*=1.-sn; kLeaf*=1.-sn; normal=normalize(mix(normal,geometryNormal,sn*.7)); wN=inverseTransformDirection(normal,viewMatrix); }`)
       .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin
         .replace('getPointLightInfo( pointLight, geometry, directLight );', 'getPointLightInfo( pointLight, geometry, directLight ); directLight.color*=lampMask(uLR[ i ]);'))
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>

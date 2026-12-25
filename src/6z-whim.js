@@ -38,6 +38,12 @@ function whim(p, k, o) {
   const u = day() - (G.wu?.[o.type] ?? -3); if (u > 1) f *= 1 + Math.min(u - 1, 5) * .45;
   return clamp(f, .08, 5);
 }
+/* what animals, hobbies and the garden put on the list (petWill, ownWill) is capped like everything else */
+const WHIMMORE = /^(pet|my|outdo):/;
+function whimCap(p, c) {
+  if (!p.hh) return; const H = G.wh;
+  for (const e of c) { const k = e[1]?.key; if (!k || !WHIMMORE.test(k)) continue; const s = p.sat?.[k]; if (s > 15) e[0] /= 1 + Math.pow((s - 15) / 75, 1.4); if (H?.n > 240) { const sh = (H[k] || 0) / H.n; if (sh > .06) e[0] /= 1 + (sh - .06) * 40; } }
+}
 /** of the things that are about as tempting, one: needs pick among the best three, pleasures from a wider handful */
 function whimPick(c) {
   const t = c[0];
@@ -48,7 +54,7 @@ function whimPick(c) {
 buildHook('everyMinute', g => {
   g(); if (!L || G.out) return; const H = G.wh ||= { n: 0 }, U = G.wu ||= {}, D = day();
   for (const p of G.people) {
-    if (!p.hh || p.away) continue; const a = p._cur?.a, k = a?.key; if (!WHIMKIND[k] || asleep(p)) continue;
+    if (!p.hh || p.away) continue; const a = p._cur?.a, k = a?.key; if (!k || !WHIMKIND[k] && !WHIMMORE.test(k) || asleep(p)) continue;
     if (a.o) U[a.o.type] = D; const S = p.sat ||= {}; S[k] = (S[k] || 0) + 1; H[k] = (H[k] || 0) + 1; H.n++;
   }
 });
