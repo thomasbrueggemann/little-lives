@@ -84,7 +84,7 @@ function cannotSave() {
 /** the same family is open twice */
 function otherTab(kind) {
   if (SV.stopped) return; SV.stopped = 1; if (mode === 'live') setSpeed(0);
-  if (kind === 'opened') { G._ready = 0; dialog({ ic: '🪟', title: 'This family is open in another tab', text: 'They go on living there. This tab has stopped, so that the two do not overwrite each other.', buttons: [['Play here instead', () => openSlot(slot)], ['Main menu', toTitle]] }); return; }
+  if (kind === 'opened') { G._ready = 0; for (const W of windows.splice(0)) { W.d.parentNode.remove(); modal--; } closePie(); dialog({ ic: '🪟', title: 'This family is open in another tab', text: 'They go on living there. This tab has stopped, so that the two do not overwrite each other.', buttons: [['Play here instead', () => openSlot(slot)], ['Main menu', toTitle]] }); return; }
   const m = slotInfo(slot); dialog({ ic: '🪟', title: 'Something else was saved here', text: m && !m.bad ? `Another tab saved the ${m.fam} family on day ${m.day}, ${clockOf(m)}, in this place, ${when(m.at)}. Here it is day ${day() + 1}, ${clockOf(metaOf(G, 0))}. Which one do you want to keep?` : 'Another tab left a damaged save in this place. Do you want to keep the family that is open here?', buttons: [...(m && !m.bad ? [['Open the other one', () => openSlot(slot)]] : []), ['Keep this one', () => { claim(slot); SV.stamp = stampOf(store.get('slot' + slot)); saveGame(); }]] });
 }
 /** a reopened family waits for the player */
