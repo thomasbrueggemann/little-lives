@@ -79,9 +79,9 @@ const ODDG = {
   pebble: () => [C(.004, .5, 'fab:#c9402e', 0, -.5, 0), S(.05, 'stone:#8f8a80', 0, -.52, 0, 1.2, .8, 1)],
   organ: () => [R(.62, .4, .36, 'wood:#8a3f34', 0, .62, 0, .03), B(.66, .03, .4, 'metal:#d9b25e', 0, 1.0, 0), B(.66, .03, .4, 'metal:#d9b25e', 0, .61, 0), Array.from({ length: 9 }, (_, i) => C(.022, .16 + Math.abs(i - 4) * .03, 'metal:#e8c878', -.24 + i * .06, .72, .185)), B(.6, .3, .02, 'paint:#f3e2b8', 0, .66, .17), [[-.24, .2], [.24, .2]].map(([x, z]) => rot(C(.2, .035, 'wood:#5b3a26', x * 1.35, .22, 0), 0, 0, Math.PI / 2)), C(.018, .36, 'wood:#5b3a26', -.2, .25, .1), C(.018, .36, 'wood:#5b3a26', .2, .25, .1), rot(C(.014, .16, 'metal:#5a4a36', .33, .8, -.05), 0, 0, -Math.PI / 2), S(.03, 'wood:#5b3a26', .48, .86, -.05), S(.05, 'fab:#6b4a30', -.12, 1.06, 0, 1, 1.1, 1), S(.035, 'fab:#6b4a30', -.12, 1.15, .02), B(.05, .02, .05, 'fab:#c9402e', -.12, 1.175, .02)],
   watches: () => Array.from({ length: 6 }, (_, i) => { const a = -.9 + i * .36; return [C(.03, .01, 'metal:#d9b25e', Math.sin(a) * .15, -.1 - (i % 2) * .07, Math.cos(a) * .15), S(.022, 'cer:#fbf3dd', Math.sin(a) * .162, -.095 - (i % 2) * .07, Math.cos(a) * .162, 1, 1, .4)]; }),
-  whale: () => { const c = '#eaf1f4', k = '#cfdde4'; return [S(.24, c, 0, 0, .06, .85, .8, 1.45), S(.2, k, 0, -.05, .1, .82, .72, 1.4), rot(cone(.13, .36, c, 0, -.18, -.42, 10), 0), S(.012, INK, .17, .03, .27), S(.012, INK, -.17, .03, .27), B(.2, .004, .02, '#9fb9c6', 0, -.07, .4)].map((m, i) => (i === 2 && (m.rotation.x = -Math.PI / 2, m.position.set(0, .02, -.36)), m)); },
-  whaletail: () => [rot(B(.18, .012, .1, '#eaf1f4', .08, 0, -.02), 0, .5, .12), rot(B(.18, .012, .1, '#eaf1f4', -.08, 0, -.02), 0, -.5, -.12)],
-  whalefin: () => [rot(B(.2, .01, .09, '#dbe6ec', .1, 0, 0), 0, .4, 0)],
+  whale: () => { const c = '#8fb6cc', k = '#eef3f2'; return [S(.24, c, 0, 0, .06, .85, .8, 1.45), S(.2, k, 0, -.05, .1, .82, .72, 1.4), rot(cone(.13, .36, c, 0, -.18, -.42, 10), 0), S(.012, INK, .17, .03, .27), S(.012, INK, -.17, .03, .27), B(.2, .004, .02, '#5d8299', 0, -.07, .4)].map((m, i) => (i === 2 && (m.rotation.x = -Math.PI / 2, m.position.set(0, .02, -.36)), m)); },
+  whaletail: () => [rot(B(.18, .012, .1, '#8fb6cc', .08, 0, -.02), 0, .5, .12), rot(B(.18, .012, .1, '#8fb6cc', -.08, 0, -.02), 0, -.5, -.12)],
+  whalefin: () => [rot(B(.2, .01, .09, '#7ea7be', .1, 0, 0), 0, .4, 0)],
   glove: () => [Q(.1, .13, .045, '#fffaf0', 0, 0, 0), Array.from({ length: 4 }, (_, i) => Q(.023, .08, .028, '#fffaf0', -.037 + i * .025, .11, 0)), rot(Q(.025, .07, .028, '#fffaf0', .06, .05, 0), 0, 0, -.7), B(.11, .03, .05, '#e8604c', 0, -.02, 0)],
 };
 const oddGeo = k => geoObj('odd' + k, ODDG[k]);
@@ -147,10 +147,10 @@ buildHook('bodyTo', (g, p, dt) => {
   g(p, dt); const r = p._r, c = oddOf(p), k = c?.k; if (!c && !p._blend && !p._up && !p._od) { if (r.odd) { r.odd = 0; r.g.scale.setScalar(1); if (r.odu) r.odu.value.set(0, 0, 0, 0); } return; }
   r.odd = 1; const m = oddMild(p), o = p._od || (p._od = {}), film1 = p._busySoc || p._hold;
   if (k === 'light') { const h = p._on || LIE[p._show] ? LIE[p._show] ? .16 * m : 0 : c.st > G.t ? 0 : p._up ? 1.05 : (.1 + .34 * clamp((p._mood + 40) / 130, 0, 1)) * m * (film1 ? .5 : 1), y = oddEase(o, 'h', h, dt); r.g.position.y += y + (y > .05 ? sin(r.tt * 1.7) * .035 : 0); if (y > .07 && (p._show === 'walk' || p._show === 'idle' || p._show === 'run')) { p._show = 'oddfloat'; r.lean = r.lean || 0; } }
-  if (k === 'size') { const z = oddEase(o, 'z', oddSize(p), dt, .8); r.g.scale.setScalar(z); r.g.position.y += (1 - z) * (p._sy || 0); }
+  if (k === 'size') { const z = oddEase(o, 'z', LIE[p._show] ? Math.min(1.04, oddSize(p)) : oddSize(p), dt, .8); r.g.scale.setScalar(z); r.g.position.y += (1 - z) * (p._sy || 0); }
   if (k === 'tune' && p._show === 'walk' && !p._rush && !(c.hush > G.t)) p._show = 'oddwaltz';
   if (k === 'night' && p._cur?.a.key === 'oddnight' && p._show === 'walk') p._show = 'oddsleep';
-  if (k !== 'light' && (p._up || o.up > .01)) r.g.position.y += oddEase(o, 'up', p._up || 0, dt, 3);
+  if (k !== 'light' && (p._up || o.up > .01)) { const y = oddEase(o, 'up', p._up || 0, dt, 3), b = p._by?._r?.g.position, w = Math.min(.68, y * .75); r.g.position.y += y; if (b) { r.g.position.x = lerp(r.g.position.x, b.x, w); r.g.position.z = lerp(r.g.position.z, b.z, w); } }
   if (k === 'grey' || k === 'lamp' || p._blend || o.b > .01 || r.odu && r.odu.value.x + r.odu.value.y > .01) { oddSkin(r); const u = r.odu.value; u.w = wyOf(p.z) + r.g.position.y + (LIE[p._show] ? .6 : 1.12 * r.P.q); u.x = k === 'grey' ? oddEase(o, 'g', (1 - (c.got?.length || 0) / 3) * (c.kept ? .55 : .94), dt) : 0; u.y = k === 'lamp' ? oddEase(o, 'l', dark * .62 * m * (asleep(p) ? .45 : 1) * (p._blink ? .5 + .5 * Math.sign(sin(performance.now() / 160)) : 1), dt, 5) : 0; u.z = oddEase(o, 'b', p._blend ? .72 * p._blend : 0, dt, 2); }
   if (!c && !p._blend && !p._up && !(o.b > .01) && !(o.up > .01)) { p._od = null; if (r.odu) r.odu.value.set(0, 0, 0, 0); }
 });
@@ -181,11 +181,11 @@ const ODDT = {
 };
 /** the head of somebody in stone; a: 1 proud, 0 so-so, -1 it has heard everything */
 function oddBust(p, a) {
-  const c = 'stone:#efe9dc', h = p.look.hair, g = [R(.24, .06, .2, c, 0, .91, 0, .02), C(.06, .1, c, 0, .96, 0), S(.15, c, 0, 1.2, 0, .82, 1.06, .9), S(.03, c, 0, 1.18, .135, .7, 1.2, .8), S(.04, c, .125, 1.2, 0, .4, 1, .7), S(.04, c, -.125, 1.2, 0, .4, 1, .7)];
-  for (const s of [-1, 1]) g.push(S(.022, 'stone:#b9b2a2', s * .052, 1.225, .117, 1, .7, .5), rot(B(.055, .012, .014, 'stone:#cfc7b6', s * .052, 1.262 + a * .004, .118), 0, 0, s * (a < 0 ? .32 : -.08)));
-  for (let i = -3; i < 4; i++) g.push(S(.0105, 'stone:#a39b8a', i * .016, 1.118 + a * i * i * .0032 - a * .012, .121 - Math.abs(i) * .003)); if (h !== 'bald') { g.push(S(.155, 'stone:#d8d0bf', 0, 1.255, -.025, .88, .86, .92)); if (/long|waves|bob|braids|fringe|pigtails|ponytail/.test(h)) g.push(S(.12, 'stone:#d8d0bf', 0, 1.1, -.08, 1.05, 1.3, .6)); if (h === 'bun') g.push(S(.06, 'stone:#d8d0bf', 0, 1.4, -.04)); if (h === 'afro') g.push(S(.2, 'stone:#d8d0bf', 0, 1.27, -.04, 1, .95, .95)); }
-  if (p.look.glasses) for (const s of [-1, 1]) g.push(put(geo('oddrim', () => new THREE.TorusGeometry(.035, .005, 8, 20)), 'metal:#8a8f96', s * .052, 1.225, .128)); if (p.look.beard > 1) g.push(S(.09, 'stone:#d8d0bf', 0, 1.09, .055, 1, .7, .8));
-  if (a > 0) for (let i = 0; i < 9; i++) for (const s of [-1, 1]) g.push(rot(B(.045, .014, .02, 'metal:#d9b25e', s * (.04 + i * .012) + s * .03, 1.3 + i * .004, .09 - i * .022), 0, s * i * .2, s * .5)); if (a < 0) g.push(S(.045, 'fab:#8a94a2', .02, 1.42, -.02, 1, .8, 1.3), S(.027, 'fab:#75808f', .02, 1.465, .04), cone(.008, .025, '#e0a94a', .02, 1.455, .066, 6), B(.03, .012, .03, 'cer:#ffffff', -.04, 1.395, .03));
+  const c = 'cer:#ece5d6', h = p.look.hair, g = [R(.24, .06, .2, c, 0, .91, 0, .02), C(.06, .1, c, 0, .96, 0), S(.15, c, 0, 1.2, 0, .82, 1.06, .9), S(.03, c, 0, 1.18, .135, .7, 1.2, .8), S(.04, c, .125, 1.2, 0, .4, 1, .7), S(.04, c, -.125, 1.2, 0, .4, 1, .7)];
+  for (const s of [-1, 1]) g.push(S(.022, 'cer:#8f8571', s * .052, 1.225, .117, 1, .7, .5), rot(B(.055, .012, .014, 'cer:#a2967e', s * .052, 1.262 + a * .004, .118), 0, 0, s * (a < 0 ? .32 : -.08)));
+  for (let i = -3; i < 4; i++) g.push(S(.0085, 'cer:#8f8571', i * .013, 1.12 + a * i * i * .0026 - a * .01, .121 - Math.abs(i) * .003)); if (h !== 'bald') { g.push(S(.155, 'cer:#b9ad95', 0, 1.255, -.025, .88, .86, .92)); if (/long|waves|bob|braids|fringe|pigtails|ponytail/.test(h)) g.push(S(.12, 'cer:#b9ad95', 0, 1.1, -.08, 1.05, 1.3, .6)); if (h === 'bun') g.push(S(.06, 'cer:#b9ad95', 0, 1.4, -.04)); if (h === 'afro') g.push(S(.2, 'cer:#b9ad95', 0, 1.27, -.04, 1, .95, .95)); }
+  if (p.look.glasses) for (const s of [-1, 1]) g.push(put(geo('oddrim', () => new THREE.TorusGeometry(.035, .005, 8, 20)), 'metal:#8a8f96', s * .052, 1.225, .128)); if (p.look.beard > 1) g.push(S(.09, 'cer:#b9ad95', 0, 1.09, .055, 1, .7, .8));
+  if (a > 0) for (let i = 0; i < 10; i++) for (const s of [-1, 1]) { const w = .22 + i * .23; g.push(rot(B(.05, .02, .012, 'metal:#d9b25e', s * sin(w) * .142, 1.315 - i * .004 + (i % 2) * .014, cos(w) * .15 - .012), 0, s * w, s * (i % 2 ? .5 : -.35))); } if (a < 0) g.push(S(.045, 'fab:#8a94a2', .02, 1.42, -.02, 1, .8, 1.3), S(.027, 'fab:#75808f', .02, 1.465, .04), cone(.008, .025, '#e0a94a', .02, 1.455, .066, 6), B(.03, .012, .03, 'cer:#ffffff', -.04, 1.395, .03));
   return bake(G3(g));
 }
 let oddThingT = 0, oddThingV = -1, oddThingL = [];
