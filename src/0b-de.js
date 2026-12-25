@@ -371,7 +371,7 @@ Start a date here = Hier ein Date beginnen
 {p} and {q} are on a date. Keep each other happy = {p} und {q} haben ein Date. Haltet euch bei Laune
 Go out together = Zusammen ausgehen
 Ask to leave = Zum Gehen auffordern
-Ask to move in = Fragen, ob {?er|sie} einziehen will
+Ask to move in = Zum Einziehen einladen
 Go here = Hierhin gehen
 
 # ---------- what people do with each other ----------

@@ -120,7 +120,7 @@ const STEPS = [
 const b = await open(PORT, [1440, 900]), URL_ = process.env.URL_ || 'file://' + encodeURI(DIR + 'Little Lives.html');
 try {
   await b.go(URL_); await b.ev(`store.set('seen', '1'); Lang.set('de'); ${readFileSync(DIR + 'test/harness.js', 'utf8')}; await T.ready(); 1`);
-  await b.ev(`window.SEEN = new Map(); window.LEFT = new Map(); Lang.spy = (en, de, gaps, e) => { SEEN.set(en, de); for (const g of gaps) if (!LEFT.has(g)) LEFT.set(g, [en, (e.closest('[id]')?.id || '') + ' ' + e.tagName.toLowerCase() + (e.className ? '.' + String(e.className).split(' ').join('.') : '')]); }; 1`);
+  await b.ev(`window.SEEN = new Map(); window.LEFT = new Map(); Lang.spy = (en, de, gaps, e) => { SEEN.set(en, de); for (const g of /[{}]/.test(de) ? [en] : gaps) if (!LEFT.has(g)) LEFT.set(g, [en, (e.closest('[id]')?.id || '') + ' ' + e.tagName.toLowerCase() + (e.className ? '.' + String(e.className).split(' ').join('.') : '')]); }; 1`);
   const left = await b.ev(`(${check})(${JSON.stringify([...list])}, ${JSON.stringify(names)}, ${JSON.stringify(shapes)})`);
   console.log(`\n${left.length} of ${list.size} texts in the sources have no German version${left.length ? ':' : '.'}`); for (const [t, at] of left) console.log(`  ${at.padEnd(18)} ${t.replaceAll(ANY, '{…}')}`);
   if (arg('old')) console.log(`\n${stale.length} lines of the German file whose English is not in the sources (a few may be put together there from parts):\n  ${stale.join('\n  ')}`);
@@ -136,10 +136,10 @@ try {
 function check(list, names, shapes) {
   const GAP = '\u0001', box = document.body.appendChild(document.createElement('p')), name = new Set([...NAMES.f, ...NAMES.m, ...LASTS, ...names]), out = [];
   const bits = list.map(l => l[0]).filter(t => /^[a-z]/.test(t) && !t.includes(GAP)); // "came to the party": the end of a sentence that begins somewhere else
-  const SAMPLE = ['Clara', 'She', '12', 'Chat', 'Theo', '$500', 'Gas stove', 'Linden Park', 'Tomato soup', 'Cooking', '12:30', 'Tycoon', 'Clara, Theo', 'her', 'just now', 'Vineyard', 'today 12:30', 'toddler', 'elder', 'the Vineyard family', 'The Vineyard family', 'Clara & Theo Vineyard', ...bits], FRAME = ['Clara ~', 'Clara and Theo ~!', 'Taught Clara: ~', 'Clara ~. She will be missed', '~ Clara'];
+  const SAMPLE = ['Clara', 'Ctrl', 'She', '12', 'Chat', 'Theo', '$500', 'Gas stove', 'Linden Park', 'Tomato soup', 'Cooking', '12:30', 'Tycoon', 'Clara, Theo', 'her', 'just now', 'Vineyard', 'today 12:30', 'toddler', 'elder', 'the Vineyard family', 'The Vineyard family', 'Clara & Theo Vineyard', ...bits], FRAME = ['Clara ~', 'Clara and Theo ~!', 'Taught Clara: ~', 'Clara ~. She will be missed', '~ Clara'];
   const has = t => { LEFT.clear(); if (/<\w/.test(t)) box.innerHTML = t; else box.textContent = t; Lang.show(box); return !LEFT.size && (!/<\w/.test(t) || box.innerHTML !== t); };
   const fits = (t, last) => {
-    const p = t.split(GAP), n = p.length - 1; if (!n) return has(t) || /^[a-z]/.test(t) && has(t[0].toUpperCase() + t.slice(1)) || FRAME.some(f => has(f.replace('~', t))); if (shapes[t]?.some(has)) return true; const one = t.replace(/\u0001( \u0001)+/g, GAP); if (one !== t && fits(one, last)) return true;
+    const p = t.split(GAP), n = p.length - 1; if (!n) return has(t) || /^[a-z]/.test(t) && has(t[0].toUpperCase() + t.slice(1)) || FRAME.some(f => has(f.replace('~', t))); if ((shapes[t] || shapes[t.replace(/\.$/, '')])?.some(has)) return true; const one = t.replace(/\u0001( \u0001)+/g, GAP); if (one !== t && fits(one, last)) return true;
     for (const by of [' · ', /(?<=[.!?]) /]) { const l = t.split(by); if (l.length > 1 && l.every(x => !x.replaceAll(GAP, '').trim() || fits(x))) return true; } if (!last && t.startsWith(GAP + ' ') && n > 1 && fits(t.slice(2), 1)) return true;
     if (!last && /^[a-z]/.test(t) && fits(GAP + ' ' + t, 1)) return true;
     const own = t.match(/\p{L}{3,}/gu) || [], still = t.match(/\p{L}+ \p{L}+ \p{L}+/gu) || [], N = SAMPLE.length, C = n > 2 ? 8 : N; for (let i = 0; i < Math.min(C * N ** (n - 1), n > 3 ? 3e3 : 4e4); i++) { let k = i, s = p[0]; for (let j = 1; j <= n; j++) { const m = j > 1 ? N : C; s += SAMPLE[k % m] + p[j]; k = Math.floor(k / m); } if (has(s) && !(own.length && own.every(w => box.textContent.match(/\p{L}+/gu)?.includes(w))) && !still.some(w => box.textContent.includes(w))) return true; } return false;
