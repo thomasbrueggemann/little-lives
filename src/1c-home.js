@@ -30,7 +30,7 @@ for(const s in homeS)for(const k in homeK){
 
 /** one of a kind: [like what, shelf, price, room, colours, more] */
 const homeX={
-  corner:['sofa','seat',1480,7,['#7d8a96','#c2562f','#e2d3b0','#5f7a4f'],{w:3,d:2,slots:[seat(-.86,.47,-.4),seat(.02,.47,-.4),{on:[.98,.47,.36,3,'sit']}]}],
+  corner:['sofa','seat',1480,7,['#7d8a96','#c2562f','#e2d3b0','#5f7a4f'],{w:3,d:2,lz:-.4,slots:[seat(-.86,.47,-.4),seat(.02,.47,-.4),{on:[.98,.47,.36,3,'sit']}]}],
   rocker:['armchair','seat',290,3,['#8a623d','#f3efe6','#3a211a'],{slots:[seat(0,.48,.04)]}],
   pouffe:['chair','seat',85,2,['#a8566a','#d99a2b','#3f7f86','#e2d3b0'],{slots:[seat(0,.44,-.1)]}],
   stool:['chair','seat',40,0,['#c98f55','#f3efe6','#4a86c5'],{q:.85,slots:[seat(0,.48,0)]}],

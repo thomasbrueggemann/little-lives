@@ -144,7 +144,7 @@ function homePlan(r,use,s,all,seed){
 let homeWish={use:'living',s:'co',all:1,seed:0},homeDid=null;
 function homeAsk(){
  const b=el('div','hwish'),row=(n,l,k)=>{b.append(el('b','',n));const d=el('div','hrow');for(const[v,t]of l){const e=btn(t,()=>{homeWish[k]=v;[...d.children].forEach(q=>q.classList.toggle('on',q===e));},homeWish[k]===v?'on':'');d.append(e);}b.append(d);};
- row('What is the room for?',Object.entries(HOMEUSE),'use');row('Style',homeKeys.map(k=>[k,homeS[k].ic+' '+homeS[k].n]),'s');row('How much?',[[0,'Only what one needs'],[1,'Everything that makes it cosy']],'all');
+ row('What is the room for?',Object.entries(HOMEUSE),'use');row('In which style?',homeKeys.map(k=>[k,homeS[k].ic+' '+homeS[k].n]),'s');row('How much?',[[0,'Only what one needs'],[1,'Everything that makes it cosy']],'all');
  dialog({ic:'🛋️',title:'Furnish a room',body:b,buttons:[['Now click the room',()=>{clearTool();tool={k:'furnish'};document.body.classList.add('tooling');homeWish.seed=irnd(0,99);homeDid=null;drawToolbar();$('#info').textContent='Click the room. Undo takes everything back.';}],['Cancel',NIL]]});
 }
 function homeFurnish(r){
@@ -165,7 +165,7 @@ const homeShop={q:'',s:'',o:0,big:0,seen:[]};
 function homeSaw(t){const l=homeShop.seen;homeShop.seen=[t,...l.filter(x=>x!==t)].slice(0,24);}
 /** what the catalogue shows on shelf k: 8f-cards asks here */
 function homeSift(k,l){
- const{q,s,o,seen}=homeShop,all=Object.keys(OBJ).filter(t=>!OBJ[t].sys),w=q.trim().toLowerCase(),P=t=>OBJ[t].asp||OBJ[t].p;if(w)l=all.filter(t=>{const d=OBJ[t],n=d.sty?homeS[d.sty].n:'';return[d.n,Lang.t(d.n),n,Lang.t(n)].join(' ').toLowerCase().includes(w);});else if(k==='seen')return seen.filter(t=>OBJ[t]&&(!s||OBJ[t].sty===s));
+ const{q,s,o,seen}=homeShop,all=Object.keys(OBJ).filter(t=>!OBJ[t].sys),w=q.trim().toLowerCase(),P=t=>OBJ[t].asp||OBJ[t].p;if(w)l=all.filter(t=>{const d=OBJ[t],n=d.sty?homeS[d.sty].n:'';return[d.n,Lang.t(d.n),n,Lang.t(n)].join(' ').toLowerCase().includes(w);});else if(k==='all')l=all.filter(t=>OBJ[t].p&&!OBJ[t].asp&&!OBJ[t].job&&!OBJ[t].hon);else if(k==='seen')return seen.filter(t=>OBJ[t]&&(!s||OBJ[t].sty===s));
  if(s)l=l.filter(t=>OBJ[t].sty===s);return l.sort((a,b)=>o===2?homeKeys.indexOf(OBJ[a].sty)-homeKeys.indexOf(OBJ[b].sty)||P(a)-P(b):o?P(b)-P(a):P(a)-P(b));
 }
 /** pictures are made one after the other, and only for what can be seen */
@@ -183,4 +183,4 @@ const HOMEMARK={Hunger:'🍽️',Comfort:'🛋️',Energy:'💤',Hygiene:'🧼',
  if(dw){g.innerHTML='';for(const s of['',...homeKeys]){const im=el('img'),e=btn(`<b>${s?homeS[s].n:'Plain and white'}</b><small>${money(OPENING[k][1])}</small>`,()=>{tool.s=s||undefined;drawCatalog();},'good'+((tool.s||'')===s?' on':''));im.alt='';e.prepend(im);g.append(e);homeEye(im,()=>thumbs['hd'+k+s]||=snap(k==='door'?s?homeLeaf(s,1).translateX(-.395):G3(doorLeaf('paint:#2f7f78').translateX(-.395)):s?homeWin(s):winModel(),k==='door'?[1,1.4,2.6]:[.6,1.6,2],[0,k==='door'?1.04:1.42,0]));}}
  };
 }
-const homeSeen=()=>homeShop.seen.length?{seen:'Seen lately'}:{};
+const homeSeen=()=>({all:'Everything',...(homeShop.seen.length?{seen:'Seen lately'}:{})});
