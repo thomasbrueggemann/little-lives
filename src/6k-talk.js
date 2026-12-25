@@ -43,7 +43,7 @@ function talkLine(p,tx,ic,bad){if(!tx||!(p.hh||p._hold?.hh))return;const own=p._
 /** moods jump over: the cheerful one lifts the other, and pays a little for it */
 function infect(a,b){const d=(a._mood??30)-(b._mood??30);addN(b,'fun',clamp(d*.07,-3,6));addN(a,'fun',clamp(-d*.04,-2,4))}
 /** the end of a talk */
-function talkDone(p,q,S,ok){if(S.status)p._res=q._res=0;if(S.peace)(p._pc||(p._pc={}))[q.id]=G.t;S.after?.(p,q,ok);if(!S.mean)infect(p,q);if(ok&&!S.mean)kept(p,q);talkLine(p,S.line?S.line(p,q,ok):ok&&S.yes?.(p,q),S.ic,!ok)}
+function talkDone(p,q,S,ok){if(S.status)p._res=q._res=0;if(S.peace)(p._pc||(p._pc={}))[q.id]=G.t;S.after?.(p,q,ok);if(!S.mean)infect(p,q);if(ok&&!S.mean){kept(p,q);kept(q,p)}talkLine(p,S.line?S.line(p,q,ok):ok&&S.yes?.(p,q),S.ic,!ok)}
 function*bothRun(...l){let d=l.map(g=>g.next());try{while(d.some(x=>!x.done)){const dt=yield;d=d.map((x,i)=>x.done?x:l[i].next(dt))}}finally{l.forEach(g=>g.return())}return d.every(x=>x.value!==false)}
 /** both get up, and stand near each other */
 function*talkUp(p,q){if(q._on){if(q._cur)finish(q,true);release(q)}if(p._on)release(p);if(dist(p,q)>1.35)yield*approach(p,q);p.face=angTo(p,q.x,q.z);if(q.age!=='baby')q.face=angTo(q,p.x,p.z)}
@@ -85,7 +85,7 @@ T1('riddle','Ask a riddle','🧩','talk',40,[5,1],[-2,0],11,['🧩','🤔','❓'
 const teachIn=(p,q)=>Object.keys(SKILLS).filter(s=>p.skills[s]>=q.skills[s]+2).sort((a,b)=>p.skills[b]-q.skills[b]-p.skills[a]+q.skills[a])[0];
 T1('explain','Explain something','🧑‍🏫','talk',36,[4,2],[-4,0],20,['🧑‍🏫','📐','💡','🔩'],'impart',{ok:(p,q)=>!!teachIn(p,q),w:(p,q)=>.4+(p.asp==='knowledge'?.8:0)+(yng(q)?.5:0),fit:(p,q)=>q.asp==='knowledge'?14:0,good:['r:muse','r:thumb','r:clap'],after:(p,q,ok)=>{const s=teachIn(p,q);if(ok&&s)learn(q,s,26,1.6)},line:(p,q,ok)=>{const s=teachIn(p,q);return!s?'':ok?`${q.first} learned a trick from ${p.first}, and may even use it (${SKILLS[s]})`:`${p.first} explained it to ${q.first} from the beginning. Then from before the beginning`}});
 T1('thanks','Say thank you','🙏','talk',76,[5,2],[0,0],7,['🙏','💐','😊'],'thank',{min:5,w:(p,q)=>rel(p,q).lt>G.t-1440||rel(q,p).lt>G.t-600?.8:.3,good:['r:moved','r:grin','r:glow']});
-T1('promise','Make a promise','🤙','talk',30,[5,4],[-3,0],8,['🤙','🤝','📅'],'pinky',{min:35,touch:1,ok:(p,q)=>rel(p,q).pm?'One promise at a time':true,w:(p,q)=>(yng(p)?.9:.35)+(rel(p,q).l>50?.3:0),good:['r:moved','r:grin','r:thumb'],after:(p,q,ok)=>{if(ok)rel(p,q).pm={d:day()+2}},yes:(p,q)=>`${p.first} has promised ${q.first} some time together by the day after tomorrow. Fingers were hooked. It is binding`});
+T1('promise','Make a promise','🤙','talk',30,[5,4],[-3,0],8,['🤙','🤝','📅'],'pinky',{min:35,touch:1,ok:(p,q)=>rel(p,q).pm?'One promise at a time':true,w:(p,q)=>(yng(p)?.9:.35)+(rel(p,q).l>50?.3:0),good:['r:moved','r:grin','r:thumb'],after:(p,q,ok)=>{if(ok)rel(p,q).pm={d:day()+2,t:G.t}},yes:(p,q)=>`${p.first} has promised ${q.first} some time together by the day after tomorrow. Fingers were hooked. It is binding`});
 T1('spooky','Tell a ghost story','👻','talk',30,[6,2],[-5,0],15,['👻','🕯️','🦉','🚪'],'tale',{fun:16,tr:'playful',ok:()=>dusk()||'Only works in the dark',w:(p,q)=>(dusk()?.8+trait(p,'playful')*.8:0)*quiet(),good:['r:gasp','r:clap','r:laugh'],bad:['r:tears','r:yawn','r:palm'],after:(p,q,ok)=>{if(!ok&&q.age==='child'){addN(q,'comfort',-25);recall(q,'👻',`Heard a ghost story from ${p.first} and checked under the bed`,0)}},line:(p,q,ok)=>ok?`… and the hand was made of cheese! ${q.first} wants another one`:`${q.first} was not afraid of the ghost story. ${q.first} would just like the light on`});
 T1('recipes','Swap recipes','🥧','talk',48,[5,2],[-2,0],12,['🥧','🧄','📜','😋'],'tell',{ok:(p,q)=>p.skills.cooking>=2&&q.skills.cooking>=1,w:p=>.3+p.skills.cooking*.08,after:(p,q,ok)=>{if(ok)for(const x of[p,q])learn(x,'cooking',9,1)},good:['r:muse','r:thumb','r:grin'],yes:(p,q)=>`${p.first} gave ${q.first} the recipe. All but one ingredient, as is the custom`});
 const stranger=(p,q)=>present().find(w=>w!==p&&w!==q&&!w.svc&&!w.ghost&&big(w)&&!asleep(w)&&!w._hold&&rel(p,w).d>12&&!rel(q,w).met&&dist(w,p)<9);
@@ -359,7 +359,7 @@ if(m%15===0)ringIdea()
 listen('changeRel',(_,a,b,d)=>{if(d>3)for(const R of[rel(a,b),rel(b,a)])R.ag=day()});
 listen('townDay',()=>{for(const p of G.people)for(const i in p.rel){const R=p.rel[i];if(!R.pm)continue;if(R.ag>=R.pm.d-1&&R.ag>R.pm.d-2&&R.pk){delete R.pm;delete R.pk;continue}if(day()<=R.pm.d)continue;const q=byId(+i);delete R.pm;delete R.pk;if(q&&p.hh&&q.hh){hurt(q,p,-6,-3);recall(q,'🥀',`${p.first} forgot a promise`,0);talkLine(q,`${p.first} had promised ${q.first} some time. ${q.first} has not said anything. Rather loudly`,'🥀',1)}}});
 /** a good hour together keeps a promise */
-function kept(p,q){const R=rel(p,q);if(R.pm&&!R.pk&&G.t>R.pm.d*1440-2880+60){R.pk=1;delete R.pm;shift(p,q,[4,3],[8,5]);recall(q,'🤙',`${p.first} kept a promise`,1);talkLine(p,`${p.first} kept the promise to ${q.first}. The fingers may be unhooked`,'🤙')}}
+function kept(p,q){const R=rel(p,q);if(R.pm&&G.t>(R.pm.t??R.pm.d*1440-2880)+60){delete R.pm;shift(p,q,[4,3],[8,5]);recall(q,'🤙',`${p.first} kept a promise`,1);talkLine(p,`${p.first} kept the promise to ${q.first}. The fingers may be unhooked`,'🤙')}}
 
 /* Free will: what suits these two, now */
 /** everybody has habits: some acts lie nearer to one person than to another, for life */
