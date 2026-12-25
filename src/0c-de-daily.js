@@ -116,4 +116,9 @@ Sigh loudly = Laut seufzen
 At the table {p} looks at everything except {q} = Am Tisch schaut {p} überall hin, nur nicht zu {q}
 Pool heater = Poolheizung
 Keeps the pool from freezing over, and the neighbours talking. = Hält den Pool eisfrei und die Nachbarn im Gespräch.
+A picture (broken) = Ein Bild (kaputt)
+A home-made pot (broken) = Ein selbst gemachter Topf (kaputt)
+Something sewn (broken) = Etwas Genähtes (kaputt)
+A ship in a bottle (broken) = Ein Buddelschiff (kaputt)
+A small machine (broken) = Eine kleine Maschine (kaputt)
 `);
