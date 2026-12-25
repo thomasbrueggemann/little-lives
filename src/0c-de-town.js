@@ -744,7 +744,7 @@ The Patient Oyster. The candles are real, the waiter is realer. = Die Geduldige 
 #: tw film-thread
 Button & Thread. Nobody leaves as they came in. = Knopf & Faden. Niemand geht, wie er gekommen ist.
 #: tw film-baths
-The Old Tile Baths. Please do not run. Somebody always runs. = Das alte Kachelbad. Bitte nicht rennen. Irgendwer rennt immer.
+The Old Tile Baths. Please do not run. Somebody always runs. = Das Alte Kachelbad. Bitte nicht rennen. Irgendwer rennt immer.
 #: tw film-moth
 The Moth & Candle. Row four, please, and no rustling. = Motte & Kerze. Reihe vier, bitte, und nicht rascheln.
 #: tw film-lake
@@ -768,7 +768,7 @@ The Patient Oyster = Die Geduldige Auster
 White cloths, a waiter with opinions, and a bill at the end. = Weiße Tischdecken, Bedienung mit Meinung und am Ende eine Rechnung.
 Button & Thread = Knopf & Faden
 Clothes, hats and a fitting room with an honest mirror. = Kleider, Hüte und eine Umkleide mit ehrlichem Spiegel.
-The Old Tile Baths = Das alte Kachelbad
+The Old Tile Baths = Das Alte Kachelbad
 A pool with a slide, a sauna, and a lifeguard who sees everything. = Ein Becken mit Rutsche, eine Sauna und eine Aufsicht, die alles sieht.
 The Moth & Candle = Motte & Kerze
 Films on the screen, and between them anybody may climb onto the stage. = Filme auf der Leinwand, und dazwischen darf jeder auf die Bühne.
