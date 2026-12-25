@@ -24,7 +24,7 @@ function oddSay(t,ic,p,bad){if(p?._cur&&!p._cur.a.auto){note(t,ic,p,bad);return 
 /** may it happen to p now? By itself only seldom; whoever has just been told to do it is looking for it */
 function oddMay(p,k){
 if(!oddOn()||p.oddc||!p.hh||!big(p)||G.trip||p.ghost)return false;const l=G.people.filter(q=>q.oddc),home=l.filter(q=>q.hh).length,told=p._cur&&!p._cur.a.auto||p._hold?._cur&&!p._hold._cur.a.auto;
-return told?home<3:!home&&day()>=G.oddb.next&&chance(G.oddb.seen['c:'+k]?.1:k==='light'?.3:.8)&&l.length*10<G.people.filter(q=>!q.svc&&!q.ghost).length;
+return told?home<3:!home&&day()>=G.oddb.next&&chance(G.oddb.seen['c:'+k]?.1:{grey:.2,light:.3,tune:.4}[k]||.8)&&l.length*10<G.people.filter(q=>!q.svc&&!q.ghost).length;
 }
 function oddStart(p,k,x){
 const K=ODDC[k];if(!oddOn()||p.oddc||!K||little(p)||p.ghost||p.svc)return false;p.oddc={k,t:G.t,end:day()+irnd(6,10),...x};delete p.oddw;if(!p.hh)return true;
