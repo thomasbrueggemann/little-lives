@@ -30,9 +30,12 @@ function seasonNow(d){
 const seasonDay=(d=day())=>G.opts.season==='cycle'?yearDay(d)%WXD:2,seasonPart=()=>G&&G.opts.season==='cycle'?(seasonDay()+ hour() / 24) / WXD:.5;
 /** the weather of a day: k kind, a and b the hours in which it rains or snows */
 function wxOf(d=day()){
+  const W=wxG(),o=G.opts.season,b=atBay(),m=wxOf.m;if(m&&m[0]===d&&m[1]===W&&m[2]===W.f&&m[3]===W.o&&m[4]===o&&m[5]===b)return m[6];const v=wxDraw(d);wxOf.m=[d,W,W.f,W.o,o,b,v];return v;
+}
+function wxDraw(d){
   const S=seasonNow(d),W=wxG(),n=i=>wxDice(W.s+i*77,d+11);if(W.f&&W.f[0]===d)return{k:W.f[1],a:W.f[2],b:W.f[3]};if(atBay())return{k:'sun',a:0,b:0};
   let l=WXS[S].split(' ').map(t=>[t.replace(/\d/,''),+t.slice(-1)]),k;const c=G.opts.season==='cycle',D=yearDay(d)%WXD;if(c&&S==='winter'&&!D)k='snow';else if(d<1&&S!=='winter')k='sun';
-  if(!k){let r=n(1)*l.reduce((a,b)=>a+b[1],0);k=l.find(e=>(r -=e[1])<0)[0];if(k===wxOf.was)k=l[Math.floor(n(2)*l.length)][0];}
+  if(!k){let r=n(1)*l.reduce((a,b)=>a+b[1],0);k=l.find(e=>(r -=e[1])<0)[0];}
   const a=k==='storm'?14+n(3)*5:k==='snow'&&c&&!D?5:7+n(3)*9;return{k,a,b:a +(k==='storm'?1.5+n(4)*1.5:k==='shower'?1+n(4)*1.5:k==='snow'?5+n(4)*9:4+n(4)*6)};
 }
 /** makes the weather of today, for a story or a film: wxForce('storm', 19, 21) */

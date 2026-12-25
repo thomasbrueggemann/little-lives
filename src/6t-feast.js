@@ -103,7 +103,7 @@ RESUME.fdish=(p,i,q)=>({n:'Eat',ic:'🍽️',auto:false,save:['fdish',i,q],gen:a
       p._dish=i;const ok=yield*cookAt(p,o,26);p._dish=null;if(!ok)return;A.save=null;F.gr=G.t;if(k)F.crop[k]-=2;const q=dishResult(p,i,o,k);didCook(p,i,q);yield*serveFood(p,cellsAround(o),82,q,8,FOOD[i].R[0],FOOD[i].R[1]);yield*grabFood(p);}});
 }
 /** portions that already stand on the tables: whoever sees them does not start to cook */
-const laid=()=>L.objs.reduce((n,o)=>n +(o.type==='platter'&&!o.bad&& /[ldbs]/.test(FOOD[o.c]?.at||'')?o.n:0),0);
+const laidAt=[-1,0,null],laid=()=>{if(laidAt[0]!==G.t||laidAt[2]!==L){laidAt[0]=G.t;laidAt[2]=L;let n=0;for(const o of L.objs)if(o.type==='platter'&&!o.bad&& /[ldbs]/.test(FOOD[o.c]?.at||''))n +=o.n;laidAt[1]=n;}return laidAt[1];};
 for(const k of['meal','dinner','snack','grill']){const f=ACTS[k].auto;ACTS[k].auto=(p,o)=>p.needs.hunger>-30&&laid()>(k==='dinner'||k==='grill'||G.event?5:1)||k==='grill'&&G.event?.bride===p.id?-99:f(p,o);}
 for(const k of['meal','dinner'])ACTS[k].to=(p,o)=>{ // the best for this time of day first, then the book
   const at=mealOf(),l=FOOD.map((f,i)=>i).filter(i=>FOOD[i].at.includes(at)&&canDish(p,i)&&dishCost(i,k==='dinner')<=G.stock).map(i=>[likesDish(p,i)+ FOOD[i].R[2]*.6 +(dishSeason(i)?1.5:0)+(cropFor(i)?2:0)+(tasteOf(p).c[i]?0:.5),i]).sort((a,b)=>b[0]- a[0]).slice(0,6).map(([,i])=>({n:dishName(i),ic:FOOD[i].R[1],f:()=>order(objAct(k,o,false,FOOD[i].R))}));
@@ -246,7 +246,7 @@ function weatherMinute(){
   wxKeep();  if(WX.rain>.12&&!G.out&&Math.floor(G.t)%4===0)snd('rain',null,WX.rain);
   const wet=WX.rain>.3,W=wxG();if(wet&&!G._wet){G._wet=1;if(!G.out)for(const p of present())if(wxOut(p)&&!hasBrolly(p)&&(!p._cur||p._cur.a.auto)&&freeNow(p)&&!p._on&&inLot(Math.floor(p.x),Math.floor(p.z))&&!(p.pers.playful>7)&&!p._q.length){bubble(p,'🌧️');if(p._cur)finish(p,true);enqueue(p,{n:'Take cover',ic:'☔',auto:true,*gen(a){yield*goto(a,[doorCell().inn],1);bubble(a,'☔');yield*wait(a,2);}});}}else if(!wet&&WX.rain<.1)G._wet=0;
   if(wet)for(const p of present())if(p.hh&&wxOut(p)&&!hasBrolly(p)&&p.age!=='baby'){needs1(p,'comfort',-.25);needs1(p,'hygiene',.15);if(chance(.04))bubble(p,'💧');}
-  for(const p of G.people)if(p._r&&!p.away){feastFit(p);p._hat=hatFor(p);}
+  if(Math.floor(G.t)%3===0)for(const p of G.people)if(p._r&&!p.away){feastFit(p);p._hat=hatFor(p);}
   for(const o of L.objs)if(o.type==='snowman'&&W.d<.08&&!snowing()){removeObj(o);lotVer++;burst(o.x+.5,.3,o.z+.5,20,['#d8ecf8'],{v:.6,up:.5,g:4});if(inLot(o.x,o.z))addObj('puddle',o.x,o.z);if(sayOnce('melt',6))note('The snowman has left. He has forgotten his scarf','⛄');break;}else if(o.type==='leafheap'&&G.t>o.u){removeObj(o);break;}
 }
 const hasBrolly=p=>big(p)&&(p.pers.neat>3||quirkOf(p,6)<.5);
