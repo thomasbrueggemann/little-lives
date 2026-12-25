@@ -161,7 +161,7 @@ synth|Eine Taste des Synthesizers klemmt und hält einen sehr langen Ton|Taste h
   // the same order as PLAYTX
   const lines = String.raw`{q} möchte heute lieber nicht spielen
 Niemand hat Zeit, mit {p} zu spielen. Die Würfel bleiben in der Schachtel
-{p} sagt, die Karten klebten, das Licht war schlecht und {q} hat zu laut geatmet
+{p} sagt, die Regeln waren unklar, das Licht war schlecht und {q} hat zu laut geatmet
 {q} findet das fünfte Ass in {p.s} Ärmel
 Repariert. {p} betrachtet es etwas länger als nötig
 {p} hat eine Patience gelegt und um zwei Karten verloren

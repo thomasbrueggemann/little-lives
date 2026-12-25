@@ -29,10 +29,10 @@ Object.assign(OBJ, {
   badminton: { n: 'Badminton net', cat: 'garden', p: 130, w: 3, d: 1, env: 1, cols: ['#2f6f4f', '#2c2e35', '#c9525a'], slots: playAt([0,2], [0,-2], [1,2], [-1,-2]), acts: ['badminton'], d1: 'A sport against the wind. The wind is leading.' },
   boules: { n: 'Boules lane', cat: 'garden', p: 110, w: 1, d: 3, layer: 'rug', env: 2, cols: ['#c9b48f', '#b8a07a', '#a9a396'], slots: playAt([0,2], [1,2], [-1,2], [1,1]), acts: ['boules'], d1: 'One throws, three discuss.' },
   // music
-  violin: { n: 'Violin', cat: 'band', p: 720, w: 1, d: 1, env: 4, cols: ['#a9552f', '#7a3a22', '#c98f55'], slots: playAt([0,1]), acts: ['jam', 'gig', 'street'], ins: 'violin', d1: 'Beautiful after ten years. The first nine are for the neighbours.' },
-  dbass: { n: 'Double bass', cat: 'band', p: 1350, w: 1, d: 1, env: 5, cols: ['#8a4b2a', '#5b3a26', '#c98f55'], slots: playAt([0,1]), acts: ['jam', 'gig', 'street'], ins: 'dbass', d1: 'Too big for the car. That is what the car is told, too.' },
-  accordion: { n: 'Accordion', cat: 'band', p: 540, w: 1, d: 1, env: 3, cols: ['#b8323a', '#2c2e35', '#2f6f5a'], slots: playAt([0,1]), acts: ['jam', 'gig', 'street'], ins: 'accordion', d1: 'An orchestra that needs airing.' },
-  trumpet: { n: 'Trumpet', cat: 'band', p: 460, w: 1, d: 1, env: 3, cols: ['#d9a52e', '#c9ced2', '#b8693a'], slots: playAt([0,1]), acts: ['jam', 'gig', 'street'], ins: 'trumpet', d1: 'There is no such thing as a quiet one.' },
+  violin: { n: 'Violin', cat: 'band', p: 720, w: 1, d: 1, env: 4, cols: ['#a9552f', '#7a3a22', '#c98f55'], slots: playAt([0,1]), acts: ['jam', 'gig', 'busker'], ins: 'violin', d1: 'Beautiful after ten years. The first nine are for the neighbours.' },
+  dbass: { n: 'Double bass', cat: 'band', p: 1350, w: 1, d: 1, env: 5, cols: ['#8a4b2a', '#5b3a26', '#c98f55'], slots: playAt([0,1]), acts: ['jam', 'gig', 'busker'], ins: 'dbass', d1: 'Too big for the car. That is what the car is told, too.' },
+  accordion: { n: 'Accordion', cat: 'band', p: 540, w: 1, d: 1, env: 3, cols: ['#b8323a', '#2c2e35', '#2f6f5a'], slots: playAt([0,1]), acts: ['jam', 'gig', 'busker'], ins: 'accordion', d1: 'An orchestra that needs airing.' },
+  trumpet: { n: 'Trumpet', cat: 'band', p: 460, w: 1, d: 1, env: 3, cols: ['#d9a52e', '#c9ced2', '#b8693a'], slots: playAt([0,1]), acts: ['jam', 'gig', 'busker'], ins: 'trumpet', d1: 'There is no such thing as a quiet one.' },
   mic: { n: 'Singer’s microphone', cat: 'band', p: 280, w: 1, d: 1, env: 1, cols: ['#c9ced2', '#d9a52e', '#e8604c'], slots: playAt([0,1], [-1,0], [1,0]), acts: ['jam', 'gig', 'repair'], ins: 'mic', tech: 1, d1: 'Makes a voice louder. It does nothing else to it.' },
   synth: { n: 'Synthesiser', cat: 'band', p: 1150, w: 2, d: 1, env: 2, cols: ['#2c2e35', '#f3efe6', '#8661b0'], slots: playAt([0,1]), acts: ['jam', 'gig', 'repair'], ins: 'synth', tech: 1, d1: 'Four hundred sounds. Everybody uses the one with the strings.' },
   // small people
