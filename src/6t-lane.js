@@ -1,15 +1,11 @@
-/* ============================================================
-   The lane and us: what they say about the family that is being played,
-   rumours that reach us and that we pass on, neighbours who ring the bell
-   for a reason of their own, evenings at their house, and the people who
-   come for work: always the same ones, with a name and a story.
+/* The lane and us: what they say about the family that is played, rumours that reach us, neighbours who ring for a
+   reason of their own, evenings at their house, the weekly paper, and the people who come for work.
 
    per household  rep  { kind: 0-100 }  what they say, fading by 5 % a day · repw { kind: 'party' } why
                   owe  [{ i: who, x: which thing, d: since }]  lent, not back yet
    G.lv           ears what we have heard { g, k, by, t, d, a: ids, v: 1 true, -1 nonsense }
                   next when somebody may ring again · nb whose house we are visiting · adv advice we gave
-                  crew { post: id }  who does that work at the moment · pap the last weekly paper
-   ============================================================ */
+                  crew { post: id }  who does that work at the moment · pap the last weekly paper */
 
 /* ---------- what they say about us, and what comes of it ---------- */
 const LANEREP = { kind: '💛', host: '🎉', cook: '🍰', famous: '🏆', odd: '🎩', gossip: '🤫', noisy: '📯', scandal: '🫖', sharp: '🌶️', stingy: '🔒' };
@@ -20,9 +16,9 @@ function laneRep(k, n, why) {
   if (was < 30 && R[k] >= 30 && G.lv) { const p = fam().find(grown) || fam()[0]; if (p) laneRumour('us ' + k, [p]); }
 }
 const laneSays = k => G.rep?.[k] || 0, laneTop3 = () => Object.keys(G.rep || {}).filter(k => LANEREP[k] && G.rep[k] >= 12).sort((a, b) => G.rep[b] - G.rep[a]);
-const LANEDEED = { 'soc:prank': ['odd', 8], fight: ['sharp', 5], 'soc:flowers': ['kind', 4], 'soc:advice': ['kind', 3], breakup: ['scandal', 9], burgled: ['famous', 4], promo: ['famous', 5] };
-buildHook('ev', (g, p, k, a) => { g(p, k, a); const D = LANEDEED[k]; if (!p.hh || !G.lv) return; if (D && !(k === 'fight' && byId(a)?.hh)) laneRep(D[0], D[1], k.replace('soc:', '')); if (k === 'soc:gossip') laneGossip(p, byId(a)); else if (k === 'soc:chat' && chance(.22)) laneHear(p, byId(a)); if (k === 'soc:chat' || k === 'soc:joke' || k === 'soc:advice') { const q = byId(a); if (q?.crewk) laneStory(p, q); } if (k === 'soc:prank') { const q = byId(a); if (q && !q.hh) G.lv.mad = [q.id, p.id, day() + irnd(1, 3)]; } });
-buildHook('endEvent', g => { const E = G.event, l = E && evLevel(E.s), out = !!G.out; g(); if (!E || out || !isParty(E)) return; if (l > 1) laneRep('host', [0, 0, 12, 20, 30][l], 'party'); if (l > 2 || hour() > 22 || hour() < 5) laneRep('noisy', 14, 'party'); });
+const LANEDEED = { 'soc:prank': ['odd', 8], fight: ['sharp', 5], 'soc:flowers': ['kind', 4], 'soc:advice': ['kind', 3], breakup: ['scandal', 9], burgled: ['famous', 4], promo: ['famous', 5], newdish: ['cook', 5] };
+buildHook('ev', (g, p, k, a) => { g(p, k, a); const D = LANEDEED[k]; if (!p.hh || !G.lv) return; if (D && !(k === 'fight' && byId(a)?.hh)) laneRep(D[0], D[1], k.replace('soc:', '')); if (k === 'soc:gossip') laneGossip(p, byId(a)); else if (k === 'soc:chat' && chance(.22)) laneHear(p, byId(a)); if (k === 'soc:chat' || k === 'soc:joke' || k === 'soc:advice') { const q = byId(a); if (q?.crewk) laneStory(p, q); } if (k === 'soc:prank') { const q = byId(a); if (q && !q.hh) G.lv.mad = [q.id, day() + irnd(1, 3)]; } });
+buildHook('endEvent', g => { const E = G.event, l = E && evLevel(E.s), out = !!G.out; g(); if (!E || out || !isParty(E)) return; if (l > 1) laneRep('host', [0, 0, 12, 20, 30][l], 'party'); if (l > 1 && fam().some(p => p.skills.cooking > 5)) laneRep('cook', 9, 'party'); if (l > 2 || hour() > 22 || hour() < 5) laneRep('noisy', 14, 'party'); });
 listen('caught', (_, p, q) => { if ((p.hh || q.hh) && (partnerOf(p) && partnerOf(p) !== q || partnerOf(q) && partnerOf(q) !== p) && !(G.repw?.sd === day())) { G.repw.sd = day(); laneRep('scandal', 12, 'heart'); } });
 /** once an hour: music after half past ten carries across the lane */
 function laneNoise(H) { if (G.out || H > 1 && H < 23) return; if (L.objs.some(o => o.music && isA(o, 'stereo') && !o.broken && G.t - (o.on || -999) < 60) || L.objs.some(o => isA(o, 'drums') && o._u?.some(Boolean))) laneRep('noisy', 7, 'music'); }
@@ -59,23 +55,21 @@ const laneIn = (p, q) => { q.visit = G.t + rnd(110, 170); stopAll(q); enqueue(q,
 const laneNear = f => laneDraw(towns().filter(q => atHome(q) && big(q) && homeOf(q) && !homeOf(q).played && !unwell(q) && f(q)), q => 1 + q.pers.outgoing * .3 + (q.rel && fam().some(p => p.rel[q.id]?.met) ? 2 : 0)), laneLike = (p, q) => rel(q, p).d;
 const laneJob = q => JOBS[q.job.t].t[q.job.level];
 /** the small odd requests: "~knock 0" and so on in 0c-de-lane.js hold title, question, two answers and what follows */
-const LANEKNOCK = [['$-20 &8 r.kind+6', '&-4 r.stingy+5'], ['S1 &8 r.kind+3', '&-1'], ['&5 r.famous+6', 'f8 r.odd+5'], ['&5 f6 r.odd+3', '&4'], ['in &12 r.kind+5', 'k.mechanical &4'], ['&2', 'S-1 f10 &5'], [() => chance(.3) ? [2, '$-5 S6 f14'] : '$-5 &3', '&-2'], ['&10 r.kind+4 k.body', '&3 f4'], ['&-3 k.cooking r.sharp+3', '&9 S3'], ['f14 &10 k.charisma r.odd+4', '&1'], ['f6 &8 k.logic', '&5'], ['f4 &4', '&3'], ['f10 &11 k.logic', '&-1'], ['S6 &6', 'S2 &8 r.cook+6']];
+const LANEKNOCK = [['$-20 &8 r.kind+6', '&-4 r.stingy+5'], ['S1 &8 r.kind+3', '&-1'], ['&5 f6 r.odd+3', '&4'], ['in &12 r.kind+5', 'k.mechanical &4'], ['&2', 'S-1 f10 &5'], [() => chance(.3) ? [2, '$-5 S6 f14'] : '$-5 &3', '&-2'], ['&10 r.kind+4 k.body', '&3 f4'], ['&-3 k.cooking r.sharp+3', '&9 S3'], ['f14 &10 k.charisma r.odd+4', '&1'], ['S6 &6', 'S2 &8 r.cook+6']];
 const LANEVISIT = {
   cake: { w: () => day() < 5 && !G.lv.wel ? 9 : .8 + laneSays('kind') / 40, who: p => laneNear(q => grown(q) && q.pers.nice > 3 && laneLike(p, q) > -5), prop: 'lanecake', o: ['in &12 S4 f8 m1', '&4 S4'], on: () => { G.lv.wel = 1; } },
   borrow: { w: () => G.owe.length > 2 || laneSays('stingy') > 50 ? 0 : 1.6, who: p => { const q = laneNear(q => grown(q) && !G.owe.some(e => e.i === q.id)); return q && [q, irnd(0, laneBook().lend.length - 1)]; }, v: x => ({ u: laneBook().lend[x] }), o: [(p, q, x) => { G.owe.push({ i: q.id, x, d: day() }); return '&9 r.kind+7'; }, '&-6 r.stingy+9'] },
   noise: { w: () => laneSays('noisy') > 18 ? 3 : 0, who: p => laneNear(q => grown(q) && q.pers.playful < 7), o: ['&7 r.noisy-14', '&-13 r.noisy+9 f10', (p, q) => chance(.3 + p.skills.charisma * .07) ? 'in &14 r.noisy-6 r.host+6' : [3, '&-6 r.odd+6']] },
-  noise2: { w: () => laneSays('scandal') > 25 ? 1.4 : 0, who: p => laneNear(q => grown(q) && q.pers.outgoing > 5), o: ['&6 r.scandal+4 in', '&-4 r.scandal-8 r.sharp+5'] },
   crush: { w: 1.4, who: p => laneAbout(p, (q, S) => laneTies(q), q => { const r = towns().find(r => rel(q, r).c && !rel(q, r).s && laneFree(q) && laneFree(r) && laneLives(r)); return r; }), o: [(p, q, r) => laneTold(p, q, r, 'crush', () => laneState().plan.push([20, 'flowers', q.id, r])), (p, q, r) => { if (chance(.5)) rel(q, byId(r)).c = 0; return '&5 k.charisma'; }] },
   feud: { w: 1.6, who: p => laneAbout(p, 0, q => laneFeud(q)), o: [(p, q, r) => laneTold(p, q, r, 'feud', () => laneState().plan.push([20, 'cake', q.id, r])), (p, q, r) => { const T = laneTie(q, byId(r)); if (T) T.d = day(); return '&6 r.sharp+5'; }, (p, q, r) => { const x = byId(r); if (!chance(.35 + p.skills.charisma * .06 + laneSays('kind') / 250)) { feel(q, p, -6); feel(x, p, -6); return [3, 'k.charisma']; } lanePeace(q, x, 0, p); feel(x, p, 12, 6); return '&12 r.kind+14 m1'; }] },
   hurt: { w: 2, who: p => laneAbout(p, 0, q => laneTies(q).find(([x, T]) => T.k === 'hurt' && T.w === q.id)?.[0]), o: [(p, q, r) => { const x = byId(r); feel(q, x, 34, 12); feel(x, q, 14, 6); return laneTold(p, q, r, 'hurt'); }, (p, q, r) => { lanePart(q, byId(r), 'affair'); return '&8 r.scandal+4'; }] },
-  idle: { w: 1.2, who: p => laneNear(q => q.idle && laneLike(p, q) > -10), o: [(p, q) => { q.idle = day() + 1; return '&9 r.kind+4'; }, (p, q) => { q.idle = day() + irnd(3, 6); q.skills[laneTop(q)] = Math.min(10, q.skills[laneTop(q)] + 1); return '&4'; }, () => '$-60 &18 r.kind+9 m1'] },
   party: { w: () => hour() > 15 && hour() < 20 ? 2.4 + laneSays('host') / 30 - laneSays('sharp') / 30 : 0, who: p => laneNear(q => grown(q) && laneLike(p, q) > 8 && !homeOf(q).hol && membersOf(homeOf(q)).filter(atHome).length), o: [(p, q) => { const h = homeOf(q); laneVisitHome(h, 1); return '&6'; }, '&-2'] },
   job: { w: 1.6, who: p => p.age === 'adult' && !p.job && laneNear(q => q.job && !q.mate && !q.job.pt && laneLike(p, q) > 0), v: (x, q) => ({ u: laneJob(q) }), o: [(p, q) => { p.job = { t: q.job.t, level: clamp(q.job.level - 2, 0, 2), perf: 10 }; p.jDay = p.jBack = day(); ev(p, 'job'); remember(p, '💼', `Started as ${laneJob(p)}`, 1); tipDid('job'); ui('all'); return '&10'; }, '&1'] },
   child: { w: () => hour() > 13 && hour() < 19 ? 2.2 : 0, who: p => { const k = fam().find(k => k.age === 'child' && !k.away && !asleep(k)); const q = k && laneDraw(towns().filter(q => atHome(q) && q.age === 'child' && laneLives(q)), q => 1); return q && [q, k.id]; }, r: 1, o: [(p, q, k) => { const c = byId(k); q.visit = G.t + 150; enqueue(c, socialAct('joke', q)); feel(q, c, 12, 8); feel(c, q, 12, 8); return 'in'; }, '&-2'] },
   love: { w: 1.6, who: p => { for (const x of fam().filter(x => grown(x) && !x.away && !asleep(x) && !partnerOf(x))) { const q = laneNear(q => !laneSoft(q) && laneFree(q) && !laneLate(q) && canRomance(x, q) && laneYears(x, q) && (rel(q, x).c || fancy(q, x) > .1 && rel(q, x).d > 5)); if (q) return [q, x.id]; } }, r: 1, prop: 'laneflowers', o: [(p, q, x) => { const y = byId(x); rel(q, y).c = 1; feel(q, y, 14, 8); feel(y, q, 12, 5); rel(y, q).met = rel(q, y).met = 1; return 'in'; }, (p, q, x) => { const y = byId(x); rel(q, y).c = 0; feel(q, y, -4); return 'f0'; }] },
   tell: { w: 1.4, who: p => laneNear(q => q.pers.outgoing > 5 && laneState().gos.some(g => g.kn[q.id] && !laneEar(g) && !g.a.includes(q.id))), o: [(p, q) => { laneHear(p, q); return 'in &7 r.gossip+3'; }, '&-3 r.kind+3'] },
   sorry: { w: 3, who: p => { const e = G.owe.find(e => day() - e.d > 5), q = e && byId(e.i); return q && atHome(q) && q.pers.neat < 6 ? [q, e.x] : null; }, v: x => ({ u: laneBook().lend[x] }), o: [(p, q, x) => { G.owe = G.owe.filter(e => e.i !== q.id); return '&4 S2'; }, (p, q, x) => { G.owe = G.owe.filter(e => e.i !== q.id); return '&9 r.kind+4'; }] },
-  knock: { w: 4.5, who: p => { const S = G.lv, K = LANEKNOCK, l = K.map((_, i) => i).filter(i => !(S.kn || []).includes(i)), i = pick(l.length ? l : K.map((_, i) => i)), q = laneNear(q => grown(q) && laneLike(p, q) > -25); return q && [q, i]; }, on: x => { const S = G.lv; (S.kn ||= []).push(x); if (S.kn.length > 11) S.kn.shift(); } },
+  knock: { w: 4.5, who: p => { const S = G.lv, K = LANEKNOCK, l = K.map((_, i) => i).filter(i => !(S.kn || []).includes(i)), i = pick(l.length ? l : K.map((_, i) => i)), q = laneNear(q => grown(q) && laneLike(p, q) > -25); return q && [q, i]; }, on: x => { const S = G.lv; (S.kn ||= []).push(x); if (S.kn.length > 7) S.kn.shift(); } },
 };
 /** somebody who trusts us a little and has this on their mind */
 const laneAbout = (p, _, f) => { const l = towns().filter(q => laneLives(q) && grown(q) && !laneSoft(q) && laneLike(p, q) > -8).sort(() => rnd() - .5); for (const q of l) { const r = f(q); if (r && !laneSoft(r) && laneLives(r)) return [q, r.id]; } return null; };
@@ -108,6 +102,15 @@ function laneOwed() {
 /** can I have it back? Somebody untidy or unfriendly remembers it differently */
 function laneBackAsk(p, q, e) { G.owe = G.owe.filter(x => x !== e); const ok = chance(.45 + q.pers.nice * .05 + p.skills.charisma * .02), x = laneBook().lend[e.x]; feel(q, p, ok ? 1 : -9, 0); feel(p, q, ok ? 3 : -14, -3); if (!ok) laneRep('sharp', 5, 'lend'); note(laneTx(ok ? 'lend yes' : 'lend no', { q, u: x }), '🪜', q, !ok); }
 
+/* ---------- whoever is played a prank thinks of something, too ---------- */
+OBJ.laneforks = { n: 'Forks in the lawn', d1: 'One can eat in the garden now.', w: 1, d: 1, env: -4, p: 0, cols: ['#c9d2d6'], layer: 'item', acts: ['lanepull'], sys: 1 };
+MODEL.laneforks = () => [0, 1, 2, 3, 4, 5, 6, 7, 8].flatMap(i => { const x = (i % 3 - 1) * .3, z = (Math.floor(i / 3) - 1) * .3; return [B(.012, .17, .006, STEEL, x, 0, z), B(.05, .012, .006, STEEL, x, .17, z), ...[-.021, 0, .021].map(a => B(.007, .07, .005, STEEL, x + a, .18, z))]; });
+function laneForks() {
+  const S = G.lv, q = S.mad && byId(S.mad[0]); if (!S.mad || day() < S.mad[1] || G.out || G.trip) return; S.mad = null; if (!q || q.hh || !atHome(q)) return; let n = 0; S.fork = q.id;
+  for (let i = 0; i < 60 && n < 3; i++) { const x = irnd(1, LW - 2), z = irnd(LD - 7, LD - 2); if (!roomAt(x, z) && walkable(x, z) && !L.objs.some(o => o.x === x && o.z === z)) { addObj('laneforks', x, z); n++; } } if (n) { feel(q, fam()[0], 6); note(`Forks are standing in our lawn, in neat rows. Across the road ${q.first} is watering something that is not thirsty`, '🍴', q); }
+}
+ACTS.lanepull = { n: 'Pull out the forks', ic: '🍴', ad: { room: 8 }, auto: p => big(p) ? 3 + p.pers.neat * .8 : -99, ok: big, gen: function* (p, o) { if (!(yield* goto(p, cellsAround(o))) || !L.objs.includes(o)) return; p.face = angTo(p, o.x + .5, o.z + .5); yield* wait(p, 12, { pose: 'tend', r: { fun: .4 }, tick: dt => { if (chance(dt * .3)) bubble(p, pick(['🍴', '😤', '😆'])); }, until: () => !L.objs.includes(o) }); if (!L.objs.includes(o)) return; removeObj(o); snd('drop', p); if (L.objs.some(o => o.type === 'laneforks')) return; const q = byId(G.lv.fork), n = irnd(25, 29); if (q && p.hh) { const t = `${p.first} has pulled out ${n} forks. One of them had a name on it: ${q.first}`; note(t, '🍴', p); remember(p, '🍴', t, 0); } } };
+
 /* ---------- an evening at their house ---------- */
 const laneNb = () => G.homes.find(h => h.id === G.lv?.nb);
 Object.defineProperty(PLACES, 'nb', { configurable: true, enumerable: false, get: () => ({ n: 'The house next door', ic: '🏠', d: 'It smells of somebody else’s soup there.', h: [9, 24], fee: 0, crowd: [0, 0] }) }); // not listed among the places of the town
@@ -136,8 +139,8 @@ const LANECREW = {
 }, laneCrewKey = p => G.lv?.crew && Object.keys(G.lv.crew).find(k => G.lv.crew[k] === p.id);
 /** who does this work at the moment. Whoever gives it up is followed by somebody new */
 function laneCrew(k) {
-  const S = laneState(), C = S.crew || (S.crew = {}); let q = byId(C[k]); if (q && !q.hh && !homeOf(q)) return q; const D = LANECREW[k], old = G.people.find(p => p.svc === k), B = laneBook()['crew ' + k], n = S.crewn?.[k] || 0, [a, b] = B[0].split('/')[n % 2].split(' ').slice(-2), g = n % 2 ? D.g === 'f' ? 'm' : 'f' : D.g; (S.crewn ||= {})[k] = n + 1;
-  q = old || mkPerson({ g, age: D.age || 'adult', look: { ...(D.look || SVC[k].look), ...(g === 'm' && (D.look || SVC[k].look).bottom === 'skirt' ? { bottom: 'trousers' } : {}) }, pers: D.pers }); q.first = a; q.last = b; if (old && old.g !== g) { q.first = SVC[k].names[old.g === 'f' ? 0 : 1].replace('Dr. ', ''); S.crewn[k] = 2; } q.bio = B[1]; q.crewk = k; q.days = 3; if (!old) { q.away = { k: 'off' }; initRun(q); G.people.push(q); } C[k] = q.id; delete q.svc; return q;
+  const S = laneState(), C = S.crew || (S.crew = {}); let q = byId(C[k]); if (q && !q.hh && !homeOf(q)) return q; const was = q, D = LANECREW[k], old = G.people.find(p => p.svc === k), B = laneBook()['crew ' + k], n = S.crewn?.[k] || 0, [a, b] = B[0].split('/')[n % 2].split(' ').slice(-2), g = n % 2 ? D.g === 'f' ? 'm' : 'f' : D.g; (S.crewn ||= {})[k] = n + 1;
+  q = old || mkPerson({ g, age: D.age || 'adult', look: { ...(D.look || SVC[k].look), ...(g === 'm' && (D.look || SVC[k].look).bottom === 'skirt' ? { bottom: 'trousers' } : {}) }, pers: D.pers }); q.first = a; q.last = b; if (old && old.g !== g) { q.first = SVC[k].names[old.g === 'f' ? 0 : 1].replace('Dr. ', ''); S.crewn[k] = 2; } q.bio = B[1]; q.crewk = k; q.days = 3; if (!old) { q.away = { k: 'off' }; initRun(q); G.people.push(q); } C[k] = q.id; delete q.svc; if (was) news(laneTx('crew new', { p: was, q }), D.ic); return q;
 }
 buildHook('svcPerson', (g, k) => { if (!LANECREW[k] || !G.lv) return g(k); const q = laneCrew(k); q.svc = k; return q; });
 buildHook('moveIn', (g, q) => { const k = q.crewk; delete q.svc; delete q.crewk; if (k && !q.job && q.age === 'adult' && LANECREW[k].job) q.job = { t: LANECREW[k].job, level: 2, perf: 20 }; return g(q); });
@@ -166,4 +169,4 @@ const laneStars = p => { const l = laneBook().stars, i = Object.values(SIGNS12).
 
 listen('dialog', (_, o) => { if (G.lv && o.ask && !String(o.ask[0]).startsWith('lane')) G.lv.next = Math.max(G.lv.next, G.t + 240); });
 listen('fillDefaults', () => { G.rep = G.rep || {}; G.repw = G.repw || {}; G.owe = G.owe || []; });
-listen('hourly', (_, H) => { if (!G.plot) return; laneDuty(); laneNoise(H); lanePaperDay(H); if (H === 11) { laneOwed(); laneAdvice(); } laneKnock(H); });
+listen('hourly', (_, H) => { if (!G.plot) return; laneDuty(); laneNoise(H); if (H === 7) laneForks(); lanePaperDay(H); if (H === 11) { laneOwed(); laneAdvice(); } laneKnock(H); });

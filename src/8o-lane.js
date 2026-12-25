@@ -1,12 +1,7 @@
-/* ============================================================
-   The lane, seen and heard: what happens on the pavement and in the gardens
-   next door, who is who, and the people who ring the bell.
-
-   What the neighbours do outside is played by doubles: Object.create(person)
-   with a place, a pose and a body of its own. The person stays "away", so the
-   simulation knows nothing of it; a click turns the double into a visitor.
-   A scene is a generator per double; laneGo1, laneDo1 are its words.
-   ============================================================ */
+/* The lane as one sees it: scenes on the pavement and in the gardens, the weekly paper, who is who.
+   The neighbours outside are doubles: Object.create(person) with a place, a pose and a body of its own. The person
+   stays "away", so the simulation knows nothing of it; a click turns the double into a visitor (laneReal).
+   A scene is one generator per double; laneGo1 and laneDo1 are its words. */
 
 /* ---------- things they carry, and what stands around ---------- */
 Object.assign(PROPS, {
@@ -17,7 +12,6 @@ Object.assign(PROPS, {
   lanecake: () => [G3(Lt([[0, 0], [.13, 0], [.15, .018], [.13, .01], [0, .01]], 'cer:#ffffff', 0, 0, 0), Lt([[0, .01], [.11, .01], [.115, .06], [.1, .085], [0, .08]], 'stone:#a9713f'), ...[0, 1, 2, 3, 4, 5].map(i => S(.017, 'plas:#7a3a6b', Math.cos(i * 1.05) * .07, .09, Math.sin(i * 1.05) * .07)), S(.02, 'plas:#7a3a6b', 0, .092, 0)), 'both', [0, -.02, .34]],
   laneflowers: () => [G3(cone(.075, .2, 'paper:#f3e6cf', 0, -.02, 0, 12).rotateX(Math.PI), ...[[0, 0, '#d9364f'], [.05, .02, '#f2b84b'], [-.045, .03, '#e88fb0'], [.01, -.05, '#f2b84b'], [.02, .055, '#d9364f'], [-.03, -.035, '#fff3e0']].flatMap(([x, z, c]) => [S(.03, 'fab:' + c, x, .16 + Math.abs(x) * .3, z), C(.003, .12, 'leaf:#4c8a4a', x * .6, .04, z * .6)])), 'R', [0, -.09, .06], [.5, 0, 0]],
   laneladder: () => [G3(...[-.17, .17].map(y => B(.035, .05, 2.1, 'wood:#d9a96a', 0, y, 0)), ...[-.85, -.5, -.15, .2, .55, .9].map(z => C(.014, .34, 'wood:#c98f55', 0, -.16, z))), 'both', [.33, -.42, .1]],
-  lanepot: () => [G3(C(.13, .14, 'metal:#c9364f', 0, -.02, 0), C(.135, .02, 'metal:#8f2433', 0, .12, 0), S(.02, STEEL, 0, .15, 0), ...[-.15, .15].map(x => B(.05, .02, .05, 'metal:#8f2433', x, .08, 0))), 'both', [0, -.04, .33]],
   lanecase: () => [G3(R(.12, .36, .5, 'fab:#7a4a3a', 0, -.42, 0, .03), B(.125, .37, .03, 'fab:#c98f55', 0, -.42, .13), B(.125, .37, .03, 'fab:#c98f55', 0, -.42, -.13), rot(B(.02, .02, .14, 'fab:#5b3a26', 0, -.045, 0), 0)), 'R', [0, -.1, .02]],
 });
 const LANETHING = {
@@ -80,9 +74,8 @@ const LANETALK = ['🌦️', '🥕', '🎸', '🚗', '👶', '🍲', '🐈', '�
 const LANESHOW = {
   /** two at the edge of our lawn: they meet, talk, and part as friends or not */
   chat(a, b, good) {
-    const s = laneSide(), x = s < 0 ? rnd(-3.4, -1.6) : LW + rnd(1.4, 3), z = LD + .62, n = rnd(18, 30); return lanePlay('chat', [a, b], [[s < 0 ? -14 : LW + 13, z], [s < 0 ? LW + 6 : -7, LD + 1.4]], [function* (A, S) {
-      yield* laneGo1(A, x - .45, z); S.v.a = 1; yield* laneWait(() => S.v.b, 30, A); A.face = Math.PI / 2; yield* laneDo1(A, 'wave', 2, { at: S.on[1] }); for (let i = 0; i < n / 5; i++) yield* laneDo1(A, i % 2 ? 'listen' : good ? 'talk' : 'argue', 5, { at: S.on[1], bub: i % 2 ? null : good ? LANETALK : LANEANGRY }); if (good) yield* laneDo1(A, good > 1 ? 'hug' : 'laugh', 3, { at: S.on[1], bub: ['😄'] }); else yield* laneDo1(A, 'folded', 3, { bub: ['😠'] }); S.v.z = 1; yield* laneOut(A);
-    }, function* (B, S) { yield* laneGo1(B, x + .42 - (good > 1 ? .3 : 0), z + .02); S.v.b = 1; yield* laneWait(() => S.v.a, 30, B); B.face = -Math.PI / 2; yield* laneDo1(B, 'wave', 2); for (let i = 0; i < n / 5; i++) yield* laneDo1(B, i % 2 ? good ? 'talk' : 'argue' : 'listen', 5, { at: S.on[0], bub: i % 2 ? good ? LANETALK : LANEANGRY : null }); if (good) yield* laneDo1(B, good > 1 ? 'hug' : 'laugh', 3, { at: S.on[0] }); else yield* laneDo1(B, 'flail', 2); yield* laneGo1(B, s < 0 ? LW + 13 : -13, LD + 1.4, good ? 1.5 : 2.1); }]);
+    const s = laneSide(), x = s < 0 ? rnd(-3.4, -1.6) : LW + rnd(1.4, 3), z = LD + .62, n = irnd(4, 6), go = (i, x, z) => function* (A, S) { const o = S.on[1 - i]; yield* laneGo1(A, x, z); S.v[i] = 1; yield* laneWait(() => S.v[1 - i], 30, A); yield* laneDo1(A, 'wave', 2, { at: o }); for (let k = 0; k < n; k++) yield* laneDo1(A, k % 2 === i ? good ? 'talk' : 'argue' : 'listen', 5, { at: o, bub: k % 2 === i ? good ? LANETALK : LANEANGRY : null }); yield* laneDo1(A, good ? good > 1 ? 'hug' : 'laugh' : i ? 'flail' : 'folded', 3, { at: o, bub: [good ? '😄' : '😠'] }); yield* laneGo1(A, i ? s < 0 ? LW + 13 : -13 : LANEX[s < 0 ? 0 : 1], LD + (i ? 1.4 : .7), good ? 1.5 : 2.1); };
+    return lanePlay('chat', [a, b], [[s < 0 ? -14 : LW + 13, z], [s < 0 ? LW + 6 : -7, LD + 1.4]], [go(0, x - .45, z), go(1, x + .42 - (good > 1 ? .3 : 0), z + .02)]);
   },
   /** a couple goes for a walk: hand in hand, or with some air in between */
   walk(a, b) {
@@ -163,7 +156,7 @@ const laneQueue = [], laneShow = (k, ...v) => { if (laneSeen()) laneQueue.push([
 buildHook('laneDo', (g, x) => {
   const v = g(x), [, k, i, j] = x, S = laneState(), a = byId(i), b = byId(j); if (k === 'van') { if (x[4] && a && laneLives(a)) laneShow('van', membersOf(homeOf(a)), 1); return v; } if (!a || !b || !a.away || !b.away) return v;
   if (k === 'meet' || k === 'chat') { if (!grown(a) && !grown(b) && v > 0 && a.age !== 'teen') laneShow('play', a, b); else laneShow('chat', a, b, v > 9 && laneTie(a, b)?.k === 'pals' ? 2 : +(v > 0)); }
-  if (k === 'fall') laneShow('chat', a, b, 0); if (k === 'flowers') laneShow('bring', a, b, 'laneflowers', v > 0); if (k === 'cake') laneShow('bring', a, b, 'lanecake', v); if (k === 'soup') laneShow('bring', a, b, 'lanepot', 1); if (k === 'row') laneShow('row', a, b); if (k === 'shout') laneShow('row', a, b, 1); if (k === 'wed' && v) laneShow('wed', a, b); return v;
+  if (k === 'fall') laneShow('chat', a, b, 0); if (k === 'flowers') laneShow('bring', a, b, 'laneflowers', v > 0); if (k === 'cake') laneShow('bring', a, b, 'lanecake', v); if (k === 'soup') laneShow('bring', a, b, 'bowl', 1); if (k === 'row') laneShow('row', a, b); if (k === 'shout') laneShow('row', a, b, 1); if (k === 'wed' && v) laneShow('wed', a, b); return v;
 });
 /** the habits of the hour, and people who move out */
 function laneHour(H) {
@@ -183,7 +176,7 @@ buildHook('personMenu', (g, q, x, y) => {
   if (hear.length && !a && !q.away) more.push({ n: 'Ask whether it is true', ic: '👂', f: () => order(laneAskAct(q, hear[0])) }); if (ow && day() > ow.d && !q.away) more.push({ n: 'Ask for something back', ic: '🪜', f: () => { laneBackAsk(p, q, ow); } });
   if (!q.hh && (homeOf(q) || q.crewk)) more.push({ n: 'Who is who', ic: '🕸️', f: () => { laneWho = q.id; openTown('who'); } });
   if (svc && q.crewk) { q.svc = null; const v = q.visit; q.visit = q.visit || 1; try { withPie(l => more, () => g(q, x, y)); } finally { q.svc = svc; q.visit = v; } return; }
-  withPie(l => { if (a) for (const e of l) if (e.n === 'Say hello') { const f = e.f; e.f = () => { laneReal(a); f(); }; } return more; }, () => g(q, x, y));
+  withPie(l => { if (a) for (const e of l) if (e.n === 'Say hello') { const f = e.f; e.f = () => { if (laneSays('sharp') + laneSays('scandal') > 60 && rel(q, p).d < 15 && chance(.5)) { note(`${q.first} has discovered something very interesting in the hedge`, '🌳', q, 1); return; } laneReal(a); f(); }; } return more; }, () => g(q, x, y));
 });
 
 /* ---------- lights: every house over there has its own evening ---------- */
@@ -217,7 +210,7 @@ TOWN.who = ['People', (c, done) => {
     R.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${L1.map(([, k], i) => `<line x1="50" y1="50" x2="${pos[i][0]}" y2="${pos[i][1]}" stroke="${LANETIEC[k][0]}" ${k === 'feud' || k === 'hurt' ? 'stroke-dasharray="7 6"' : k === 'affair' ? 'stroke-dasharray="2 6"' : ''}/>`).join('')}</svg>${L1.map(([, k], i) => `<i style="left:${(50 + pos[i][0]) / 2}%;top:${(50 + pos[i][1]) / 2}%">${LANETIEC[k][1]}</i>`).join('')}`; L1.forEach(([q], i) => face(q, ...pos[i], '')); face(p, 50, 50, 'me'); c.append(R);
     const h = homeOf(p), box = el('div', 'lwho', `<b>${esc(full(p))}</b>`); for (const t of laneState1(p)) box.append(el('small', '', esc(t))); if (h && !p.hh) box.append(btn('Visit them', () => { done(); laneVisitHome(h); }, 'mini')); c.append(box); if (!n) c.append(el('p', 'hint', `Nobody here for whom ${esc(p.first)} would cross the road, or change sides.`));
     for (const [q, k, w] of L1) if (k !== 'kin') c.append(el('div', 'mem' + (k === 'feud' ? ' bad' : ''), `<img src="${portrait(q)}" alt=""><span><b translate="no">${esc(q.first)}</b> <em>${B.ties[LANETIEC[k][2]]}</em>${w ? `<br><span>${esc(w)}</span>` : ''}</span>`)); for (const e of S.log.filter(e => e.a.includes(p.id)).slice(0, 4)) c.append(el('div', 'mem', `<i>${e.ic}</i><span>${esc(e.t)}</span><small>Day ${e.d}</small>`));
-    if (p.hh) { c.append(el('h3', '', 'What they say about you')); const T = laneTop3(); if (!T.length) c.append(el('p', 'hint', 'Nothing yet. That is almost suspicious.')); for (const k of T.slice(0, 4)) { const w = G.repw?.[k] && B['because ' + G.repw[k]]?.[0]; c.append(el('div', 'mem' + (['noisy', 'scandal', 'sharp', 'stingy', 'gossip'].includes(k) ? ' bad' : ''), `<i>${LANEREP[k]}</i><span>${B['rep ' + k][0]}${w ? `<br><small>${w}</small>` : ''}</span>`)); } const O = G.owe.filter(e => byId(e.i)); if (O.length) c.append(el('h3', '', 'Lent')); for (const e of O) c.append(el('div', 'mem', `<i>🪜</i><span>${B.lend[e.x]}, to ${esc(byId(e.i).first)}</span><small>Day ${e.d + 1}</small>`)); }
+    if (p.hh) { c.append(el('h3', '', 'What they say about you')); const T = laneTop3(); if (!T.length) c.append(el('p', 'hint', 'Nothing yet. That is almost suspicious.')); for (const k of T.slice(0, 4)) { const w = G.repw?.[k] && B['because ' + G.repw[k]]?.[0]; c.append(el('div', 'mem' + (['noisy', 'scandal', 'sharp', 'stingy', 'gossip'].includes(k) ? ' bad' : ''), `<i>${LANEREP[k]}</i><span>${esc(laneTx(`g us ${k} 0`, { f: G.fam }))}${w ? `<br><small>${w}</small>` : ''}</span>`)); } const O = G.owe.filter(e => byId(e.i)); if (O.length) c.append(el('h3', '', 'Lent')); for (const e of O) c.append(el('div', 'mem', `<i>🪜</i><span>${B.lend[e.x]}, to ${esc(byId(e.i).first)}</span><small>Day ${e.d + 1}</small>`)); }
     const H = S.ears.filter(e => p.hh || e.a.includes(p.id)); if (H.length) c.append(el('h3', '', 'What we have heard')); for (const e of H.slice(0, 8)) c.append(el('div', 'mem' + (e.v < 0 ? ' bad' : ''), `<i>${e.v > 0 ? '✅' : e.v < 0 ? '🪿' : '👂'}</i><span>${esc(e.t)}<br><small>${e.v > 0 ? 'That was true' : e.v < 0 ? 'That was nonsense' : `Day ${e.d}, from ${esc(e.n || '')}`}</small></span>`));
     c.append(el('h3', '', 'Everybody'), el('p', 'hint', 'Tap somebody to see who they belong to.')); const g = el('div', 'lall'); for (const q of [...all].sort((a, b) => !!b.hh - !!a.hh || (a.hid || 1e9) - (b.hid || 1e9))) { const e = btn(`<img src="${portrait(q)}" alt=""><b>${esc(q.first)}</b>`, () => { laneWho = q.id; draw(); c.scrollTop = 0; }, q === p ? 'on' : ''); g.append(e); } c.append(g);
     if (S.gone.length) c.append(el('h3', '', 'No longer here')); for (const e of S.gone.slice(0, 20)) c.append(el('div', 'mem', `<i>🍂</i><span><b translate="no">${esc(e.n)}</b><br><span>${esc(e.t)}</span></span><small>Day ${e.d}</small>`)); c.scrollTop = at;
