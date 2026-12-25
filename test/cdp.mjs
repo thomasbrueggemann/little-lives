@@ -1,8 +1,11 @@
 // tiny Chrome driver: own headless Chrome with a throwaway profile
-import { spawn } from 'node:child_process'; import { writeFileSync, mkdtempSync } from 'node:fs'; import { tmpdir } from 'node:os';
+import { spawn } from 'node:child_process'; import { writeFileSync, mkdtempSync, rmSync } from 'node:fs'; import { tmpdir } from 'node:os';
 export async function open(port = 9333, size = [1280, 800], scale = 1) {
   const prof = mkdtempSync(tmpdir() + '/little-lives-');
-  const ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + prof, '--no-first-run', `--window-size=${size}`, 'about:blank'], { stdio: 'ignore' });
+  const ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + prof, '--no-first-run', '--disable-component-update', '--disable-background-networking', `--window-size=${size}`, 'about:blank'], { stdio: 'ignore' });
+  // the profile goes when the script ends, also after an error
+  process.on('exit', () => { try { ch.kill('SIGKILL'); rmSync(prof, { recursive: true, force: true, maxRetries: 8, retryDelay: 60 }); } catch { } });
+  for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(s, () => process.exit(1));
   let t; for (let i = 0; i < 50 && !t; i++) { await new Promise(r => setTimeout(r, 200)); try { t = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === 'page'); } catch { } }
   const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r); let id = 0; const wait = new Map(), log = [];
   ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id) { wait.get(d.id)(d); wait.delete(d.id); } else if (d.method === 'Runtime.exceptionThrown') log.push('EXC ' + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text).slice(0, 300)); else if (d.method === 'Log.entryAdded' && d.params.entry.level === 'error') log.push('LOG ' + d.params.entry.text + ' ' + (d.params.entry.url || '')); else if (d.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(d.params.type)) log.push(d.params.type + ' ' + d.params.args.map(a => a.value ?? a.description).join(' ').slice(0, 300)); };
