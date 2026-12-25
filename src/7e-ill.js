@@ -11,3 +11,7 @@
   });
 }
 Object.assign(CUES, { '🤧': b => b ? 'warn' : 'toast', '🥣': () => 'dinner', '💊': () => 'grade', '🩺': b => b ? 'warn' : 'grade', '🪲': b => b ? 'broke' : 'toast', '🐸': () => 'pop', '🌤️': () => 'goal', '🌡️': b => b ? 'warn' : 'toast' });
+Object.assign(FX, {
+  hiss: (t, o, k) => emit(few('hiss', 2, () => D.ends(D.env(D.filt(D.noise(.55), 'bp', t => 5200 - 900 * t, .8), t => Math.min(1, t * 30) * (t < .38 ? 1 : Math.exp(-(t - .38) * 22))), .004, .06)), { t, v: .2 * k, out: o }),
+  squash: (t, o, k) => emit(few('squash', 3, () => D.ends(D.mix(D.puff(.09, 190, 1.2, .001, .05), D.puff(.03, 2300, 1.6, .001, .018), .03 * SR, .7), .002, .04)), { t, v: .5 * k, out: o, r: rnd(.9, 1.15) }),
+});

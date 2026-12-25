@@ -23,7 +23,7 @@ function wellMenu(p) {
   if (ph) for (const n of ['doctor', ...(G.meds < 1 ? ['meds'] : [])]) if (PHONE[n].ok(p)) add(phoneName(n, p), PHONE[n].ic, () => order(phoneAct(n, ph))); return it;
 }
 /** what p can do for q */
-const careMenu = (p, q) => Object.keys(NURSE).filter(k => NURSE[k].ok(p, q)).map(k => ({ n: nurseName(k, q), ic: NURSE[k].ic, f: () => order(nurseAct(k, q)) }));
+function careMenu(p, q) { const l = Object.keys(NURSE).filter(k => NURSE[k].ok(p, q)).map(k => ({ n: nurseName(k, q), ic: NURSE[k].ic, f: () => order(nurseAct(k, q)) })), ph = nearest(p, 'phone'); if (q.hh && !little(q) && q.ill.k !== 'hic' && ph && PHONE.doctor.ok(p)) l.push({ n: phoneName('doctor', p), ic: PHONE.doctor.ic, f: () => order(phoneAct('doctor', ph)) }); return l; }
 { const f = personMenu; personMenu = function (q, x, y) {
   const p = selP(), g = pie; if (!p) return; let it = []; if (q.ill?.on && big(p) && !q.svc && !q.ghost) { const l = q === p ? wellMenu(p) : careMenu(p, q); if (l.length) it = [{ n: q === p ? 'Get well' : 'Look after', ic: q === p ? '🩹' : '🩺', sub: l }]; }
   pie = (a, b, t, l, back) => { const e = l.find(e => e.n === 'Tidy the house'); if (e && L.objs.some(o => o.type === 'bugs')) { const h = e.f; e.f = () => { h(); L.objs.filter(o => o.type === 'bugs').slice(0, 3).forEach(o => order(objAct('stomp', o))); }; } return g(a, b, t, [...it, ...l], back); }; try { f(q, x, y); } finally { pie = g; }

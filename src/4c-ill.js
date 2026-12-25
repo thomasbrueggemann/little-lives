@@ -10,6 +10,8 @@ Object.assign(POSE, {
   bedeat(T, t, r) { POSE.abed(T, t, r); const e = Math.max(0, sin(t * 1.7)) ** .7; T.spine[0] = .3; T.chest[0] = .3; T.neck[0] = .3; T.head[0] = .1 + e * .08; T.head[1] = 0; T.armL[0] = -.5; T.foreL[0] = -1.2; T.armR[0] = -.62 - e * .5; T.foreR[0] = -1.15 - e * .95; T.armR[2] = .05 + e * .1; T.foreR[2] = .1; },
   /** a slow walk with a bent back, arms around the body */
   drag(T, t, r) { const p = r.phase, c = cos(p); stride(T, r, p, 1.05, .6, .845 - .012 * cos(p * 2), .24, .035, .45); T.spine[0] = .12; T.chest[0] = .2; T.neck[0] = .08; T.head[0] = .06; T.chest[2] = c * .04; T.root[2] = -c * .03; T.armL[0] = -.3 + c * .06; T.foreL[0] = -1.75; T.armL[2] = -.12; T.armR[0] = -.12 - c * .14; T.foreR[0] = -.45; },
+  /** bent over somebody who is ill; the hands are put in place by pairHands */
+  care(T, t, r) { T.chest[0] = .12; T.head[0] = .3 + sin(t * .9) * .04; T.armL[0] = -.5; T.foreL[0] = -.5; T.armR[0] = -.7; T.foreR[0] = -.7; T.armL[2] = .1; },
   /** standing about, not well */
   unwell(T, t, r) { const s = sin(t * .7 + r.seed); T.spine[0] = .09; T.chest[0] = .17; T.head[0] = .06 + s * .05; T.head[2] = .07 + s * .06; T.root[2] = s * .02; T.armL[0] = T.armR[0] = -.42; T.foreL[0] = T.foreR[0] = -1.8; T.armL[2] = -.2; T.armR[2] = .2; T.legL[0] = T.legR[0] = -.08; T.shinL[0] = T.shinR[0] = .16; },
   /** on the knees in front of the toilet */
@@ -18,7 +20,7 @@ Object.assign(POSE, {
   stomp(T, t, r) { const a = t * 5.5, l = Math.max(0, sin(a)), m = Math.max(0, -sin(a)); T.legL[0] = -l * 1.15; T.shinL[0] = l * 1.35; T.legR[0] = -m * 1.15; T.shinR[0] = m * 1.35; T.armL[0] = T.armR[0] = -.35; T.foreL[0] = T.foreR[0] = -1.1; T.armL[2] = .55 + m * .2; T.armR[2] = -.55 - l * .2; T.chest[0] = .2; T.head[0] = .36; T.root[2] = (l - m) * .06; r.bob = -.012; },
   spray(T, t, r) { POSE.idle(T, t, r); T.armR[0] = -.85 + sin(t * 1.7) * .1; T.foreR[0] = -.5; T.armR[1] = sin(t * 1.1) * .4; T.armL[0] = -.7; T.foreL[0] = -1.9; T.armL[2] = -.25; T.chest[0] = .24; T.head[0] = .3; },
 });
-LIE.abed = LIE.bedeat = 1; STEPS.drag = 1; Object.assign(REST, { unwell: 1, spray: 1, stomp: 1 });
+LIE.abed = LIE.bedeat = 1; STEPS.drag = 1; Object.assign(REST, { care: 1, unwell: 1, spray: 1, stomp: 1 });
 Object.assign(PROPS, {
   bowl: () => [G3(Lt([[0, 0], [.1, 0], [.112, .008], [.105, .008], [0, .005]], 'cer:#e9d9b8'), Lt([[0, .006], [.035, .006], [.068, .034], [.078, .056], [.072, .056], [.058, .032], [0, .02]], 'cer:#4f8f8a'), C(.071, .004, 'stone:#e9a63f', 0, .045, 0), S(.012, 'plas:#e8743c', .03, .05, .02, 1, .5, 1), S(.01, 'leaf:#6bbf73', -.025, .05, -.02, 1, .4, 1), S(.011, 'plas:#e8743c', -.02, .05, .03, 1, .5, 1), rot(C(.004, .13, STEEL, .05, .045, -.01), .2, 0, -.9)), 'L', [0, -.1, .06]],
   mug: () => [G3(Lt([[0, 0], [.07, 0], [.084, .01], [.078, .01], [0, .005]], 'cer:#fbf6ea'), Lt([[0, .006], [.03, .006], [.041, .03], [.043, .084], [.038, .084], [.034, .014], [0, .014]], 'cer:#e8a0a8'), C(.038, .003, 'stone:#a86a2c', 0, .072, 0), rot(put(geo('mugear', () => new THREE.TorusGeometry(.021, .006, 8, 18)), 'cer:#e8a0a8', .055, .046, 0), 0, 0, 0)), 'L', [0, -.1, .06]],
@@ -32,7 +34,7 @@ Object.assign(PROPS, {
 { const f = buildRig; buildRig = function (...a) {
   const r = f(...a), M = r.H.children[0].material, o = M.onBeforeCompile, k = M.customProgramCacheKey; r.pal = { value: new THREE.Vector4() };
   M.onBeforeCompile = function (s, q) { o.call(this, s, q); s.uniforms.uIll = r.pal; s.fragmentShader = 'uniform vec4 uIll;\n' + s.fragmentShader.replace('kLim=.5; diffuseColor.rgb=C; }', `
-  if(uIll.x+uIll.y+uIll.z+uIll.w>.001){ float g=dot(C,vec3(.3,.6,.1)); C=mix(C,mix(vec3(g),vec3(.93,.90,.84)*min(1.,g*1.35),.55),uIll.y*.62); C=mix(C,vec3(g*.86,g*1.04,g*.7),uIll.z*.42);
+  if(uIll.x+uIll.y+uIll.z+uIll.w>.001){ float g=dot(C,vec3(.3,.6,.1)); C=mix(C,mix(vec3(g),vec3(.95,.91,.85)*min(1.,g*1.55+.03),.6),uIll.y*.62); C=mix(C,vec3(g*.86,g*1.04,g*.7),uIll.z*.42);
    float nz=smoothstep(.027,.005,distance(q*vec3(1.,.9,.8),vec3(0.,-.0245,.082))); C=mix(C,C*vec3(1.2,.50,.46),nz*uIll.x*.9); float ck=smoothstep(.034,.0,distance(q,vec3(.042,-.028,.068))); C=mix(C,C*vec3(1.1,.62,.56),ck*uIll.w*.6);
    float ey=smoothstep(.0075,.001,abs(length(vec2((ax-uF1.x)/1.5,p.y-uF1.y+.004))-.008))*step(p.y,uF1.y+.001)*fz; C*=1.-ey*.22*uIll.y; }
   kLim=.5; diffuseColor.rgb=C; }`); };
@@ -54,7 +56,7 @@ function illFit(p, k) { const F = FITS[k]; if (p.away || !p._r || p._fit) return
 }; }
 { const f = armTo; armTo = function (p, k, to, how, dt, on) { // a hand in front of the mouth, unless it holds something
   const F = p._fit; const w = p._show;
-  if (!on && (w === 'unwell' || w === 'drag' && k === 'L') && !p._v?.path.length && p.age !== 'toddler') { const q = p._r.P.q; to = new THREE.Vector3(k === 'L' ? -.075 : .085, k === 'L' ? -.1 : -.15, k === 'L' ? .165 : .185).multiplyScalar(.35 + .65 * q).applyMatrix4(p._r.b.chest.matrixWorld); how = 'back'; on = 1; } // arms wrapped around the body
+  if (!on && (w === 'unwell' || w === 'abed' || w === 'drag' && k === 'L') && !p._v?.path.length && p.age !== 'toddler') { const q = p._r.P.q; const l = k === 'L' ? 1 : -1; to = (w === 'abed' ? new THREE.Vector3(l * .085, -.1 - l * .03, .17) : new THREE.Vector3(l * -.08, -.125 + l * .025, .175 - l * .01)).multiplyScalar(.35 + .65 * q); if (w === 'abed') to.z += .072; to.applyMatrix4(p._r.b.chest.matrixWorld); how = w === 'abed' ? 'down' : 'back'; on = 1; } // arms wrapped around the body, or folded on the duvet
   if (F && k === 'R' && FITS[F.k].to && !LIE[p._show] && !['R', 'both'].includes(HELD[p._r.propName]) && !p._busySoc) { to = new THREE.Vector3(-.012, -.095, .135).applyMatrix4(p._r.H.matrixWorld); how = 'face'; on = 1; } return f(p, k, to, how, dt, on);
 }; }
 const HELD = { book: 'both', guitar: 'both', cup: 'R', pan: 'R', brush: 'R', phone: 'R', broom: 'R', wrench: 'R', bottle: 'R', rose: 'R', toy: 'R', rod: 'R', can: 'R', sack: 'R', glass: 'R', pillow: 'R', sticks: 'R', med: 'R', thermo: 'R', steth: 'R', spray: 'R' }, ONTRAY = { bowl: 1, mug: 1 };
@@ -65,6 +67,12 @@ const HELD = { book: 'both', guitar: 'both', cup: 'R', pan: 'R', brush: 'R', pho
   if (sh) { r.b.chest.rotation.z += sin(t * 41) * .022 * sh; r.b.head.rotation.z += sin(t * 37 + 1) * .03 * sh; }
   if (F || sh) r.b.root?.updateMatrixWorld?.(true);
   if (!ONTRAY[n]) return f(p, t, dt); LEVEL[n] = 1; r.propName = 'plate'; f(p, t, dt); r.propName = n;
+}; }
+/** a thermometer, a spoon of medicine, a cold stethoscope, and a duvet up to the chin */
+{ const f = pairHands; pairHands = function (p, r, v, n, t, ...a) {
+  if (n !== 'care' || !v.pr[2]) return f(p, r, v, n, t, ...a); const [m, k] = v.pr, M = m._r, q = M.P.q, lie = LIE[m._show], at = (o, x, y, z) => { M.b[o].updateWorldMatrix(true, false); return new THREE.Vector3(x, y, z).applyMatrix4(M.b[o].matrixWorld); }, w = sin(t * 2.2) * .03;
+  if (k === 'tuck') return [[at('chest', .12, .02 + w, .2 * q), 'down'], [at('chest', -.12, .02 - w, .2 * q), 'down']];
+  return [null, [k === 'look' ? at('chest', .05 + w, (Math.floor(t * .5) % 2 ? .02 : -.09) * q, .19 * q) : at('head', .01, (k === 'med' ? .04 : .11) * q, .2 * q), lie ? 'down' : 'in']];
 }; }
 /** nobody smiles with a fever */
 { const f = animate; animate = function (r, ...a) { if (r.sev > .15) { const F = r.face; F.s = Math.min(F.s, .1 - .75 * r.sev); F.b = Math.max(F.b, .75); F.tired = Math.max(F.tired || 0, .28 * r.sev); } return f(r, ...a); }; }

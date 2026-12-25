@@ -3,3 +3,4 @@
 .illrow{grid-column:1/-1;display:flex;gap:9px;align-items:center;background:#fbe9d2;border-radius:12px;padding:5px 9px;margin-bottom:2px}.illrow.bad{background:#f8ddd5}.illrow>i{font-size:24px;line-height:1;flex:none;font-style:normal}.illrow>div{flex:1;min-width:0}.illrow b{display:block;font-size:13px;line-height:1.2}.illrow small{display:block;font-size:12px;line-height:1.25;color:var(--soft)}.illrow .meter{height:6px;margin:3px 0}.illrow .mini{flex:none;margin:0}
 @media(max-width:680px){.illrow{padding:4px 8px;gap:7px}.illrow>i{font-size:21px}}
 @media(min-width:681px) and (min-height:561px){#panel:has(.illrow){height:312px}}
+@media(max-width:680px){#pbody:has(.illrow){height:190px;max-height:190px}}
