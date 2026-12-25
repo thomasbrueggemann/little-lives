@@ -155,6 +155,11 @@ function fallOf(P, o, hem) {
   const { q, t, bu } = P, m = t * (1 + bu * .085), W = (P.f ? .16 : .148) * m + o * t, D = (P.f ? .11 : .104) * m + o * t;
   return (d, x, y, z) => y > .97 * q ? d : smin(d, Math.max((Math.hypot(x / W, (z + .014 * t) / D) - 1) * D + .5 * Math.max(0, y - .89 * q), hem * q - .03 - y), .03 * t);
 }
+/** trousers hang in one line from the hip to the hem: a tapering tube along each leg fills the hollow beside the knee on the outside */
+function legLine(P, o, flare) {
+  const { q, t, bu } = P, m = t * (1 + .1 * bu), x0 = P.hx + .03 * t, x1 = .094 * P.w + .007 * t, r0 = .056 * m + o * .6 * t, r1 = (.033 + o + flare) * t;
+  return (d, x, y, z) => { if (y > .84 * q) return d; const u = clamp((P.hip - y) / (P.hip - P.ank), 0, 1), v = Math.hypot(Math.abs(x) - lerp(x0, x1, u), z * 1.08) - lerp(r0, r1, u); return smin(d, Math.max(v, y - .8 * q), .025 * t); };
+}
 /** collars are cut from a strip that is laid round the neck and down onto the cloth: [width, point, half gap at the neck, height, standing] */
 const COLLAR = { shirt: [.018, .018, .0012, 1.443], suit: [.015, .017, .0006, 1.443], jacket: [.028, .015, .016, 1.445], lapel: [.033, .014, .022, 1.447], round: [.028, 0, .004, 1.444], shawl: [.032, 0, .03, 1.44], stand: [0, 0, .008, 1.452, 1], puff: [0, 0, .01, 1.458, 1.5] };
 function collarMesh(P, F, K, kind) {
@@ -217,7 +222,7 @@ function clothFns(P, F, top, bottom) {
     sundress: () => also(mk({ o: .007, loose: 0, hem: .595, nk, nd, nape: .007 }), s => (x, y, z) => smax(smin(s(x, y, z), Math.max(cone(x, y, z, 1.05, .6, .1, .25, .017, 11, .86), y - 1.055 * q), .03 * t), .565 * q - y, .006), (x, y, z) => armhole(x, y, z, .05)),
   };
   const band2 = (lo, solid) => cutCloth((x, y, z) => smax(smax(solid(x, y, z), y - 1.03 * q, .006), lo * q - .03 - y, .006), (x, y) => Math.min(y - lo * q, 1.0 * q - y));
-  const legs = (o, cut, flare = 0, seat = .0065) => { const T1 = F.torsoOf(0); return band2(cut, (x, y, z) => { let d = F.leg(x, y, z) - (.006 + (o - .006) * sstep(.88 * q, .72 * q, y) + flare * sstep(.5 * q, .12 * q, y)) * t; if (y > .7 * q) d = smin(d, T1(x, y, z) - seat * t, .03 * t); return d; }); };
+  const legs = (o, cut, flare = 0, seat = .0065) => { const T1 = F.torsoOf(0), line = o > .009 && legLine(P, o, flare); return band2(cut, (x, y, z) => { let d = F.leg(x, y, z) - (.006 + (o - .006) * sstep(.88 * q, .72 * q, y) + flare * sstep(.5 * q, .12 * q, y)) * t; if (y > .7 * q) d = smin(d, T1(x, y, z) - seat * t, .045 * t); return line ? line(d, x, y, z) : d; }); };
   const seat = () => { const T1 = F.torsoOf(0); return (x, y, z) => smin(T1(x, y, z), Math.max(F.leg(x, y, z), .74 * q - y), .03 * t); };
   const bot = {
     trousers: () => legs(.015, .095, .011), jeans: () => legs(.011, .095, .009), shorts: () => legs(.02, .56, 0), leggings: () => legs(.0035, .135, 0, .0045),

@@ -212,7 +212,7 @@ function sewTop(P,F,c,k) {
     }
     if (b && !(c && c.one)) {
       const T1 = F.torsoOf(0);K.bid = b.id;K.bct = ct(b,P);
-      if (b.legs) { const [o,cut,fl,st = .0065] = b.legs;K.skirt = false;K.bottom = cutCloth((x,y,z) => { let d = F.leg(x,y,z) - (.006 + (o - .006)*sstep(.88*q,.72*q,y) + fl*sstep(.5*q,.12*q,y))*t;if (y > .7*q) d = smin(d,T1(x,y,z) - st*t,.03*t);d = smax(d,y - 1.03*q,.006);return smax(d,cut*q - .03 - y,.006);},(x,y) => MN(y - cut*q,q - y));}
+      if (b.legs) { const [o,cut,fl,st = .0065] = b.legs,line = o > .009 && legLine(P,o,fl);K.skirt = false;K.bottom = cutCloth((x,y,z) => { let d = F.leg(x,y,z) - (.006 + (o - .006)*sstep(.88*q,.72*q,y) + fl*sstep(.5*q,.12*q,y))*t;if (y > .7*q) d = smin(d,T1(x,y,z) - st*t,.045*t);if (line) d = line(d,x,y,z);d = smax(d,y - 1.03*q,.006);return smax(d,cut*q - .03 - y,.006);},(x,y) => MN(y - cut*q,q - y));}
       else { const [y0,y1,r0,r1,wav,n,dep] = b.skirt,big = MX(0,P.bu)*.01;K.skirt = true;K.bskin = b.gown ? 'gown' : 'skirt';K.bw = MX(.27,r1 + wav + .03);K.bz = r1 > .25 ? .06 : 0;K.bottom = cutCloth((x,y,z) => { const s = sstep(y0*q,y1*q,y),a = Math.atan2(x,z)*n + Math.PI/2,wv = n > 20 ? AB((a/Math.PI % 2 + 2) % 2 - 1)*2 - 1 : SN(a),r = r0 + (r1 - r0)*s + big*(1 - s*.6),R1 = smax(smax(r,hipR(P,y),.02),thighR(P,y),.03)*t + wav*t*MX(.25,s)*wv;let d = MX((HY(x*.92,(z + .013*t)/dep) - R1)*.75 + .55*MX(0,y - .9*q),y - MX(y0,1.0)*q);if (y > .7*q) d = smin(d,smin(T1(x,y,z),F.leg(x,y,z) + .11*t*sstep(.78*q,.6*q,y),.03*t) - .0065*t,.045*t);return smax(smax(d,y - 1.03*q,.006),b.hem*q - .03 - y,.006);},(x,y) => MN(y - b.hem*q,q - y));}
     }
     if (K.skirt && K.bottom && c?.cone && !c.one) { // a coat holds the skirt below it together, further down it swings again
