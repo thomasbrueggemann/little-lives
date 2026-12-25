@@ -190,6 +190,17 @@ function laneForget(id) { const S = laneState(); for (const k in S.tie) if (k.sp
 listen('bury', (_, p) => { if (!G.lv) return; laneForget(p.id); if (!p.hh && !p.svc && homeOf(p)) laneGone(p, laneTx('died', {}, p.id)); });
 const laneGone = (p, t, n) => { const l = laneState().gone; l.unshift({ n: n || full(p), d: day() + 1, t, i: p.id }); l.length = Math.min(l.length, 40); };
 
+/* ---------- habits: what one can set one's watch by. [what, hour, day of the week or -1] ---------- */
+const LANEHABIT = ['jog', 'mow', 'water', 'sweep', 'wash', 'step', 'lean', 'play', 'walk', 'ladder', 'post', 'paper'];
+let laneHabT = -1, laneHab = {};
+/** the most active runs, the tidiest mow and sweep, the old sit outside; every household has at most one of a kind */
+function laneHabits() {
+  if (laneHabT === day() + G.people.length * 1000) return laneHab; laneHabT = day() + G.people.length * 1000; laneHab = {}; const l = towns().filter(p => homeOf(p) && !homeOf(p).played && !little(p)), used = {}, give = (p, k, h, d = -1) => { if (p && !laneHab[p.id]) { laneHab[p.id] = [k, h, d]; used[k + p.hid] = 1; } }, top = f => [...l].filter(p => !laneHab[p.id]).sort((a, b) => f(b) - f(a) || a.id - b.id)[0], ad = p => p.age === 'adult' ? 1 : p.age === 'elder' ? .4 : -9;
+  const run = top(p => p.pers.active * (p.age === 'adult' ? 1 : p.age === 'teen' ? .8 : 0)); if (run?.pers.active > 5) give(run, 'jog', 7); for (const p of l) if (p.age === 'elder' && p.pers.outgoing > 5) give(p, 'step', 10); for (const p of l) if (p.age === 'elder' && !used['sweep' + p.hid]) give(p, 'sweep', 9); for (const p of l) if (p.age === 'teen') give(p, 'lean', 18); for (const p of l) if (p.age === 'child') give(p, 'play', 15);
+  for (const p of l.filter(p => ad(p) > 0 && !laneHab[p.id]).sort((a, b) => b.pers.neat - a.pers.neat)) { const m = partnerOf(p); if (m && !m.hh && m.hid === p.hid && !laneHab[m.id] && p.id % 2) { give(p, 'walk', 19); give(m, 'walk', 19); continue; } const k = [['mow', 11, 5], ['wash', 10, 0], ['water', 18], ['sweep', 9], ['step', 17], ['ladder', 14, 3]].find(([k], i) => !used[k + p.hid] && (i > 3 || p.pers.neat > 6 - i) && (k !== 'ladder' || p.skills.mechanical > 2)) || ['water', 18]; give(p, ...k); } return laneHab;
+}
+const laneHabit = p => laneHabits()[p.id];
+
 /* ---------- midnight: what will come of today ---------- */
 function laneDay() {
   const S = laneState(), D = day(); S.plan = []; laneHushS = null; laneBack(); for (const k in S.tie) { const l = laneTwo(k); if (l.some(p => !p)) delete S.tie[k]; else if (S.tie[k].k === 'affair' && (!l.some(p => partnerOf(p)) || rel(...l).s)) { delete S.tie[k]; laneRumourEnd('affair', ...l); } }
@@ -207,13 +218,13 @@ function laneHold() {
 /** the hour has come for this entry of the plan */
 function laneDo([, k, i, j]) {
   const S = laneState(), a = byId(i), b = byId(j); if (k === 'cup') return laneContest(); if (k === 'van' || !a || !b || !laneLives(a) || !laneLives(b)) return;
-  if (k === 'meet' || k === 'chat') laneMeet(a, b, k === 'chat' ? 5 : 0);
+  if (k === 'meet' || k === 'chat') return laneMeet(a, b, k === 'chat' ? 5 : 0);
   if (k === 'fall') { const c = laneCause(a, b, 0); feel(a, b, -60, -30); laneBond(a, b, 'feud', c); laneTell('fall', [a, b], { t: laneWhy(c) }); laneRumour('feud', [a, b]); }
-  if (k === 'flowers') { const v = laneMeet(a, b, 4 + fancy(b, a) * 8), R = rel(b, a); if (laneFree(a) && laneFree(b) && !rel(a, b).c && rel(a, b).d > 10 && fancy(a, b) > -.2) rel(a, b).c = 1; if (rel(a, b).c && !R.c && !laneSoft(b) && laneFree(b) && R.d > 18 && fancy(b, a) > -.1 && chance(.4)) R.c = 1; if (v > 0 && laneFree(a) && laneFree(b) && !laneSoft(a) && !laneSoft(b)) laneHeart(a, b); }
-  if (k === 'cake') { feel(a, b, 9 + b.pers.nice, 4); if (Math.min(rel(a, b).d, rel(b, a).d) > -18 && laneTie(a, b)?.k === 'feud') lanePeace(a, b); }
+  if (k === 'flowers') { const v = laneMeet(a, b, 4 + fancy(b, a) * 8), R = rel(b, a); if (laneFree(a) && laneFree(b) && !rel(a, b).c && rel(a, b).d > 10 && fancy(a, b) > -.2) rel(a, b).c = 1; if (rel(a, b).c && !R.c && !laneSoft(b) && laneFree(b) && R.d > 18 && fancy(b, a) > -.1 && chance(.4)) R.c = 1; if (v > 0 && laneFree(a) && laneFree(b) && !laneSoft(a) && !laneSoft(b)) laneHeart(a, b); return v; }
+  if (k === 'cake') { feel(a, b, 9 + b.pers.nice, 4); if (Math.min(rel(a, b).d, rel(b, a).d) > -18 && laneTie(a, b)?.k === 'feud') { lanePeace(a, b); return 1; } return laneTie(a, b)?.k === 'feud' ? 0 : 1; }
   if (k === 'soup') { feel(a, b, 9, 6); if (b.ill) b.ill.pts *= .7; laneTell('soup', [a, b], {}, chance(.5) ? 1 : 0); }
   if (k === 'row') { const c = laneCause(a, b, 0); feel(a, b, -9 - rnd(8), -2); if (chance(.35)) laneTell('row', [a, b], { t: laneTx('row why') }, chance(.4) ? 1 : 0); }
-  if (k === 'wed') laneWed(a, b);
+  if (k === 'wed') return laneWed(a, b);
 }
 
 /* ---------- rumours: they travel, and they change on the way ---------- */
