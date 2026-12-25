@@ -981,7 +981,7 @@ function changeLot() { const m = lastMin, h = lastHour; startWorld(false); lastM
 
 /* ---------- houses ---------- */
 function rectWalls(x0, z0, x1, z1, a, b) { for (let x = x0; x < x1; x++) { L.walls[wk('h', x, z0)] = { t: 0, a, b }; L.walls[wk('h', x, z1)] = { t: 0, a: b, b: a }; } for (let z = z0; z < z1; z++) { L.walls[wk('v', x0, z)] = { t: 0, a, b }; L.walls[wk('v', x1, z)] = { t: 0, a: b, b: a }; } }
-function fillFloor(x0, z0, x1, z1, f) { for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) L.floor[idx(x, z)] = f; }
+function fillFloor(x0, z0, x1, z1, f) { for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) setFloor(idx(x, z), f); }
 function paintRect(x0, z0, x1, z1, p) { for (let x = x0; x < x1; x++) { if (L.walls[wk('h', x, z0)]) L.walls[wk('h', x, z0)].b = p; if (L.walls[wk('h', x, z1)]) L.walls[wk('h', x, z1)].a = p; } for (let z = z0; z < z1; z++) { if (L.walls[wk('v', x0, z)]) L.walls[wk('v', x0, z)].b = p; if (L.walls[wk('v', x1, z)]) L.walls[wk('v', x1, z)].a = p; } }
 const O = (t, x, z, r = 0, c = 0, e) => L.objs.push({ id: L.nid++, type: t, x, z, r, c, ...e });
 const street = (x, z) => { fillFloor(x, z, x + 1, LD - 2, 'stone'); fillFloor(Math.min(x, 14), LD - 2, Math.max(x, 14) + 1, LD - 1, 'stone'); fillFloor(14, LD - 1, 15, LD, 'stone'); }, lay = l => l.trim().split(/\s*;\s*/).forEach(t => { const [k, ...a] = t.split(/[ ,]+/); O(k, ...a.map(Number)); }), walls = (d, l) => l.split(' ').forEach(k => { L.walls[k] = { ...(L.walls[k] || { a: 'plain', b: 'plain' }), t: d }; }), inner = l => l.split(' ').forEach(k => { L.walls[k] = { t: 0, a: 'plain', b: 'plain' }; }), run = (o, a, b, c) => Array.from({ length: b - a }, (_, i) => o === 'v' ? `v${c},${a + i}` : `h${a + i},${c}`).join(' ');

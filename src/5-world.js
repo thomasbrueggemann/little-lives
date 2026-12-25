@@ -142,7 +142,7 @@ function rebuildRoof() {
   wipe(roofG); if (rooms.length < 2) return; if (!shingleMat) { shingleMat = shingles('#8a5a4a', '#6f4a42'); }
   for (let n = 0; n <= topLvl(); n++) roofOver((x, z) => roomOf[idx(x, z)], (x, z) => decked(x, z), n, .62, WALLH + .045, wallMode === 'roof' || n < seen ? shingleMat : shadowOnly, roofG.tier[n]);
 }
-function rebuildLot() { computeRooms(); rebuildWalls(); rebuildFloors(); rebuildRoof(); blockDirty = true; if (seen > topView()) showStorey(topView()); window.onStoreys?.(); }
+function rebuildLot() { computeRooms(); rebuildWalls(); rebuildFloors(); rebuildRoof(); blockDirty = true; if (seen > topView()) showStorey(topView()); showTiers(); window.onStoreys?.(); }
 function setWallMode(m) { wallMode = m; showTiers(); rebuildWalls(); rebuildRoof(); }
 
 /* ---------- objects ---------- */
