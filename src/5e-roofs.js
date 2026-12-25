@@ -11,17 +11,22 @@ const ROOFS={
 const ROOFSHAPES={hip:'Hip roof',gable:'Gable roof',halfhip:'Half-hipped roof',mansard:'Mansard roof',shed:'Shed roof',mixed:'Hip and gables',flat:'Flat with a parapet'};
 const PITCH=[.4,.62,.95];
 const roofHex=(c,f)=>shade(c,f).split(':').pop();
+/** n joints in one repeat: where they get finer than a few pixels the relief goes flat and the gloss dull, otherwise they glitter and run into stripes */
+function roofCalm(m,n){
+  const f=m.onBeforeCompile,k=m.customProgramCacheKey,far=`smoothstep(.07,.34,max(fwidth(vUv).x,fwidth(vUv).y)*${n}.)`;m.onBeforeCompile=s=>{f(s);s.fragmentShader=s.fragmentShader.replace('#include <bumpmap_pars_fragment>',THREE.ShaderChunk.bumpmap_pars_fragment.replace('uniform float bumpScale;',`uniform float bumpScale;\nfloat bumpFar(){return bumpScale*(1.-${far});}`).replace(/bumpScale \* texture2D/g,'bumpFar() * texture2D')).replace('float kH=0.',`roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.78),${far}); float kH=0.`)};
+  m.customProgramCacheKey=()=>'calm'+n+k.call(m);return m;
+}
 /** a covering: one repeat is 1.6 m */
 function roofMat(id){
   const[,,kind,a,b]=ROOFS[id]||ROOFS.brown;if(id==='brown')return shingleMat;if(texMat['r'+id])return texMat['r'+id];if(kind==='shingle')return texMat['r'+id]=shingles(a,b);
-  return texMat['r'+id]=pbr(512,512,(x,hx,w)=>{
+  const m=texMat['r'+id]=pbr(512,512,(x,hx,w)=>{
     let s=11;const r=()=>(s=s*16807%2147483647)/2147483647,box=(X,Y,W,H,c,g)=>{inkBox(x,c,X,Y,W,H);inkBox(hx,`rgb(${g},${g},${g})`,X,Y,W,H);if(X+W>w){inkBox(x,c,X-w,Y,W,H);hx.fillRect(X-w,Y,W,H)}};inkBox(x,a,0,0,w,w);
     if(kind==='pantile')for(let j=0;j<6;j++)for(let i=0;i<8;i++){const X=i*64,Y=j*w/6,H=w/6,c=r()<.3?b:a,f=.86+r()*.24;for(let k=0;k<64;k+=4){const q=Math.sin((k+2)/64*Math.PI),g=60+q*180|0;inkBox(x,roofHex(c,f*(.62+q*.42)),X+k,Y,4,H+1);inkBox(hx,`rgb(${g},${g},${g})`,X+k,Y,4,H)}inkBox(x,'rgba(0,0,0,.42)',X,Y,64,7);inkBox(x,'rgba(255,255,255,.1)',X,Y+H-9,64,8);inkBox(hx,'rgba(0,0,0,.7)',X,Y,64,8)}
     if(kind==='slate'||kind==='shake'){const n=kind==='slate'?9:6,H=w/n;for(let j=0;j<n;j++){box(0,j*H,w,H,roofHex(b,.6),20);for(let X=j*37%60;X<w+(j*37%60);){const W=kind==='slate'?52+r()*22:26+r()*44,e=r()*(kind==='slate'?3:12);box(X,j*H+4+e,Math.min(W,w+j*37%60-X)-3,H-4-e,roofHex(r()<.35?b:a,.8+r()*.34),150+r()*100|0);X+=W}}if(kind==='shake')for(let i=0;i<500;i++){inkBox(x,'rgba(50,35,20,.13)',r()*w,r()*w,2,40)}}
     if(kind==='thatch'){for(let i=0;i<9000;i++){const X=r()*w,Y=r()*w,g=90+r()*165|0;inkBox(x,roofHex(r()<.4?b:a,.7+r()*.55),X,Y,2.5,46);inkBox(hx,`rgb(${g},${g},${g})`,X,Y,2.5,46)}for(const Y of[0,256]){inkBox(x,'rgba(40,25,5,.4)',0,Y,w,10);inkBox(hx,'#111',0,Y,w,12)}}
     if(kind==='seam'){speck(x,w,w,160,'rgba(0,0,0,.025)',30,200);if(id==='copper')speck(x,w,w,260,'rgba(110,80,50,.1)',7,90);for(let i=0;i<4;i++){inkBox(x,roofHex(b,.75),i*128,0,5,w);inkBox(x,roofHex(a,1.25),i*128+5,0,6,w);inkBox(hx,'#777',i*128+14,0,114,w)}}
     if(kind==='sedum'){for(let i=0;i<15000;i++){const g=60+r()*195|0,d=3+r()*8;inkBox(x,roofHex(r()<.5?b:r()<.06?'#b8743f':a,.62+r()*.7),r()*w,r()*w,d,d);inkBox(hx,`rgb(${g},${g},${g})`,r()*w,r()*w,d,d)}for(let i=0;i<260;i++){inkBox(x,['#f3e27a','#f4f0e4','#d98aa8'][i%3],r()*w,r()*w,6,6)}}
-  },{seam:.38,pantile:id==='black'?.3:.8,slate:.62}[kind]||.95,{pantile:.06,thatch:.06,sedum:.07,seam:.02}[kind]||.03);
+  },{seam:.38,pantile:id==='black'?.36:.8,slate:.62}[kind]||.95,{pantile:.06,thatch:.06,sedum:.07,seam:.02}[kind]||.03);return {pantile:1,slate:1,shake:1}[kind]?roofCalm(m,8):m;
 }
 /** the largest rectangles that cover the house together: [x0, z0, x1, z1], the first one is the main part */
 function roofRects(inside){
