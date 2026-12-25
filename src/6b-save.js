@@ -126,8 +126,8 @@ function saveGame(s = slot, quiet) {
   const at = Date.now(); let d, json; try { d = snapshot(); json = JSON.stringify(d); checkSave(JSON.parse(json)); } catch (e) { console.error(e); return saved(false, 'error', quiet); }
   if (own && cur && SV.ok && json === SV.json) return saved(true, '', quiet);
   if (own && cur && intact(cur)) { const b = header(store.get('bak' + s)), h = header(cur); if (!b || !h || h.at - b.at > 6e4) store.set('bak' + s, cur); }
-  const raw = pack(json, at); let ok = store.set('slot' + s, raw); if (!ok && store.why === 'full') { store.del('bak' + s); ok = store.set('slot' + s, raw); } const why = store.why; if (ok && store.get('slot' + s) !== raw) ok = false;
-  if (ok || why === 'blocked') store.set('meta' + s, JSON.stringify(metaOf(d, at))); if (!own) return ok; if (ok || why === 'blocked') { SV.stamp = stampOf(raw); SV.json = json; } return saved(ok, why, quiet);
+  const raw = pack(json, at); let ok = store.set('slot' + s, raw); if (!ok && store.why === 'full') { const b = store.get('bak' + s); store.del('bak' + s); ok = store.set('slot' + s, raw); if (!ok && b) { store.set('bak' + s, b); store.why = 'full'; } } const why = store.why; if (ok && store.get('slot' + s) !== raw) ok = false;
+  if (ok || why === 'blocked') store.set('meta' + s, JSON.stringify(metaOf(d, at))); if (!own) return ok; if (ok || why === 'blocked') { SV.stamp = stampOf(store.get('slot' + s)); SV.json = json; } return saved(ok, why, quiet);
 }
 function saved(ok, why, quiet) { SV.last = Date.now(); SV.due = 0; SV.why = why; const was = SV.ok; SV.ok = ok; if (ok) SV.at = SV.last; else if (was && quiet) SV.tell = 1; showSaved(quiet); return ok; }
 /** called every game hour and after building; at most every eight seconds unless the page is about to go */
