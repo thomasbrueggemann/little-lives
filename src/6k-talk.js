@@ -126,8 +126,8 @@ const inWay=(o,p,e)=>{const dx=e[0]+.5-p.x,dz=e[1]+.5-p.z,l=dx*dx+dz*dz||1,k=cla
 const freeLine=(a,b)=>{for(let i=1,n=6;i<=n;i++){const x=Math.floor(lerp(a[0],b[0],i/n)+.5),z=Math.floor(lerp(a[1],b[1],i/n)+.5);if(!walkable(x,z)||roomAt(x,z)!==roomAt(...a))return false}return true};
 const musicOn=p=>L.objs.some(o=>(o.type==='stereo'||OBJ[o.type].cat==='music')&&G.t-(o.on??-99)<2);
 function*chase2(p,q,rounds,hit){ // p hunts q; then the other way round
- let a=p,b=q;for(let i=0;i<rounds;i++){const c=cellOf(b),l=openNear(c,5,0,outside(b)).filter(e=>Math.hypot(e[0]-c[0],e[1]-c[1])>2.5&&findPath(...c,[e]));if(!l.length)break;mvFree(a,b);bubble(b,pick(['🏃','😝','💨']));babble(b,'joy');
-  const flee=walkTo(b,[pick(l)],1,taken(b)),hunt=(function*(){yield*wait(a,.7);for(let k=0;k<3&&dist(a,b)>1.3;k++){const g=around(b);if(!g.length)return;yield*walkTo(a,g,1,taken(a))}})();try{yield*bothRun(flee,hunt)}finally{a._to=b._to=null}a.face=angTo(a,b.x,b.z);b.face=angTo(b,a.x,a.z);for(const x of[p,q]){addN(x,'fun',9);addN(x,'social',5);addN(x,'energy',-1.5);learn(x,'body',4,1)}
+ let a=p,b=q;for(let i=0;i<rounds;i++){const c=cellOf(b),l=openNear(c,5,0,outside(b)).filter(e=>Math.hypot(e[0]-c[0],e[1]-c[1])>2.5);let to=null;for(let n=0;n<6&&l.length&&!to;n++){const e=l.splice(irnd(0,l.length-1),1)[0];if(findPath(...c,[e]))to=e}if(!to)break;mvFree(a,b);bubble(b,pick(['🏃','😝','💨']));babble(b,'joy');
+  const flee=walkTo(b,[to],1,taken(b)),hunt=(function*(){yield*wait(a,.7);for(let k=0;k<3&&dist(a,b)>1.3;k++){const g=around(b);if(!g.length)return;yield*walkTo(a,g,1,taken(a))}})();try{yield*bothRun(flee,hunt)}finally{a._to=b._to=null}a.face=angTo(a,b.x,b.z);b.face=angTo(b,a.x,a.z);for(const x of[p,q]){addN(x,'fun',9);addN(x,'social',5);addN(x,'energy',-1.5);learn(x,'body',4,1)}
   if(dist(a,b)<2.4)yield*hit(a,b,i);[a,b]=[b,a]}}
 const canRun=(p,q)=>Math.min(p.needs.energy,q.needs.energy)>-30&&!p.preg&&!q.preg;
 T1('tag','Play tag','🏃','play',40,[7,2],[-3,0],8,['🏃','💨','😝'],'tease',{st:1,out:1,fun:16,tr:'active',ok:(p,q)=>!canRun(p,q)?'Too tired to run':true,w:(p,q)=>((yng(p)?1.6:.2+trait(p,'active')*.3)*(yng(q)?1.2:.6))*quiet()*(dusk()||p.age==='elder'||q.age==='elder'?.1:1),play:function*(p,q){if(!(yield*playground(p,q)))return yield*mvFor(p,q,'faces',5);yield*chase2(p,q,5,function*(a,b){mvStart(a,b,'tease');bubble(a,'✋');say2(b,'giggle');snd('pop',b);yield*wait(a,1.6)})},line:(p,q,ok)=>ok?`${pick([p,q]).first} is it. ${pick([p,q]).first} is out of breath. The lawn has seen worse`:''});
@@ -138,7 +138,7 @@ T1('catch','Play catch','⚾','play',48,[5,2],[-2,0],7,['⚾','🙌','👍'],'th
 T1('balloons','Throw water balloons','🎈','play',36,[7,2],[-5,0],7,['🎈','💦','😱'],'throwit',{st:1,out:1,fun:18,tr:'playful',ok:()=>isWinter()?'Not in winter':true,w:(p,q)=>(.15+(yng(p)?.9:0)+trait(p,'playful')*.5)*quiet()*(hourDark()||isWinter()?0:1),play:function*(p,q){if(!(yield*throwing(p,q,'water',18,(a,b,n)=>{splashOn(b,14);if(chance(.5))say2(b,pick(['gasp','giggle']))})))yield*mvFor(p,q,'faces',6);for(const x of[p,q])mvStart(x,null,'soaked');yield*wait(p,2.5)},after:(p,q,ok)=>{if(ok)for(const x of[p,q])addN(x,'hygiene',6)},line:(p,q,ok)=>ok?`${p.first} and ${q.first} are soaked. The lawn has never looked better`:`${q.first} is dry and wishes to stay so`});
 const splashOn=(q,n=20,y=1.3)=>{snd('splash',q);const g=q._r?.g.position||{x:q.x,z:q.z};burst(g.x,y*(q._r?.P.q||1)+wyOf(q.z),wzOf(q.z)+(g.z-q.z)*.0,n,['#9fd8ee','#d8f1fa','#5fb6d8'],{v:1.3,up:1.4,g:4,size:.05,life:.7})};
 T1('hideseek','Play hide and seek','🙈','play',44,[7,3],[-3,0],6,['🙈','🔍','🤫'],'count',{st:1,fun:18,tr:'playful',w:(p,q)=>((p.age==='child'?1.2:.1)+(q.age==='child'?.7:0))*quiet()*(bedtime(q)?.2:1),play:function*(p,q){
- const c=cellOf(p),all=[];for(let i=0;i<220&&all.length<30;i++){const x=irnd(1,LW-2),z=irnd(1,LD-2)+lvl(p.z)*STOREY;if(walkable(x,z)&&cost[pi(x,z)]<4&&Math.hypot(x-c[0],z-c[1])>4&&Math.hypot(x-c[0],z-c[1])<16)all.push([[x,z],roomAt(x,z)!==roomAt(...c)?1:0])}all.sort((a,b)=>b[1]-a[1]||rnd(-1,1));const spot=all.slice(0,8).map(a=>a[0]).filter(e=>findPath(...c,[e]));if(!spot.length)return yield*mvFor(p,q,'rps',6);
+ const c=cellOf(p),all=[];for(let i=0;i<220&&all.length<30;i++){const x=irnd(1,LW-2),z=irnd(1,LD-2)+lvl(p.z)*STOREY;if(walkable(x,z)&&cost[pi(x,z)]<4&&Math.hypot(x-c[0],z-c[1])>4&&Math.hypot(x-c[0],z-c[1])<16)all.push([[x,z],roomAt(x,z)!==roomAt(...c)?1:0])}all.sort((a,b)=>b[1]-a[1]||rnd(-1,1));const spot=[];for(const[e]of all.slice(0,8))if(spot.length<3&&findPath(...c,[e]))spot.push(e);if(!spot.length)return yield*mvFor(p,q,'rps',6);
  mvStart(p,null,'count');bubble(p,'🔢');const hide=(function*(){mvFree(q);try{yield*walkTo(q,spot.slice(0,1),1,taken(q))}finally{q._to=null}q._mv=null;pose(q,'crouch')})();let n=3;yield*bothRun(hide,wait(p,8,{tick:dt=>{if((n-=dt)<0){n=2;bubble(p,pick(['5️⃣','7️⃣','9️⃣']))}}}));mvFree(p);bubble(p,'🔍');const wrong=spot.slice(1,3);for(const w of wrong){yield*goto(p,[w]);pose(p,'idle');bubble(p,pick(['🤔','🧐','🛋️']));yield*wait(p,1.6);p._mv=null;mvFree(p);if(dist(p,q)<2.4)break}yield*goto(p,around(q));mvStart(p,q,'boo');bubble(p,'❗');say2(q,'giggle');for(const x of[p,q])addN(x,'fun',28);yield*wait(p,3.4)},line:(p,q,ok)=>ok?`${p.first} found ${q.first}. It was the giggling`:''});
 T1('wrestle2','Wrestle for fun','🤼','play',26,[6,2],[-7,0],12,['🤼','😤','💥'],'wrestle',{st:1,touch:1,fun:18,keep:1,tr:'active',ok:(p,q)=>p.age===q.age&&p.age!=='elder'&&!p.preg&&!q.preg,min:15,w:(p,q)=>(.15+trait(p,'active')*.5+(yng(p)?.5:0))*quiet(),after:(p,q,ok)=>{if(!ok)return;const[w,l]=won(p,q,'body');learn(p,'body',8,1);learn(q,'body',8,1);talkLine(p,`${w.first} has pinned ${l.first} to the carpet. ${l.first} was looking for something down there anyway`,'🤼')}});
 /** somebody small rides on somebody big */
@@ -269,8 +269,7 @@ function socialList(f,p,q){
 {const f=aged;aged=function(p,was,w){f(p,was,w);if((was==='toddler'||was==='child')&&p.fair!=null){const g=p.fair;if(was==='toddler'&&g>60){p.pers.nice=Math.min(10,p.pers.nice+1);p.skills.charisma=Math.max(p.skills.charisma,1);for(const i of p.parents){const q=byId(i);if(q){rel(p,q).l=clamp(rel(p,q).l+10)}}recall(p,'🧸','Was carried about, sung to and tossed in the air as a small child',1)}p.fair=Math.round(g/3)}}}
 /** once a minute: small people who have had enough. A tantrum passes, also without anybody */
 function littleRules(){
- for(const b of present())if(b.age==='toddler'&&b.hh&&!b._hold&&!b._on&&!b._cur&&!b._carried){const low=Math.min(b.needs.energy+10,b.needs.fun,b.needs.hunger,b.needs.social);if(low<-15&&b._tanD!==day()&&chance(.012*(1+(b.pers.nice<5?1:0)))){b._tanD=day();enqueue(b,tantrumAct())}}
- for(const p of present())if(p.sign&&!(p.sign.t>G.t))delete p.sign
+ for(const b of G.people)if(b.away)continue;else if(b.sign){if(!(b.sign.t>G.t))delete b.sign}else if(b.age==='toddler'&&b.hh&&!b._hold&&!b._on&&!b._cur&&!b._carried){const low=Math.min(b.needs.energy+10,b.needs.fun,b.needs.hunger,b.needs.social);if(low<-15&&b._tanD!==day()&&chance(.036*(1+(b.pers.nice<5?1:0)))){b._tanD=day();enqueue(b,tantrumAct())}}
 }
 const tantrumAct=()=>({n:'Tantrum',ic:'😡',key:'tantrum',auto:false,save:['tantrum'],gen:function*(b){yield*ownSpot(b);b._tan=1;let n=0;mvStart(b,null,'tantrum');try{yield*wait(b,24,{tick:dt=>{if(b._mv?.k!=='tantrum')mvStart(b,null,'tantrum');if((n-=dt)<0){n=3.4;bubble(b,pick(['😡','😭','💢']));say2(b,pick(['sob','ugh']))}},until:()=>!b._tan})}finally{b._tan=0;b._mv=null}}});
 RESUME.tantrum=()=>tantrumAct();
@@ -330,7 +329,7 @@ function ringEnds(p,g){
 }
 /** at the table: whoever eats together also talks */
 function tableTalk(){
- const l=present().filter(q=>q._pose==='siteat'&&q._on&&big(q));if(l.length<2)return;const s=pick(l),o=l.filter(q=>q!==s&&dist(q,s)<2.6);if(!o.length||!chance(.55))return;const t=topicFor(s,o[0]);bubble(s,chance(.75)?TOPICS[t][1]:pick(['😋','🧂','🍽️']));babble(s);for(const q of o){q._lk=s.id;q._lkT=talkT+4;const v=q.int.includes(t)?1:q.ugh===t?-.6:.35;shift(q,s,[v,v*.2],[v*.6,0]);addN(q,'social',5)}addN(s,'social',6);s._lk=o[0].id;s._lkT=talkT+4;if(chance(.25)){o.forEach(q=>{q._smile=G.t+4;if(chance(.6))say2(q,'giggle')})}
+ const l=G.people.filter(q=>q._pose==='siteat'&&q._on&&!q.away&&big(q));if(l.length<2)return;const s=pick(l),o=l.filter(q=>q!==s&&dist(q,s)<2.6);if(!o.length||!chance(.55))return;const t=topicFor(s,o[0]);bubble(s,chance(.75)?TOPICS[t][1]:pick(['😋','🧂','🍽️']));babble(s);for(const q of o){q._lk=s.id;q._lkT=talkT+4;const v=q.int.includes(t)?1:q.ugh===t?-.6:.35;shift(q,s,[v,v*.2],[v*.6,0]);addN(q,'social',5)}addN(s,'social',6);s._lk=o[0].id;s._lkT=talkT+4;if(chance(.25)){o.forEach(q=>{q._smile=G.t+4;if(chance(.6))say2(q,'giggle')})}
 }
 {const f=POSE.siteat;POSE.siteat=(T,t,r)=>{f(T,t,r);const p=r.who,q=p?._lkT>talkT&&byId(p._lk);if(q&&q!==p){const a=turnTo(Math.atan2(q.x-p.x,q.z-p.z)-p._f);if(abs(a)<2.2){T.head[1]+=clamp(a*.7,-.95,.95);T.head[0]-=.08}}}}
 
@@ -361,7 +360,7 @@ const NOTEL=[(a,b)=>`Dear ${a}, this note was in the way, like you, in the nices
 const readNote=i=>({n:'Read a little note',ic:'💌',key:'tnote',auto:false,save:['tnote',i],gen:function*(p){const q=byId(i)||info(i);if(!q)return;yield*ownSpot(p);mvStart(p,null,'poem');bubble(p,'💌');yield*wait(p,4);p._mv=null;const w=byId(i);if(w)shift(w,p,[4,2],[9,5]);if(w&&canRomance(p,w))hearts(w,p);say2(p,'aww');p._smile=G.t+20;recall(p,'💌',`Found a note from ${q.first}`,1);if(p.hh)note(`${p.first} found a note: “${pick(NOTEL)(p.first,q.first)}”`,'💌',p);yield*wait(p,3,{pose:'idle'})}});
 RESUME.tnote=(p,i)=>readNote(i);
 listen('everyMinute',()=>{
- if(G.trip)return;const m=Math.floor(G.t);littleRules();if(m%2===0)tableTalk();if(m%5)return;
+ if(G.trip)return;const m=Math.floor(G.t);if(m%3===0)littleRules();if(m%2===0)tableTalk();if(m%5)return;
  for(const p of present()){if(p.tnote?.length&&!p._cur&&!p._hold&&!p._q.length&&p._pose!=='sleep'&&G.t%1440>420){const i=p.tnote.findIndex(n=>n.d<day()||hour()>17);if(i>=0){const n=p.tnote.splice(i,1)[0];if(!p.tnote.length)delete p.tnote;enqueue(p,readNote(n.by))}}if(p.sign?.t>G.t&&chance(.1)){const w=present().find(q=>q!==p&&big(q)&&q.id!==p.sign.by&&!asleep(q)&&dist(p,q)<4);if(w){bubble(w,'🤭');say2(w,'giggle');addN(w,'fun',8);if(chance(.3)){delete p.sign;bubble(p,'📝')}}}}
  if(m%15===0)ringIdea()
 });
@@ -374,7 +373,7 @@ function kept(p,q){const R=rel(p,q);if(R.pm&&!R.pk&&G.t>R.pm.d*1440-2880+60){R.p
  Free will: what suits these two, now
  ============================================================ */
 /** everybody has habits: some acts lie nearer to one person than to another, for life */
-const habit=(p,k)=>{const M=p._hb||(p._hb={});if(M[k])return M[k];let h=p.id*7919;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%100003;return M[k]=.35+(h%100)/60};
+const habit=(p,k)=>{const M=p._hb||(p._hb={});if(M[k])return M[k];let h=p.id*7919;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%100003;return M[k]=(.35+(h%100)/60)**1.4};
 function suits(p,q,k){
  const S=SOCIAL[k];if(!S)return 0;let w=S.w?S.w(p,q):k==='hug'?.5+trait(p,'nice')*.2+(homely(p,q)?.3:0)+sadness(q):k==='joke'?.8+trait(p,'playful')*.6:k==='chat'?3.4+trait(p,'outgoing'):k==='gossip'?.7-trait(p,'nice')*.3:k==='compliment'?.7+trait(p,'nice')*.4:k==='tickle'?yng(q)?.8:.25:k==='pillow'?.3+trait(p,'playful')*.4:k==='kiss'||k==='flirt'?1:.6;
  const E=G.event,g=S.grp||(S.rom?'love':S.mean?'quarrel':'talk');if(E?.k==='date'&&[p,q].every(x=>x.id===E.host||E.ids.includes(x.id)))w*=g==='love'?3:g==='quarrel'||g==='prank'?.1:1;if(g==='quarrel')w*=2.5;if(E&&isParty(E))w*=g==='play'?1.3:k==='deep'||k==='moan'?.3:1;
@@ -382,7 +381,7 @@ function suits(p,q,k){
 }
 /** picks one of the possible things: character, the two of them, the hour, and not the same thing again */
 function talkPick(p,q,o){
- const did=p._did||[],h=p._tk||(p._tk=[]),w=o.map(([,k])=>{let w=suits(p,q,k);if(!w)return.0001;w*=habit(p,k)**1.4;const i=h.indexOf(k);if(k!=='chat'){if(did.includes('soc:'+k))w*=.25;if(i>=0)w*=.15+i*.07}else if(!i)w*=.3;return w});let r;
+ const did=(p._did||[]).map(k=>k.slice(4)),h=p._tk||(p._tk=[]),w=o.map(([,k])=>{let w=suits(p,q,k);if(!w)return.0001;w*=habit(p,k);const i=h.indexOf(k);if(k!=='chat'){if(did.includes(k))w*=.25;if(i>=0)w*=.15+i*.07}else if(!i)w*=.3;return w});let r;
  for(let n=0;n<6;n++){let s=0;for(const x of w)s+=x;let i=-1,v=Math.random()*s;do v-=w[++i];while(v>0&&i<w.length-1);r=o[i];const S=SOCIAL[r[1]];if(S.mean||S.peace||acceptChance(p,q,S,r[1])>=0||chance(.12))break;w[i]*=.12} // asks only about the one that was drawn, not about all
  h.unshift(r[1]);h.length=Math.min(h.length,9);return r
 }
@@ -416,9 +415,9 @@ for(const k in ACT0)SOCIAL[k].act=ACT0[k];for(const[k,o]of Object.entries({hug:{
 }}
 /** a push for what really matters now: tears, an olive branch, sums */
 /** could anything said to q come near what p has in mind already? If not, nobody has to look at the whole list. The numbers are the most that decide() can give */
-let funMost=0;const talkWorth=(p,q,near,c)=>{const sad=sadness(q);if(!G.event&&!sad&&!couple(p,q)&&!isMad(p,q)){c.n??=present().length-1;if(c.n>3&&!chance(3/c.n))return false} // in a full room nobody weighs up everybody
- let t=0;for(const x of c)if(x[0]>t)t=x[0];if(!t)return true;funMost||=Math.max(...Object.values(SOCIAL).map(S=>S.fun||0));let m=Math.max(12,42*pull(p.needs.social)+25+.4*funMost*pull(p.needs.fun)+sad*7);if(!G.event&&p.hh&&q.hh&&p.needs.social>0)m*=clamp((G.t-(p._soc??-99))/75,.1,1);return m*near*(typeof bentSoc==='function'?2:1.3)>t*.72};
-const talkPull=(p,q,k)=>1+Math.min(3,present().length*.4)+(SOCIAL[k].tr?(5-p.pers[SOCIAL[k].tr])*.7:0)+(k==='comfort'||k==='dryeyes'?sadness(q)*7:SOCIAL[k].peace?p._pc?.[q.id]>G.t-240?-40:suits(p,q,k)?6:0:k==='homework2'?7:k==='missing'?5:SOCIAL[k].mean?Math.max(0,-trait(p,'nice'))*7:0);
+let crowd=0,crowdT=-1;const talkWorth=(p,q,near,c)=>{if(crowdT!==G.t){crowdT=G.t;crowd=present().length}const sad=sadness(q),mad=isMad(p,q),own=couple(p,q);if(!G.event&&!sad&&!own&&!mad&&crowd>4&&!chance(3/(crowd-1)))return false; // in a full room nobody weighs up everybody
+ let t=0;for(const x of c)if(x[0]>t)t=x[0];if(!t)return true;let m=mad?12:42*pull(p.needs.social)+6+talkMore()+(own?3:0)+(G.event?3:0)+sad*7+(q.hw?7:0)+(mourning()?5:0)+Math.max(0,-trait(p,'nice'))*7+6*pull(p.needs.fun);if(!G.event&&p.hh&&q.hh&&p.needs.social>0)m*=clamp((G.t-(p._soc??-99))/75,.1,1);return m*near*(typeof bentSoc==='function'?2:1.3)>t*.72},talkMore=()=>1+Math.min(3,crowd*.4);
+const talkPull=(p,q,k)=>talkMore()+(SOCIAL[k].tr?(5-p.pers[SOCIAL[k].tr])*.7:0)+(k==='comfort'||k==='dryeyes'?sadness(q)*7:SOCIAL[k].peace?p._pc?.[q.id]>G.t-240?-40:suits(p,q,k)?6:0:k==='homework2'?7:k==='missing'?5:SOCIAL[k].mean?Math.max(0,-trait(p,'nice'))*7:0);
 
 /* ============================================================
  The menu: the groups that fit, the best first, and how risky it looks
