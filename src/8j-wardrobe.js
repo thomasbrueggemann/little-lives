@@ -89,7 +89,7 @@ function fitNow(p, bed) {
 }
 /** every minute: what the day asks for */
 function fitRules(p) {
-  if (p.fa !== p.age) { if (p.fa && p.fits) { delete p.fits; p.fit = null; } p.fa = p.age; } // everything is too small
+  if (p.fa !== p.age) { if (p.fa) { delete p.fits; p.fit = null; if (p.age === 'toddler') takesAfter(p); growOld(p); } p.fa = p.age; } // everything is too small
   if (p.age === 'baby' || p.ghost || p.svc || !p.away && !p._r) return; const a = p.away, key = p._cur?.a.key, s = p._pose, neat = p.pers.neat, lazy = 10 - neat, h = hour(), E = G.event, h1 = hash1(seedOf(p) + day()), by = p.fit?.by && G.t < p.fit.t;
   if (a) { if (a.k === 'work' && a.until && p.job) { if (by && { sleep: 1, swim: 1, bath: 1 }[p.fit.k]) oddAtWork(p); if (!by || a.until > p.fit.t) p.fit = { k: 'work', t: a.until + 12 + h1 * 60 + lazy * 6 }; } return; }
   if (key === 'sleep' || key === 'cribsleep') { if (s === 'sleep') p.fit = { k: 'sleep', t: G.t + (little(p) ? 40 : neat > 7 ? 8 + h1 * 10 : neat < 3 ? 60 + h1 * 170 : 20 + h1 * 60) }; return; }
@@ -111,7 +111,7 @@ function sameClothes() {
     G.twin = day(); const fun = p.pers.playful + q.pers.playful > 11; for (const [x, y] of [[p, q], [q, p]]) { grimace(x, fun ? 'joy' : 'disgust', 4); bubble(x, fun ? '👯' : '😤'); changeRel(x, y, fun ? 6 : -3, 0); } remember(p, '👯', `Wore the same as ${q.first}`, fun); remember(q, '👯', `Wore the same as ${p.first}`, fun); note(fun ? `${p.first} and ${q.first} are wearing the same thing. They have decided to be twins today` : `${p.first} and ${q.first} are wearing the same thing. Each of them was first`, '👯', p); return; }
 }
 {
-  const t0 = tick, mo = mood; let last = -1; tick = dt => { t0(dt); if (!G) return; const m = Math.floor(G.t); if (m === last) return; last = m; for (const p of G.people) fitRules(p); if (m % 7 === 0) sameClothes(); };
+  const t0 = tick, mo = mood; let last = -1; tick = dt => { t0(dt); if (!G) return; const m = Math.floor(G.t); if (m === last) return; last = m; for (const p of G.people) fitRules(p); if (m % 7 === 0) sameClothes(); if (m % 1440 === 300) G.people.forEach(growOld); };
   mood = p => { const v = mo(p); return p._chic ? clamp(v + p._chic) : v; };
 }
 
@@ -129,7 +129,7 @@ const RESTFACE = { low: [.5, 0, 0, .12, 0], high: [.1, 0, .12, 0, .08] }, FACE_A
 /** called for everybody in every picture */
 function changeFor(p, bed) {
   const k = fitNow(p, bed), T = p._turn, now = performance.now(), r0 = p._r; if (!r0.look1) { r0.look1 = p.look; if (p._chic === undefined) p._chic = big(p) ? fitScore(p, p.look) * 2 : 0; } r0.look2 = p._fcT > now ? p._fc : FACE_AT[p._pose]; r0.rest = p._mood < -25 ? RESTFACE.low : p._mood > 70 ? RESTFACE.high : null; if (T) { const u = (now - T.t) / T.d; if (u > .45 && T.r) { wearRig(p, T.r, T.k, T.l); T.r = null; puff(p, T.l); } p._r.spin = u < 1 ? { a: u * u * (3 - 2 * u) * Math.PI * 2, u } : null; if (u >= 1) p._turn = null; return; }
-  if (k === (p._wear || null) && !(k === 'try' && p._try !== p._r.tried)) return; const hid = bed || ['swim'].includes(k) || !p._r.tt || p._pose === 'sleep', r = sewn(p, k, !p._r.tt || mode !== 'live'); if (!r) return; const l = p._sew?.l || fitLook(p, k); r.tried = p._try;
+  if (k === (p._wear || null) && !(k === 'try' && p._try !== p._r.tried) && !p._r.worn) return; const hid = bed || k === 'swim' || p._r.worn || !p._r.tt || p._pose === 'sleep', r = sewn(p, k, !p._r.tt || mode !== 'live'); if (!r) return; const l = p._sew?.l || fitLook(p, k); r.tried = p._try;
   if (hid || p._on || p._pose !== 'idle' && p._pose !== 'model' && p._pose !== 'cook' && p._pose !== 'talk' || calm.matches) { const was = p._r.tt; wearRig(p, r, k, l); if (was && !hid) puff(p, l); return; }
   p._turn = { r, k, l, t: now, d: 850 / clamp(speed || 1, 1, 2.5) };
 }
@@ -184,3 +184,36 @@ delete OUTFIT.swim; delete OUTFIT.pj; // nothing has to be sewn in advance any m
 }
 /** cloth in a hurry, and now and then a zip */
 FX.swish = (t, o) => { emit(wave('swish', () => D.ends(D.env(D.filt(D.noise(.42), 'bp', t => 1400 + 2600 * Math.abs(Math.sin(t * 15)), .9), t => Math.abs(Math.sin(t * 15)) * Math.exp(-t * 5)))), { t, v: .10, out: o }); if (chance(.3)) emit(wave('zip', () => D.ends(D.env(D.filt(D.noise(.22), 'bp', t => 2200 + 9000 * t, 5), t => (.35 + .65 * (Math.sin(t * 900) > 0)) * Math.sin(Math.min(1, t / .22) * Math.PI)))), { t: t + .34, v: .10, out: o }); };
+
+/* ---------- who looks how ----------
+   New people get a taste first, and clothes, hair and colours that go with it. Children take whole features from one parent. */
+Object.assign(HAIRFOR, { short: 'bctaefm', crop: 'ctaem', spiky: 'ctam', curly: 'bctaefm', bob: 'bctaef', long: 'ctaf', ponytail: 'bctaf', bun: 'taef', braids: 'bctaf', bald: 'aem', 'side part': 'ctaem', quiff: 'tam', buzz: 'ctaem', receding: 'aem', pixie: 'taef', waves: 'taef', fringe: 'bctaf', pigtails: 'bcf', afro: 'ctaefm' });
+const hairAge = a => ({ baby: 'b', toddler: 'b', child: 'c', teen: 't', adult: 'a' }[a] || 'e'), hairsFor = (g, age) => HAIRS.filter(h => HAIRFOR[h].includes(hairAge(age)) && HAIRFOR[h].slice(1).includes(g));
+const bell = (s = .5) => +clamp(.5 + (rnd() + rnd() - 1) * s, 0, 1).toFixed(2), wearFor = (T, g, age, s) => { const l = Object.keys(T).filter(n => !T[n].hid && T[n].p && T[n].a?.includes(ageKey(age)) && (T[n].f !== 1 || g === 'f') && !T[n].occ && !/pyjama|night|sleep|robe|chef|scrubs|uniform|lab coat|safety|overall|boxers|wetsuit|rash|ballet|gown|sports top|football|coat|cycling/.test(n) && T[n].s.includes(s)); return l; };
+/** a face, hair and clothes for somebody new */
+moreLook = (l, g, age) => {
+  const f = g === 'f', a = ageKey(age), up = a === 't' || a === 'g', old = age === 'elder', o = { ...l }; for (const k in SLIDERS) if (o[k] == null) o[k] = bell(); for (const k in FEATS) if (o[k] == null) o[k] = bell(.62);
+  if (o.skin > 3 && chance(.8)) { if (o.hairc < 7) o.hairc = pick([0, 0, 1]); o.eyes = pick([0, 0, 4, 6]); } else { if (chance(.12)) o.hairc = 13; if (chance(.4)) o.eyes = pick([1, 2, 3, 7, 8, 9, 10]); } if (old) o.hairc = pick([7, 7, 7, 10, 11, 12]); else if (up && chance(.05)) o.hairc = pick([8, 9, 14, 15, 17]);
+  const H = hairsFor(g, age); o.hair = pick(H); if (o.hair === 'mohawk' && chance(.7)) o.hair = pick(H);
+  const s = pick(STYLES), T = TINTS[s], t = pick([...Object.keys(STYLED).filter(n => TOPS.indexOf(n) >= 0 && STYLED[n].includes(s) && (f || !/dress/.test(n))), ...wearFor(TOPS2, g, age, s)].concat('tee')), b = pick([...BASIC.bottom.filter(n => STYLED[n]?.includes(s) && (f || !/skirt|leggings/.test(n)) && (up || n !== 'pencil skirt')), ...wearFor(BOTTOMS2, g, age, s)].concat(chance(.5) ? 'jeans' : 'trousers'));
+  Object.assign(o, { top: t, topc: pick(T[0]), topc2: pick([9, 9, 10, 11, 6, 13]), topd: TOPS2[t]?.coat || chance(.52) ? 0 : pick([1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 18]), bottom: b, botc: pick(T[1]), shoes: pick(f && isDress({ top: t }) ? [5, 1, 7, 2] : [0, 0, 1, 2, 11, 12].slice(a === 'b' ? 0 : 0, a === 'b' ? 2 : 6)), shoe: pick([11, 9, 20, 0, 12]) }); if (o.topc2 === o.topc) o.topc2 = 11;
+  o.freck = chance(.2) ? chance(.2) ? 2 : 1 : 0; o.mark = chance(.16) ? irnd(1, 6) : 0; o.beard = !f && (age === 'adult' || old) && chance(.45) ? pick([1, 1, 2, 3, 4, 4, 5, 6, 7, 8, 9, 10]) : 0; o.make = f && up ? pick(age === 'teen' ? [0, 0, 1, 1, 2, 5] : [0, 1, 1, 2, 3, 4, 5, 6, 8]) : 0;
+  o.glasses = a === 'b' ? 0 : chance(old ? .5 : up ? .16 : .08) ? pick(old ? [1, 2, 5, 5, 3] : up ? [1, 2, 3, 6, 10] : [1, 2, 6]) : 0; if (f && up && chance(.5)) { o.ear = irnd(1, 4); o.metal = irnd(0, 1); } if (up && chance(.12)) { o.neck = f ? pick([3, 4, 4, 5]) : 4; } if (chance(.07)) { o.hat = pick(up ? ['cap', 'beret', 'beanie', 'flat cap', 'bucket hat'] : ['cap', 'cat ears', 'beanie', 'bucket hat']); o.hatc = pick(T[0]); } return o;
+};
+/** features that run in families, always handed on together */
+const TRAITSETS = { nose: ['nose', 'noseW', 'bridge', 'tip'], eyes: ['eyeS', 'eyeT', 'eyeX', 'eyeY', 'lid'], brows: ['brow', 'browH', 'browA', 'fore'], mouth: ['lips', 'lipU', 'mouthW', 'mouthY'], chin: ['jaw', 'chin', 'chinW'], face: ['fw', 'cheek', 'full'], ears: ['earS', 'earO'], build: ['build'] };
+mixFace = (l, A, B) => {
+  A = fullLook(A); B = fullLook(B); const o = { ...l, from: {} }; for (const s in TRAITSETS) { const w = chance(.5) ? 1 : 0, mix = chance(.2) ? .5 : 0, X = w ? B : A, Y = w ? A : B; for (const k of TRAITSETS[s]) o[k] = +clamp(lerp(X[k] ?? .5, Y[k] ?? .5, mix) + rnd(-.05, .05), 0, 1).toFixed(2); if (!mix) o.from[s] = w; }
+  o.freck = pick([A.freck, B.freck]); o.mark = chance(.5) ? pick([A, B].map(q => [1, 4, 6].includes(q.mark) ? q.mark : 0)) : 0; if ([8, 9, 14, 15, 16, 17].includes(o.hairc)) o.hairc = pick([0, 1, 2, 3]); if (o.hairc === 7 || o.hairc > 9 && o.hairc < 13) o.hairc = pick([1, 2, 3]); o.beard = o.make = 0; for (const k of ['ear', 'neck', 'hat', 'wr', 'grey']) delete o[k]; return o;
+};
+{ // the people of the lane get faces that one recognises
+  const X = { Odile: { hair: 'low bun', ear: 1, over: 0, bridge: .7, mark: 1 }, Agnes: { glasses: 5, neck: 3, hairc: 10, tip: .85, earS: .8 }, Casper: { hair: 'mop top', lid: .3 }, Willa: { tip: .9, full: .7 }, Gus: { beard: 5, full: .9, over: 0 }, Pip: { earO: .95, earS: .8, mark: 4 }, Dario: { hair: 'slicked back', beard: 8, neck: 4, browA: .3, mark: 6 }, Lotte: { hair: 'side ponytail', ear: 2 }, Kenji: { hair: 'crew cut', glasses: 10, neck: 7, neckc: 13 }, Vera: { hair: 'lob', ear: 1, browH: .2, mouthW: .3 }, Hana: { browH: .75 }, Beatrix: { hair: 'set curls', ear: 4, neck: 3, make: 3, mouthW: .85, browH: .9 }, Barnaby: { beard: 6, fore: .9, tip: .1 }, Imani: { hair: 'high puff', ear: 3, lipU: .7 }, Amara: { ear: 2, lipU: .7, mark: 4 }, Saga: { hair: 'plaited crown', eyeX: .8, freck: 2 }, Otto: { beard: 6, bridge: .95, chinW: .9 }, Mina: { hair: 'high ponytail', browA: .75, chinW: .7 }, Jasper: { hair: 'undercut', beard: 1, mark: 5 }, Clara: { tip: .35, eyeX: .62, mouthW: .62 }, Theo: { hair: 'short curls', earO: .75, chinW: .72, bridge: .66, mouthW: .7 }, Juno: { tip: .35, eyeX: .62, mouthW: .7, chinW: .65 } };
+  for (const n of [...NEIGHBOURS, ...READY.members]) { let i = 0; const s = [...n.first].reduce((x, c) => x * 1.7 + c.charCodeAt(0), 3) % 97; for (const k in FEATS) { const v = hash1(s + ++i * 1.93); n.look[k] ??= +(.5 + (v - .5) * .5).toFixed(2); } Object.assign(n.look, X[n.first]); n.sd = Math.round(s * 31); }
+}
+/** hair turns grey in small steps, and lines come, both at their own pace */
+function growOld(p) {
+  if (p.age !== 'adult' && p.age !== 'elder' || p.ghost) return; const l = p.look, h = hash1(seedOf(p) * 1.3 + 7), n = STAGE.adult.days, f = p.age === 'elder' ? 1 : clamp((p.days / n - .35 - h * .2) / .65, 0, 1), wr = p.age === 'elder' ? 0 : Math.round(f * 3) / 6, dye = [5, 8, 9, 14, 15, 16, 17].includes(l.hairc), grey = p.age === 'elder' || dye ? 0 : Math.round(f * (1.25 - h * .9) * 4) / 5, was = JSON.stringify([l.wr || 0, l.grey || 0, l.hairc]);
+  if (p.age === 'elder' && p.sd !== undefined && l.hairc === 7) { if (h < .3) l.hairc = 11; else if (p.days > 5 && h > .72) l.hairc = 10; else if (h < .42) l.hairc = 12; } if (wr) l.wr = wr; else delete l.wr; if (grey) l.grey = grey; else delete l.grey; if (JSON.stringify([l.wr || 0, l.grey || 0, l.hairc]) !== was) { p._pic = null; if (p._r) p._r.worn = 1; }
+}
+/** at two one can see whose nose it is */
+function takesAfter(p) { const F = p.look.from; if (!F) return; const s = ['nose', 'chin', 'ears', 'eyes', 'mouth'].find(k => F[k] !== undefined), q = s && info(p.parents[F[s]]), d = q && Math.max(...TRAITSETS[s].map(k => Math.abs((p.look[k] ?? .5) - .5))); if (!q || d < .13) return; note({ nose: `Now one can see it: ${p.first} has the nose of ${q.first}`, chin: `Now one can see it: ${p.first} has the chin of ${q.first}`, ears: `Now one can see it: ${p.first} has the ears of ${q.first}. They will have to be grown into`, eyes: `Now one can see it: ${p.first} has the eyes of ${q.first}`, mouth: `Now one can see it: ${p.first} has the mouth of ${q.first}, and uses it just as much` }[s], '🪞', p); if (q.mem) remember(q, '🪞', `${p.first} looks more like me every day`, 1); }
