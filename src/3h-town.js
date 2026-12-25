@@ -30,7 +30,7 @@ Object.assign(MODEL,{
  boxoffice:c=>[B(.96,1,.9,c,0,0,0),B(1,.05,.96,'metal:#d9b45a',0,1,0),[-.44,.44].map(x=>B(.07,1.05,.8,c,x,1.05,0)),B(.96,1.05,.05,c,0,1.05,-.4),B(.8,.95,.02,glass('#e6f2f0',.22),0,1.06,.4),R(1.16,.34,1.02,c,0,2.1,0,.06),[-.45,-.27,-.09,.09,.27,.45].map(x=>S(.035,'LAMP#ffd98a',x,2.14,.53)),B(.8,.16,.02,'paint:#fffaf0',0,2.2,.52),C(.07,.02,'metal:#d9b45a',.2,1.05,.3)],
  stagelip:c=>[R(1.94,.22,.94,c,0,0,0,.02),stripes(6,1.9,x=>B(.012,.006,.92,shade(c,.7),x,.22,0)),[-.75,-.25,.25,.75].map(x=>S(.05,'LAMP#ffe0a0',x,.24,.42)),C(.12,.02,INK,.6,.22,-.1),C(.012,1.2,STEEL,.6,.24,-.1),S(.045,INK,.6,1.47,-.08)],
  rowboat:c=>[at(boat(c),0,0,0)],
- campfire:c=>[ring(11,(a,i)=>S(.13+(i%3)*.02,'stone:'+['#8b867d','#a39c90','#77736c'][i%3],Math.cos(a)*.52,.07,Math.sin(a)*.52,1.1,.8,1)),C(.44,.02,'stone:#3b3733',0,0,0),[0,1,2,3].map(i=>rot(C(.055,.7,'wood:#7a4a2a',0,0,0,.045),.95,i*1.57,0).translateY(-.2)),cone(.17,.42,glow('#ff8a2a',2.2),0,.1,0,9),cone(.1,.5,glow('#ffd35a',2.6),.05,.12,.04,8),cone(.08,.34,glow('#ff5a1e',2),-.11,.1,-.05,7)],
+ twcamp:c=>[ring(11,(a,i)=>S(.13+(i%3)*.02,'stone:'+['#8b867d','#a39c90','#77736c'][i%3],Math.cos(a)*.52,.07,Math.sin(a)*.52,1.1,.8,1)),C(.44,.02,'stone:#3b3733',0,0,0),[0,1,2,3].map(i=>rot(C(.055,.7,'wood:#7a4a2a',0,0,0,.045),.95,i*1.57,0).translateY(-.2)),cone(.17,.42,glow('#ff8a2a',2.2),0,.1,0,9),cone(.1,.5,glow('#ffd35a',2.6),.05,.12,.04,8),cone(.08,.34,glow('#ff5a1e',2),-.11,.1,-.05,7)],
  logseat:c=>[hx(.2,1.8,c,0,.24,0),[-.905,.905].map(x=>hx(.165,.02,'wood:#e0b98a',x,.24,0)),[-.6,.6].map(x=>B(.12,.12,.44,'wood:#6b4a33',x,0,0))],
  sandcas:c=>[Lt([[.95,0],[.7,.05],[.35,.11],[0,.12]],c,0,0,0,26),C(.13,.13,'plas:#e8604c',.68,.02,.45,.16),rot(B(.04,.02,.42,'plas:#3d5a98',.45,.05,.72),0,.6)],
  swimpost:c=>[C(.05,1.7,'wood:#a9713f',0,0,0),B(.62,.44,.04,c,0,1.2,.06),new THREE.Mesh(geo('lifering2',()=>new THREE.TorusGeometry(.19,.055,10,26)),mm('plas:#f7f3ea')).translateY(.78).translateZ(.1),[0,1,2,3].map(i=>rot(B(.13,.12,.12,'plas:#e8604c',0,0,0),0,0,i*1.57+.78).translateY(.13)).map(m=>G3(m).translateY(.78).translateZ(.1)),B(.46,.03,.01,'paint:#fffaf0',0,1.44,.085),B(.34,.03,.01,'paint:#fffaf0',-.05,1.34,.085)],
@@ -44,10 +44,10 @@ Object.assign(MODEL,{
  bulbpole:c=>[C(.045,3,c,0,0,0),C(.16,.1,c,0,0,0),S(.06,'metal:#d9b45a',0,3.04,0),ring(3,a=>Array.from({length:4},(_,j)=>bulb(Math.cos(a)*(.18+j*.2),2.9-.16*Math.sin((j+1)*.62),Math.sin(a)*(.18+j*.2),['#ffd98a','#ff9a8a','#9fd8ff','#b6f0a0'][j],.04)))],
  fleastall:c=>[B(1.86,.05,.8,'wood:#a9713f',0,.72,0),legs(.84,.32,.72,'wood:#8a5a34',.03),B(1.9,.36,.02,c,0,.36,.41),B(1.9,.012,.84,c,0,.77,0),R(.22,.3,.16,'wood:#7a4a2a',-.72,.785,-.18,.03),C(.07,.01,'paint:#fffaf0',-.72,.98,-.095).rotateX(Math.PI/2),Lt([[0,0],[.08,0],[.12,.16],[.05,.26],[.07,.32]],'cer:#7fa3b8',-.42,.785,-.2,18),[0,1,2,3].map(i=>rot(B(.05,.2,.15,['fab:#8c2f39','fab:#2f6b57','fab:#d9a52e','fab:#3d5a98'][i],-.2+i*.055,.785,-.2),0,0,i===3?-.2:0)),C(.1,.015,'metal:#d9b45a',.2,.785,-.18),rot(cone(.14,.2,'metal:#d9b45a',.2,.9,-.12,16),-1.9),teddy(.52,.785,-.2,.75,'fab:#b98a5a'),B(.24,.3,.02,'wood:#d9b45a',.78,.785,-.26),B(.18,.24,.022,'PICTURE',.78,.815,-.25),[-.6,-.3,0,.3,.6].map((x,i)=>i%2?C(.045,.06,'cer:#fbfaf5',x,.785,.16,.055):[C(.1,.012,'cer:#e6ddc8',x,.785,.15),C(.055,.05,'cer:#8fc9bd',x,.8,.15,.06)])],
  pumpbed:c=>[B(1.9,.12,1.9,'wood:#8a5a34',0,0,0),B(1.78,.1,1.78,'stone:#4b3527',0,.06,0),leaves(70,[[-.5,.25,-.5,.35,.12,.3],[.55,.25,-.4,.3,.12,.35],[.3,.22,.6,.4,.1,.25],[-.55,.22,.5,.3,.1,.3]],.42,'leaf:#5f8a43',{w:.8}),C(.02,.5,'wood:#a9713f',.8,.1,.8),B(.26,.16,.02,'paint:#fffaf0',.8,.56,.8)],
- gardshed:c=>[B(1.8,1.75,1.5,c,0,0,-.15),stripes(9,1.8,x=>B(.012,1.75,.012,shade(c,.7),x,0,.605)),B(.62,1.5,.03,shade(c,.7),-.35,.02,.61),S(.03,STEEL,-.12,.8,.64),B(.44,.4,.03,winGlow,.48,.85,.61),B(.5,.04,.05,'paint:#fffaf0',.48,.82,.62),B(.03,.4,.04,'paint:#fffaf0',.48,.85,.62),[-1,1].map(s=>rot(B(2,.06,1.08,'wood:#5b3a26',0,0,0),s*.5).translateY(1.95-.03).translateZ(s*.46-.15*(s>0?1:-1)*0)).map((m,i)=>{m.position.set(0,1.97,(i?-.15+.45:-.15-.45));return m}),C(.12,.22,'stone:#b5651d',.75,0,.8,.15),S(.13,'leaf:#5f8a43',.75,.3,.8),rot(C(.018,1.2,'wood:#c98f55',-.85,0,.7),.12)],
+ gardshed:c=>[B(1.8,1.75,1.5,c,0,0,-.15),stripes(9,1.8,x=>B(.012,1.75,.012,shade(c,.7),x,0,.605)),B(.62,1.5,.03,shade(c,.7),-.35,.02,.61),S(.03,STEEL,-.12,.8,.64),B(.44,.4,.03,winGlow,.48,.85,.61),B(.5,.04,.05,'paint:#fffaf0',.48,.82,.62),B(.03,.4,.04,'paint:#fffaf0',.48,.85,.62),[-1,1].map(s=>rot(B(2,.06,1.08,'wood:#5b3a26',0,0,0),s*.5).translateY(1.95-.03).translateZ(s*.46-.15*(s>0?1:-1)*0)).map((m,i)=>{m.position.set(0,1.97,(i?-.15+.45:-.15-.45));return m}),gable(1.8,1.5,.42,c,0,1.75,-.15),C(.12,.22,'stone:#b5651d',.75,0,.8,.15),S(.13,'leaf:#5f8a43',.75,.3,.8),rot(C(.018,1.2,'wood:#c98f55',-.85,0,.7),.12)],
  hiveskep:c=>[legs(.24,.2,.4,'wood:#7a4a2a',.03),B(.62,.05,.54,'wood:#a9713f',0,.4,0),Array.from({length:7},(_,i)=>{const r=[.26,.28,.28,.26,.22,.16,.08][i];return new THREE.Mesh(geo('hv'+r,()=>new THREE.TorusGeometry(r,.045,8,24)),mm(c)).translateY(.5+i*.075).rotateX(Math.PI/2)}),C(.25,.42,c,0,.46,0,.12),S(.05,INK,0,.53,.27,1.2,.9,.5)],
- scarecrow:c=>[C(.03,1.5,'wood:#a9713f',0,0,0),rot(C(.025,1.3,'wood:#a9713f',0,0,0),0,0,Math.PI/2).translateY(-.65).translateX(-1.15).translateX(2.3),R(.4,.56,.22,c,0,.72,0,.06),[-.36,.36].map(x=>R(.42,.14,.14,c,x,1.09,0,.05)),[-.62,.62].map(x=>leaves(16,[[x,1.14,0,.07,.07,.07]],.16,'leaf:#e2c15c',{w:.12})),S(.15,'fab:#eadcc4',0,1.46,0),S(.017,INK,-.05,1.5,.14),S(.017,INK,.05,1.5,.14),cone(.02,.09,'plas:#f2893c',0,1.44,.15).rotateX(1.5),C(.24,.02,'fab:#6b4a33',0,1.55,0),C(.13,.16,'fab:#6b4a33',0,1.56,0,.1),B(.44,.03,.24,'fab:#c0392b',0,1.26,0)],
- compost:c=>[[-.42,.42].map(x=>[0,1,2,3].map(i=>B(.04,.13,.86,c,x,.05+i*.18,0))),[-.42,.42].map(z=>[0,1,2,3].map(i=>B(.86,.13,.04,c,0,.05+i*.18,z))),S(.4,'stone:#5a4230',0,.42,0,1,.7,1),leaves(24,[[0,.7,0,.28,.05,.28]],.16,'leaf:#7f9a4e',{w:.5}),S(.05,'cer:#e8c25c',.12,.72,.08),S(.04,'cer:#c0392b',-.14,.7,-.05)],
+ twcrow:c=>[C(.03,1.5,'wood:#a9713f',0,0,0),rot(C(.025,1.3,'wood:#a9713f',0,0,0),0,0,Math.PI/2).translateY(-.65).translateX(-1.15).translateX(2.3),R(.4,.56,.22,c,0,.72,0,.06),[-.36,.36].map(x=>R(.42,.14,.14,c,x,1.09,0,.05)),[-.62,.62].map(x=>leaves(16,[[x,1.14,0,.07,.07,.07]],.16,'leaf:#e2c15c',{w:.12})),S(.15,'fab:#eadcc4',0,1.46,0),S(.017,INK,-.05,1.5,.14),S(.017,INK,.05,1.5,.14),cone(.02,.09,'plas:#f2893c',0,1.44,.15).rotateX(1.5),C(.24,.02,'fab:#6b4a33',0,1.55,0),C(.13,.16,'fab:#6b4a33',0,1.56,0,.1),B(.44,.03,.24,'fab:#c0392b',0,1.26,0)],
+ twheap:c=>[[-.42,.42].map(x=>[0,1,2,3].map(i=>B(.04,.13,.86,c,x,.05+i*.18,0))),[-.42,.42].map(z=>[0,1,2,3].map(i=>B(.86,.13,.04,c,0,.05+i*.18,z))),S(.4,'stone:#5a4230',0,.42,0,1,.7,1),leaves(24,[[0,.7,0,.28,.05,.28]],.16,'leaf:#7f9a4e',{w:.5}),S(.05,'cer:#e8c25c',.12,.72,.08),S(.04,'cer:#c0392b',-.14,.7,-.05)],
  dino:c=>[R(3.8,.14,1.7,'stone:#5a4a3a',0,0,0,.03),dinobones(c)],
  mummybox:c=>[R(.9,.3,1.9,'stone:#b8a684',0,0,0,.04),B(.8,.05,1.8,'stone:#8d7c5e',0,.3,0),at(G3(R(.56,.3,1.5,c,0,0,0,.14),S(.2,'metal:#d9b45a',0,.16,-.68,1,.75,1.1),stripes(6,1.1,(z,i)=>B(.5,.02,.1,i%2?'paint:#2f8f83':'paint:#c0392b',0,.29,z+.15)),S(.014,INK,-.06,.31,-.7),S(.014,INK,.06,.31,-.7),B(.34,.04,.05,'metal:#d9b45a',0,.3,-.32)),0,.34,.04)],
  relic:c=>{const k=bare(c);return[R(.6,.9,.6,'paint:#efe8d8',0,0,0,.02),R(.68,.06,.68,'wood:#5b3a26',0,.9,0,.02),B(.34,.12,.02,'metal:#d9b45a',0,.62,.31),B(.54,.6,.54,glass('#e6f4f8',.14),0,.96,0),Q(.36,.1,.36,'fab:#8c2f39',0,.96,0,.5),k==='#d9b45a'?[C(.13,.09,c,0,1.07,0,.14),ring(6,a=>[cone(.03,.1,c,Math.cos(a)*.13,1.15,Math.sin(a)*.13,6),S(.018,'plas:#c0392b',Math.cos(a)*.14,1.11,Math.sin(a)*.14)])]:k==='#8b8f96'?S(.16,'stone:#55504a',0,1.17,0,1.15,.85,.95):k==='#c9ced3'?rot(G3(B(.012,.012,.16,STEEL,0,0,.05),S(.03,STEEL,0,.005,-.05,1,.3,1.4)),0,.5).translateY(1.09):Lt([[0,0],[.07,0],[.1,.1],[.05,.2],[.07,.27]],c,0,1.06,0,18)]},
@@ -61,10 +61,10 @@ Object.assign(MODEL,{
  noteboard:c=>[[-.4,.4].map(x=>B(.07,1.7,.07,'wood:#7a4a2a',x,0,0)),B(.94,.8,.05,'wood:#a9713f',0,.85,0),B(.84,.7,.06,'fab:#c9a06a',0,.9,0),rot(B(1.04,.05,.3,'wood:#7a4a2a',0,1.7,.05),.2),[[-.26,1.28,.1,'#fffaf0'],[.04,1.3,-.06,'#fbe58a'],[.28,1.24,.05,'#bfe0f2'],[-.24,.95,-.08,'#f7b8cf'],[.06,.96,.04,'#fffaf0'],[.29,.93,-.1,'#fffaf0']].map(([x,y,r,k])=>[rot(B(.2,.25,.008,'paint:'+k,x,y,.035),0,0,r),S(.013,'plas:'+c.slice(c.indexOf('#')),x,y+.23,.045)])],
  tastebar:c=>[C(.34,.8,c,0,0,0,.34),[.12,.4,.68].map(y=>C(.352,.04,INK,0,y,0,.352)),C(.4,.04,'wood:#e0c08a',0,.8,0),C(.17,.09,'cer:#f2c14e',-.12,.84,-.05),cone(.1,.06,'cer:#d9553f',.18,.84,.02,14),[0,1,2,3,4].map(i=>[B(.045,.035,.045,'cer:#f2d06a',-.16+i*.08,.84,.22),C(.004,.07,'wood:#c98f55',-.16+i*.08,.87,.22)]),rot(B(.02,.02,.24,STEEL,.02,.86,.1),0,.8),B(.3,.2,.02,'paint:#1f2a2c',0,.86,-.26)],
  signtable:c=>[cloth(1.8,.76,.72,c),legs(.7,.26,.7,WOOD,.03),[0,1,2,3,4,5].map(i=>B(.24,.045,.32,['fab:#8c2f39','fab:#2f6b57','fab:#d9a52e'][i%3],-.62+(i%2)*.02,.755+i*.046,0)),rot(B(.24,.32,.04,'fab:#8c2f39',-.2,.76,-.12),-.25),B(.3,.012,.22,'paint:#fffaf0',.3,.755,.08),rot(C(.007,.16,INK,.42,.77,.05),1.2,.5),C(.06,.1,'cer:#fbfaf5',.72,.755,-.1)],
- massage:c=>[R(.72,.12,1.86,c,0,.6,0,.05),legs(.28,.75,.6,WOOD,.04),B(.6,.04,1.5,WOOD,0,.2,0),R(.34,.08,.26,'fab:#fffaf0',0,.72,-.72,.04),R(.7,.03,.6,'fab:#fffaf0',0,.72,.45,.01),[0,1,2].map(i=>C(.035,.12,glass(['#f2c14e','#8fc9bd','#e58bb0'][i],.7),-.2+i*.12,.24,.4))],
+ twtable:c=>[R(.72,.12,1.86,c,0,.6,0,.05),legs(.28,.75,.6,WOOD,.04),B(.6,.04,1.5,WOOD,0,.2,0),R(.34,.08,.26,'fab:#fffaf0',0,.72,-.72,.04),R(.7,.03,.6,'fab:#fffaf0',0,.72,.45,.01),[0,1,2].map(i=>C(.035,.12,glass(['#f2c14e','#8fc9bd','#e58bb0'][i],.7),-.2+i*.12,.24,.4))],
  karaoke:c=>[C(.92,.16,INK,0,0,0,.95),C(.9,.02,c,0,.16,0),ring(12,a=>S(.03,'LAMP#ff9ad0',Math.cos(a)*.93,.1,Math.sin(a)*.93)),C(.12,.02,INK,0,.18,.45),C(.012,1.05,STEEL,0,.2,.45),S(.045,INK,0,1.28,.45),B(.6,.4,.05,INK,.4,1.35,-.62),B(.54,.34,.052,glow('#7fd0ff',.8),.4,1.38,-.615),C(.03,1.2,INK,.4,.16,-.62)],
  giftrack:c=>[C(.26,.04,INK,0,0,0),C(.02,1.6,STEEL,0,.04,0),[.5,.85,1.2,1.5].map((y,j)=>ring(6,(a,i)=>at(G3(B(.17,.22,.012,['paint:#7fb7d8','paint:#f2c14e','paint:#e58bb0','paint:#8fc9bd'][(i+j)%4],0,0,0),B(.12,.06,.016,'paint:#fffaf0',0,.1,0)),Math.cos(a)*.24,y-.1,Math.sin(a)*.24,-a+1.57))),[0,1,2].map(i=>S(.05,'cer:'+['#e8604c','#f2c14e','#2f8f83'][i],Math.cos(i*2.1)*.14,.22,Math.sin(i*2.1)*.14)),C(.22,.02,c,0,.16,0),B(.42,.16,.03,c,0,1.72,0)],
- alphorn:c=>[rot(C(.03,2.7,c,0,-.6,0,.075),0,0,1.12),at(G3(Lt([[.07,0],[.09,.12],[.17,.3],[.2,.36],[.17,.33],[.08,.12]],c,0,0,0,20)).rotateZ(.75),-1.22,.1,0),[.2,.5].map(x=>hx(.05,.05,'fab:#c0392b',x,.72+x*.5,0).rotateZ(.45))],
+ alphorn:c=>[rot(C(.03,2.7,c,0,-.6,0,.075),0,0,2.02),at(G3(Lt([[.07,0],[.09,.12],[.17,.3],[.2,.36],[.17,.33],[.08,.12]],c,0,0,0,20)).rotateZ(.75),-1.22,.1,0),[.2,.5].map(x=>hx(.05,.05,'fab:#c0392b',x,.72+x*.5,0).rotateZ(.45))],
  cow:c=>[R(.52,.6,1.15,c,0,.5,-.1,.22),[[-.18,.3],[.18,.3],[-.18,-.5],[.18,-.5]].map(([x,z])=>[C(.065,.5,c,x,.06,z),C(.07,.07,INK,x,0,z)]),R(.3,.34,.42,c,0,.92,.6,.12),R(.24,.18,.14,'fab:#e8b8a8',0,.92,.84,.07),[-1,1].map(s=>[S(.02,INK,s*.12,1.14,.76),rot(S(.09,c,s*.22,1.16,.52,1.4,.5,.8),0,0,s*-.3),rot(cone(.03,.15,'cer:#f3e3c3',s*.1,1.24,.5),0,0,s*-.4)]),S(.17,'fab:#5b3a26',.2,.95,.1,.5,1,1.2),S(.2,'fab:#5b3a26',-.2,.8,-.35,.45,1,1.1),S(.13,'fab:#5b3a26',.12,1.1,-.4,1,.3,1),S(.13,'fab:#eab8b0',0,.5,-.4,1,.8,1),C(.015,.6,c,0,.45,-.7),S(.05,'fab:#5b3a26',0,.44,-.71),S(.07,'metal:#d9b45a',0,.8,.52,1,1.1,1),B(.32,.05,.1,'lea:#8c2f39',0,.9,.48)],
  skirack:c=>[legs(.4,.16,.9,WOOD,.03),B(.9,.06,.06,WOOD,0,.85,-.16),B(.9,.06,.06,WOOD,0,.35,-.16),[-.32,-.18,0,.14,.3].map((x,i)=>rot(B(.07,1.75,.02,'paint:'+['#e8604c','#e8604c','#3d5a98','#3d5a98','#f2c14e'][i],x,.02,.02),-.12)),[-.4,.4].map(x=>rot(C(.012,1.2,STEEL,x,.02,.05),-.12))],
  trailpost:c=>[C(.055,2,'wood:#7a4a2a',0,0,0),[[1.75,.2,1],[1.48,-.5,-1],[1.2,.7,1]].map(([y,r,s],i)=>at(G3(B(.7,.17,.04,['paint:#f2c14e',c,'paint:#8fc9bd'][i],.3*s,0,0),rot(B(.12,.12,.04,['paint:#f2c14e',c,'paint:#8fc9bd'][i],.65*s,.0,0),0,0,.785),B(.4,.03,.05,INK,.28*s,.07,0)),0,y,0,r)),ring(7,(a,i)=>S(.13,'stone:#8b867d',Math.cos(a)*.17,.05,Math.sin(a)*.17,1,.7,1))],
@@ -85,11 +85,13 @@ function awning(w,d,c,y,k=.45){return[stripes(6,w,(x,i)=>rot(B(w/6+.005,.03,d,i%
 function parasol(c,r){return G3(ring(8,(a,i)=>new THREE.Mesh(geo('ps'+r+i,()=>new THREE.ConeGeometry(r,r*.36,2,1,true,a,Math.PI/4)),mat2(i%2?'#fffaf0':bare(c)))),S(.035,'wood:#c98f55',0,r*.2,0))}
 function mat2(c){return geoCache['m2'+c]||(geoCache['m2'+c]=(m=>{m.side=THREE.DoubleSide;return m})(stdMat({color:c,roughness:.9},{snow:.8})))}
 function boat(c){const s=put(geo('hull',()=>{const p=[],ix=[],N=12,sec=(t)=>{const w=.52*Math.pow(1-Math.pow(Math.abs(t),2.6),.6)+.02;return[[-w,.44+.12*t*t],[-w*.86,.2+.1*t*t],[-w*.4,.04+.1*t*t*t*t],[w*.4,.04+.1*t*t*t*t],[w*.86,.2+.1*t*t],[w,.44+.12*t*t]]};for(let i=0;i<=N;i++){const t=i/N*2-1;for(const[y,h]of sec(t))p.push(t*.98,h,y)}for(let i=0;i<N;i++)for(let j=0;j<5;j++){const a=i*6+j,b=a+6;ix.push(a,b,a+1,a+1,b,b+1,a,a+1,b,a+1,b+1,b)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return g}),c,0,0,0);return G3(s,[-1,1].map(q=>rot(B(1.5,.04,.05,'wood:#7a4a2a',0,.43,q*.47),0,0,0)),[-.42,.3].map(x=>B(.2,.035,.9,'wood:#e0b98a',x,.3,0)),[-1,1].map(q=>[rot(C(.018,1.4,'wood:#e0b98a',-.05,-.2,q*.72),q*1.4,0,0),rot(B(.1,.02,.32,'wood:#e0b98a',-.05,.6,q*1.4),q*-.17)]))}
-function dinobones(c){const o=[],P=i=>[-1.75+i*.27,1.02+.42*Math.sin(i*.27)+(i>9?(i-9)*.09:0)];for(let i=0;i<14;i++){const[x,y]=P(i);o.push(S(.075+.02*Math.sin(i*.24),c,x,y,0,1.2,1,1));if(i>4&&i<11)for(const s of[-1,1])o.push(rot(new THREE.Mesh(geo('rib',()=>new THREE.TorusGeometry(.32,.02,6,12,2.4)),mm(c)),0,s>0?0:Math.PI,0).translateX(0));}
+function dinobones(c){const o=[],P=i=>[-1.75+(i>9?9+(i-9)*.62:i)*.27,1.02+.42*Math.sin(i*.27)+(i>9?.085*Math.pow(i-9,1.6):0)];for(let i=0;i<14;i++){const[x,y]=P(i);o.push(S(.075+.02*Math.sin(i*.24),c,x,y,0,1.2,1,1));if(i>4&&i<11)for(const s of[-1,1])o.push(rot(new THREE.Mesh(geo('rib',()=>new THREE.TorusGeometry(.32,.02,6,12,2.4)),mm(c)),0,s>0?0:Math.PI,0).translateX(0));}
  o.filter(m=>m.geometry===geoCache.rib).forEach((m,k)=>{const[x,y]=P(5+(k>>1));m.rotation.set(0,k%2?Math.PI/2:-Math.PI/2,-1.2);m.position.set(x,y-.3,0)});
  const leg=(x,z,y,l)=>[rot(C(.05,l*.55,c,x,y-l*.52,z,.06),0,0,.25),rot(C(.04,l*.5,c,x-.12,.16,z),0,0,-.2),R(.26,.06,.14,c,x+.03,.14,z,.03)];o.push(...leg(-.35,.26,1.2,1.05),...leg(-.35,-.26,1.2,1.05),...[-1,1].map(s=>rot(C(.022,.34,c,.72,.92,s*.2),.2*s,0,-.9)));
- o.push(at(G3(R(.52,.22,.26,c,.12,.05,0,.08),R(.42,.08,.2,c,.14,-.09,0,.03),S(.045,INK,.0,.17,.12),S(.045,INK,.0,.17,-.12),Array.from({length:6},(_,i)=>[-.1,.1].map(z=>cone(.016,.06,'cer:#fffaf0',.16+i*.04,-.01,z,6).rotateX(Math.PI)))),1.72,1.72,0));o.push(C(.02,1.2,INK,-.4,.1,0),C(.02,1.35,INK,.9,.1,0));return o}
-const at0=[[0,1]],on=(x,y,z,f,p)=>({on:[x,y,z,f,p]}),st=(...l)=>l.map(a=>({at:a}));
+ o.push(at(G3(R(.52,.22,.26,c,.12,.05,0,.08),R(.42,.08,.2,c,.14,-.09,0,.03),S(.045,INK,.0,.17,.12),S(.045,INK,.0,.17,-.12),Array.from({length:6},(_,i)=>[-.1,.1].map(z=>cone(.016,.06,'cer:#fffaf0',.16+i*.04,-.01,z,6).rotateX(Math.PI)))),1.3,1.86,0));o.push(C(.02,1.2,INK,-.4,.1,0),C(.02,1.35,INK,.9,.1,0));return o}
+/* a gable: the triangle under a roof, ridge along x */
+function gable(w,d,h,c,x,y,z){return put(geo('gab'+w+d+h,()=>{const a=w/2,b=d/2,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-a,0,b,-a,h,0,-a,0,-b,a,0,-b,a,h,0,a,0,b],3));g.computeVertexNormals();return g}),c,x,y,z)}
+const on=(x,y,z,f,p)=>({on:[x,y,z,f,p]}),st=(...l)=>l.map(a=>({at:a}));
 const T=(n,w,d,cols,k,acts,slots,x={})=>({n,w,d,cols,p:0,cat:'town',sys:1,env:3,acts,slots:slots||[],k,...x});
 const TT={
  dinetab:T('Laid table',2,1,['#fbf8f0','#8c2f39'],'fab',[],[],{env:7,as:'table',light:[0,1.1,0]}),
@@ -99,25 +101,25 @@ const TT={
  cabin:T('Fitting room',1,1,['#8c2f39','#2f6b57'],'fab',['fitting'],st([0,1])),
  dummy:T('Tailor’s dummy',1,1,['#2f8f83','#e8604c','#8661b0','#f2c14e'],'fab',['windowshop'],st([0,1]),{env:5}),
  hatstand:T('Hat stand',1,1,['#5b3a26'],'wood',['hats'],st([0,1],[1,0]),{env:4}),
- sewdesk:T('Tailor’s table',2,1,['#c98f55'],'wood',['tailor'],st([-.5,1])),
+ sewdesk:T('Tailor’s table',2,1,['#c98f55'],'wood',['twtailor'],st([-.5,1])),
  bigslide:T('Water slide',1,4,['#4aa3d8','#e8604c'],'plas',['slide'],st([0,-2.5]),{env:5}),
  saunabx:T('Sauna',3,2,['#d9b27a'],'wood',['sauna','saunabet'],[on(-.7,.58,-.5,0,'sit'),on(.2,.58,-.5,0,'sit')],{light:[-1,1.7,.3],warm:1}),
  lifechair:T('Lifeguard’s chair',1,1,['#fffaf0'],'paint',[],[]),
- lockers:T('Lockers',2,1,['#7fb7ad','#d2849a'],'paint',['locker'],st([-.5,1],[.5,1])),
+ lockers:T('Lockers',2,1,['#7fb7ad','#d2849a'],'paint',['badge'],st([-.5,1],[.5,1])),
  moviescr:T('Screen',5,1,['#8c2f39'],'fab',[],[],{env:8,light:[0,2,1]}),
  cinerow:T('Red seats',3,1,['#a3323b'],'fab',['film','backrow'],[on(-1,.5,.04,0,'sit'),on(0,.5,.04,0,'sit'),on(1,.5,.04,0,'sit')],{as:'sofa'}),
  popcart:T('Popcorn cart',1,1,['#c0392b'],'paint',['popcorn'],st([0,1],[1,0]),{light:[0,1.6,.2]}),
  boxoffice:T('Box office',1,1,['#8c2f39'],'paint',['audition'],st([0,1]),{light:[0,2.1,.7]}),
  stagelip:T('Small stage',2,1,['#a9713f'],'wood',['perform'],[on(0,.22,0,0,'idle')],{env:4,light:[0,1,.6]}),
  rowboat:T('Rowing boat',2,1,['#e8604c','#3d5a98'],'paint',['row'],st([0,1],[-.5,1],[.5,1])),
- campfire:T('Campfire',2,2,['#8b867d'],'stone',['roast','tales'],st([-.5,1.6],[.5,1.6],[-1.6,-.5],[1.6,.5],[-.5,-1.6],[.5,-1.6]),{env:8,light:[0,.8,0],warm:1}),
+ twcamp:T('Campfire',2,2,['#8b867d'],'stone',['roast','twtales'],st([-.5,1.6],[.5,1.6],[-1.6,-.5],[1.6,.5],[-.5,-1.6],[.5,-1.6]),{env:8,light:[0,.8,0],warm:1}),
  logseat:T('Log to sit on',2,1,['#8a5a34'],'wood',['sit'],[on(-.45,.42,0,0,'sit'),on(.45,.42,0,0,'sit')],{as:'bench'}),
  sandcas:T('Place for a sandcastle',2,2,['#e2c892'],'stone',['castle'],st([0,1.5],[1.5,0],[-1.5,0],[0,-1.5])),
  swimpost:T('Bathing place',1,1,['#3d5a98'],'paint',['lakeswim','iceout'],st([0,1],[1,0],[-1,0])),
- skimpile:T('Flat stones',1,1,['#8b8f96'],'stone',['skim'],st([0,-1],[1,0])),
- sunbed:T('Towel and parasol',1,2,['#e8604c','#2f8f83','#f2c14e'],'fab',['sunbathe'],[on(0,.06,.1,2,'float2')],{soft:1}),
+ skimpile:T('Flat stones',1,1,['#8b8f96'],'stone',['skim'],st([0,1],[1,0])),
+ sunbed:T('Towel and parasol',1,2,['#e8604c','#2f8f83','#f2c14e'],'fab',['sunbathe'],[on(0,.06,.1,2,'sunny')],{soft:1}),
  beachbask:T('Beach basket',2,1,['#3d5a98','#c0392b'],'fab',['sit','sunsit'],[on(-.42,.46,.1,0,'sit'),on(.42,.46,.1,0,'sit')],{as:'sofa',env:5}),
- ringtoss:T('Ring toss',2,1,['#c0392b','#3d5a98'],'paint',['toss'],st([-.5,1],[.5,1]),{env:5,light:[0,2.1,.4]}),
+ ringtoss:T('Ring toss',2,1,['#c0392b','#3d5a98'],'paint',['twtoss'],st([-.5,1],[.5,1]),{env:5,light:[0,2.1,.4]}),
  striker:T('High striker',1,1,['#c0392b'],'paint',['strike'],st([0,1]),{env:5,light:[0,2.9,0]}),
  fortune:T('Fortune teller’s tent',2,2,['#6b4a8a'],'fab',['fortune'],st([0,1.5]),{env:6,light:[0,1,.6]}),
  flosscart:T('Candyfloss',1,1,['#e58bb0'],'paint',['floss'],st([0,1],[1,0]),{env:4,light:[0,1,.4]}),
@@ -128,24 +130,24 @@ const TT={
  pumpbed:T('Pumpkin bed',2,2,['#f2893c'],'fab',['pumpfeed','pumpweigh'],st([0,1.5],[1.5,0],[-1.5,0],[0,-1.5]),{env:4}),
  gardshed:T('Garden shed',2,2,['#7fb7ad','#c98f55','#b8473a'],'wood',['shed'],st([-.5,1.5]),{env:3}),
  hiveskep:T('Beehive',1,1,['#d9b27a'],'wood',['honey'],st([0,1],[1,0])),
- scarecrow:T('Scarecrow',1,1,['#3d5a98','#8c2f39'],'fab',['crow'],st([0,1]),{env:3}),
- compost:T('Compost',1,1,['#a9713f'],'wood',['heap'],st([0,1],[1,0],[-1,0])),
- dino:T('Skeleton of something large',4,2,['#efe6d2'],'stone',['gaze','touch','hidein'],st([-1.5,1.5],[-.5,1.5],[.5,1.5],[1.5,1.5]),{env:10}),
- mummybox:T('Somebody in bandages',1,2,['#c9a04a'],'metal',['gaze','touch'],st([1,.5],[-1,.5]),{env:7}),
- relic:T('Glass case',1,1,['#d9b45a','#8b8f96','#c9ced3','#7fa3b8'],'metal',['gaze','touch'],st([0,1]),{env:7,light:[0,1.5,0]}),
+ twcrow:T('Scarecrow',1,1,['#3d5a98','#8c2f39'],'fab',['crow'],st([0,1]),{env:3}),
+ twheap:T('Compost',1,1,['#a9713f'],'wood',['heap'],st([0,1],[1,0],[-1,0])),
+ dino:T('Skeleton of something large',4,2,['#efe6d2'],'stone',['twgaze','touch','hidein'],st([-1.5,1.5],[-.5,1.5],[.5,1.5],[1.5,1.5]),{env:10}),
+ mummybox:T('Somebody in bandages',1,2,['#c9a04a'],'metal',['twgaze','touch'],st([1,.5],[-1,.5]),{env:7}),
+ relic:T('Glass case',1,1,['#d9b45a','#8b8f96','#c9ced3','#7fa3b8'],'metal',['twgaze','touch'],st([0,1]),{env:7,light:[0,1.5,0]}),
  ropepost:T('Rope',2,1,['#8c2f39'],'fab',[],[]),
  ticketwin:T('Ticket counter',2,1,['#2f6b57'],'paint',['holiday'],st([-.5,1],[.5,1]),{env:4,light:[0,2.2,.6]}),
  lostshelf:T('Lost property',2,1,['#a9713f'],'wood',['suitcase'],st([-.5,1],[.5,1])),
  photobox:T('Photo booth',2,1,['#c0392b','#3d5a98'],'paint',['strip'],[on(-.42,.5,0,1,'sit')],{light:[0,1.8,.7]}),
  platsign:T('Platform sign',1,1,['#3d5a98'],'paint',['spot','farewell'],st([1,0],[-1,0],[0,1]),{light:[0,2.3,0]}),
  icecart:T('Ice cream cart',1,1,['#7fc9c0','#e58bb0'],'paint',['icecream'],st([0,1],[1,0]),{env:4}),
- kitebox:T('Kites to borrow',1,1,['#e8604c'],'paint',['kite'],st([0,1],[1,0],[-1,0])),
+ kitebox:T('Kites to borrow',1,1,['#e8604c'],'paint',['twkite'],st([0,1],[1,0],[-1,0])),
  noteboard:T('Notice board',1,1,['#c0392b'],'plas',['notices'],st([0,1])),
  tastebar:T('Barrel with samples',1,1,['#a9713f'],'wood',['sample'],st([0,1],[1,0],[-1,0])),
  signtable:T('Author’s table',2,1,['#2f6b57'],'fab',['signing'],st([-.5,1],[.5,1])),
- massage:T('Massage table',1,2,['#7fb7ad'],'lea',['knead'],[on(0,.72,.1,2,'float2')]),
+ twtable:T('Massage table',1,2,['#7fb7ad'],'lea',['knead'],[on(0,.72,.1,2,'sunny')]),
  karaoke:T('Singing stage',2,2,['#8661b0'],'plas',['karaoke'],[on(0,.19,.12,0,'sing')],{env:5,light:[0,1.4,.9]}),
- giftrack:T('Souvenirs and postcards',1,1,['#c0392b'],'paint',['gifts','postcard'],st([0,1],[1,0])),
+ giftrack:T('Souvenirs and postcards',1,1,['#c0392b'],'paint',['twgifts','postcard'],st([0,1],[1,0])),
  alphorn:T('Long horn',3,1,['#c98f55'],'wood',['horn'],st([2,0])),
  cow:T('Cow',1,2,['#f7f3ea'],'fab',['milk','cowtalk'],st([1,0],[-1,0]),{as:'cowx'}),
  skirack:T('Skis and sledges',1,1,['#e8604c'],'paint',['ski'],st([0,1])),
@@ -155,7 +157,7 @@ const TT={
  sightbus:T('Open-top bus',3,2,['#c0392b'],'paint',['bustour'],st([-.5,1.5],[.5,1.5]),{light:[0,1.6,1]}),
  artist:T('Portrait painter',1,1,['#2f8f83'],'paint',['sitfor'],st([0,1],[0,2])),
  lookout:T('Pay telescope',1,1,['#3d5a98'],'paint',['lookout'],st([0,-1])),
- snackcart:T('Hot snacks',1,1,['#e8604c','#2f8f83'],'paint',['snack'],st([0,1],[1,0]),{light:[0,1.8,.4]}),
+ snackcart:T('Hot snacks',1,1,['#e8604c','#2f8f83'],'paint',['twsnack'],st([0,1],[1,0]),{light:[0,1.8,.4]}),
 };
 Object.assign(OBJ,TT);for(const k in TT)OBJKIND[k]=TT[k].k;
 /* things one brings home; they are placed like bought ones */
@@ -175,9 +177,9 @@ window.townParts={
  kite:i=>geoObj('tw-kite'+i,()=>[rot(B(.7,.7,.02,'fab:'+['#e8604c','#3d5a98','#8661b0'][i%3],0,-.35,0),0,0,.785),rot(B(.32,.32,.03,'fab:#f2c14e',0,-.05,0),0,0,.785),[1,2,3,4].map(k=>B(.14,.05,.02,'fab:'+['#f7f3ea','#f2c14e'][k%2],Math.sin(k)*.06,-.5-k*.2,0))]),
  pumpkin:()=>geoObj('tw-pump',()=>[ring(9,a=>S(.4,'fab:#f2893c',Math.cos(a)*.24,.36,Math.sin(a)*.24,.62,.92,.62)),C(.05,.16,'leaf:#5f8a43',0,.68,0,.03)]),
  tower:i=>geoObj('tw-cas'+i,()=>[[.1,.26,.2],[-.28,.18,-.2],[.32,.16,-.26],[-.2,.2,.32]].slice(0,i+1).map(([x,h,z],k)=>[C(.14,h+.16,'stone:#e2c892',x,.08,z,.12),ring(6,a=>B(.04,.05,.04,'stone:#e2c892',x+Math.cos(a)*.11,h+.23,z+Math.sin(a)*.11)),k===i&&C(.006,.24,'wood:#c98f55',x,h+.24,z),k===i&&B(.1,.06,.006,'fab:#e8604c',x+.05,h+.4,z)])),
- lighth:()=>geoObj('tw-light',()=>[Lt([[0,0],[1.5,0],[1.1,3],[.9,6.6],[0,6.6]],'paint:#fffaf0',0,0,0,24),[1,3.4,5.6].map(y=>C(1.36-.09*y,.9,'paint:#c0392b',0,y,0,1.3-.09*y)),C(1.15,.12,INK,0,6.6,0),C(.62,1,glass('#fff3c0',.4),0,6.72,0),S(.3,streetGlow,0,7.2,0),cone(.85,.7,'paint:#c0392b',0,7.7,0,20)]),
- chalet:i=>geoObj('tw-chal'+i,()=>[B(5,1.5,4,'paint:#f3efe6',0,0,0),B(5.2,1.9,4.2,'wood:#8a5a34',0,1.5,0),[-1,1].map(s=>{const m=B(6.4,.16,3.4,'wood:#5b3a26',0,0,0);m.rotation.x=s*.52;m.position.set(0,3.9,s*1.35);return m}),[-1.5,0,1.5].map(x=>B(.8,.8,.05,winGlow,x,2.1,2.12)),B(5,.3,.5,'fab:#c0392b',0,1.7,2.25),B(.7,1.5,.6,'stone:#a65f49',1.4,3.8,-.6)]),
- block:i=>geoObj('tw-blk'+i,()=>{const h=[5.5,8,6.6,9.5,7.2][i%5],c='paint:'+['#d9b8a0','#b8c4c0','#e0cfa8','#c0a0a0','#a8b8c8'][i%5],o=[B(5.6,h,5,c,0,0,0),B(5.9,.3,5.3,'paint:#f3efe6',0,h,0),B(5.7,.9,.3,'paint:#5a4a44',0,0,2.5)];for(let y=1.4;y<h-1;y+=1.5)for(let x=-2;x<2.1;x+=1.33)o.push(B(.7,.95,.06,(x*3+y*5|0)%3?winGlow:'plas:#54626a',x,y,2.5),B(.8,.07,.14,'paint:#fffaf0',x,y-.08,2.52));if(i%2)o.push(cone(3.6,2,'paint:#5a4a44',0,h+.3,0,4).rotateY(.785));return o}),
- crane:()=>null};
+ lighth:()=>geoObj('tw-light',()=>[Lt([[0,0],[1.5,0],[1.1,3],[.9,6.6],[0,6.6]],'paint:#fffaf0',0,0,0,24),[.9,3.2,5.4].map(y=>{const q=y=>(y<3?1.5-.4*y/3:1.1-.2*(y-3)/3.6)+.012;return Lt([[q(y),y],[q(y+.9),y+.9]],'paint:#c0392b',0,0,0,24)}),C(1.15,.12,INK,0,6.6,0),C(.62,1,glass('#fff3c0',.4),0,6.72,0),S(.3,streetGlow,0,7.2,0),cone(.85,.7,'paint:#c0392b',0,7.7,0,20)]),
+ chalet:i=>geoObj('tw-chal'+i,()=>[B(5,1.5,4,'paint:#f3efe6',0,0,0),B(5.2,1.9,4.2,'wood:#8a5a34',0,1.5,0),[-1,1].map(s=>{const m=B(6.4,.16,3.4,'wood:#5b3a26',0,0,0);m.rotation.x=s*.52;m.position.set(0,3.9,s*1.35);return m}),gable(5.2,4.2,1.2,'wood:#8a5a34',0,3.4,0),[-1.5,0,1.5].map(x=>B(.8,.8,.05,winGlow,x,2.1,2.12)),B(5,.3,.5,'fab:#c0392b',0,1.7,2.25),B(.7,1.5,.6,'stone:#a65f49',1.4,3.8,-.6)]),
+ block:i=>geoObj('tw-blk'+i,()=>{const h=[5.5,8,6.6,9.5,7.2][i%5],c='paint:'+['#d9b8a0','#b8c4c0','#e0cfa8','#c0a0a0','#a8b8c8'][i%5],o=[B(5.6,h,5,c,0,0,0),B(5.9,.3,5.3,'paint:#f3efe6',0,h,0),B(5.7,.9,.3,'paint:#5a4a44',0,0,2.5)];for(let y=1.4;y<h-1;y+=1.5)for(let x=-2;x<2.1;x+=1.33)o.push(B(.7,.95,.06,(x*3+y*5|0)%3?winGlow:'plas:#54626a',x,y,2.5),B(.8,.07,.14,'paint:#fffaf0',x,y-.08,2.52));if(i%2)o.push(cone(3.6,2,'paint:#5a4a44',0,h+.3,0,4).rotateY(.785));return o})
+};
 function horse(i){const c='paint:'+['#f7f3ea','#c98f55','#5b3a26','#d9cfc0','#8b8f96','#f7f3ea'][i];return G3(C(.018,2.2,'metal:#d9b45a',0,.2,0),R(.24,.28,.62,c,0,.62,0,.11),rot(R(.14,.4,.2,c,0,.8,.32,.06),.45),R(.13,.15,.3,c,0,1.12,.48,.05),[[-.08,.24,.3],[.08,.24,-.4],[-.08,-.24,-.3],[.08,-.24,.4]].map(([x,z,r])=>rot(C(.03,.4,c,x,.3,z),r)),rot(R(.05,.34,.12,'fab:#5b3a26',0,.86,.2,.02),.45),R(.27,.06,.26,'lea:'+['#c0392b','#3d5a98','#2f8f83'][i%3],0,.89,-.02,.02),rot(R(.06,.36,.06,'fab:#5b3a26',0,.42,-.36,.02),-.4))}
 }
