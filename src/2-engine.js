@@ -72,7 +72,7 @@ const FRAG_KIND = `
 }`;
 /* a card cut into leaves by a painted twig: red is light and shade, green is the outline */
 const FRAG_LEAF = `{ diffuseColor.rgb*=mix(.42,1.32,cT.r)*(.9+.2*vn(vWP*1.3)); diffuseColor.r*=.94+.16*vn(vWP*2.3+7.); kLeaf=1.; kSnow=.2+.8*smoothstep(.42,.62,cT.r+.3*(vn(vWP*2.7)-.5)); }`;
-const FRAG_SKIN = `{ float n=vn(vG*30.); diffuseColor.rgb*=.965+.07*n; roughnessFactor=.5+.12*n; kSkin=1.; }`;
+const FRAG_SKIN = `{ float n=vn(vG*30.); diffuseColor.rgb*=.985+.03*n; roughnessFactor=.7+.06*n; kSkin=1.; }`;
 /* faces: brows, lashes, lips, blush and hairline are painted by the shader in rest-pose head space,
    the eye and mouth openings are cut out per pixel, and expressions push the vertices */
 let PARS_FACE = `uniform vec4 uF1,uF2,uF3,uF4,uF5,uF6,uEx; uniform vec3 uHC,uBC,uLC,uSC; uniform vec4 uMk; varying vec3 vLid;`;
@@ -107,17 +107,18 @@ let FRAG_FACE = `{ vec3 p=vG; float ax=abs(p.x),px=length(fwidth(p))*.6+1e-6,fz=
    if(abs(vLid.y)>.5){ float r=abs(vLid.y); if(vLid.y>0.){ float dk=smoothstep(1.5,2.7,r)*(.5+.5*smoothstep(-1.,.1,u)); C=mix(C,vec3(.034,.02,.016),dk*.92); roughnessFactor=.7; }
      else { float wet=smoothstep(1.7,3.,r); C=mix(C,C*vec3(1.1,.8,.78)+vec3(.025,.01,.01),wet); roughnessFactor=mix(roughnessFactor,.34,wet); } kH=0.; }
    // brows: soft hair, denser at the inner end, feathered at the edges
-   float bu=clamp((ax-uF4.w)/.041,0.,1.),by=uF4.x+.0014*sq(1.-bu)+uF4.z*(bu*(1.24-bu)*2.6)+(uEx.z-.3)*(.0016-.004*bu)+uEx.z*(.0035-.0052*bu); float bh=uF4.y*mix(1.,.34,smoothstep(.3,1.,bu))*smoothstep(-.06,.16,bu);
-   float bd=(p.y-by),bs=vn(vec3((ax*(.55+.4*bu)-bd*(.83-1.2*bu))*1250.,(bd*(.55+.4*bu)+ax*(.83-1.2*bu))*170.,2.)),bn=vn(p*260.);
-   float bm=smoothstep(bh*1.5+px,bh*.1,abs(bd)+(bn-.5)*.0022+(bs-.5)*.0012)*smoothstep(uF4.w-.004,uF4.w+.005,ax+(bs-.5)*.003)*smoothstep(uF4.w+.045,uF4.w+.032,ax);
-   float fine=smoothstep(.0009,.0003,px); bm*=mix(.8,smoothstep(.12,.72,bs)*.75+.38,fine); vec3 bc=dot(uBC,vec3(.33))<dot(C,vec3(.33))*1.2?min(uBC,C*.42):uBC; C=mix(C,bc,clamp(bm,0.,1.)*(.86-.14*bu));
+   float bu=clamp((ax-uF4.w)/.041,0.,1.),by=uF4.x+.0014*sq(1.-bu)+uF4.z*(bu*(1.24-bu)*2.6)+(uEx.z-.3)*(.0016-.004*bu)+uEx.z*(.0035-.0052*bu); float bh=uF4.y*1.14*mix(1.,.36,smoothstep(.3,1.,bu))*smoothstep(-.06,.16,bu);
+   float bd=(p.y-by),bs=vn(vec3((ax*(.55+.4*bu)-bd*(.83-1.2*bu))*1900.,(bd*(.55+.4*bu)+ax*(.83-1.2*bu))*240.,2.)),bn=vn(p*260.);
+   float bm=smoothstep(bh*1.5+px,bh*.1,abs(bd)+(bn-.5)*.0012+(bs-.5)*.0007)*smoothstep(uF4.w-.005,uF4.w+.007,ax+(bs-.5)*.0015)*smoothstep(uF4.w+.045,uF4.w+.032,ax);
+   float fine=smoothstep(.0009,.0003,px); bm*=mix(.84,smoothstep(.2,.8,bs)*.36+.68,fine)*(.86+.14*smoothstep(0.,.2,bu)); vec3 bc=dot(uBC,vec3(.33))<dot(C,vec3(.33))*1.2?min(uBC,C*.42):uBC; C=mix(C,bc,clamp(bm,0.,1.)*(.93-.14*bu));
    // nose
-   C*=1.-.4*smoothstep(.0048+px,.0008,length((q-vec3(.0056*uMk.z,-.0368+uMk.w,.0915+uF6.w))*vec3(1.,1.15,.55))); 
+   float un=smoothstep(.019,.004,length((q-vec3(0.,-.036+uMk.w,.089+uF6.w))*vec3(.7,1.5,.8))); C*=mix(vec3(1.),vec3(1.34,1.2,1.13),un);   // light from below through the skin
+   C*=mix(vec3(1.),vec3(.78,.66,.63),smoothstep(.0042+px,.001,length((q-vec3(.0056*uMk.z,-.0366+uMk.w,.0915+uF6.w))*vec3(1.,1.2,.55)))); 
    float wg=abs(length(q.xy-vec2(.0102*uMk.z,-.0292+uMk.w))-.0074); float al=smoothstep(.0017,.0,wg)*smoothstep(.013,.0165,ax/uMk.z+.35*(p.y+.03))*smoothstep(-.036,-.030,p.y)*step(p.y,-.0205); C*=1.-.08*al; kH-=.0004*al;
    // mouth
-   float my=p.y-uF3.x,um=ax/uF3.y,k=clamp(1.-um*um,0.,1.),ys=-.0008+.0015*smoothstep(0.,.38,um)+.0006*um*um; float ou=uEx.y*.0032*sqrt(k),od=uEx.y*.0056*sqrt(k); float m=my-ys;
+   float my=p.y-uF3.x,um=ax/uF3.y,k=clamp(1.-um*um,0.,1.),ys=-.0003+.0009*smoothstep(0.,.36,um)-.0009*um*um; float ou=uEx.y*.0032*sqrt(k),od=uEx.y*.0056*sqrt(k); float m=my-ys;
    if(uEx.y>.03&&um<1.&&m<ou&&m>-od) discard;
-   float hU=uF3.z*pow(k,.62)*(1.-.24*exp(-um*um*60.)+.12*exp(-sq((um-.24)*6.))),hL=uF3.w*pow(k,.55);
+   float hU=uF3.z*pow(k,.62)*(1.-.34*exp(-um*um*55.)+.2*exp(-sq((um-.27)*5.5))),hL=uF3.w*pow(k,.55);
    float vU=(m-ou)/max(hU,1e-5),vL=(-od-m)/max(hL,1e-5); float lu=m>=ou?smoothstep(hU+px+.0004,hU-px-.0004,m-ou):0.,ll=m<=-od?smoothstep(hL+px+.0005,hL-px-.0005,-od-m):0.; float lp=max(lu,ll)*smoothstep(1.03,.96,um);
    float vv=m>=ou?vU:vL,str=vn(vec3(p.x*900.,p.y*90.,1.)); vec3 lc=mix(C*mix(vec3(1.02,.66,.62),vec3(1.,.70,.68),pale),uLC,uMk.x); lc*=m>=ou?.80+.12*vU:1.05-.12*vL; lc*=.94+.1*str;
    C=mix(C,lc,lp); roughnessFactor=mix(roughnessFactor,.52-.14*uMk.x,lp); kH+=lp*(.0013*clamp(1.-sq(vv*1.35-.35),0.,1.)+.00006*str*smoothstep(.0008,.0003,px));
@@ -150,24 +151,30 @@ const FRAG_CLOTH = `{ float px=length(fwidth(vG)); float fade=smoothstep(.006,.0
 /* clothes: seams, collars, pockets, buttons, prints and folds in rest-pose body space.
    uG: 1 tee 2 knit 3 hoodie 4 suit 5 dress 6 shirt 7 tank 8 polo 9 jacket 10 turtleneck 11 sundress, 21 trousers 22 shorts 23 skirt 24 jeans 25 joggers 26 leggings 27 pencil, 30 shirt front 40 shoes */
 const PARS_WEAR = `uniform vec4 uD,uS,uCt; uniform vec3 uC2,uNk; uniform vec2 uG;
-float ln(float d,float w,float px){return 1.-smoothstep(w-px*.5,w+px,abs(d));}`;
+float ln(float d,float w,float px){return 1.-smoothstep(w-px*.5,w+px,abs(d));}
+float det(float per,float px){return smoothstep(2.6,6.5,per/px);} // is something that repeats this often still to be told apart
+float lna(float d,float w,float px){float W=max(w,px*.8);return ln(d,W,px)*w/W;} // a line thinner than a pixel grows pale, it does not break up
+float sqw(float v,float w){return smoothstep(-w,w,abs(fract(v+.25)-.5)-.25);} // fract(v)>.5 with a soft edge`;
 const FRAG_WEAR = `{ vec3 p=vG,C=diffuseColor.rgb; float q=uD.x,t=uD.y,g=uG.x,ds=uG.y,px=length(fwidth(p))*.65+1e-6,ax=abs(p.x),sx=p.x<0.?-1.:1.,y=p.y/q; bool fr=p.z>.005; float near=smoothstep(.0045,.0012,px),fine=smoothstep(.0013,.0004,px);
   float al=(ax-uS.x)*.5312+(uS.y-p.y)*.8473,xm=(uS.x+(uS.y-p.y)*.6269+.08*t)*.5+.012*t,arm=g<20.?smoothstep(xm-.012,xm+.012,ax)*smoothstep(-.02,.035,al):0.,full=uS.z+uS.w; float an=atan(p.x,p.z),au=mix(an*.13,p.x*1.1,smoothstep(1.05,1.28,y)*smoothstep(-.01,.03,abs(p.z))); float seam=0.,rib=0.,H=0.,rg=.88; vec3 K=C;
   // folds
   float ff=vn(vec3(p.x*9.+p.y*5.,p.y*8.-p.x*6.,p.z*9.+g))+.5*vn(vec3(p.x*20.,p.y*17.+p.x*9.,p.z*20.)); H=ff*.013;
-  if(g<20.){ float el=exp(-sq((al-uS.z)/(.055*q))); H+=arm*(vn(vec3(al*62./q,p.z*16.+p.x*4.,3.))*(.0035+.0085*el)); float ws=(1.-arm)*smoothstep(1.17,1.04,y)*smoothstep(.88,.96,y); H+=ws*vn(vec3(p.x*7.,p.y*46.+p.x*9.,p.z*7.))*.0055; float pit=(1.-arm)*exp(-sq((ax-uS.x*.9)/.045)-sq((y-1.24)/.06)); H+=pit*vn(vec3((ax*.8+p.y)*60.,p.z*10.,1.))*.007; }
+  if(g<20.){ float el=exp(-sq((al-uS.z)/(.055*q))); H+=arm*(vn(vec3(al*44./q,p.z*16.+p.x*4.,3.))*(.0016+.0036*el)); float ws=(1.-arm)*smoothstep(1.17,1.04,y)*smoothstep(.88,.96,y); H+=ws*vn(vec3(p.x*7.,p.y*46.+p.x*9.,p.z*7.))*.0055; float pit=(1.-arm)*exp(-sq((ax-uS.x*.9)/.045)-sq((y-1.24)/.06)); H+=pit*vn(vec3((ax*.8+p.y)*60.,p.z*10.,1.))*.007; }
   else if(g<30.&&g!=23.&&g!=27.){ float kn=exp(-sq((y-.49)/.055)),an2=smoothstep(.24,.12,y),cr=exp(-sq((y-.87)/.04)); H+=(g==26.?.35:1.)*vn(vec3(p.y*52./q,(ax*3.+p.z)*14.,sx*3.))*(.0014+.0034*kn+.0060*an2)+cr*vn(vec3((ax*1.4+p.y*.6)*62.,p.z*12.,2.))*.007*(g==26.?.3:1.); }
   else if(g==23.||g==27.) H+=vn(vec3(an*(g==23.?6.:2.5),p.y*5.,1.))*.006;
   if(g==5.||g==11.) H+=smoothstep(1.02,.8,y)*vn(vec3(an*7.,p.y*3.,2.))*.010;
+  // patterns belong either to the trunk or to the sleeve: coordinates are never blended, the cut lies in the armhole seam
+  if(g<20.) arm=y>1.2?step(uS.x+.004*t+(1.385-y)*.10*q,ax):step(.5,arm);
+  float aw=atan(p.z,(ax-uS.x)*.8473+(p.y-uS.y)*.5312)*.05*t; // round the sleeve
   // cloth structure
   float tw=(g==24.||g==9.)?sin((p.x+p.y*1.0+p.z)*2300.)*fine:0.;
   if(g==24.||g==9.){ float wn=vn(p*vec3(60.,18.,60.)); C*=.84+.22*wn+.10*tw; if(g==24.) C*=mix(1.,1.32,smoothstep(.055,.0,abs(ax-.088*t))*smoothstep(.40,.62,y)*smoothstep(.90,.76,y)*step(0.,p.z)); H+=tw*.00012; rg=.92; }
-  else if(g==2.||g==10.){ float kx=mix(an*.13,p.z*.9,arm)*620.,ky=mix(p.y,al,arm)*430.; float kn=abs(sin(kx+sin(ky)*.9)); C*=.93+.1*kn*fine; H+=kn*.0005*fine; rg=.95; }
+  else if(g==2.||g==10.){ float kx=mix(an*.13,aw,arm)*620.,ky=mix(p.y,al,arm)*430.; float kn=abs(sin(kx+sin(ky)*.9)); C*=.93+.1*kn*fine; H+=kn*.0005*fine; rg=.95; }
   else { float we=sin(p.x*2500.)*sin(p.y*2500.); C*=.965+.06*we*fine; H+=we*.0001*fine; if(g==4.||g==27.||g==21.) rg=.8; if(g==26.) rg=.62; }
   // prints
   if(ds>.5&&g<20.&&g!=4.&&g!=3.){ float aB=arm; arm=y>1.2?step(uS.x+.004*t+(1.385-y)*.10*q,ax):step(.5,arm); float sc=mix(p.y,uS.y-al*1.05,arm); vec3 P=uC2; float mk=0.;
    if(ds<1.5) mk=smoothstep(-px,px,sin(sc*82./t)*.018-.004)*.95;
-   else if(ds<2.5){ float u1=mix(au,p.z,arm)*26.,v1=sc*26.; float ga=smoothstep(.3,.36,abs(fract(u1)-.5)),gb=smoothstep(.3,.36,abs(fract(v1)-.5)); mk=(ga+gb)*.38; C=mix(C,vec3(1.)-(1.-C)*.5,ln(fract(u1)-.5,.03,px*26.)*.35+ln(fract(v1)-.5,.03,px*26.)*.35); }
+   else if(ds<2.5){ float u1=mix(au,p.z,arm)*26.,v1=sc*26.; float ec=max(.04,px*30.),ga=smoothstep(.33-ec,.33+ec,abs(fract(u1)-.5)),gb=smoothstep(.33-ec,.33+ec,abs(fract(v1)-.5)); mk=mix(.22,ga*.5+gb*.5,det(.038,px*.6))*.76; C=mix(C,vec3(1.)-(1.-C)*.5,lna(fract(u1)-.5,.04,px*26.)*.22+lna(fract(v1)-.5,.04,px*26.)*.22); }
    else if(ds<3.5) mk=ln(sc-1.235*q,.034*t,px)*(1.-arm)+ln(sc-1.235*q-.045*t,.004*t,px)*(1.-arm);
    else if(ds<4.5){ vec2 uv=vec2(mix(au,p.z,arm),sc)*24./t; vec2 ce=floor(uv); vec2 o=vec2(h31(vec3(ce,1.)),h31(vec3(ce,2.)))*.5-.25; vec2 d=fract(uv)-.5-o; float r=length(d),pt=.17+.07*cos(atan(d.y,d.x)*5.); float e=px*24.; mk=smoothstep(pt+e,pt-e,r); C=mix(C,vec3(.98,.82,.30),0.); if(r<.065){ mk=1.; P=vec3(.92,.62,.12); } }
    else if(ds<5.5) mk=arm; else mk=prn(ds,vec2(arm>.5?atan(p.z,(ax-uS.x)*.8473+(p.y-uS.y)*.5312)*.052*t:mix(atan(p.x,abs(p.z))*.13,p.x*1.1,smoothstep(1.05,1.28,y)*smoothstep(-.01,.03,abs(p.z))),sc)/t,C,P,px/t);
@@ -200,9 +207,9 @@ const FRAG_WEAR = `{ vec3 p=vG,C=diffuseColor.rgb; float q=uD.x,t=uD.y,g=uG.x,ds
   if(g==40.){ float lx=(ax-uS.x)/t,lz=p.z/t,ly=(p.y-uS.y)/(uS.y/.086); if(ds<.5){ float ln1=step(abs(lx),.015)*step(.018,lz)*step(lz,.074)*step(-.045,ly); float lc=smoothstep(.0030,.0018,abs(mod(lz,.0118)-.0059)); C=mix(C,vec3(.93,.91,.86),ln1*lc); H+=ln1*lc*.0022; seam=max(seam,ln(abs(lx)-.017,.0010,px)*step(.014,lz)*step(lz,.078)*step(-.045,ly)); float tc=step(.092,lz)*step(ly,-.030); C=mix(C,vec3(.93,.91,.86),tc*.9); seam=max(seam,ln(lz-.091,.0010,px)); float sw=ln(ly+.045-(lz-.01)*.45,.0055,px)*step(-.03,lz)*step(lz,.055)*step(.025,abs(lx)); C=mix(C,vec3(.93,.91,.86),sw*.95); }
    else if(ds<1.5){ rg=.32; seam=max(seam,ln(lz-.070,.0010,px)); seam=max(seam,ln(length(vec2(lx,lz-.050))-.030,.0010,px)*step(-.045,ly)); } else { rg=.55; seam=max(seam,ln(lz-.076,.0011,px)); float ln1=step(abs(lx),.012)*step(-.055,ly); float lc=smoothstep(.0028,.0016,abs(mod(p.y+p.z,.0130)-.0065)); C=mix(C,vec3(.62,.50,.32),ln1*lc*step(.0,lz)); H+=ln1*lc*.002; }
    H*=.5; }
-  /*CUT*/ seam=max(seam,max(hem,cuff)); float dash=step(.36,fract((p.x+p.y+p.z)*230.)); 
-  if(g==24.||g==9.){ C=mix(C,g==24.?vec3(.78,.50,.20):vec3(.80,.62,.38),seam*dash*near*.78); C*=1.-.22*seam*(1.-near*.4); } else C*=1.-seam*(.30-.10*near);
-  H-=seam*.0011; if(rib>.01){ float rx=mix(an*.12,p.z+p.x*.0,arm)*(g==10.&&y>1.41?760.:640.); float r1=.5+.5*sin(rx); C*=1.-rib*(.05+.13*r1*near); H+=rib*r1*.0011*near; seam=max(seam,0.); }
+  /*CUT*/ seam=max(seam,max(hem,cuff)); float dash=mix(.64,step(.36,fract((p.x+p.y+p.z)*230.)),det(.0043,px)); seam*=clamp(.0022/px,.35,1.); 
+  if(g==24.||g==9.){ C=mix(C,g==24.?vec3(.78,.50,.20):vec3(.80,.62,.38),seam*dash*near*.5); C*=1.-.18*seam*(1.-near*.4); } else C*=1.-seam*(.30-.10*near);
+  H-=seam*.0011*det(.006,px); if(rib>.01){ float rx=mix(an*.12,p.z+p.x*.0,arm)*(g==10.&&y>1.41?760.:640.); float fr1=det(.01,px),r1=mix(.5,.5+.5*sin(rx),fr1); C*=1.-rib*(.05+.13*r1); H+=rib*r1*.0011*fr1; seam=max(seam,0.); }
   // baked shade under the arms, between the legs and below hems
   float ao=1.; if(g<20.) ao-=.24*exp(-sq((ax-xm)/.020))*step(y,1.30)*step(1.0,y)*(1.-.0*arm); if(g>20.&&g<30.&&g!=23.&&g!=27.) ao-=.30*smoothstep(.034*t,.0,ax)*smoothstep(.95,.80,y); C*=ao*(.93+.09*ff);
   diffuseColor.rgb=C; roughnessFactor=rg; kH=H; kSheen=g==40.?0.:.30; }`;
@@ -254,7 +261,7 @@ function fx(m, o = {}) {
           vec3 li=reflectedLight.indirectDiffuse+reflectedLight.directDiffuse;
           reflectedLight.indirectDiffuse+=li*rim*kSheen;
           reflectedLight.indirectDiffuse+=kLeaf*diffuseColor.rgb*uSunCol*.10;
-          reflectedLight.indirectDiffuse+=kSkin*(li*vec3(.05,.0,-.02)+li*rim*vec3(.22,.07,.04)+iblIrradiance*vec3(.012,.008,.006)*(.35+rim)*(1.-min(1.,diffuseColor.r*3.)));   // very dark skin keeps its form at night
+          reflectedLight.indirectDiffuse+=kSkin*(li*vec3(.05,.0,-.02)+li*rim*vec3(.22,.07,.04)+iblIrradiance*vec3(.012,.008,.006)*(.35+rim)*(1.-min(1.,diffuseColor.r*3.))+vec3(.016,.034,.075)*pow(1.-nv,1.7)*(1.-smoothstep(.15,.9,uSunCol.r))*(1.-min(1.,diffuseColor.r*3.)));   // very dark skin keeps its form at night, with a cool rim
           if(kHair>.1){ vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); vec3 hh=normalize(up*1.1+geometry.viewDir); float tt=dot(kT,hh)+(kHair-.7)*.30,sp=pow(max(1.-tt*tt,0.),26.)*smoothstep(-.1,.5,dot(normal,hh)); vec3 ht=diffuseColor.rgb; reflectedLight.directSpecular*=ht*1.7+.10; reflectedLight.indirectSpecular*=ht*1.5+.18; reflectedLight.indirectSpecular+=(ht*2.4+.022)*(li*.55+.02)*sp; } }`)
       .replace('#include <output_fragment>', `#include <output_fragment>\n${leaf ? 'gl_FragColor.a=cA;' : ''}${o.out || ''}`)
       .replace('#include <fog_fragment>', '#ifdef USE_FOG\n gl_FragColor.rgb=mix(gl_FragColor.rgb,skyCol(normalize(vWP-cameraPosition)),smoothstep(fogNear,fogFar,vFogDepth));\n#endif'); wxShade(s, o, kind, m);
