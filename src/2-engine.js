@@ -261,7 +261,7 @@ function fx(m, o = {}) {
           vec3 li=reflectedLight.indirectDiffuse+reflectedLight.directDiffuse;
           reflectedLight.indirectDiffuse+=li*rim*kSheen;
           reflectedLight.indirectDiffuse+=kLeaf*diffuseColor.rgb*uSunCol*.10;
-          reflectedLight.indirectDiffuse+=kSkin*(li*vec3(.05,.0,-.02)+li*rim*vec3(.22,.07,.04)+iblIrradiance*vec3(.012,.008,.006)*(.35+rim)*(1.-min(1.,diffuseColor.r*3.))+vec3(.004,.009,.02)*pow(1.-nv,2.)*(1.-smoothstep(.1,.6,uSunCol.r))*(1.-min(1.,diffuseColor.r*3.)));   // very dark skin keeps its form at night, with a cool rim
+          reflectedLight.indirectDiffuse+=kSkin*(li*vec3(.05,.0,-.02)+li*rim*vec3(.22,.07,.04)+iblIrradiance*vec3(.012,.008,.006)*(.35+rim)*(1.-min(1.,diffuseColor.r*3.))+vec3(.016,.034,.075)*pow(1.-nv,1.7)*(1.-smoothstep(.15,.9,uSunCol.r))*(1.-min(1.,diffuseColor.r*3.)));   // very dark skin keeps its form at night, with a cool rim
           if(kHair>.1){ vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); vec3 hh=normalize(up*1.1+geometry.viewDir); float tt=dot(kT,hh)+(kHair-.7)*.30,sp=pow(max(1.-tt*tt,0.),26.)*smoothstep(-.1,.5,dot(normal,hh)); vec3 ht=diffuseColor.rgb; reflectedLight.directSpecular*=ht*1.7+.10; reflectedLight.indirectSpecular*=ht*1.5+.18; reflectedLight.indirectSpecular+=(ht*2.4+.022)*(li*.55+.02)*sp; } }`)
       .replace('#include <output_fragment>', `#include <output_fragment>\n${leaf ? 'gl_FragColor.a=cA;' : ''}${o.out || ''}`)
       .replace('#include <fog_fragment>', '#ifdef USE_FOG\n gl_FragColor.rgb=mix(gl_FragColor.rgb,skyCol(normalize(vWP-cameraPosition)),smoothstep(fogNear,fogFar,vFogDepth));\n#endif');
