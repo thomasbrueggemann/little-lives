@@ -488,9 +488,10 @@ function beardOf(k, m, nr) {
   // thickness: at the edge, inside, and a little more towards the chin. Kept short, close to the skin
   const [vol, chin, ramp] = k === 2 ? [.0038, 0, .005] : k === 3 ? [.0028, .0022, .01] : [.0028, .0043, .016];
   const lobe = (x, y, z) => (nz2(x * 240 + z * 90, y * 150) - .5);
+  let tip = -9; if (k > 2) for (let y = cy - .02; y < my; y += .002) { let z = .13; for (let i = 0; i < 30; i++) { const v = H1(0, y, z); if (v < .0004) { tip = Math.max(tip, z * .74 - (y - cy) * .67); break; } z -= Math.max(.0006, v * .8); if (z < .04) break; } } // the beard is rounded off at the point of the chin, or it stands out like a spout from the side
   return { lo: -.135, soft: k === 2 ? .0068 : k === 3 ? .0095 : .022, cut,
-    f: (x, y, z) => { const c = cut(x, y, z), in1 = sstep(.001, ramp, -c), t = .0013 + in1 * (vol + chin * sstep(my - .012, cy, y)) + .0012 * lobe(x, y, z) * in1;
-      return smax(H1(x, y, z) - t, c - .0034, .002); } };
+    f: (x, y, z) => { const c = cut(x, y, z), in1 = sstep(.001, ramp, -c), t = .0013 + in1 * (vol + chin * sstep(my - .012, cy, y) + (k > 3 ? .005 * sstep(cy + .02, cy, y) * sstep(.095, .06, z) : 0)) + .0012 * lobe(x, y, z) * in1;
+      const d = smax(H1(x, y, z) - t, c - .0034, .002); return k > 2 ? smax(d, z * .74 - (y - cy) * .67 - tip - .0022, .012) : d; } };
 }
 /** the colour of a beard follows the head: a shade darker and warmer; dyed in a colour no hair grows in, it keeps that of nature. grey = share of white hairs */
 function beardLook(l, age, m) {
