@@ -25,7 +25,7 @@ Object.assign(HOUSES, {
   // a year of Christmas, and two stoves
   lind: homeFrom('cottage', 'painting 10,8; counter 17,10; bed1 19,5; computer 16,5; dresser 6,8; bookcase 10,10; toybox 19,9', 'stove 17,10; pinball 19,5; crate 6,8; crate 19,8; dresser 16,5; crate 10,10; hottub 21,16; gnome 13,18; poster 10,8,3; swing 3,12; puddle 9,14'),
   // four people, one room, and a statue that belongs to somebody else
-  thistle: homeFrom('studio', 'crate 13,7; lamp 8,13', 'statue 13,13,3; crate 13,7; toybox 9,13,2; safe 13,12,3; bench2 18,9; gnome 13,16; punchbag 5,12'),
+  thistle: homeFrom('studio', 'crate 13,7; lamp 8,13', 'lamp 12,13; statue 13,13,3; crate 13,7; toybox 9,13,2; safe 13,12,3; bench2 18,9; gnome 13,16; punchbag 5,12'),
 });
 
 /* ---------- small helpers ---------- */
