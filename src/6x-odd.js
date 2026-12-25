@@ -8,7 +8,7 @@
    what the household knows is G.oddb. The looks are in 3i-odd.js
    ============================================================ */
 oddPoses(); SAVE_OPTS.odd = 'rarely';
-Object.assign(HF, { oddb: { seen: {}, hint: {}, v: {}, next: 0, say: -999, dead: 0 } });
+Object.assign(HF, { oddb: { seen: {}, hint: {}, v: {}, k: {}, next: 0, say: -999, dead: 0 } });
 const oddRate = () => G ? { often: 3, never: 0 }[G.opts.odd] ?? 1 : 0, oddOn = () => oddRate() > 0;
 const oddOf = p => p?.oddc && ODDC[p.oddc.k] && oddOn() ? p.oddc : null, oddIs = (p, k) => oddOf(p)?.k === k, oddMild = p => p.oddc?.kept ? .55 : 1;
 listen('fillDefaults', () => { for (const k in HF.oddb) G.oddb[k] ??= JSON.parse(JSON.stringify(HF.oddb[k])); for (const p of G.people) if (p.oddc && !ODDC[p.oddc.k]) delete p.oddc; });
@@ -17,17 +17,17 @@ listen('fillDefaults', () => { for (const k in HF.oddb) G.oddb[k] ??= JSON.parse
 function oddSee(k, l = 1, w = '') { const s = G.oddb.seen[k]; if (s?.l >= l) return; G.oddb.seen[k] = { d: s?.d ?? day() + 1, l, w: s?.w || w }; delete G.oddb.hint[k]; }
 /** a hint about something nobody here has met: a new one, or an old one gets easier to read. Returns its text */
 function oddHint(sure) { const l = Object.keys(ODDK).filter(k => !G.oddb.seen[k] && ODDK[k].clue), a = l.filter(k => !G.oddb.hint[k]), b = l.filter(k => G.oddb.hint[k] === 1), k = pick(b.length && (sure || chance(.4)) ? b : a.length ? a : b); if (!k) return null; G.oddb.hint[k] = sure ? 2 : (G.oddb.hint[k] || 0) + 1; return k; }
-/** the small daily things: one message in half a day is enough */
-function oddSay(t, ic, p, bad) { if (G.t - G.oddb.say < 720) return false; G.oddb.say = G.t; note(t, ic, p, bad); return true; }
+/** the small daily things: one message in half a day is enough, and the same kind of thing gets told less and less often */
+function oddSay(t, ic, p, bad) { if (p?._cur && !p._cur.a.auto) { note(t, ic, p, bad); return true; } const w = G.oddb.k[ic] || (G.oddb.k[ic] = [-1e5, 0]); if (G.t - G.oddb.say < 720 || G.t - w[0] < 1440 * Math.min(16, w[1] * 3) - 200) return false; G.oddb.say = w[0] = G.t; w[1]++; note(t, ic, p, bad); return true; }
 
 /* ---------- beginning and end ---------- */
 /** may it happen to p now? By itself only seldom; whoever has just been told to do it is looking for it */
-function oddMay(p) {
+function oddMay(p, k) {
   if (!oddOn() || p.oddc || !p.hh || !big(p) || G.trip || p.ghost) return false; const l = G.people.filter(q => q.oddc), home = l.filter(q => q.hh).length, told = p._cur && !p._cur.a.auto || p._hold?._cur && !p._hold._cur.a.auto;
-  return told ? home < 3 : !home && day() >= G.oddb.next && l.length * 10 < G.people.filter(q => !q.svc && !q.ghost).length;
+  return told ? home < 3 : !home && day() >= G.oddb.next && chance(G.oddb.seen['c:' + k] ? .1 : k === 'light' ? .3 : .8) && l.length * 10 < G.people.filter(q => !q.svc && !q.ghost).length;
 }
 function oddStart(p, k, x) {
-  const K = ODDC[k]; if (!oddOn() || p.oddc || !K || little(p) || p.ghost || p.svc) return false; p.oddc = { k, t: G.t, end: day() + irnd(9, 13), ...x }; delete p.oddw; if (!p.hh) return true;
+  const K = ODDC[k]; if (!oddOn() || p.oddc || !K || little(p) || p.ghost || p.svc) return false; p.oddc = { k, t: G.t, end: day() + irnd(6, 10), ...x }; delete p.oddw; if (!p.hh) return true;
   G.oddb.next = day() + Math.round(rnd(15, 27) / oddRate()); oddSee('c:' + k, 1, p.first); note(K.get(p), K.ic, p); snd('oddin', p); sparkle(p, K.cols); remember(p, K.ic, K.mem, 1); chronicle(K.ic, K.get(p)); ev(p, 'odd'); G.oddb.say = G.t; ui('all'); return true;
 }
 /** well: somebody did the right thing; otherwise it went by itself */
@@ -35,8 +35,8 @@ function oddEnd(p, well) {
   const c = p.oddc, K = c && ODDC[c.k]; if (!K) return; delete p.oddc; p._up = p._blend = p._blink = 0; if (p._cur?.a.key === 'odddo' && !well) finish(p, true); if (!p.hh) return; oddSee('c:' + c.k, 2, p.first);
   note(well ? K.bye(p) : `${p.first} woke up and was ordinary again. ${cap(they(p))} looked twice`, K.ic, p); snd('oddout', p); sparkle(p, K.cols); remember(p, K.ic, well ? K.out : 'Ordinary again, all by itself', 1); lift1(p, well ? 12 : 5); if (well) ev(p, 'oddwell'); chronicle(K.ic, `${p.first} is quite ordinary again. As far as one can tell`); ui('all');
 }
-/** counts what somebody did lately; true when it was n times within that many minutes */
-function oddTally(p, k, n, mins) { if (!p.hh || p.oddc || !big(p)) return false; const w = p.oddw || (p.oddw = {}), l = (w[k] || []).filter(t => G.t - t < mins); l.push(G.t); w[k] = l.slice(-9); return l.length >= n && oddMay(p); }
+/** counts what somebody did lately on the way to condition k; true when it was n times within that many minutes. If nothing odd has happened for long, less will do */
+function oddTally(p, k, n, mins) { if (!p.hh || p.oddc || !big(p)) return false; const w = p.oddw || (p.oddw = {}), l = (w[k] || []).filter(t => G.t - t < mins); l.push(G.t); w[k] = l.slice(-9); return l.length >= Math.max(Math.min(n, 2), n - Math.max(0, Math.floor((day() - G.oddb.next) / 6))) && oddMay(p, k); }
 
 /* ---------- the nine ----------
    clue: what the notebook hints at, [these words] are smudged · why: how it comes about · tip: what helps · line(p, c): how it stands
@@ -84,12 +84,12 @@ const ODDC = {
   grey: {
     n: 'Washed out', ic: '🩶', cols: ['#d8dcdf', '#9aa2a8', '#ffffff'], re: ['👀', '🎨', '🫥'], mem: 'Ran out of colour', out: 'Got the colours back', get: p => `${p.first} painted until there was no colour left. Not in the tubes, and not in ${p.first}`,
     line: (p, c) => { const n = 3 - (c.got?.length || 0); return n > 2 ? 'Black and white, and easy to miss' : `Still ${n} colours short, and easy to miss`; },
-    clue: 'Three [pictures] in two days, and the painter pays with the [own colour]', why: 'Whoever paints three pictures in two days uses up more than the tubes. The colour has to come from somewhere.', tip: 'Plants, flowers and pictures have colour to spare. Three different things, a few hours apart.',
+    clue: 'Five [pictures] in two days, and the painter pays with the [own colour]', why: 'Whoever paints five pictures in two days uses up more than the tubes. The colour has to come from somewhere.', tip: 'Plants, flowers and pictures have colour to spare. Three different things, a few hours apart.',
     wag: p => `Somebody has seen ${p.first} ${p.last}. Somebody else was standing next to them and has not`, work: [p => `Nobody at work noticed ${p.first} today. The work got done all the same`, 0], bye: p => `${p.first} is back in colour, and a little brighter round the edges than before`,
     tick(p) { p.needs.social = clamp(p.needs.social - .1 * oddMild(p)); },
     acts: {
       sip: { n: 'Drink in some colour', ic: '🌷', cure: 1, ok: (p, c) => !(c.nx > G.t) && !G.out && oddColours(p, c).length > 0, *gen(p, c) { const o = oddColours(p, c).sort((a, b) => way(p, a) - way(p, b))[0]; if (!o || !(yield* goto(p, cellsAround(o)))) return false; const [x, z] = center(o), col = bare(OBJ[o.type].cols[o.c || 0] || '#e8604c'); p.face = angTo(p, x, z); yield* wait(p, 14, { pose: 'listen', r: { fun: 1, comfort: .5 }, tick: dt => { if (chance(dt * 5)) burst(lerp(x, p.x, rnd()), rnd(.7, 1.5), lerp(z, p.z, rnd()), 1, [col, '#ffd36b', '#8fd0c0'], { v: .2, up: .3, g: -.1, glow: 1.4, size: .05 }); } }); (c.got || (c.got = [])).push(asT(o)); c.nx = G.t + 240; if (c.got.length > 2) oddEnd(p, 1); else oddSay(c.got.length < 2 ? `Something has come back: ${p.first} has pink ears` : `One more, and ${p.first} is in colour`, '🌷', p); } },
-      blend: { n: 'Stand in front of the wallpaper', ic: '🫥', self: 1, ok: p => oddQuiet(p) && roomAt(p.x, p.z) > 0, *gen(p, c) { const w = oddWall(p); if (!w || !(yield* goto(p, [[w[0], w[1]]]))) return false; p.face = w[2]; p._blend = 1; try { yield* wait(p, 30, { pose: 'oddwall', r: { fun: 1 } }); } finally { p._blend = 0; } const q = pick(oddMates(p).filter(q => roomAt(q.x, q.z) === roomAt(p.x, p.z))) || pick(towns().filter(q => p.rel[q.id]?.met)); if (!q || c.d === day()) return; c.d = day(); const k = q.int.find(k => !(rel(p, q).k || '').includes(k)); if (k) learnTopic(p, q, k); bubble(p, '👂'); bubble(q, '👀'); } },
+      blend: { n: 'Stand in front of the wallpaper', ic: '🫥', self: 1, ok: p => oddQuiet(p) && roomAt(p.x, p.z) > 0, *gen(p, c) { let w = null; for (let i = 0; i < 5 && !w; i++) { w = oddWall(p); if (w && !(yield* goto(p, [[w[0], w[1]]]))) w = null; } if (!w) return false; p.face = w[2]; p._blend = 1; try { yield* wait(p, 30, { pose: 'oddwall', r: { fun: 1 } }); } finally { p._blend = 0; } const q = pick(oddMates(p).filter(q => roomAt(q.x, q.z) === roomAt(p.x, p.z))) || pick(towns().filter(q => p.rel[q.id]?.met)); if (!q || c.d === day()) return; c.d = day(); const k = q.int.find(k => !(rel(p, q).k || '').includes(k)); if (k) learnTopic(p, q, k); bubble(p, '👂'); bubble(q, '👀'); } },
     },
   },
   fond: {
@@ -112,7 +112,7 @@ const ODDC = {
     acts: {
       dance: { n: 'Give in and dance', ic: '💃', self: 1, *gen(p) { yield* ownSpot(p); release(p); yield* wait(p, 24, { pose: 'dance', skill: 'body', rate: .5, r: { fun: 1.2, energy: -.25 }, tick: dt => { if (chance(dt * .25)) bubble(p, pick(['🎵', '💃', '🎶'])); } }); } },
       pass: { n: 'Dance it over to somebody', ic: '👯', cure: 1, ok: p => oddMates(p).some(q => !q.oddc), *gen(p) { const q = oddMates(p).filter(q => !q.oddc).sort((a, b) => way(p, a) - way(p, b))[0]; if (!q) return false; let ok = 0; yield* withPerson(p, q, function* () { reactPose(q, 'dance'); yield* wait(p, 14, { pose: 'dance', r: { fun: 1.5 }, tick: dt => { q.needs.fun = clamp(q.needs.fun + 1.5 * dt); if (chance(dt * .3)) bubble(chance(.5) ? p : q, pick(['🎵', '👯', '🎶'])); } }); ok = 1; }); if (!ok) return false; const was = p.oddc; oddEnd(p, 1); if (was) { if (q.hh) oddStart(q, 'tune'); else { q.oddc = { k: 'tune', t: G.t, end: day() + 5 }; wag(ODDC.tune.wag(q)); } } } },
-      play: { n: 'Play it to the end', ic: '🎹', cure: 1, ok: p => oddQuiet(p) && !!oddOrgan(p), *gen(p) { const o = oddOrgan(p); if (!o || !(yield* use(p, o))) return false; let t = 0; yield* wait(p, 50, { pose: isA(o, 'piano') ? 'piano' : isA(o, 'guitar') ? 'strum' : 'listen', prop: isA(o, 'guitar') ? 'guitar' : null, skill: 'creativity', r: { fun: .5 }, tick: dt => { t += dt; if (chance(dt * .35)) { snd('oddtune', p); bubble(p, '🎵'); } } }); if (t < 45) return false; oddEnd(p, 1); } },
+      play: { n: 'Play it to the end', ic: '🎹', cure: 1, ok: p => oddQuiet(p) && !!oddOrgan(p), *gen(p) { const o = oddOrgan(p); if (!o || !(yield* oddTune(p, o))) return false; let t = 0; yield* wait(p, 50, { pose: isA(o, 'piano') ? 'piano' : isA(o, 'guitar') ? 'strum' : 'listen', prop: isA(o, 'guitar') ? 'guitar' : null, skill: 'creativity', r: { fun: .5 }, tick: dt => { t += dt; if (chance(dt * .35)) { snd('oddtune', p); bubble(p, '🎵'); } } }); if (t < 45) return false; oddEnd(p, 1); } },
     },
   },
   night: {
@@ -163,6 +163,8 @@ const ODDC = {
   },
 };
 const oddSizeOf = p => p._od?.h || 0;
+/** at an instrument, or beside a stereo, which has no seat */
+function* oddTune(p, o) { if (OBJ[o.type].slots?.length) return yield* use(p, o); if (!(yield* goto(p, cellsAround(o)))) return false; const [x, z] = center(o); p.face = angTo(p, x, z); return true; }
 const oddOrgan = p => L.objs.filter(o => ['piano', 'guitar', 'stereo'].some(k => isA(o, k)) && !o.broken).sort((a, b) => way(p, a) - way(p, b))[0];
 /** a talk of our own: icons for one, icons for the other; true when it took place */
 function* oddTalk(p, q, mins, a, b, pp = 'talk', qp = 'listen') { let ok = false; yield* withPerson(p, q, function* () { reactPose(q, qp); yield* wait(p, mins, { pose: p._on ? 'sittalk' : pp, r: { social: 1.5 }, tick: dt => { q.needs.social = clamp(q.needs.social + 1.5 * dt); if (chance(dt * .35)) { const s = chance(.6); bubble(s ? p : q, pick(s ? a : b)); babble(s ? p : q, ''); } } }); ok = true; }); return ok; }
@@ -215,15 +217,15 @@ buildHook('decide', (g, p) => {
 /* ---------- causes ---------- */
 listen('ev', (_, p, k, a) => {
   if (!oddOn() || !p.hh || little(p)) return;
-  if (k === 'soc:joke' && oddTally(p, 'joke', 5, 260) && p.oddc === undefined) oddStart(p, 'light');
-  if (k === 'soc:compliment' && p._hold && oddTally(p, 'nice', 3, 900)) oddStart(p, 'size');
-  if (k === 'do:paint') { if (oddIs(p, 'grey')) { const v = irnd(40, 130); pay(v); oddSay(`A gallery has bought the picture. It calls it ${p.first}’s grey period: ${money(v)}`, '🖼️', p); } else if (oddTally(p, 'paint', 3, 2880)) oddStart(p, 'grey'); }
-  if (k === 'faint' && oddTally(p, 'faint', 2, 9000)) oddStart(p, 'night');
-  if (k === 'do:stargaze' && p.hh && !p.oddc) { const w = p.oddw || (p.oddw = {}), n = Math.floor((G.t - 720) / 1440), l = (w.star || []).filter(d => n - d < 6); if (!l.includes(n)) l.push(n); w.star = l; if (l.length > 2 && oddMay(p)) oddStart(p, 'lamp'); }
+  if (k === 'soc:joke' && oddTally(p, 'light', 5, 260)) oddStart(p, 'light');
+  if (k === 'soc:compliment' && p._hold && oddTally(p, 'size', 3, 900)) oddStart(p, 'size');
+  if (k === 'do:paint') { if (oddIs(p, 'grey')) { const v = irnd(40, 130); pay(v); oddSay(`A gallery has bought the picture. It calls it ${p.first}’s grey period: ${money(v)}`, '🖼️', p); } else if (oddTally(p, 'grey', 5, 2880)) oddStart(p, 'grey'); }
+  if (k === 'faint' && oddTally(p, 'night', 2, 9000)) oddStart(p, 'night');
+  if (k === 'do:stargaze' && p.hh && !p.oddc) { const w = p.oddw || (p.oddw = {}), n = Math.floor((G.t - 720) / 1440), l = (w.star || []).filter(d => n - d < 6); if (!l.includes(n)) l.push(n); w.star = l; if (l.length > 2 && oddMay(p, 'lamp')) oddStart(p, 'lamp'); }
 });
-{ const f = ACTS.repair.gen; ACTS.repair.gen = function* (p, o, x, A) { const was = o.broken; yield* f(p, o, x, A); if (was && !o.broken && oddTally(p, 'fix', 3, 10080)) oddStart(p, 'fond'); }; }
+{ const f = ACTS.repair.gen; ACTS.repair.gen = function* (p, o, x, A) { const was = o.broken; yield* f(p, o, x, A); if (was && !o.broken && oddTally(p, 'fond', 3, 10080)) oddStart(p, 'fond'); }; }
 /** quarrels that nobody has made up for three nights */
-function oddGrudges() { for (const p of fam()) { if (!big(p) || p.oddc) continue; const q = fam().filter(q => q !== p && big(q) && (isMad(p, q) || rel(p, q).d < -18)).sort((a, b) => rel(p, a).d - rel(p, b).d)[0], w = p.oddw || (p.oddw = {}); w.sulk = q ? (w.sulk || 0) + 1 : 0; if (w.sulk > 2 && oddOn() && (oddMay(p) || oddRate() && w.sulk > 6 && !fam().some(q => q.oddc))) oddStart(p, 'cloud', { q: q.id }); } }
+function oddGrudges() { for (const p of fam()) { if (!big(p) || p.oddc) continue; const q = fam().filter(q => q !== p && big(q) && (isMad(p, q) || rel(p, q).d < -18)).sort((a, b) => rel(p, a).d - rel(p, b).d)[0], w = p.oddw || (p.oddw = {}); w.sulk = q ? (w.sulk || 0) + 1 : 0; if (w.sulk > 2 && oddOn() && oddMay(p, 'cloud')) oddStart(p, 'cloud', { q: q.id }); } }
 /** it can run in the family */
 listen('growUp', (_, p) => { if (!p.hh || little(p) || p.oddc || !oddOn()) return; const q = p.parents.map(byId).find(q => q?.oddc?.kept); if (q && chance(.35)) { oddStart(p, q.oddc.k, q.oddc.q ? { q: 0 } : {}); note(`${p.first} has it from ${q.first}, like the nose`, ODDC[q.oddc.k].ic, p); } });
 
@@ -239,7 +241,7 @@ buildHook('hourly', (g, H, ...a) => {
   g(H, ...a); if (!G) return; if (!G.oddb.next) G.oddb.next = day() + irnd(4, 11);
   if (H === 18 && G.opts.aging && oddOn()) for (const p of fam()) if (oddIs(p, 'slow') && p.days > 0 && chance(.4)) p.days--;
   if (H === 0) oddGrudges();
-  if (H === 7) for (const p of G.people) { const c = p.oddc; if (!c || !oddOn()) continue; if (!p.hh && day() >= c.end) { delete p.oddc; continue; } if (p.hh && !c.kept && day() >= c.end && !(c.last > G.t - 1440)) oddEnd(p); }
+  if (H === 7) for (const p of G.people) { const c = p.oddc; if (!c || !oddOn()) continue; if (!p.hh && day() >= c.end) { delete p.oddc; continue; } if (p.hh && !c.kept && day() >= c.end && (!(c.last > G.t - 1440) || day() > c.end + 2)) oddEnd(p); }
   if (H === 10 && oddOn() && chance(.05 * oddRate())) { const l = G.people.filter(q => !q.svc && !q.ghost), t = towns().filter(q => big(q) && !q.oddc && fam().some(f => f.rel[q.id]?.met)); if (l.filter(q => q.oddc).length * 14 < l.length && t.length) { const q = pick(t), k = pick(['light', 'grey', 'tune', 'size', 'fond', 'lamp']); q.oddc = { k, t: G.t, end: day() + irnd(5, 9) }; wag(ODDC[k].wag(q)); } }
   if (H === 9 && oddOn() && chance(.1 * oddRate()) && Object.keys(G.oddb.hint).length < 8) oddHint();
   oddHour(H);
@@ -319,11 +321,12 @@ function oddTomorrow(p, o) {
   const [k, id, tx] = pick(l); o.next = { d: D, k, id, tx }; return tx;
 }
 function oddGift(p) {
-  const r = rnd(); snd('oddpop', p); if (r < .4) { const v = irnd(8, 38); pay(v); oddSay(`In the drawer today: ${money(v)}, still warm`, '🗄️', p) || float(p, '+' + money(v), '#e8b429'); } else if (r < .6) { G.stock += 2; oddSay('In the drawer today: a loaf of bread and half a cheese. No sender', '🗄️', p); } else if (r < .75) { p.needs.comfort = clamp(p.needs.comfort + 40); oddSay(`In the drawer today: a pair of socks in ${p.first}’s size`, '🗄️', p); } else if (r < .9 || !oddHint()) { lift1(p, 5); oddSay(`In the drawer today: a poem about ${p.first}. It is quite good`, '🗄️', p); } else note('In the drawer today: a note about something odd. It is in the notebook now', '🗄️', p);
+  const r = rnd(), tell = (t, f) => { if (p._cur?.a.auto && day() - (G.oddb.draw ?? -9) < 5) float(p, f, '#e8b429'); else { G.oddb.draw = day(); note(`In the drawer today: ${t}`, '🗄️', p); } }; snd('oddpop', p);
+  if (r < .4) { const v = irnd(8, 38); pay(v); tell(`${money(v)}, still warm`, '+' + money(v)); } else if (r < .6) { G.stock += 2; tell('a loaf of bread and half a cheese. No sender', '🍞'); } else if (r < .75) { p.needs.comfort = clamp(p.needs.comfort + 40); tell(`a pair of socks in ${p.first}’s size`, '🧦'); } else if (r < .92 || !oddHint()) { lift1(p, 5); tell(`a poem about ${p.first}. It is quite good`, '📜'); } else tell('a note about something odd. It is in the notebook now', '📓');
 }
 /** six true sentences; whoever hears one thinks better of somebody, or worse */
 function oddTruth(p) {
-  const l = [`“It was me who finished the jam,” says ${p.first}, and may get up`, `“I have never read that book. Nor the other one,” says ${p.first}, and may get up`, `“I like it when everybody is out,” says ${p.first}, and may get up`, `“I broke the blue vase. In March,” says ${p.first}, and may get up`, `“I wave back at people who meant somebody else,” says ${p.first}, and may get up`, `“I am quite happy, I just look like this,” says ${p.first}, and may get up`], q = oddMates(p).find(q => dist(p, q) < 7); bubble(p, '😌'); snd('oddpop', p); if (p.hh) { oddSay(pick(l), '🪑', p); p.aspS = clamp(p.aspS + 2); } if (!q) return; const good = chance(.4 + q.pers.nice * .06); changeRel(q, p, good ? 7 : -5, good ? 3 : 0); bubble(q, good ? '🤝' : '😮'); const k = p.int.find(k => !(rel(q, p).k || '').includes(k)); if (k && q.hh) learnTopic(q, p, k);
+  const l = [`“It was me who finished the jam,” says ${p.first}, and may get up`, `“I have never read that book. Nor the other one,” says ${p.first}, and may get up`, `“I like it when everybody is out,” says ${p.first}, and may get up`, `“I broke the blue vase. In March,” says ${p.first}, and may get up`, `“I wave back at people who meant somebody else,” says ${p.first}, and may get up`, `“I am quite happy, I just look like this,” says ${p.first}, and may get up`], q = oddMates(p).find(q => dist(p, q) < 7); bubble(p, '😌'); snd('oddpop', p); if (p.hh) { oddSay(l[(G.oddb.k['🪑']?.[1] || irnd(0, 5)) % 6], '🪑', p); p.aspS = clamp(p.aspS + 2); } if (!q) return; const good = chance(.4 + q.pers.nice * .06); changeRel(q, p, good ? 7 : -5, good ? 3 : 0); bubble(q, good ? '🤝' : '😮'); const k = p.int.find(k => !(rel(q, p).k || '').includes(k)); if (k && q.hh) learnTopic(q, p, k);
 }
 
 /* ---------- visitors nobody expects ----------
@@ -348,7 +351,7 @@ const oddStay = (k, m) => ({ n: 'Wait', ic: ODDK['v:' + k].ic, gen: function* (h
 const oddUp = k => ({ n: 'Come to the door', ic: '🚪', gen: function* (h) { const d = doorCell(); if (ODDW[k].prop) setProp(h._r, ODDW[k].prop); yield* goto(h, [d.out]); snd('bell'); yield* wait(h, 3, { pose: ODDW[k].pose, prop: ODDW[k].prop }); } });
 const oddIn = (n, ic, f) => ({ n, ic, gen: f });
 /** asks once; the question can be asked again by going up to them */
-const oddQ = (k, q, c) => { const p = oddHost(c); if (!p) return false; c.d.p = p.id; c.d.asked = 1; bubble(q, ODDK['v:' + k].ic); ODDY[k].ask(q, c, p); return true; };
+const oddQ = (k, q, c) => { const p = !modal && oddHost(c); if (!p) return false; c.d.p = p.id; c.d.asked = 1; bubble(q, ODDK['v:' + k].ic); ODDY[k].ask(q, c, p); return true; };
 const oddLeave = c => { c.d.done = 1; };
 const ODDY = {
   oddsuit: {
@@ -425,7 +428,7 @@ function oddCalls(H) {
 const ODDU = {
   sorry: { ic: '🕊️', n: 'Pass on the apology', tx: t => { const q = info(t.to); return q ? `There is an apology for ${q.first} that never got said` : 'There is an apology that never got said'; }, ok: () => true, *gen(p, t) { const q = byId(t.to); if (q && !q.away && q !== p) { if (!(yield* oddTalk(p, q, 14, ['🕊️', '👻', '😔'], ['😢', '🤍', '🙂']))) return false; q.needs.social = clamp(q.needs.social + 30); changeRel(q, p, 8, 4); if (q.hh) remember(q, '🕊️', `${t.first} said sorry after all`, 1); } else yield* wait(p, 30, { pose: 'read', prop: 'oddpen' }); } },
   work: { ic: '📐', n: 'Finish the work', tx: t => `Some ${SKILLS[t.best].toLowerCase()} was left half done`, ok: () => true, *gen(p, t) { const o = L.objs.find(o => /desk|table|counter|easel|bookcase/.test(asT(o)) && cellsAround(o).length); if (o && !(yield* goto(p, cellsAround(o)))) return false; if (o) { const [x, z] = center(o); p.face = angTo(p, x, z); } yield* wait(p, 55, { pose: 'cook', skill: t.best, rate: 1.5, tick: dt => { if (chance(dt * .1)) bubble(p, '📐'); } }); } },
-  song: { ic: '🎼', n: 'Play the song to its end', tx: () => 'A song stopped in the middle', ok: p => !!oddOrgan(p), *gen(p) { const o = oddOrgan(p); if (!o || !(yield* use(p, o))) return false; yield* wait(p, 32, { pose: isA(o, 'piano') ? 'piano' : isA(o, 'guitar') ? 'strum' : 'listen', prop: isA(o, 'guitar') ? 'guitar' : null, skill: 'creativity', tick: dt => { if (chance(dt * .4)) snd('oddtune', p); } }); } },
+  song: { ic: '🎼', n: 'Play the song to its end', tx: () => 'A song stopped in the middle', ok: p => !!oddOrgan(p), *gen(p) { const o = oddOrgan(p); if (!o || !(yield* oddTune(p, o))) return false; yield* wait(p, 32, { pose: isA(o, 'piano') ? 'piano' : isA(o, 'guitar') ? 'strum' : 'listen', prop: isA(o, 'guitar') ? 'guitar' : null, skill: 'creativity', tick: dt => { if (chance(dt * .4)) snd('oddtune', p); } }); } },
   plate: { ic: '🍽️', n: 'Lay a place at the table', tx: () => 'Nobody lays a place any more', ok: () => G.stock > 0 && L.objs.some(o => ['table', 'counter', 'coffee'].includes(asT(o))), *gen(p) { const o = L.objs.filter(o => ['table', 'counter', 'coffee'].includes(asT(o)) && cellsAround(o).length).sort((a, b) => way(p, a) - way(p, b))[0]; if (!o || !(yield* goto(p, cellsAround(o)))) return false; const [x, z] = center(o); p.face = angTo(p, x, z); G.stock = Math.max(0, G.stock - 1); yield* wait(p, 20, { pose: 'cook', r: { social: 1 } }); burst(x, 1, z, 14, ['#ffe9b0', '#ffffff'], { v: .2, up: .6, g: -.2, glow: 1.6 }); } },
   debt: { ic: '🪙', n: 'Pay the old debt', tx: t => `There is still a debt of ${money(oddDebt(t))} somewhere on the lane`, ok: (p, t) => G.money >= oddDebt(t), *gen(p, t) { yield* wait(p, 12, { pose: 'read', prop: 'oddpen' }); if (G.money < oddDebt(t)) return false; pay(-oddDebt(t)); } },
 };
@@ -446,10 +449,10 @@ const ODDH = {
 /** in the arms of whoever they were in life: how much ghosts keep to themselves, and what they say when asked */
 const ODDL = { family: 'asks whether everybody has eaten', romance: 'asks who has written lately', fortune: 'asks what the house is worth now', knowledge: 'has a question about page 212', popularity: 'wants to know who came, back then, and who did not', pleasure: 'only misses the bathtub', growup: 'wants to play hide and seek, and has been hiding for years' };
 buildHook('haunt', (g, ...a) => {
-  if (!oddOn()) return g(...a); const all = L.objs, n = G.people.length; L.objs = all.filter(o => o.type !== 'urn' || !G.tree[o.who]?.rest); try { g(...a); } finally { L.objs = all; } const h = G.people.at(-1); if (G.people.length === n || !h?.ghost) return; const t = oddDead(h); if (!t) return;
-  if (t.fr >= 25 || t.stay || t.done || day() - (t.calm ?? -99) < 12) h.mad = 0; if (t.fr >= 25) h.till += 70; h.bio = `${t.first}, ${ASPS[t.asp].n.toLowerCase()} first and last. ${cap(they(t))} ${ODDL[t.asp]}.`; if (h.mad < 1) h.told = G.oddb.say > G.t - 720 ? 1 : 0;
+  if (!oddOn()) return g(...a); const all = L.objs, n = G.people.length; L.objs = all.filter(o => o.type !== 'urn' || !G.tree[o.who]?.rest); const say = note, l = []; note = (...n) => l.push(n); try { g(...a); } finally { L.objs = all; note = say; } for (const n of l) oddSay(...n); const h = G.people.at(-1); if (G.people.length === n || !h?.ghost) return; const t = oddDead(h); if (!t) return;
+  if (t.fr >= 25 || t.stay || t.done || day() - (t.calm ?? -99) < 12) h.mad = 0; if (t.fr >= 25) h.till += 70; h.bio = `${t.first}, ${ASPS[t.asp].n.toLowerCase()} first and last. ${cap(they(t))} ${ODDL[t.asp]}.`; h.told = 0;
 });
-buildHook('haunting', (g, a) => { const t = oddOn() && !a.day && oddDead(a); if (!t || !chance(t.fr >= 25 || t.stay ? .85 : a.mad < 1 ? .6 : .3)) return g(a); const h = ODDH[t.best](a); if (!h || !h[0]?.length) return g(a); return { n: 'Old habits', ic: '👻', auto: true, gen: function* (b) { if (!(yield* goto(b, h[0]))) return; b._pose = 'ghost'; yield* wait(b, 5); const m = h[1](); oddSee('g:help', 2, t.first); if (m && !b.told) { b.told = 1; G.oddb.say = G.t; note(m, '👻', b); } yield* wait(b, 5); } }; });
+buildHook('haunting', (g, a) => { const t = oddOn() && !a.day && oddDead(a); if (!t || !chance(t.fr >= 25 || t.stay ? .85 : a.mad < 1 ? .6 : .3)) return g(a); const h = ODDH[t.best](a); if (!h || !h[0]?.length) return g(a); return { n: 'Old habits', ic: '👻', auto: true, gen: function* (b) { if (!(yield* goto(b, h[0]))) return; b._pose = 'ghost'; yield* wait(b, 5); const m = h[1](); oddSee('g:help', 2, t.first); if (m && !b.told) { b.told = 1; G.oddb.say = -1e4; oddSay(m, '🧺', b); } yield* wait(b, 5); } }; });
 buildHook('tickGhost', (g, p, dt) => {
   const t = oddOn() && oddDead(p); if (t) { if (t.fr >= 20 || t.done) for (const q of present()) if (q.hh && !little(q) && !asleep(q) && q._spook !== day() && dist(q, p) < 2.7) { q._spook = day(); bubble(q, '👋'); q.needs.social = clamp(q.needs.social + 12); } if (chance(dt * .3)) oddScare(p, 4, `${p.first}’s ghost had a word with the burglar. It was “Boo”`); }
   if (p.day && G.t < p.till && hour() > 5 && hour() < 22) { const T = G.t; if (p._cur) advance(p, dt); else if (chance(dt * .25)) p._cur = { a: { n: 'Drift', ic: '👻', auto: true }, it: goto(p, [insideCell(0)]) }; if (p._pose === 'walk' || p._pose === 'idle') p._pose = 'ghost'; return; } g(p, dt);
@@ -535,7 +538,7 @@ const oddStill = m => ({ n: 'Owe an hour', ic: '🕐', key: 'oddstill', auto: fa
 RESUME.oddstill = (p, m) => oddStill(Math.min(m, 40));
 function oddHour(H) {
   oddCalls(H); if (!oddOn() || G.out || G.trip) return; const D = day();
-  if (H === 7) for (const o of L.objs) if (o.type === 'odddraw') { if (D - (o.fed ?? o.since ?? D) <= 3) o.gift = 1; else { o.gift = 0; o.fed = D - 1; const v = Math.min(G.money, irnd(15, 40)); if (v > 0) pay(-v); note(v > 0 ? `The drawer had nothing to do and helped itself: ${money(v)}` : 'The drawer looked round for something and found nothing, either', '🗄️', null, 1); } }
+  if (H === 7) for (const o of L.objs) if (o.type === 'odddraw') { if (D - (o.fed ?? o.since ?? D) <= 3) o.gift = 1; else { o.gift = 0; o.fed = D - 1; const v = Math.min(G.money, irnd(15, 40)); if (v > 0) pay(-v); oddSay(v > 0 ? `The drawer had nothing to do and helped itself: ${money(v)}` : 'The drawer looked round for something and found nothing, either', '🗄️', null, 1); } }
   if (H === 7 && G.oddb.mon && D >= G.oddb.mon) { if (D === G.oddb.mon) { for (const p of fam()) if (big(p)) p.needs.fun = clamp(p.needs.fun - 25); note('This Monday counts double. One half is from the jar', '🌧️', null, 1); } G.oddb.mon = 0; }
   if (H === 23 && !G.people.some(q => q.ghost)) { const o = L.objs.find(o => o.type === 'urn' && G.tree[o.who]?.stay && !G.tree[o.who].rest); if (o && chance(.45)) { const all = L.objs; L.objs = all.filter(q => q.type !== 'urn' || q === o); try { haunt(); } finally { L.objs = all; } } }
   for (const o of L.objs) if (o.type === 'oddpic' && o.next && (o.next.d < D || o.next.d === D && H >= 15)) { const N = o.next; o.next = null; if (N.d < D) continue; const q = byId(N.id); if (N.k === 'guest' && q) invite(q, 'is at the door with a plant'); if (N.k === 'coin' && q && !q.away) { pay(35); note(`${q.first} bent down for something that glittered: ${money(35)}, as painted`, '🖼️', q); } if (N.k === 'broke') { const x = objById(N.id); if (x && !x.broken) { x.broken = true; note(`The ${thing(x.type)} broke down, exactly as in the picture`, '🖼️', null, 1); } } }
