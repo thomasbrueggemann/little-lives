@@ -234,7 +234,7 @@ const classDay = p => p.study && weekday() < 4 && p.study.d !== day() && !(p.job
 /** somebody leaves the lot for a while; survives a save on the way to the kerb */
 const workLeave = (k, until, n, ic) => ({ n, ic, auto: false, key: k, save: ['leave', k, until, n, ic], gen: a => leaveFor(a, k, until, n) }); RESUME.leave = (p, ...a) => a[1] > G.t && workLeave(...a);
 carHook('dailyRoutine', (g, p) => {
-  g(p); if (p.study && !p.away && !p.brk && !G.out && classDay(p) && hour() >= 18 && hour() < 19 && !p.ill && !(p.preg?.t < G.t + 300) && G.event?.host !== p.id && !G.event?.ids?.includes(p.id)) { p.study.d = day(); if (p._hold) p._hold = null; stopAll(p); if (p._on) release(p); note(`${p.first} is off to evening school, with a satchel`, '🎓', p); const u = day() * 1440 + 21.4 * 60; enqueue(p, workLeave('class', u, 'Go to evening school', '🎓')); }
+  g(p); if (p.study && !p.away && !p.brk && !G.out && classDay(p) && hour() >= 18 && hour() < 19 && !p.ill && !(p.preg?.t < G.t + 300) && !fam().some(q => q.age === 'baby' && q.days < 1 && q.parents.includes(p.id)) && G.event?.host !== p.id && !G.event?.ids?.includes(p.id)) { p.study.d = day(); if (p._hold) p._hold = null; stopAll(p); if (p._on) release(p); note(`${p.first} is off to evening school, with a satchel`, '🎓', p); const u = day() * 1440 + 21.4 * 60; enqueue(p, workLeave('class', u, 'Go to evening school', '🎓')); }
 });
 function classOut(p) {
   const S = p.study; if (!S) return; const J = JOBS[S.t]; S.n++; for (const s of J.sk) learn(p, s, 60); p.needs.fun = clamp(p.needs.fun - 8); p.needs.social = clamp(p.needs.social + 18); p.needs.energy = clamp(p.needs.energy - 12);
