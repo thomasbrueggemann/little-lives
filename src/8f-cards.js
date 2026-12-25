@@ -53,7 +53,7 @@ function showMarker(p, t) {
 /* ---------- the catalogue: by kind or by room, with marks for what a thing is good for ---------- */
 const BYROOM = { living: 'Living room', kitchen: 'Kitchen', bedroom: 'Bedroom', bath: 'Bathroom', study: 'Study', kids: 'Kids’ room', garden: 'Outside' }, inRoom = {
   living: 'coffee tv tvs tvl stereo bookcase piano lamp sconce bar pinball nightstand', kitchen: 'chair table counter lamp phone smoke plant', bedroom: 'nightstand lamp mirror rug plant armchair', bath: 'mirror lamp plant', study: 'computer phone lamp chair armchair crate bookcase', kids: 'bed0 crate poster lamp bookcase', garden: 'lantern grill statue bench fountain table chair' };
-const HOMEOF = { seat: 'living', table: 'living', kitchen: 'kitchen', bath: 'bath', bed: 'bedroom', tech: 'living', hobby: 'study', kids: 'kids', decor: 'living', light: 'living', garden: 'garden', safe: 'kitchen' }; let byRoom = false;
+const HOMEOF = { seat: 'living', table: 'living', kitchen: 'kitchen', bath: 'bath', bed: 'bedroom', tech: 'living', hobby: 'study', play: 'study', band: 'living', kids: 'kids', decor: 'living', light: 'living', garden: 'garden', safe: 'kitchen' }; let byRoom = false;
 const belongs = (t, k) => { const d = OBJ[t]; return k.startsWith('r:') ? !['career', 'reward'].includes(d.cat) && (inRoom[k.slice(2)].split(' ').includes(t) || HOMEOF[d.cat] === k.slice(2) && !(t === 'phone' || k === 'r:living' && (t === 'chair' || inRoom.garden.split(' ').includes(t)))) : d.cat === k; };
 /** the tabs of the catalogue */
 const shelves = () => byRoom ? { ...Object.fromEntries(Object.entries(BYROOM).map(([k, n]) => ['r:' + k, n])), career: CATS.career, reward: CATS.reward } : CATS;

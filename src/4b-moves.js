@@ -71,7 +71,7 @@ function standAt(p) {
   const o = p._use || p._cur?.a.o; if (p._on || !o || !o.type || !REACH[o.type] || STEPS[p._pose] || !L.objs.includes(o)) return null;
   const [w, d] = foot(o), [cx, cz] = center(o), dx = p.x - clamp(p.x, o.x, o.x + w), dz = p.z - clamp(p.z, o.z, o.z + d); if (Math.abs(dx) + Math.abs(dz) > .8 || Math.abs(dx) + Math.abs(dz) < .2) return null;
   const n = Math.abs(dx) > Math.abs(dz) ? [Math.sign(dx), 0] : [0, Math.sign(dz)], R = REACH[o.type]; let l = n[0] ? p.z - cz : p.x - cx; if (R.c && Math.abs(l) < .6) l = 0; const side = n[0] ? o.r & 1 ? 0 : 1 : o.r & 1; // side: standing at the short end
-  return { o, R, n, x: cx + (n[0] ? 0 : l), z: cz + (n[0] ? l : 0), e: side && !['pond', 'sandbox', 'fountain'].includes(o.type) ? Math.max(.2, R.e) : R.e };
+  return { o, R, n, x: cx + (n[0] ? 0 : l), z: cz + (n[0] ? l : 0), e: side && !['pond', 'sandbox', 'fountain'].includes(o.type) ? Math.max(.2, R.s || R.e) : R.e };
 }
 /** the points somebody passes on the way onto a seat, into a bed or bath, and back out */
 function wayOnto(p, v) {
@@ -196,6 +196,7 @@ function grips(p, t, dt) {
     const to = h => { const [a, b] = wag(h, h === u.R.L ? 0 : 1); return [new THREE.Vector3(u.x + u.n[1] * (h[0] + a) + u.n[0] * (h[2] + b), h[1] + (h[3] === 'fwd' ? b : 0), u.z - u.n[0] * (h[0] + a) + u.n[1] * (h[2] + b)), h[3]]; };
     if (u.R.L) L = to(u.R.L); if (u.R.R) R = to(u.R.R); if (prop === 'pan' && u.R.R) R[0].y += .01;
   }
+  if (HANDS[n] && !v.path.length) [L, R] = HANDS[n](p, t, { ...playEye(p, body), L, R });
   for (const h of [L, R]) if (h) { const X = Math.hypot(h[0].x - g.x, h[0].z - g.z), Y = h[0].y - g.y - hy, l = (P.a + P.fo) * .96 + .06 * P.t, S = P.shy - P.hip; for (let f = 0; f < 1.15; f += .06) { lean = Math.max(lean, f); if (Math.hypot(X - S * sin(f), Y - S * cos(f)) < l) break; } }
   if (u?.o.type === 'telescope' && n === 'star') lean = Math.acos(clamp((1.44 - P.hip) / (.72 * q), .6, 1));
   r.lean = LIE[n] || n === 'crouch' ? 0 : lean > .05 ? lean : 0;
