@@ -9,9 +9,9 @@ Object.assign(PROPS,{
   lanebag:()=>[G3(R(.3,.24,.12,'fab:#c9713a',0,-.12,0,.03),R(.31,.13,.125,'fab:#b5602c',0,.0,.004,.03),B(.05,.04,.01,'metal:#e2c79a',0,.02,.07),rot(B(.035,.62,.012,'fab:#8a4a24',-.13,.12,-.02),0,0,-.42),B(.13,.1,.02,'paper:#fff6e2',.05,.1,.0),B(.13,.1,.02,'paper:#dfe9f2',-.04,.12,-.02)),'both',[.2,-.36,.16],[0,.5,0]],
   lanepaper:()=>[G3(C(.03,.26,'paper:#ece6d6',0,-.13,0),C(.031,.03,'paper:#c9364f',0,-.02,0)),'R',[0,-.1,.03],[1.4,0,.2]],
   laneshovel:()=>[G3(C(.012,1.05,'wood:#c98f55',0,-.62,0),rot(R(.4,.3,.02,'metal:#5a86a8',0,-.86,.05,.01),.25),B(.13,.025,.025,'wood:#c98f55',0,.43,0)),'R',[0,-.08,0]],
-  lanecake:()=>[G3(Lt([[0,0],[.13,0],[.15,.018],[.13,.01],[0,.01]],'cer:#ffffff',0,0,0),Lt([[0,.01],[.11,.01],[.115,.06],[.1,.085],[0,.08]],'stone:#a9713f'),...[0,1,2,3,4,5].map(i=>S(.017,'plas:#7a3a6b',Math.cos(i*1.05)*.07,.09,Math.sin(i*1.05)*.07)),S(.02,'plas:#7a3a6b',0,.092,0)),'both',[0,-.02,.34]],
-  lanebowl:()=>[PROPS.bowl()[0],'both',[0,-.02,.34]],
-  laneflowers:()=>[G3(cone(.075,.2,'paper:#f3e6cf',0,-.02,0,12).rotateX(Math.PI),...[[0,0,'#d9364f'],[.05,.02,'#f2b84b'],[-.045,.03,'#e88fb0'],[.01,-.05,'#f2b84b'],[.02,.055,'#d9364f'],[-.03,-.035,'#fff3e0']].flatMap(([x,z,c])=>[S(.03,'fab:' + c,x,.16+Math.abs(x)*.3,z),C(.003,.12,'leaf:#4c8a4a',x*.6,.04,z*.6)])),'R',[0,-.09,.06],[.5,0,0]],
+  lanecake:()=>[G3(Lt([[0,0],[.16,0],[.19,.022],[.165,.013],[0,.013]],'cer:#ffffff',0,0,0),Lt([[0,.013],[.14,.013],[.145,.085],[.13,.115],[0,.11]],'stone:#a9713f'),Lt([[0,.11],[.132,.112],[.142,.098],[.147,.075],[.135,.12],[0,.13]],'cer:#f6e3d0'),...[0,1,2,3,4,5].map(i=>S(.022,'plas:#c9364f',Math.cos(i*1.05)*.09,.135,Math.sin(i*1.05)*.09)),C(.008,.09,'plas:#5a86a8',0,.12,0),S(.016,'plas:#ffd36b',0,.225,0,.8,1.6,.8)),'both',[0,-.09,.33]],
+  lanebowl:()=>[PROPS.bowl()[0],'both',[0,-.04,.32]],
+  laneflowers:()=>[G3(cone(.1,.26,'paper:#f3e6cf',0,-.02,0,14).rotateX(Math.PI),C(.104,.03,'fab:#c9364f',0,.03,0),...[[0,0],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[2,0],[2,1],[2,2],[2,3],[2,4],[2,5]].flatMap(([r,n],i)=>{const a=n*(r>1?1.05:.9)+r,x=Math.cos(a)*r*.066,z=Math.sin(a)*r*.066,y=.31-r*.045,c=['#d9364f','#f2b84b','#e88fb0','#fff3e0','#8a6bbf'][i%5];return[S(.043,'fab:'+c,x,y,z,1,.75,1),S(.016,'fab:#ffd36b',x,y+.028,z),C(.004,y-.1,'leaf:#4c8a4a',x*.6,.1,z*.6)];}),...[0,1,2,3,4].map(i=>S(.04,'leaf:#4c8a4a',Math.cos(i*1.26)*.12,.2,Math.sin(i*1.26)*.12,1,.3,1))),'both',[0,-.13,.3]],
   laneladder:()=>[G3(...[-.17,.17].map(y=>B(.035,.05,2.1,'wood:#d9a96a',0,y,0)),...[-.85,-.5,-.15,.2,.55,.9].map(z=>C(.014,.34,'wood:#c98f55',0,-.16,z))),'both',[.33,-.42,.1]],
   lanecase:()=>[G3(R(.12,.36,.5,'fab:#7a4a3a',0,-.42,0,.03),B(.125,.37,.03,'fab:#c98f55',0,-.42,.13),B(.125,.37,.03,'fab:#c98f55',0,-.42,-.13),rot(B(.02,.02,.14,'fab:#5b3a26',0,-.045,0),0)),'R',[0,-.1,.02]],
 });
@@ -29,7 +29,11 @@ POSE.lanepush=(T,t,r)=>{POSE.walk(T,t,r);T.armL[0]=T.armR[0]=-.75;T.foreL[0]=T.f
 POSE.lanehandL=(T,t,r)=>{POSE.walk(T,t,r);T.armL[0]=-.08;T.armL[2]=.42;T.foreL[0]=-.12;T.foreL[2]=-.1;T.head[1]=.28;};
 POSE.lanehandR=(T,t,r)=>{POSE.walk(T,t,r);T.armR[0]=-.08;T.armR[2]=-.42;T.foreR[0]=-.12;T.foreR[2]=.1;T.head[1]=-.2;};
 POSE.laneside=(T,t,r)=>{POSE.walk(T,t,r);T.armR[0]=-.06;T.armR[2]=-.16;T.foreR[0]=-.12;};
-POSE.lanehold=(T,t,r)=>{POSE.carry(T,t,r);T.legL[0]=T.legR[0]=T.shinL[0]=T.shinR[0]=T.root[0]=0;r.bob=0;T.head[1]=sin(t*.8)*.1;};
+/* cake, soup and flowers: held in front with both hands, and held out to be taken */
+const LANEHELD={lanecake:1,laneflowers:1,lanebowl:1},laneArms=(T,give)=>{T.armL[0]=T.armR[0]=give?-1.15:-.42;T.foreL[0]=T.foreR[0]=give?-.35:-1.2;T.armL[2]=-.02;T.armR[2]=.02;T.foreL[2]=give?-.12:-.3;T.foreR[2]=give?.12:.3;};
+for(const k of['walk','carry','idle','wave','listen','talk','laugh']){const f=POSE[k];POSE[k]=(T,t,r)=>{f(T,t,r);if(LANEHELD[r.propName])laneArms(T);};}
+POSE.lanehold=(T,t,r)=>{POSE.idle(T,t,r);T.head[1]=sin(t*.8)*.1;};
+POSE.lanegive=(T,t,r)=>{POSE.idle(T,t,r);laneArms(T,1);T.chest[0]=.06;};
 POSE.lanehang=(T,t,r)=>{POSE.idle(T,t,r);const s=sin(t*2.2)*.1;T.armL[0]=T.armR[0]=-2.45+s;T.armL[2]=.12;T.armR[2]=-.12;T.foreL[0]=T.foreR[0]=-.35;T.head[0]=-.32;};
 POSE.lanelean=(T,t,r)=>{POSE.idle(T,t,r);T.root[2]=.05;T.armR[0]=-.5;T.foreR[0]=-1.7;T.armL[2]=.12;T.foreL[0]=-.4;T.head[0]=.3;T.head[1]=-.1;};
 POSE.lanehop=(T,t,r)=>{POSE.idle(T,t,r);const k=Math.abs(sin(t*5));T.legL[0]=-.5;T.shinL&&(T.shinL[0]=1.2);T.armL[2]=.9+k*.3;T.armR[2]=-.9-k*.3;T.chest[0]=.08;};
@@ -38,7 +42,7 @@ POSE.lanehop=(T,t,r)=>{POSE.idle(T,t,r);const k=Math.abs(sin(t*5));T.legL[0]=-.5
 const laneCast=[];let laneLast=0,laneBubs=[]; // scenes that are being played
 const lanePlayers=()=>laneCast.flatMap(s=>s.on),laneMax=()=>gfx.q>1?5:3;
 /** is there anybody to watch? Not in town, not while time flies */
-const laneSeen=()=>G&&!G.out&&!G.trip&&mode!=='title'&&mode!=='cas'&&speed<3;
+const laneSeen=()=>G&&!G.out&&!G.trip&&mode!=='title'&&mode!=='cas';
 function laneDouble(p,x,z){
   const a=Object.create(p);Object.assign(a,{real:p,away:null,x,z,face:0,_f:0,_r:null,_pose:'idle',_pic:null,_wear:null,_seen:null,_on:null,_v:null,_cold:undefined,_prop:null,_cur:null,_q:[],_hold:null,_rate:1});
   return a; // the body is built in laneFrame, one per picture
@@ -57,7 +61,7 @@ function*laneGo1(a,x,z,v=1.5,pose='walk',prop){
 }
 function*laneDo1(a,pose,n,o={}){if(o.prop!==undefined)a._prop=o.prop;a._pose=pose;if(o.at)a.face=Math.atan2(o.at.x-a.x,o.at.z-a.z);if(o.face!==undefined)a.face=o.face;let k=rnd(2);while(n>0){const dt=yield;n -=dt;if(o.bub&&(k -=dt)<0){k=rnd(3,5.5);laneBub(a,pick(o.bub));}o.tick?.(dt);}}
 const laneWait=function*(f,max=40,a,pose){if(a)a._pose=pose||'idle';while(!f()&&max>0)max -=yield;};
-function laneBub(a,ic){if(speed>1&&chance(.5))return;let b=laneBubs.find(b=>b.a===a);if(!b){b={a,el:el('div','bub')};b.el.setAttribute('aria-hidden','true');$('#overs').append(b.el);laneBubs.push(b);}b.el.innerHTML=ic;b.t=2.4;}
+function laneBub(a,ic){if(speed===2&&chance(.5))return;let b=laneBubs.find(b=>b.a===a);if(!b){b={a,el:el('div','bub')};b.el.setAttribute('aria-hidden','true');$('#overs').append(b.el);laneBubs.push(b);}b.el.innerHTML=ic;b.t=2.4;}
 const LANEX=[-14,LW+14]; // where the pavement of this lot ends
 const laneOut=function*(a,v,pose,prop){yield*laneGo1(a,LANEX[a.x>LW / 2?1:0],LD+.7,v,pose,prop);};
 
@@ -102,9 +106,9 @@ const LANESHOW={
   },
   /** somebody brings something to somebody: flowers, cake, soup. good: it is welcome */
   bring(a,b,what,good){
-    const s=laneYard(b)||laneSide(),X=laneYX(s,14.6),Z=LD+.6,two=what!=='laneflowers',has=p=>two?p==='walk'?'carry':'lanehold':p;return lanePlay('bring',[a,b],[[s<0?LW+8:-8,LD+1.1],[laneYX(s,12.6),14.6]],[function*(A,S){
-      yield*laneGo1(A,X-s*.5,Z,1.4,has('walk'),what);S.v.a=1;yield*laneWait(()=>S.v.b,30,A,has('idle'));yield*laneDo1(A,has('flirt'),5,{at:S.on[1],bub:[!two?'💐':what==='lanecake'?'🍰':'🍲']});A._prop=null;S.on[1]._prop=what;S.v.g=1;if(good){yield*laneDo1(A,'cheer',3,{bub:['😊']});yield*laneDo1(A,'talk',9,{at:S.on[1],bub:LANETALK});}else yield*laneDo1(A,'sigh',6,{bub:['💔','😔']});yield*laneGo1(A,s<0?LW+8:-8,LD+1.1,good?1.5:1);
-    },function*(B,S){yield*laneWait(()=>S.v.a,40,B);yield*laneGo1(B,X+s*.5,21.4,1.5);yield*laneGo1(B,X+s*.42,Z,1.5);S.v.b=1;yield*laneDo1(B,'listen',4,{at:S.on[0]});yield*laneWait(()=>S.v.g,9,B,'listen');if(good){yield*laneDo1(B,has('laugh'),3,{bub:['😊','🥰']});yield*laneDo1(B,has('listen'),8,{at:S.on[0]});}else{yield*laneDo1(B,'folded',5,{bub:['🙅']});}yield*laneGo1(B,laneYX(s,12.6),14.6,1.4,has('walk'));}]);
+    const s=laneYard(b)||laneSide(),X=laneYX(s,14.6),Z=LD+.6,has=p=>p==='walk'?'carry':'lanehold';return lanePlay('bring',[a,b],[[s<0?LW+8:-8,LD+1.1],[laneYX(s,12.6),14.6]],[function*(A,S){
+      yield*laneGo1(A,X-s*.36,Z,1.4,'carry',what);S.v.a=1;yield*laneWait(()=>S.v.b,30,A,'lanehold');yield*laneDo1(A,'lanehold',2.5,{at:S.on[1],bub:[what==='laneflowers'?'💐':what==='lanecake'?'🍰':'🍲']});yield*laneDo1(A,'lanegive',2.5,{at:S.on[1]});if(good){A._prop=null;S.on[1]._prop=what;}S.v.g=1;if(good){yield*laneDo1(A,'cheer',3,{bub:['😊']});yield*laneDo1(A,'talk',9,{at:S.on[1],bub:LANETALK});yield*laneGo1(A,s<0?LW+8:-8,LD+1.1,1.5);}else{yield*laneDo1(A,'lanehold',6,{bub:['💔','😔']});yield*laneGo1(A,s<0?LW+8:-8,LD+1.1,1,'carry');}
+    },function*(B,S){yield*laneWait(()=>S.v.a,40,B);yield*laneGo1(B,X+s*.36,21.4,1.5);yield*laneGo1(B,X+s*.34,Z,1.5);S.v.b=1;yield*laneDo1(B,'listen',2.5,{at:S.on[0]});if(good){yield*laneDo1(B,'lanegive',2.5,{at:S.on[0]});yield*laneWait(()=>S.v.g,9,B,'lanegive');yield*laneDo1(B,'lanehold',4,{at:S.on[0],bub:['😊','🥰']});yield*laneDo1(B,'listen',7,{at:S.on[0]});}else{yield*laneWait(()=>S.v.g,9,B,'listen');yield*laneDo1(B,'folded',5,{at:S.on[0],bub:['🙅']});}yield*laneGo1(B,laneYX(s,12.6),14.6,1.4,good?has('walk'):'walk');}]);
   },
   /** a couple has words in the front garden. bag: one of them comes out with a suitcase */
   row(a,b,bag){
@@ -125,19 +129,35 @@ const LANESHOW={
   paper(p){const m=L.objs.find(o=>o.type==='mailbox'),x=(m?.x??11)+ .5;return lanePlay('paper',[p],[[-14,LD+1.1]],[function*(A,S){yield*laneGo1(A,x-2.6,LD+1.1,2.9,'run','lanepaper');yield*laneDo1(A,'cheer',.7,{face:2.2});A._prop=null;const n=laneAdd(S,bake(PROPS.lanepaper()[0]),A.x,A.z);let t=0;S.v.after=dt=>{if(t>=1)return;t=Math.min(1,t+dt*1.1);n.position.set(lerp(x-2.6,x+.5,t),1.3-1.27*t*t+sin(t*Math.PI)*.7,lerp(LD+1.1,LD-.6,t));n.rotation.set(1.57,0,t*9);if(t>=1)snd('drop');};yield*laneGo1(A,LW+14,LD+1.1,2.9,'run');A.gone=1;A._r.g.visible=false;yield*laneWait(()=>0,45);}]);},
   lean(p){const x=-3+.35;return lanePlay('lean',[p],[[-14,LD+.8]],[function*(A){yield*laneGo1(A,x+.1,LD+1.15,1.3);yield*laneDo1(A,'lanelean',34,{prop:'phone',face:.5,bub:['🎵','📱','🙄','💬']});A._prop=null;yield*laneGo1(A,-14,LD+.8,1.3);}]);},
 };
+/* ---------- while time flies: the same news, short enough to read. A few seconds where one is looking, seconds of ours ---------- */
+let laneQuickT=-1e9;
+const LANEQUICK={jog:['run'],water:['walk','can'],sweep:['walk','broom'],step:['walk','cup'],post:['walk','lanebag'],paper:['run','lanepaper'],ladder:['laneside','laneladder']};
+function laneQuick(k,v){
+  if(speed<3||laneCast.length||!laneSeen()||performance.now()-laneQuickT<15000)return null;
+  const[a,b]=v,l=(Array.isArray(a)?a:k==='play'?v:[a,b]).filter(p=>p?.first&&p.away).slice(0,3);if(!l.length)return null;laneQuickT=performance.now();
+  const x=clamp(cam.tx,1,LW-1),z=LD+.75,two=l.length>1,what=k==='bring'?v[2]:null,good=k==='chat'||k==='bring'?v[k==='chat'?2:3]:1,s=chance(.5)?1:-1;
+  const acts=l.map((p,i)=>function*(A,S){const o=S.on[1-i]||A;
+    if(k==='chat'||k==='row'){const bad=k==='row'||!good;if(k==='row'&&v[2]&&i)A._prop='lanecase';for(let n=0;n<2;n++)yield*laneDo1(A,n%2===i%2?bad?'argue':'talk':'listen',2,{at:o,bub:n%2===i%2?bad?LANEANGRY:LANETALK:null});if(k==='row'&&v[2]&&i)yield*laneGo1(A,A.x+2.5,z,1.6,'walk');}
+    else if(k==='bring'){if(!i){A._prop=what;yield*laneDo1(A,'lanehold',1.2,{at:o,bub:[what==='laneflowers'?'💐':what==='lanecake'?'🍰':'🍲']});yield*laneDo1(A,'lanegive',1.4,{at:o});if(good)A._prop=null;yield*laneDo1(A,good?'laugh':'lanehold',2.2,{at:o,bub:[good?'😊':'💔']});}else{yield*laneDo1(A,'listen',1.2,{at:o});yield*laneDo1(A,good?'lanegive':'folded',1.4,{at:o});if(good)A._prop=what;yield*laneDo1(A,good?'lanehold':'folded',2.2,{at:o,bub:[good?'🥰':'🙅']});}}
+    else if(k==='van')yield*laneGo1(A,A.x+s*2.6,z,.7,'carry','lanebox');
+    else if(k==='walk'||k==='wed'){yield*laneGo1(A,A.x+s*3,A.z,.65,'walk');yield*laneDo1(A,'laugh',1,{bub:[k==='wed'?'💒':'❤️']});}
+    else{const[pose,prop]=LANEQUICK[k]||['walk'];yield*laneGo1(A,A.x+s*3.2,z,pose==='run'?1.3:.75,pose,prop||null);yield*laneDo1(A,'wave',1.2,{face:Math.PI,bub:['👋']});}
+  });
+  const S=lanePlay(k,l,l.map((p,i)=>k==='walk'||k==='wed'?[x-s*1.5,z+(i?.3:-.25)]:two?[x+(i?.34:-.34)-(k==='van'?s*1.3:0),z]:[x-s*1.6,z]),acts);if(S)S.quick=1;return S;
+}
 /** hops along the chalk squares */
 function*laneHop(A,x,z){A.face=Math.PI / 2;const x0=A.x;for(let i=1;i<=6;i++){const a=A.x,b=lerp(x0,x,i / 6);let t=0;A._pose=i%3?'lanehop':'cheer';while(t<1){t +=(yield)*1.6;A.x=lerp(a,b,Math.min(1,t));A.z +=(z-A.z)*.2;A._hop=sin(Math.min(1,t)*Math.PI)*.22;}A._hop=0;}}
 
 /* ---------- every frame ---------- */
 function laneFrame(dt,t){
-  const dm=clamp(G.t-laneLast,0,.7);laneLast=G.t;if(!laneCast.length&&!laneBubs.length)return;if(!laneSeen()&&speed>0||G.out){laneClear();return;}
+  const dm=clamp(G.t-laneLast,0,.7);laneLast=G.t;if(!laneCast.length&&!laneBubs.length)return;if(!laneSeen()&&speed>0||G.out){laneClear();return;}if(speed>2)for(const s of[...laneCast])if(!s.quick)laneOff(s);
   const nu=lanePlayers().find(a=>!a._r);if(nu){freshRig(nu);nu._r.g.visible=false;}
   for(const s of[...laneCast]){
     if(s.on.some(a=>!a._r))continue;
-    if(G.t-s.t>460||s.on.some(a=>a.real.id>=0&&(!G.people.includes(a.real)||!a.real.away))){laneOff(s);continue;}
-    if(dm){let left=0;s.it.forEach((it,i)=>{if(!it)return;if(it.next(s.v.began?dm:0).done){s.it[i]=null;const a=s.on[i];a.gone=1;}else left++;});s.v.began=1;s.v.after?.(dm);if(!left){laneOff(s);continue;}}
+    if(!s.quick&&G.t-s.t>460||s.on.some(a=>a.real.id>=0&&(!G.people.includes(a.real)||!a.real.away))){laneOff(s);continue;}
+    const d=s.quick&&speed?Math.min(dt,.1):dm;if(d){let left=0;s.it.forEach((it,i)=>{if(!it)return;if(it.next(s.v.began?d:0).done){s.it[i]=null;const a=s.on[i];a.gone=1;}else left++;});s.v.began=1;s.v.after?.(d);if(!left){laneOff(s);continue;}}
     for(const a of s.on){
-      const g=a._r.g,sc=!a.gone&&toScreen(a.x,.8,a.z),see=!!sc&&sc[0]>-90&&sc[0]<innerWidth+90&&sc[1]>-60&&sc[1]<innerHeight+120;g.visible=see;if(!see)continue;dressFor(a);const r=a._r,W=PACE[speed]?Math.min(3,PACE[speed]):0;a._f +=turnTo(a.face-a._f)*(1-Math.exp(-dt*9*Math.max(1,W)));r.g.visible=true;r.gy=0;r.hop=a._hop||0;r.g.position.set(a.x,0,a.z);r.g.rotation.y=a._f;if(r.propName!==a._prop)setProp(r,a._prop);
+      const g=a._r.g,sc=!a.gone&&toScreen(a.x,.8,a.z),see=!!sc&&sc[0]>-90&&sc[0]<innerWidth+90&&sc[1]>-60&&sc[1]<innerHeight+120;g.visible=see;if(!see)continue;dressFor(a);const r=a._r,W=s.quick?+!!speed:PACE[speed]?Math.min(3,PACE[speed]):0;a._f +=turnTo(a.face-a._f)*(1-Math.exp(-dt*9*Math.max(1,W)));r.g.visible=true;r.gy=0;r.hop=a._hop||0;r.g.position.set(a.x,0,a.z);r.g.rotation.y=a._f;if(r.propName!==a._prop)setProp(r,a._prop);
       const f=r.face,sad=['cry','sigh','folded'].includes(a._pose),mad=a._pose==='argue';f.s=sad?-.6:mad?-.7:.5;f.b=mad?-1:a._pose==='cry'?1:0;f.o=['talk','argue'].includes(a._pose)?.25+.5*Math.abs(sin(t*12+a.id)):['laugh','cheer'].includes(a._pose)?.8:0;animate(r,a._pose,r.tt=(r.tt||a.id)+ dt*W,dt*(speed?1:.0001)||.0001,0);laneNotice(a,s,dt);
     }
   }
@@ -169,7 +189,7 @@ function laneHour(H){
   if(kids.length>1&&!(isWinter()&&chance(.4)))laneShow('play',...kids.sort(()=>rnd()- .5).slice(0,3));let n=0;for(const p of rest){const k=hab[p.id][0];if(['mow','water','wash'].includes(k)&&isWinter()||n>1)continue;if(k==='walk'){const q=partnerOf(p);if(q&&p.id<q.id&&!q.hh&&laneLives(q)){laneShow('walk',p,q);n++;}continue;}laneShow(k,p);n++;}
 }
 listen('hourly',(_,H)=>{laneHour(H);if(H===10&&weekday()<6&&!G.out)laneShow('post',laneCrew('post'));if(H===7&&weekday()===6&&!G.out)laneShow('paper',laneCrew('paper'));});
-listen('everyMinute',()=>{for(let i=laneQueue.length-1;i>=0;i--){const[t,k,v]=laneQueue[i];if(G.t<t)continue;laneQueue.splice(i,1);if(G.t-t<30)LANESHOW[k](...v);}});
+listen('everyMinute',()=>{for(let i=laneQueue.length-1;i>=0;i--){const[t,k,v]=laneQueue[i];if(G.t<t)continue;laneQueue.splice(i,1);if(speed>2)laneQuick(k,v);else if(G.t-t<30)LANESHOW[k](...v);}});
 LANESHOW.wed=(a,b)=>{const s=LANESHOW.walk(a,b);if(s){s.k='wed';for(const x of s.on)if(typeof dress==='function')dress(x,'formal',200);s.v.after=dt=>{if(chance(dt*3))burst(s.on[0].x,2.1,s.on[0].z,5,['#fff3e0','#e88fb0','#f2b84b','#ffffff'],{v:.8,up:.8,g:1.2,size:.05});};}return s;};
 
 /* ---------- a double becomes a person ---------- */
