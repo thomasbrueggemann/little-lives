@@ -6,7 +6,12 @@ if ('legacyMode' in THREE.ColorManagement) THREE.ColorManagement.legacyMode = fa
 else THREE.ColorManagement.enabled = true;
 
 const canvas3d = document.getElementById('view');
-const renderer = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: false, powerPreference: 'high-performance', stencil: false });
+const renderer = (() => {
+  try { const r = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: false, powerPreference: 'high-performance', stencil: false }); if (r.capabilities.isWebGL2 && (r.extensions.has('EXT_color_buffer_float') || r.extensions.has('EXT_color_buffer_half_float'))) return r; } catch (e) { }
+  const de = document.documentElement.lang === 'de', b = document.getElementById('busy'); b.style.cssText = 'font-size:18px;font-weight:400;text-align:center;padding:24px'; // nothing else of the game runs after this
+  b.innerHTML = '<div style="max-width:32em;line-height:1.5"><b style="font-size:26px">Little Lives</b><br>' + (de ? 'Das Spiel ist in 3D, und dieser Browser kann es gerade nicht zeichnen (WebGL 2 fehlt). Schalte in den Einstellungen des Browsers die Grafikbeschleunigung ein, oder nimm eine neue Version von Chrome, Edge, Firefox oder Safari. Deine Familien sind noch da.' : 'The game is in 3D, and this browser cannot draw it at the moment (WebGL 2 is missing). Switch on graphics acceleration in the settings of the browser, or use a recent Chrome, Edge, Firefox or Safari. Your families are still there.') + '</div>';
+  throw new Error('no WebGL 2');
+})();
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.info.autoReset = false;
@@ -215,7 +220,7 @@ function fx(m, o = {}) {
       .replace('#include <common>', '#include <common>\n' + FRAG_PARS + (o.face || kind === 'face' ? PARS_FACE : '') + (kind === 'hair' ? PARS_HAIR : kind === 'wear' ? PARS_WEAR : ''))
       .replace('#include <alphamap_fragment>', leaf ? `vec4 cT=texture2D(alphaMap,vUv); vec2 cx=dFdx(vUv)*512.,cy=dFdy(vUv)*512.; float cl=max(0.,.5*log2(max(dot(cx,cx),dot(cy,cy))+1e-6)); float cA=cT.g*(1.+.28*cl); cA=clamp((cA-.5)/max(fwidth(cA),1e-3)+.5,0.,1.)*smoothstep(.9,2.4,length(vViewPosition));` : '#include <alphamap_fragment>')
       .replace('#include <alphatest_fragment>', leaf ? 'if(cA<.04) discard;' : '#include <alphatest_fragment>')
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nfloat kH=0.,kLim=1.6,kSheen=0.,kLeaf=0.,kSkin=0.,kHair=0.,kSnow=1.; vec3 kT=vec3(0.);`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nfloat kH=0.,kLim=1.6,kSheen=0.,kLeaf=0.,kSkin=0.,kHair=0.,kSnow=1.,kWhite=0.; vec3 kT=vec3(0.);`)
       .replace('#include <normal_fragment_begin>', `${{ leaf: FRAG_LEAF, baked: FRAG_KIND, skin: FRAG_SKIN, hair: FRAG_HAIR, cloth: FRAG_CLOTH, face: FRAG_FACE, wear: FRAG_WEAR }[kind] || ''}
         ${kind === 'grass' ? 'diffuseColor.rgb*=mix(.5,1.35,vKR.x)*(.82+.36*vn(vec3(vG.xz*.55,1.))); diffuseColor.r*=.9+.35*vn(vec3(vG.xz*1.7,4.)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.88,.95),uSnow*.72);' : ''}
         ${o.color || ''}\n#include <normal_fragment_begin>\n${kind === 'grass' ? 'normal=normalize((viewMatrix*vec4(normalize(vec3(0.,1.,0.)+.25*inverseTransformDirection(normal,viewMatrix)),0.)).xyz);' : leaf ? 'normal=geometryNormal=normalize(vNormal);' : 'if(kH!=0.) normal=bumpN(normal,kH,kLim);'}`)
@@ -223,11 +228,11 @@ function fx(m, o = {}) {
         vec3 wN=inverseTransformDirection(normal,viewMatrix); vec4 rm=vec4(0.);
         if(vWP.x>-1.&&vWP.z>-1.&&vWP.x<${LW}.+1.&&vWP.z<${LD}.+1.) rm=${baked ? `texture2D(uRoom,(vWP.xz+1.+vec2(0.,lvAt()*${LD + 2}.))/${ROOMV})` : 'roomAt(wN)'};
         gRoom=floor(rm.r*255.+.5); gIn=step(.5,gRoom)*step(vWP.y-lvAt()*2.8,2.605);
-        if(uSnow*uSn>.003){ vec3 gN=inverseTransformDirection(geometryNormal,viewMatrix); float lie=uSn>1.?smoothstep(1.8-uSn,2.2-uSn,vn(vWP*1.3)*.65+vn(vWP*4.7)*.35):uSn,sn=uSnow*kSnow*smoothstep(.25,.7,gN.y+.2*(vn(vWP*3.)-.5))*(1.-gIn); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.78,.83)*(.93+.1*vn(vWP*.9)),sn*=lie); roughnessFactor=mix(roughnessFactor,.85,sn); metalnessFactor*=1.-sn; kLeaf*=1.-sn; normal=normalize(mix(normal,geometryNormal,sn*.7)); wN=inverseTransformDirection(normal,viewMatrix); }`)
+        if(uSnow*uSn>.003){ vec3 gN=inverseTransformDirection(geometryNormal,viewMatrix); float lie=uSn>1.?smoothstep(1.8-uSn,2.2-uSn,vn(vWP*1.3)*.65+vn(vWP*4.7)*.35):uSn,sn=uSnow*kSnow*smoothstep(.25,.7,gN.y+.2*(vn(vWP*3.)-.5))*(1.-gIn); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.78,.83)*(.93+.1*vn(vWP*.9)),sn*=lie); kWhite=sn; roughnessFactor=mix(roughnessFactor,.85,sn); metalnessFactor*=1.-sn; kLeaf*=1.-sn; normal=normalize(mix(normal,geometryNormal,sn*.7)); wN=inverseTransformDirection(normal,viewMatrix); }`)
       .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin
         .replace('getPointLightInfo( pointLight, geometry, directLight );', 'getPointLightInfo( pointLight, geometry, directLight ); directLight.color*=lampMask(uLR[ i ]);'))
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
-        { float day=rm.g; vec3 amb=(uIn*(.35+.65*day)*(.86+.14*wN.y)+uLA*rm.a*(.85-.1*wN.y))*PI; iblIrradiance=mix(iblIrradiance*uOut,amb,gIn); radiance=mix(radiance*uOut,(radiance*.22+uIn*.5)*(.4+.6*day),gIn); }`)
+        { float day=rm.g; vec3 amb=(uIn*(.35+.65*day)*(.86+.14*wN.y)+uLA*rm.a*(.85-.1*wN.y))*PI; iblIrradiance=mix(iblIrradiance*uOut,amb,gIn); radiance=mix(radiance*uOut,(radiance*.22+uIn*.5)*(.4+.6*day),gIn); float bl=kWhite*.8*smoothstep(.3,.9,uSunCol.r); iblIrradiance=mix(iblIrradiance,dot(iblIrradiance,vec3(.3,.59,.11))*vec3(.98,1.,1.08),bl); radiance=mix(radiance,vec3(dot(radiance,vec3(.3,.59,.11))),bl); }`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { float nv=saturate(dot(normal,geometry.viewDir)); float rim=pow(1.-nv,3.);
           vec3 li=reflectedLight.indirectDiffuse+reflectedLight.directDiffuse;
@@ -402,12 +407,20 @@ function autoQuality(ms) {
   } else if (gfx.ms < 17.8 && gfx.q < (gfx.maxQ ?? 3)) { gfx.q++; gfx.cool = 2; setupTargets(); }
 }
 /** small picture of a 3D thing for the catalogue and portraits */
-const thumbRT = new THREE.WebGLRenderTarget(384, 384, { type: THREE.FloatType, samples: Math.min(4, Math.max(0, ...renderer.getContext().getInternalformatParameter(36161, 34836, 32937) || [])) }); // some phones cannot smooth float pictures
+const floats = renderer.extensions.has('EXT_color_buffer_float'); // others can only do half of it
+const thumbRT = new THREE.WebGLRenderTarget(384, 384, { type: floats ? THREE.FloatType : THREE.HalfFloatType, samples: Math.min(4, Math.max(0, ...renderer.getContext().getInternalformatParameter(36161, floats ? 34836 : 34842, 32937) || [])) }); // some phones cannot smooth float pictures
 const thumbScene = new THREE.Scene(), thumbCam = new THREE.PerspectiveCamera(26, 1, .05, 60), thumbKey = new THREE.DirectionalLight('#fff3df', 2.1);
 thumbKey.position.set(2, 4, 4); thumbScene.add(thumbKey);
 let dayEnv = null;
+function bakeDay() { const h = lastSky; setSky(11, false, true); skyU.uCloud.value = 0; dayEnv = pmrem.fromScene(envScene, .02, .1, 100); setSky(h < 0 ? 11 : h, U.uSnow.value > .5, true); }
+/* The graphics card may drop the picture (sleep, a new driver, too many tabs): keep the save safe and say so. When it is back, everything that was drawn once and kept has to be drawn again. */
+{
+  let t = 0, shut = null;
+  canvas3d.addEventListener('webglcontextlost', () => { autosave(true); clearTimeout(t); t = setTimeout(() => { shut = dialog({ ic: '🖥️', title: 'The picture is gone', text: 'The graphics card has let go of the game. The picture usually comes back by itself. If it stays away, load the page again. Your family is saved.', esc: NIL, buttons: [['Load the page again', () => location.reload()]] }); }, 1200); });
+  canvas3d.addEventListener('webglcontextrestored', () => { clearTimeout(t); shut?.(); shut = null; if (tmap) closeMap(); lastEnv = -99; bakeDay(); setupTargets(); });
+}
 function snap(obj, from, look, bg, gain = 1.15) {
-  if (!dayEnv) { const h = lastSky; setSky(11, false, true); skyU.uCloud.value = 0; dayEnv = pmrem.fromScene(envScene, .02, .1, 100); setSky(h < 0 ? 11 : h, U.uSnow.value > .5, true); }
+  if (!dayEnv) bakeDay();
   thumbScene.environment = dayEnv.texture;
   const sn = U.uSnow.value, uo = U.uOut.value.clone(), lf = LEAFFALL.visible; U.uSnow.value = 0; LEAFFALL.visible = true; U.uOut.value.setScalar(1.15);
   const holder = new THREE.Group(); holder.position.set(500, 0, 500); holder.add(obj); thumbScene.add(holder);
@@ -415,7 +428,7 @@ function snap(obj, from, look, bg, gain = 1.15) {
   thumbCam.position.set(500 + from[0], from[1], 500 + from[2]); thumbCam.lookAt(500 + look[0], look[1], 500 + look[2]);
   const cc = new THREE.Color(); renderer.getClearColor(cc); const ca = renderer.getClearAlpha();
   renderer.setClearColor('#000', 0); renderer.setRenderTarget(thumbRT); renderer.clear(); renderer.render(thumbScene, thumbCam);
-  const N = 192, M = N * 2, buf = new Float32Array(M * M * 4); renderer.readRenderTargetPixels(thumbRT, 0, 0, M, M, buf);
+  const N = 192, M = N * 2, buf = new Float32Array(M * M * 4), tt = thumbRT.texture, ty = tt.type; tt.type = THREE.FloatType; renderer.readRenderTargetPixels(thumbRT, 0, 0, M, M, buf); tt.type = ty; // reading as float always works
   renderer.setRenderTarget(null); renderer.setClearColor(cc, ca); thumbScene.remove(holder); U.uSnow.value = sn; U.uOut.value.copy(uo); LEAFFALL.visible = lf;
   const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N);
   const o = [0, 0, 0], rrt = v => (v * (v + .0245786) - .000090537) / (v * (.983729 * v + .432951) + .238081), out = v => { v = clamp(v, 0, 1); return 255 * (v < .0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - .055); };

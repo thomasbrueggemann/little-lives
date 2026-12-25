@@ -114,8 +114,8 @@ function clothFns(P, F, top, bottom) {
   const { q, t, w, f } = P, full = P.a + P.fo, sA = Math.sin(APOSE), cA = Math.cos(APOSE), along = (x, y) => (Math.abs(x) - P.shx) * sA + (P.shy - y) * cA;
   const neckCut = (x, y, z, r, dy) => sdE(x, y - (1.47 * q + dy * q), z - .02, r * t, .075 * t, r * 1.05 * t);
   /** o = how far the cloth stands off, sl = sleeve length, so = extra sleeve width */
-  const mk = ({ o, loose, sl, so = 0, hem, nk, nd = 0, k = .03 }) => { const T1 = F.torsoOf(f ? loose * .6 : loose), hr = .012 * t; return (x, y, z) => {
-    let d = T1(x, y, z) - o * t; if (y < 1.0 * q) d = smin(d, F.leg(x, y, z) - (o + .002) * t, .05 * t);
+  const mk = ({ o, loose, sl, so = 0, hem, nk, nd = 0, k = .03, nape = 0 }) => { const T1 = F.torsoOf(f ? loose * .6 : loose), hr = .012 * t; return (x, y, z) => {
+    let d = T1(x, y, z) - (o + nape * sstep(1.3 * q, 1.37 * q, y)) * t; if (y < 1.0 * q) d = smin(d, F.leg(x, y, z) - (o + .002) * t, .05 * t);
     if (sl) { const al = along(x, y); d = smin(d, smax(F.arm(x, y, z) - (o * .8 + so * sstep(.02 * q, .12 * q, al)) * t, al - sl, .006), k * t); }
     d = smax(d, hem * q - y, .006); return nk ? smax(d, -neckCut(x, y, z, nk, nd), .008) : d; }; };
   const cone = (x, y, z, s0, s1, r0, r1, wav, n, dep) => { const s = sstep(s0 * q, s1 * q, y), R1 = (r0 + (r1 - r0) * s) * t + wav * t * s * Math.sin(Math.atan2(x, z) * n + Math.PI / 2); return (Math.hypot(x * .92, z / dep) - R1) * .75; };
@@ -123,18 +123,18 @@ function clothFns(P, F, top, bottom) {
   const N = { tee: [.078, 0], 'long sleeve': [.074, .003], hoodie: [.066, .02], suit: [.074, 0], dress: [.092, -.012], shirt: [.06, .012], polo: [.06, .012], tank: [.092, -.02], jacket: [.062, .012], turtleneck: [0, 0], sundress: [.1, -.028], swimsuit: [.09, -.03] }[top] || [.07, 0], [nk, nd] = N;
   const hoodPile = (d, x, y, z) => { d = smin(d, sdE(x, y - 1.425 * q, z + .085 * t, .1 * t, .05 * t, .055 * t), .035 * t); return smin(d, Math.hypot(Math.hypot(x, z + .006) - .082 * t, y - 1.42 * q + z * .35) - .02 * t, .025 * t); };
   const make = {
-    tee: () => mk({ o: .011, loose: .55, sl: .155 * q, so: .012, hem: .9, nk, nd }),
+    tee: () => mk({ o: .0125, loose: .55, sl: .155 * q, so: .012, hem: .9, nk, nd }),
     'long sleeve': () => mk({ o: .0115, loose: .4, sl: full - .012, so: .005, hem: .905, nk, nd }),
     hoodie: () => { const m = mk({ o: .019, loose: .75, sl: full - .008, so: .011, hem: .89, k: .04 }); return (x, y, z) => smax(hoodPile(m(x, y, z), x, y, z), -sdE(x, y - 1.49 * q, z - .012, nk * t, .085 * t, .068 * t), .01); },
     suit: () => { const m = mk({ o: .015, loose: .45, sl: full - .02, so: .006, hem: .83, nk, nd }); return (x, y, z) => { const v = Math.abs(x) - (y - 1.13 * q) * .3; return smax(m(x, y, z), -Math.max(v, .02 - z, 1.13 * q - y), .005); }; },
-    shirt: () => mk({ o: .011, loose: .5, sl: full - .014, so: .009, hem: .845, nk, nd }),
-    polo: () => mk({ o: .011, loose: .5, sl: .155 * q, so: .009, hem: .9, nk, nd }),
+    shirt: () => mk({ o: .0125, loose: .5, sl: full - .014, so: .009, hem: .845, nk, nd }),
+    polo: () => mk({ o: .0125, loose: .5, sl: .155 * q, so: .009, hem: .9, nk, nd }),
     tank: () => { const m = mk({ o: .0115, loose: .35, hem: .9, nk, nd }); return (x, y, z) => hole(m(x, y, z), x, y, z, .062); },
     swimsuit: () => { const T1 = F.torsoOf(0); return (x, y, z) => { let d = T1(x, y, z) - .004 * t; d = smax(d, -neckCut(x, y, z, nk, nd), .006); d = hole(d, x, y, z, .066); return smax(d, (.835 * q + Math.max(0, Math.abs(x) - .03 * w) * .9) - y, .006); }; },
     jacket: () => mk({ o: .017, loose: .55, sl: full - .01, so: .01, hem: .93, nk, nd }),
     turtleneck: () => { const m = mk({ o: .0115, loose: .35, sl: full - .012, so: .004, hem: .905 }); return (x, y, z) => smin(m(x, y, z), smax(F.neck(x, y, z) - .0075 * t, y - 1.468 * q, .008), .02 * t); },
-    dress: () => { const m = mk({ o: .008, loose: 0, sl: .075 * q, so: .008, hem: .5, nk, nd }); return (x, y, z) => smax(smin(m(x, y, z), Math.max(cone(x, y, z, 1.05, .5, .1, .245, .014, 9, .84), y - 1.055 * q), .03 * t), .5 * q - y, .006); },
-    sundress: () => { const m = mk({ o: .007, loose: 0, hem: .595, nk, nd }); return (x, y, z) => smax(hole(smin(m(x, y, z), Math.max(cone(x, y, z, 1.05, .6, .1, .25, .017, 11, .86), y - 1.055 * q), .03 * t), x, y, z, .07), .595 * q - y, .006); },
+    dress: () => { const m = mk({ o: .008, loose: 0, sl: .075 * q, so: .008, hem: .5, nk, nd, nape: .006 }); return (x, y, z) => smax(smin(m(x, y, z), Math.max(cone(x, y, z, 1.05, .5, .1, .245, .014, 9, .84), y - 1.055 * q), .03 * t), .5 * q - y, .006); },
+    sundress: () => { const m = mk({ o: .007, loose: 0, hem: .595, nk, nd, nape: .007 }); return (x, y, z) => smax(hole(smin(m(x, y, z), Math.max(cone(x, y, z, 1.05, .6, .1, .25, .017, 11, .86), y - 1.055 * q), .03 * t), x, y, z, .05), .595 * q - y, .006); },
   };
   const legs = (o, cut, flare = 0, seat = .0065) => { const T1 = F.torsoOf(0); return (x, y, z) => { let d = F.leg(x, y, z) - (.006 + (o - .006) * sstep(.88 * q, .72 * q, y) + flare * sstep(.5 * q, .12 * q, y)) * t; if (y > .7 * q) d = smin(d, T1(x, y, z) - seat * t, .03 * t); d = smax(d, y - 1.0 * q, .006); return smax(d, cut * q - y, .006); }; };
   const seat = () => { const T1 = F.torsoOf(0); return (x, y, z) => smin(T1(x, y, z), Math.max(F.leg(x, y, z), .74 * q - y), .03 * t); };
@@ -269,7 +269,7 @@ function lock(a, b, c, r0, r1, n = 5) {
 }
 /** hair styles: f = shape, edge = metres to the nearest trimmed edge, fl = strand flow, tip = [fraying, waviness],
     line = hairline lift, paint = scalp colour under it, box, sym */
-function hairOf(style, m) {
+function hairOf(style, m, over = 0) { // over: long hair ends inside a hood (1), or falls outside a jacket (2)
   const S0 = skullF(m), W = m.W, ear = (x, y, z) => Math.hypot(Math.abs(x) - .079 * W, y + .002, z + .01);
   const line = (x, y, z, lift) => { const ax = Math.abs(x); return Math.min(.0685 + lift + .0025 * sstep(.012, .04, ax) - 22 * Math.max(0, ax - .042) ** 2 - y, z - .033 + .011 * Math.exp(-(((y - .018) / .02) ** 2))); }, burn = (y, z) => Math.min(.007 - y, z + .006);
   /** a point o metres off the scalp, by angle round the head and up from level, in degrees */
@@ -283,10 +283,11 @@ function hairOf(style, m) {
   };
   /** hanging hair: a shell from the crown to a length; the opening is a curve that falls from the parting past the temples */
   const hang = ({ o, len, wide = 0, back = 0, open = .05, fall = -.03, amp = .004, fl, curl = 0, wave = 0, rag = .02, lift = 0, bang = null }) => {
+    if (over === 1) len = Math.max(len, -.125); const off = over === 2 ? .014 : 0;
     const px = fl[0], face = (x, y, z, s) => { const t = Math.abs(x - px) / (.073 * W + (x > px ? -px : px)); return Math.min(.0775 + lift - .07 * t * t - y + .0025 * (nz2(s * 60, 2) - .5), z - lerp(open, fall, sstep(-.03, -.135, y)) - .004 * (nz2(s * 40, 9) - .5)); };
     const low = (x, y, z) => len + .034 * sstep(.02, .11, Math.abs(x)) * (1 - sstep(-.14, -.1, len)) - y;
     const cut = (x, y, z) => { const s = flowS(fl, x, y, z), r = (nz2(s * 75, 5) - .5) * rag, fr = face(x, y, z, s); return Math.max(bang === null ? fr : Math.min(fr, bang + r * .7 - y), low(x, y, z) + r); };
-    const f = (x, y, z) => { const s = flowS(fl, x, y, z), dn = sstep(.02, len, y), wv = wave * Math.sin(y * 62) * sstep(.03, -.06, y); let d = S0(x, y, z) - o * (bang === null ? .4 + .6 * sstep(-.004, .03, -face(x, y, z, s)) : 1) - (bang === null ? .003 * sstep(.002, .02, Math.abs(x - px)) * sstep(.05, .09, y) : 0); const tw = .0775 * W + o + wide * sstep(.02, -.08, y) - curl * sstep(len + .05, len, y) + wv; d = smin(d, Math.max(sdE(x, 0, z + .012 + .03 * sstep(-.09, -.2, y), tw - .02 * sstep(0, .05, y), 1, .094 + back - .02 * sstep(0, .05, y)), y - .045, len - .01 - y), .014); return d - amp * (nz2(s * 70, y * 6) - .5) * 2 * (1 + dn); };
+    const f = (x, y, z) => { const s = flowS(fl, x, y, z), dn = sstep(.02, len, y), wv = wave * Math.sin(y * 62) * sstep(.03, -.06, y); let d = S0(x, y, z) - o * (bang === null ? .4 + .6 * sstep(-.004, .03, -face(x, y, z, s)) : 1) - (bang === null ? .003 * sstep(.002, .02, Math.abs(x - px)) * sstep(.05, .09, y) : 0); const tw = .0775 * W + o + wide * sstep(.02, -.08, y) - curl * sstep(len + .05, len, y) + wv; d = smin(d, Math.max(sdE(x, 0, z + .012 + .03 * sstep(-.09, -.2, y) + off * sstep(-.05, -.12, y), tw - .02 * sstep(0, .05, y), 1, .094 + back - .02 * sstep(0, .05, y)), y - .045, len - .01 - y), .014); return d - amp * (nz2(s * 70, y * 6) - .5) * 2 * (1 + dn); };
     return { cut, raw: f, hem: (x, y, z) => { const s = flowS(fl, x, y, z), e = -face(x, y, z, s) * 2 + .013; return Math.min(bang === null ? e : Math.max(e, y - bang + .003), -low(x, y, z) - (nz2(s * 75, 5) - .5) * rag + .008); }, f: (x, y, z) => smax(f(x, y, z), cut(x, y, z), .008) };
   };
   const out = (c, fl, o = {}) => { const add = o.add, bare = o.f || ((x, y, z) => { let d = c.f(x, y, z); if (add) for (const a of add) d = smin(d, a(x, y, z), o.k || .008); return d; }); return { f: bare, edge: o.edge || ((x, y, z) => { let e = c.hem ? c.hem(x, y, z) : -c.cut(x, y, z); if (add && e < .03) for (const a of add) if (a(x, y, z) < .0075) return Math.max(e, .03); return e; }), fl, tip: o.tip || [.42, 0], line: o.line || 0, paint: o.paint ?? .92, e0: o.e0 || .001, lo: o.lo || [-.13, -.1, -.14], hi: o.hi || [.13, .17, .13], sym: o.sym || 0, h: o.h || .0061 }; };
@@ -325,8 +326,8 @@ function beardOf(k, m, nr) {
 const headKey = (l, age, g) => ['h', age === 'teen' || age === 'adult' ? 1 : age, PROP[age][3], g === 'f' ? 1 : 0, ...['fw', 'cheek', 'jaw', 'chin', 'nose', 'noseW', 'lips', 'eyeS'].map(k => l[k].toFixed(2)), l.eyeT.toFixed(1)].join();
 /** fine near the face, and only half worked out */
 const headGeo = (l, age, g, m, nr) => shape(headKey(l, age, g) + nr.toFixed(3), () => meshSDF(headF(m, nr), [-.1, -.165, -.125], [.1, .135, .115], .0047, null, 1));
-function hairGeo(style, m, d) {
-  return shape('hair' + style + m.W.toFixed(2) + m.b, () => { const S0 = skullF(m), g = meshSDF(d.f, d.lo, d.hi, d.h, (x, y, z) => S0(x, y, z) < -.006, d.sym), p = g.attributes.position, e = new Float32Array(p.count); for (let i = 0; i < p.count; i++) e[i] = clamp((d.edge(p.getX(i), p.getY(i), p.getZ(i)) - d.e0) / .021, 0, 1); g.setAttribute('aE', new THREE.BufferAttribute(e, 1)); return g; });
+function hairGeo(style, m, d, over) {
+  return shape('hair' + style + (over || '') + m.W.toFixed(2) + m.b, () => { const S0 = skullF(m), g = meshSDF(d.f, over === 2 ? [d.lo[0], d.lo[1], d.lo[2] - .02] : d.lo, d.hi, d.h, (x, y, z) => S0(x, y, z) < -.006, d.sym), p = g.attributes.position, e = new Float32Array(p.count); for (let i = 0; i < p.count; i++) e[i] = clamp((d.edge(p.getX(i), p.getY(i), p.getZ(i)) - d.e0) / .021, 0, 1); g.setAttribute('aE', new THREE.BufferAttribute(e, 1)); return g; });
 }
 const eyeMats = {};
 function eyeMat(ci) {
@@ -409,12 +410,12 @@ function buildRig(l0, age, g) {
   const shc = CLOTH[l.shoe ?? 11]; add(feet('shoe', shoeGeo(sk0, low)), sk0 === 3 ? smk : wearMat(P, shc, 40, sk0, '#efe9dc', 0, 0, [.094 * P.w, P.ank])); if (sk0 < 3) add(feet('sole', soleGeo(sk0)), softMat(sk0 ? '#2a211c' : '#efe9dc', sk0 ? .5 : .75));
 
   // head
-  const m = faceOf(l, age, g), H = new THREE.Group(), nr = P.nr * P.t / P.hs, hs = l.hair === 'bald' ? null : l.hair, thin = age === 'baby', style = thin && hs ? 'buzz' : hs, d = style && hairOf(style, m); H.position.set(0, .082 * P.hs, .022 * P.hs); H.scale.setScalar(P.hs); b.head.add(H);
+  const m = faceOf(l, age, g), H = new THREE.Group(), nr = P.nr * P.t / P.hs, hs = l.hair === 'bald' ? null : l.hair, thin = age === 'baby', style = thin && hs ? 'buzz' : hs, over = ['long', 'waves', 'fringe'].includes(style) ? { hoodie: 1, jacket: 2 }[T.top] || 0 : 0, d = style && hairOf(style, m, over); H.position.set(0, .082 * P.hs, .022 * P.hs); H.scale.setScalar(P.hs); b.head.add(H);
   const grown2 = P.big && age !== 'teen', mk = P.big ? l.make : 0, bd = grown2 ? l.beard : 0, hc = HAIRC[l.hairc], brc = new THREE.Color(l.hairc === 7 && age !== 'elder' ? '#5b5350' : l.hairc > 7 ? '#3a2a22' : hc).multiplyScalar(l.hairc === 7 ? .8 : l.hairc === 5 || l.hairc === 4 ? .5 : .62), hcol = new THREE.Color(hc).multiplyScalar(.82);
   const ex = V4(.3, 0, 0, 1), fu = { uF1: V4(m.ex, m.ey, m.ew, m.eu), uF2: V4(m.el, m.tilt, g === 'f' ? (mk > 1 ? 1.35 : P.big ? 1 : .75) : .35, .34 + .1 * m.old), uF3: V4(m.my, m.mw, m.lu, m.ll), uF4: V4(m.by, m.bt, m.arch, m.bx), uF5: V4((mk === 2 ? .55 : mk ? .28 : 0) + .2 * m.b, l.freck, m.old, [0, .34, 0, 0, .8][bd]), uF6: V4(d ? d.line : 0, style === 'buzz' ? (thin ? .4 : .88) : d ? d.paint : 0, m.W, .0042 * m.nose - .0085 * m.b), uEx: ex, uHC: { value: hcol }, uBC: { value: brc }, uLC: COL(LIPS[mk]), uSC: COL(SHADOW[mk]), uMk: { value: new THREE.Vector4([0, .4, .6, .92, .55][mk], [0, .22, .4, .2, .72][mk], m.noseW * (1 - .12 * m.b), m.ny) } };
   const put = (g1, m1, sh = true) => { const o = new THREE.Mesh(g1, m1); o.castShadow = sh; o.receiveShadow = true; H.add(o); return o; };
   put(headGeo(l, age, g, m, nr), stdMat({ color: sc }, { kind: 'face', face: true, snow: false, uniforms: fu }));
-  if (d) put(hairGeo(style, m, d), hairMat(hc, d));
+  if (d) put(hairGeo(style, m, d, over), hairMat(hc, d));
   if (bd > 1) { const bf = beardOf(bd, m, nr), fl = { fl: [0, -.02, .02, 0], tip: [.4, -1] }; put(shape('beard' + bd + headKey(l, age, g), () => { const g1 = meshSDF(bf.f, [-.085, -.135, -.03], [.085, .02, .12], .0046, null, 1), p = g1.attributes.position, e = new Float32Array(p.count); for (let i = 0; i < p.count; i++) e[i] = clamp(-bf.cut(p.getX(i), p.getY(i), p.getZ(i)) / .0045, 0, 1); g1.setAttribute('aE', new THREE.BufferAttribute(e, 1)); return g1; }), hairMat(l.hairc > 7 ? '#3a2a22' : hc, fl, fu), false); }
   const eg = geo('eyeball', () => { const g1 = new THREE.SphereGeometry(1, 28, 20), p = g1.attributes.position, u = g1.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getZ(i) > 0 ? clamp(.5 + p.getX(i) * .78, 0, 1) : 0, p.getZ(i) > 0 ? clamp(.5 + p.getY(i) * .78, 0, 1) : 0); return g1; });
   const eyes = [1, -1].map(s => { const e = put(eg, eyeMat(l.eyes), false); e.position.set(s * m.ex, m.ey, eyeZ(m)); e.scale.setScalar(eyeR(m)); return e; });
@@ -508,9 +509,16 @@ const POSE = {
 };
 const LEGB = { root: 1, legL: 1, legR: 1, shinL: 1, shinR: 1, footL: 1, footR: 1 }, LIE = { sleep: 1, baby: 1 }, SIT = { sit: 1, sittalk: 1, type: 1, piano: 1, think: 1, siteat: 1, sitread: 1, soak: 1, bath: 1 };
 /** advance one figure: name = pose, y = height of the seat/bed/floor it is on */
+/** the car somebody sits in, on the way or parked */
+const carOf = r => { const p = G?.people.find(q => q._r === r), R = p?._ride, o = R ? R.o : p?._on?.o; return CARS[R?.c ? R.c.k : OBJ[o?.type]?.car ? carKind(o.type) : 0]; };
+/** legs in a car are stretched forward, so that the feet stay on its floor and do not hang out below. h = height of the hips; returns how far the knees go up */
+function carLegs(T, r, h, floor) {
+  const a = r.b.shinL.position.length(), b = r.b.footL.position.length(), y = Math.max(-b, floor + .1 * r.P.q - h), e = clamp(1.3 * (1 + y / b), 0, 1), z = lerp(a, .84 * (a + b), e), D = Math.min(Math.hypot(z, y), (a + b) * .99), up = Math.acos(clamp((a * a + D * D - b * b) / (2 * a * D), -1, 1)) + Math.atan2(y, z), kn = Math.PI - Math.acos(clamp((a * a + b * b - D * D) / (2 * a * b), -1, 1));
+  T.legL[0] = T.legR[0] = -Math.PI / 2 - up; T.shinL[0] = T.shinR[0] = kn; T.footL[0] = T.footR[0] = Math.PI / 2 + up - kn - .6 * e; return Math.sin(up);
+}
 function animate(r, name, t, dt, y = 0) {
   for (const n of BONES) { const a = T0[n]; a[0] = a[2] = a[1] = 0; } T0.armL[2] = .1; T0.armR[2] = -.1; r.bob = 0; r.drop = 0;
-  (POSE[name] || POSE.idle)(T0, t, r);
+  (POSE[name] || POSE.idle)(T0, t, r); const car = r.knee = SIT[name] ? carOf(r) : 0; if (car) r.knee = carLegs(T0, r, y + .075 * r.P.t, car.van ? .33 : .27);
   if (r.back) { T0.spine[0] -= r.back; T0.head[0] += r.back * .7; } if (r.lean) { T0.spine[0] += r.lean * .6; T0.chest[0] = r.lean * .4; T0.head[0] -= r.lean * .35; }
   if (r.elder && !LIE[name]) { T0.chest[0] += .1; T0.head[0] -= .08; }
   const k = 1 - Math.exp(-dt * 11), P = r.P, g = r.gw = r.gait ? Math.min(1, (r.gw || 0) + dt * 5) : 0, kl = k + (1 - k) * g; r.gait = 0; // walking legs follow their feet exactly

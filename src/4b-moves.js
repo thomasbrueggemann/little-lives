@@ -20,7 +20,7 @@ Object.assign(POSE, {
   tend(T, t, r) { T.legL[0] = T.legR[0] = -.12; T.shinL[0] = T.shinR[0] = 1.69; T.footL[0] = T.footR[0] = .7; T.spine[0] = .14; T.head[0] = .3; T.armL[0] = T.armR[0] = -.8; T.foreL[0] = T.foreR[0] = -.7; r.drop = .415 * r.P.q; },
   tendread(T, t, r) { POSE.read(T, t, r); T.legL[0] = T.legR[0] = -.12; T.shinL[0] = T.shinR[0] = 1.69; T.footL[0] = T.footR[0] = .7; r.drop = .415 * r.P.q; },
   peek(T, t, r) { POSE.tend(T, t, r); T.head[0] = .12; T.head[2] = sin(t * 2) * .12; },
-  carried(T, t) { T.legL[0] = T.legR[0] = -1.15; T.legL[2] = .55; T.legR[2] = -.55; T.shinL[0] = T.shinR[0] = 1; T.armL[0] = T.armR[0] = -1.5; T.armL[2] = -.25; T.armR[2] = .25; T.foreL[0] = T.foreR[0] = -.5; T.head[2] = .3; T.head[1] = .35 + sin(t * .6) * .2; T.head[0] = .1; },
+  carried(T, t) { T.legL[0] = T.legR[0] = -1.15; T.legL[2] = .55; T.legR[2] = -.55; T.shinL[0] = T.shinR[0] = 1; T.armL[0] = T.armR[0] = -2.3; T.armL[2] = .12; T.armR[2] = -.12; T.foreL[0] = T.foreR[0] = -.3; T.head[2] = .3; T.head[1] = .35 + sin(t * .6) * .2; T.head[0] = .1; },
   curl(T, t, r) { POSE.sleep(T, t, r); T.legL[0] = T.legR[0] = -.95; T.legL[2] = .12; T.legR[2] = -.12; T.shinL[0] = T.shinR[0] = 1.6; T.footL[0] = T.footR[0] = .3; },
   ghost(T, t, r) { T.armL[0] = T.armR[0] = -1.35 + sin(t * 1.2) * .1; T.foreL[0] = T.foreR[0] = -.2; T.head[2] = sin(t * .9) * .14; T.legL[0] = .15 + sin(t * .8) * .08; T.legR[0] = .3 + sin(t * .8 + 1) * .08; T.shinL[0] = T.shinR[0] = .4; r.bob = .16 + sin(t * 1.5) * .05; },
 });
@@ -161,6 +161,7 @@ function pairHands(p, r, v, n, t, body, hd, L, R) {
   }
   return [L, R];
 }
+const lotObjs = () => L.objs; // in grips L is the left hand
 /** finds out what the hands of p are doing in the pose that is shown, and puts them there */
 function grips(p, t, dt) {
   const r = p._r, P = r.P, q = P.q, v = p._v, n = p._show, prop = r.propName, seated = SIT[n] && !v.path.length; let L = null, R = null, lean = 0; if (p.age === 'baby') return;
@@ -168,17 +169,17 @@ function grips(p, t, dt) {
   r.b.head.updateWorldMatrix(true, false); const hd = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(r.H.matrixWorld), o = v.key && p._on?.o.type ? p._on.o : null, ob = (x, y, z) => { const [X, Z] = toWorld(o, x, z); return new THREE.Vector3(X, y, Z); }; r.H.updateMatrix(); r.H.matrixWorld.multiplyMatrices(r.b.head.matrixWorld, r.H.matrix);
   const sip = e => { const a = body(-.1, r.y + 1.12 * q, .27 * q), m = hd(-.012, -.085, .155); return [a.lerp(m, e), 'cup']; }, ch = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(r.b.chest.matrixWorld);
   if (seated && n !== 'soak' && n !== 'bath') {
-    const th = s => [body(s * .1 * P.w, hy + .098 * P.t, .3 * q), 'down']; if (n !== 'swing' && n !== 'drum') { L = th(1); R = th(-1); }
+    const th = s => [body(s * .1 * P.w, hy + .098 * P.t + .3 * q * (r.knee || 0), .3 * q), 'down']; if (n !== 'swing' && n !== 'drum') { L = th(1); R = th(-1); }
     if (o && (o.type === 'armchair' || o.type === 'recliner') && q > .8 && n === 'sit') { L = [ob(.36, .665, .2), 'down']; if (p.id % 3) R = [ob(-.36, .665, .2), 'down']; }
     if (n === 'sittalk') R = null; if (n === 'drum') L = R = null;
     if (o?.type === 'computer' && n !== 'sit' && n !== 'sittalk') { L = [ob(.045 - .06, .8 + Math.max(0, sin(t * 17)) * .012, -.4), 'down']; R = sin(t * .7 + p.id) > .75 ? [ob(-.31, .79, -.42), 'down'] : [ob(-.155, .8 + Math.max(0, sin(t * 15 + 1)) * .012, -.4), 'down']; }
-    if (n === 'piano') { L = [ob(-.24 + sin(t * .9) * .12, .81 + Math.max(0, sin(t * 9)) * .02, -.32), 'down']; R = [ob(.22 + sin(t * .7 + 1) * .16, .81 + Math.max(0, sin(t * 11)) * .02, -.32), 'down']; if (o) [L, R] = [R, L]; }
+    if (n === 'piano' && o) { L = [ob(-.24 + sin(t * .9) * .12, .81 + Math.max(0, sin(t * 9)) * .02, -.32), 'down']; R = [ob(.22 + sin(t * .7 + 1) * .16, .81 + Math.max(0, sin(t * 11)) * .02, -.32), 'down']; if (o) [L, R] = [R, L]; }
     if (n === 'think') { const m = (t * .14 + p.id * .37) % 1; if (o && m > .8) { const s = Math.sign(OBJ[o.type].slots[p._on.si[0]].on[0]) || 1; R = [ob(s * (.12 + .1 * sin(p.id + Math.floor(t * .14))), .87, .12 * sin(p.id * 3 + Math.floor(t * .14))), 'down']; } else R = [hd(-.01, -.125, .1), 'face']; if (o) { const s = Math.sign(OBJ[o.type].slots[p._on.si[0]].on[0]) || 1; L = [ob(s * .34, .745, s * .2), 'down']; } }
-    if (n === 'ride') { L = [ob(.015, 1.2, .06), 'in']; R = [ob(-.015, 1.32, .06), 'in']; }
+    if (n === 'ride' && o) { L = [ob(.015, 1.2, .06), 'in']; R = [ob(-.015, 1.32, .06), 'in']; }
     if (n === 'swing') { const a = r.sway || 0, h = .5 * q + .06, s = x => body(x * .185, hy + h * cos(a), h * sin(a) + .01); L = [s(1), 'in']; R = [s(-1), 'in']; }
   }
   if (n === 'siteat' || n === 'eat') {
-    const e = Math.max(0, sin(t * 2.2)) ** .7, tb = seated && v.tb; if (prop === 'plate') { const c = tb ? body(.03, .775, .5) : body(.09, r.y + (seated ? 1.03 : 1.04) * q, .3 * q), m = hd(-.02, -.07, .15); L = tb ? [body(.17, .8, .43), 'down'] : [c.clone().setY(c.y - .02), 'up']; R = [c.clone().add(body(-.06, .08, -.02).sub(body(0, 0, 0))).lerp(m, e), 'cup']; v.pl = tb ? c : null; } else { L = null; R = sip(e); }
+    const e = Math.max(0, sin(t * 2.2)) ** .7, tb = seated && v.tb; if (prop === 'plate') { const c = tb ? body(.03, .775, .5) : body(.09, r.y + (seated ? 1.03 : 1.04) * q, .3 * q), m = hd(-.02, -.07, .15); if (tb && lotObjs().some(o => o.type === 'dish' && o.y && Math.hypot(o._m.position.x - c.x, o._m.position.z - c.z) < .3)) c.y += .05; L = tb ? [body(.17, .8, .43), 'down'] : [c.clone().setY(c.y - .02), 'up']; R = [c.clone().add(body(-.06, .08, -.02).sub(body(0, 0, 0))).lerp(m, e), 'cup']; v.pl = tb ? c : null; } else { L = null; R = sip(e); }
   } else v.pl = null;
   if (n === 'drink') R = sip(Math.max(0, Math.min(1, sin(t * .9) * 1.6)));
   if (LIE[n]) L = R = null;
@@ -186,7 +187,8 @@ function grips(p, t, dt) {
   if (n === 'phone') { R = [hd(-.115, -.02, .02), 'ear']; }
   if (n === 'strum') { L = [ch(.36 + sin(t * .8) * .05, .015, .2), 'fret']; R = [ch(-.1, -.14 + sin(t * 9) * .045, .235), 'back']; }
   if (n === 'shake') { const c = ch(0, .02 + sin(t * 13) * .035, .27 * q); L = [c.clone().add(body(.045, 0, 0).sub(body(0, 0, 0))), 'cup']; R = [c.add(body(-.045, 0, 0).sub(body(0, 0, 0))), 'cup']; }
-  const kid = v.pr?.[2] && v.pr[0]._carried === p && v.pr[0]; if (kid && kid.age === 'toddler') { L = [body(.05, .96 * q, .27 * q), 'up']; R = [body(-.04, 1.2 * q, .33 * q), 'back']; } else if (kid || n === 'hold') { L = [body(.17 * q, 1.03 * q, .25), 'up']; R = [body(-.13 * q, 1.0 * q, .23), 'up']; }
+  const br = prop === 'broom' && n === 'sweep' && [body(-.06, r.y + 1.1 * q, .33 * q), body(sin(t * 3.6) * .24, r.y, .82 * q)]; if (br) { L = [br[0].clone().lerp(br[1], .08), 'in']; R = [br[0].clone().lerp(br[1], .34), 'in']; } // both hands on the stick, the brush on the floor
+  const kid = p._busySoc && G.people.find(w => w._carried === p); if (kid && kid.age === 'toddler') { L = [body(.05, .96 * q, .27 * q), 'up']; R = [body(-.04, 1.2 * q, .33 * q), 'back']; } else if (kid || n === 'hold') { L = [body(.17 * q, 1.03 * q, .25), 'up']; R = [body(-.13 * q, 1.0 * q, .23), 'up']; }
   if (v.pr && !v.path.length) [L, R] = pairHands(p, r, v, n, t, body, hd, L, R);
   if (n === 'hug' || n === 'kiss') { const w = v.pr?.[0]; if (w && dist(p, w) < .8) { if (n === 'kiss') { const dy = P.tall - w._r.P.tall; lean = .1 + clamp(dy, 0, .3) * .5; r.b.head.rotation.x += clamp(dy, -.2, .2) * 1.4; } const h = Math.min(1.24 * w._r.P.q, 1.3 * q); L = [body(.1, h + .05, Math.max(.3, Math.hypot(w._r.g.position.x - g.x, w._r.g.position.z - g.z) + .1)), 'back']; R = [body(-.1, h - .1, Math.max(.3, Math.hypot(w._r.g.position.x - g.x, w._r.g.position.z - g.z) + .1)), 'back']; } }
   if (prop === 'plate' && (STEPS[n] || n === 'idle')) L = [body(.12, r.y + 1.03 * q, .31 * q), 'up'];
@@ -199,6 +201,7 @@ function grips(p, t, dt) {
   r.lean = LIE[n] || n === 'crouch' ? 0 : lean > .05 ? lean : 0;
   r.b.chest.updateWorldMatrix(false, false); armTo(p, 'L', L?.[0], L?.[1], dt, L); armTo(p, 'R', R?.[0], R?.[1], dt, R);
   if (r.prop && prop === 'plate') { if (v.pl) { r.b.handL.updateWorldMatrix(true, false); r.prop.position.copy(v.pl).applyMatrix4(_im.copy(r.b.handL.matrixWorld).invert()); } else r.prop.position.set(-.035, -.08, .01); }
+  if (br) { _y.copy(br[0]).sub(br[1]).normalize(); _x.set(cs, 0, -sn).addScaledVector(_y, sn * _y.z - cs * _y.x).normalize(); _z.crossVectors(_x, _y); _bm.makeBasis(_x, _y, _z).setPosition(br[1].addScaledVector(_y, .86 * q)); r.b.handR.updateWorldMatrix(true, false); _bm.premultiply(_im.copy(r.b.handR.matrixWorld).invert()).decompose(r.prop.position, r.prop.quaternion, _w); r.prop.scale.setScalar(q); }
 }
 
 /** a duvet that follows the body under it, from the feet to the chest, with the sheet folded over it */
