@@ -240,3 +240,5 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
     const [p, q] = towns().filter(q => atHome(q) && big(q)).sort(() => rnd() - .5); if (!q) return; const d = partnerOf(p) === q || kin(p, q) ? 'one' : chance(.45) ? 'up' : chance(.45) && rel(p, q).l < 50 ? 'down' : 'one'; if (d !== 'one') feel(p, q, d === 'up' ? 16 : -16); wag(talesFill(pick(T[d].l), [p, q]));
   });
 }
+/* a story that the lane has told to its end without us (offstage) does not begin again when somebody moves into that house */
+{ const f = offstage; offstage = function () { const w = G.homes.filter(h => h.wait); f(); for (const h of w) if (!h.wait && LANE[h.tale]?.end && G.news.slice(0, 3).some(n => n.t === LANE[h.tale].end)) { h.told = 1; if (h.st.plot) h.st.plot.done[h.tale] = day(); } }; }
