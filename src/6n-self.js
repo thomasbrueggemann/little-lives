@@ -42,7 +42,7 @@ const SELFFEEDS = { meal: 1, dinner: 1, grill: 1, water: 1, pickveg: 1, repair: 
 const hobbyAt = (k, o) => k === 'train' ? HOBBY_BY[o?.type] : HOBBY_OF[k];
 /** how keen p is on hobby k, 0 to 10 */
 const hobbyLv = (p, k) => p.me?.h[k] || 0;
-const HOBBYSTEPS = ['', 'likes it', 'in the club', 'knows the trick', 'a legend'], hobbyStepAt = h => h >= 9 ? 4 : h >= 7 ? 3 : h >= 5 ? 2 : h >= 2.5 ? 1 : 0;
+const hobbyStepAt = h => h >= 9 ? 4 : h >= 7 ? 3 : h >= 5 ? 2 : h >= 2.5 ? 1 : 0;
 const selfKnack = (p, k) => (p.me?.v[k] || 0) > 2;
 /** the hobbies of somebody, the dearest first */
 const selfDear = p => Object.keys(HOBBIES).sort((a, b) => hobbyLv(p, b) - hobbyLv(p, a));
@@ -56,11 +56,11 @@ const SELFSONGS = ['Rain on the Caravan', 'Two Left Shoes', 'The Kettle Waltz', 
 const SELFCOLS = [['mustard yellow', '#d9a52e'], ['moss green', '#6f8f4e'], ['petrol blue', '#2f6f7f'], ['brick red', '#b8503a'], ['lilac', '#9a86c0'], ['sky blue', '#6fb2dc'], ['apricot', '#f0a868'], ['bottle green', '#2c5d4a'], ['raspberry', '#c23b63'], ['cream', '#efe3c8']];
 const SELFFINDS = [['snail shells', '🐚'], ['buttons', '🔘'], ['stamps', '📮'], ['teaspoons', '🥄'], ['pebbles', '🪨'], ['corks', '🍾'], ['keys without a door', '🗝️'], ['tickets', '🎟️'], ['other people’s shopping lists', '📃'], ['marbles', '🔮']];
 /** the people of the lane are known for something */
-const SELFLANE = { Odile: 'cook nature', Agnes: 'words cook', Casper: 'music games', Willa: 'science nature', Ambrose: 'nature words', Gus: 'cook nature', Pip: 'collect nature', Dario: 'music style', Lotte: 'music style', Kenji: 'collect tinker', Vera: 'science words', Hana: 'science words', Beatrix: 'screen style', Barnaby: 'games words', Imani: 'science games', Amara: 'words art', Saga: 'art screen', Otto: 'cook music', Mina: 'tinker screen', Jasper: 'sport tinker' };
+const SELFLANE = { Odile: 'cook+nature', Agnes: 'words+cook', Casper: 'music+games', Willa: 'science+nature', Ambrose: 'nature+words', Gus: 'cook+nature', Pip: 'collect+nature', Dario: 'music+style', Lotte: 'music+style', Kenji: 'collect+tinker', Vera: 'science+words', Hana: 'science+words', Beatrix: 'screen+style', Barnaby: 'games+words', Imani: 'science+games', Amara: 'words+art', Saga: 'art+screen', Otto: 'cook+music', Mina: 'tinker+screen', Jasper: 'sport+tinker' };
 function selfMake(p, R = Math.random, fresh) {
   const P = p.pers, T = Object.keys(TRAITS), near = (G?.people || []).filter(q => q !== p && q.me && (q.hh && p.hh || q.hid && q.hid === p.hid)), folks = near.filter(q => p.parents?.includes(q.id));
   const want = {}; for (const k in HOBBIES) { const H = HOBBIES[k]; let s = 2.3 * R(); T.forEach((t, i) => s += (P[t] - 5) * H.tr[i]); if (H.as.includes(p.asp)) s += .8; if (H.sk) s += (p.skills[H.sk] || 0) * .22; if (p.int?.includes(H.tp)) s += .8; if (p.ugh === H.tp) s -= 1.6; for (const q of near) if (q.me.l.includes(k)) s += folks.includes(q) ? .5 : -1.5; want[k] = s; }
-  let l = Object.keys(HOBBIES).sort((a, b) => want[b] - want[a]); const own = p.bio && !p.hh && SELFLANE[p.first]; if (own) { const o = own.split(' '); l = [...o, ...l.filter(k => !o.includes(k))]; }
+  let l = Object.keys(HOBBIES).sort((a, b) => want[b] - want[a]); const own = p.bio && !p.hh && SELFLANE[p.first]; if (own) { const o = own.split('+'); l = [...o, ...l.filter(k => !o.includes(k))]; }
   const top = ({ toddler: 1, baby: 0, child: 3, teen: 4.2, elder: 6 }[p.age] ?? 5) + R() * 1.1, r1 = v => Math.round(v * 10) / 10, me = { l: l.slice(0, 2), h: {}, v: {}, c: {}, x: {}, t: {}, q: [], f: {} };
   l.forEach((k, i) => me.h[k] = r1(i === 0 ? top : i === 1 ? top * .62 + R() * .6 : i > 9 ? 0 : R() * 1.5)); for (const k of me.l) me.v[k] = Math.min(2, hobbyStepAt(me.h[k])); for (const k of me.l) if (me.v[k] > 1) me.c[k] = 0;
   if (fresh && p.int) { const w = [HOBBIES[l[0]].tp, HOBBIES[l[1]].tp].filter(k => k !== p.ugh); p.int = [...new Set([...w, ...p.int])].slice(0, 3); }
@@ -147,15 +147,19 @@ const SELFBENT = {
 };
 /** how much of today went into it already: nobody does one thing all day long */
 const selfSated = (p, k) => 1 - Math.min(.72, (p.me.d?.on === day() ? p.me.d[k] || 0 : 0) / 260);
-const selfKeen = (p, k) => (.22 + hobbyLv(p, k) * .17) * selfSated(p, k);
+const selfKeen = (p, k, o) => ((o ? .34 : .2) + hobbyLv(p, k) * .16) * selfSated(p, k);
+/** an hour of the same thing today makes it half as tempting: k key of the activity */
+const selfFresh = (p, k, n = 70) => p.me.d?.on === day() && p.me.d.m?.[k] ? 1 / (1 + p.me.d.m[k] / n) : 1;
+/** hobbies that have something to do them with at home, looked up again when the house changes */
+let selfHobV = -1, selfHob = {}; const selfHobThings = () => { if (selfHobV !== lotVer) { selfHobV = lotVer; selfHob = {}; for (const o of L.objs) for (const k of OBJ[o.type].acts || []) { const h = !SELFFEEDS[k] && hobbyAt(k, o); if (h) selfHob[h] = 1; } } return selfHob; };
 /** multiplies what makes p want to do k with o */
 function bent(p, k, o) {
-  const me = p.me; if (!me) return 1; let m = 1; const h = hobbyAt(k, o); if (h) m = SELFFEEDS[k] ? clamp(.8 + hobbyLv(p, h) * .055, .8, 1.35) : selfKeen(p, h) * (me.f.am && !p.away ? me.f.am < 0 === hour() < 13 ? 1.08 : .94 : 1); const b = SELFBENT[k]; if (b) m *= b(p);
+  const me = p.me; if (!me) return 1; let m = 1; const h = hobbyAt(k, o); if (h) m = SELFFEEDS[k] ? clamp(.8 + hobbyLv(p, h) * .055, .8, 1.35) : selfKeen(p, h, 1) * selfFresh(p, k) * (me.f.am && !p.away ? me.f.am < 0 === hour() < 13 ? 1.08 : .94 : 1); else if (TASTE[k]) m *= selfFresh(p, k); const b = SELFBENT[k]; if (b) m *= b(p);
   const M = p.hh ? SELFMOODS[moodOf(p)] : null; if (M) m *= M.m[k] ?? (h && !SELFFEEDS[k] || TASTE[k] ? M.leis : 1); for (const q of me.q) { const x = QUIRKS[q]?.x?.[k]; if (x) m *= x; } if (hasQuirk(p, 'dark') && !G.out && hourDark() && o && !roomAt(o.x + .5, o.z + .5)) m *= .15; return m;
 }
 /** and what makes p want to talk to q */
 function bentSoc(p, q) {
-  const me = p.me; if (!me) return 1; const o = p.pers.outgoing, D = selfToday(p), M = p.hh && SELFMOODS[moodOf(p)], R = p.rel[q.id]; let m = (.35 + o * .12) * (p.needs.social < 0 ? 1.15 : 1 / (1 + (D.talk || 0) / (25 + o * 26))); if (M) m *= M.soc; if (R) m *= clamp(.75 + (R.d + R.l) * .003, .5, 1.35);
+  const me = p.me; if (!me) return 1; const o = p.pers.outgoing, D = selfToday(p), M = p.hh && SELFMOODS[moodOf(p)], R = p.rel[q.id]; let m = (.5 + o * .135) * (p.needs.social < 0 ? 1.15 : 1 / (1 + (D.talk || 0) / (25 + o * 26))); if (M) m *= M.soc; if (R) m *= clamp(.75 + (R.d + R.l) * .003, .5, 1.35);
   if (me.f.am > 0 && hour() < 9.5 && hour() > 4) m *= .3; if (!q.hh && p.hh && o < 4) m *= .5; if (moodOf(q) === 'grief' && p.pers.nice > 5 && (R?.l || 0) > 15) m *= 2; return m;
 }
 /** which of the things they could do with each other it is going to be: [['soc', key], …] */
@@ -292,12 +296,12 @@ function* selfGen(p, k, S, A) {
 }
 /** adds what p would like to do without any furniture: [pull, activity] */
 function ownWill(p, c) {
-  const me = p.me, n = p.needs; if (!me || !p.hh || little(p) || p.brk || Math.min(n.hunger, n.bladder, n.energy) < -40 || p.ill && sev(p) > .45) return; const H = hour(), fun = pull(n.fun), md = moodOf(p), out = !!G.out, did = p._did || [], leis = md ? SELFMOODS[md].leis : 1, K = {}; let work = false;
+  const me = p.me, n = p.needs; if (!me || !p.hh || little(p) || p.brk || Math.min(n.hunger, n.bladder, n.energy) < -40 || p.ill && sev(p) > .45) return; const H = hour(), fun = pull(n.fun), md = moodOf(p), out = !!G.out, did = p._did || [], leis = (md ? SELFMOODS[md].leis : 1) * .9, K = {}, T = selfHobThings(); let work = false;
   const t = H < 12 ? H + 24 : H, bed = bedHour(p); if (!out && !G.trip) { if (dueRite(p, 'rm', H > 4 && H < 11.5, n.energy > 45 && n.bladder > -20)) c.push([26 * rnd(.85, 1.15), selfDo(me.f.rm, true)]); if (dueRite(p, 're', t > bed - 1.1 && t < bed + 1.4, n.energy > -35)) c.push([64, selfDo(me.f.re, true)]); work = dueSoon(p); } if (work || bedtime(p) && n.energy < 60) return;
   for (const k in PASTIMES) {
     const S = PASTIMES[k], key = 'my:' + k; if (S.q && !me.q.includes(S.q) || !S.h && !S.w && !S.q || p._bad[key] > G.t - 90 || out && !S.out || S.ok && !S.ok(p) || S.at === 'garden' && !out && isWinter() && hobbyLv(p, 'nature') < 5 && p.pers.active < 6) continue;
-    let s = S.w ? S.w(p, md) : S.h ? (S.b + S.f * fun) * (K[S.h] ??= selfKeen(p, S.h)) * leis : S.b * leis * selfSated(p, key); if (!(s > 2) || !selfHas(S)) continue; if (S.h === 'sport') s *= md === 'worn' ? .1 : .45 + p.pers.active * .11; if (S.at === 'garden' && hasQuirk(p, 'dark') && hourDark()) continue;
-    const i = did.indexOf(key); c.push([s * (i < 0 ? 1 : .3 + i * .13) * rnd(.72, 1.28), selfDo(k, true)]);
+    let s = S.w ? S.w(p, md) : S.h ? (S.b + S.f * fun) * (K[S.h] ??= selfKeen(p, S.h) * (T[S.h] ? .72 : 1)) * leis : S.b * leis * selfSated(p, key); if (!(s > 2) || !selfHas(S)) continue; if (S.h === 'sport') s *= md === 'worn' ? .1 : .45 + p.pers.active * .11; if (S.at === 'garden' && hasQuirk(p, 'dark') && hourDark()) continue;
+    const i = did.indexOf(key); c.push([s * selfFresh(p, key, 40) * (i < 0 ? 1 : .3 + i * .13) * rnd(.72, 1.28), selfDo(k, true)]);
   }
   if (!out && p.pers.active < 4 && H > 12.5 && H < 17 && n.energy < 55 && me.np !== day()) { const o = nearest(p, 'sofa') || objById(p.bed); if (o && freeSlot(p, o) >= 0 && ACTS.nap.ok(p, o)) { me.np = day(); c.push([12, objAct('nap', o, true)]); } }
   if (p.pers.nice > 4) for (const q of present()) if (q !== p && q.hh && big(q) && moodOf(q) === 'grief' && !asleep(q) && !q._hold && (p.rel[q.id]?.l || 0) > 20 && !(p._sooth > G.t - 200)) { p._sooth = G.t; c.push([13, socialAct('hug', q, true)]); break; }
@@ -346,7 +350,7 @@ const QUIRKS = {
   loyal: { n: 'Never forgets a kindness', t: 'Friendships do not cool down', ic: '💝', w: P => P.nice * .12 },
   tailor: { n: 'Sits cross-legged on everything', t: 'Comfortable where others are not', ic: '🧘', odd: 1, w: P => .2 + P.playful * .08, each(p) { if (p._on && p._pose === 'sit') p.needs.comfort = clamp(p.needs.comfort + .25); } },
   counts: { n: 'Counts everything', t: 'Forty-one steps to the fridge. Logic comes by itself', ic: '🔢', w: P => .2 + P.neat * .09, each(p) { if (p._pose === 'walk') { learn(p, 'logic', 1, .35); if (chance(.05)) bubble(p, pick(['1️⃣', '7️⃣', '4️⃣', '9️⃣'])); } } },
-  early: { n: 'Is always ten minutes early', t: 'The boss has noticed', ic: '⏱️', no: 'forget', w: P => .1 + P.neat * .1, each(p) { if (p.away?.k === 'work' && p.job && p.me.ea !== day()) { p.me.ea = day(); p.job.perf = clamp(p.job.perf + 2); } } },
+  early: { n: 'Is always ten minutes early', t: 'It has been noticed, at work and at school', ic: '⏱️', no: 'forget', w: P => .1 + P.neat * .1 },
   laugh: { n: 'Has a laugh you can hear in the street', t: 'Nobody else has to know what was funny', ic: '😂', odd: 1, w: P => .2 + P.playful * .08 + P.outgoing * .06, on(p, k) { if (k === 'soc:joke' || k === 'soc:tickle' || k === 'soc:show') { Voice.act(p, 'laugh', 1); for (const q of selfClose(p, 11)) if (!asleep(q)) { selfCheer(q, 3); if (chance(.5)) bubble(q, '😄'); } } } },
   waves: { n: 'Waves at strangers', t: 'Most of them wave back', ic: '👋', w: P => Math.max(0, P.outgoing - 4) * .25 },
 };
@@ -389,9 +393,10 @@ function selfMoment(p, n) {
 /* ---------- every minute ---------- */
 listen('everyMinute', () => {
   for (const p of G.people) {
+    if (p.away && p.hh && p.me?.ea !== day() && hasQuirk(p, 'early')) { if (p.away.k === 'work' && p.job) p.job.perf = clamp(p.job.perf + 2); else if (p.away.k === 'school') p.grade = Math.min(100, p.grade + 1.5); p.me.ea = day(); }
     if (p.away || !p.me || little(p) || p.svc || p.ghost) continue; const a = asleep(p), k = p._cur?.a.key || '', D = selfToday(p), n = p.needs, stuck = STEPS[p._pose] || p._pose === 'idle';
     if (p._busySoc || p._hold) D.talk = (D.talk || 0) + 1; if (!p.hh) { if (chance(.1)) for (const q of p.me.q) if (q === 'snore' || q === 'whistle' || q === 'sneeze') QUIRKS[q].each(p, k, a); continue; }
-    const h = !a && !stuck && k ? hobbyAt(k, p._cur.a.o) : null; if (h) { practise(p, h, 1); if (!SELFFEEDS[k] || h === 'cook') n.fun = clamp(n.fun + (hobbyLv(p, h) - 3.2) * .045); for (const q of selfCrowd(p, 6)) if (q.me) { if (q.age === 'child' || q.age === 'teen') q.me.h[h] = Math.min(10, (q.me.h[h] || 0) + (p.parents.includes(q.id) ? 0 : .0035)); if (q._cur && hobbyAt(q._cur.a.key, q._cur.a.o) === h && q.id > p.id) selfFeel(p, q, .12); } }
+    if (!a && !stuck && (TASTE[k] || k.startsWith('my:'))) { const M = D.m || (D.m = {}); M[k] = (M[k] || 0) + 1; } const h = !a && !stuck && k ? hobbyAt(k, p._cur.a.o) : null; if (h) { practise(p, h, 1); if (!SELFFEEDS[k] || h === 'cook') n.fun = clamp(n.fun + (hobbyLv(p, h) - 3.2) * .045); for (const q of selfCrowd(p, 6)) if (q.me) { if (q.age === 'child' || q.age === 'teen') q.me.h[h] = Math.min(10, (q.me.h[h] || 0) + (p.parents.includes(q.id) ? 0 : .0035)); if (q._cur && hobbyAt(q._cur.a.key, q._cur.a.o) === h && q.id > p.id) selfFeel(p, q, .12); } }
     for (const q of p.me.q) QUIRKS[q].each?.(p, k, a); if (a) continue; if (k.startsWith('my:')) { const S = PASTIMES[k.slice(3)]; if (S?.q) { D[k] = (D[k] || 0) + 4; for (const q of selfCrowd(p, 7)) if (!q.hh) learnQuirk(q, p, S.q); } }
     if (p.pers.neat > 6 && n.room < 45) { n.room = clamp(n.room - .12 * (p.pers.neat - 6)); if (chance(.02)) bubble(p, pick(['🧹', '😣'])); } if (p.pers.neat < 4 && n.room < 5) n.room = Math.min(5, n.room + .5); // dirt hurts one and bores the other
     if (p.pers.outgoing < 4 && selfCrowd(p, 8).some(q => !q.hh)) p._crowd = (p._crowd || 0) + 1; else if (p._crowd > 0) p._crowd -= .5;
@@ -426,7 +431,7 @@ MODEL.diploma = c => [B(.5, .38, .035, 'wood:#5b3a26', 0, 1.42, -.44), B(.44, .3
 /* ---------- wishes ---------- */
 const selfCurious = (p, q) => q.me && knownQuirks(p, q).length < q.me.q.length;
 WANTS.push(
-  ['hob', k => `Spend some time on ${HOBBIES[k]?.n.toLowerCase()}`, '⏳', 450, { knowledge: 3, pleasure: 3, growup: 3, family: 2.2, romance: 2, fortune: 2, popularity: 2 }, p => p.me ? selfDear(p).slice(0, 2).filter(k => p.me.h[k] > 2) : []],
+  ['hob', k => `An hour of ${HOBBIES[k]?.n.toLowerCase()}`, '⏳', 450, { knowledge: 3, pleasure: 3, growup: 3, family: 2.2, romance: 2, fortune: 2, popularity: 2 }, p => p.me ? selfDear(p).slice(0, 2).filter(k => p.me.h[k] > 2) : []],
   ['club', () => 'Get into a club', '🎫', 1500, { popularity: 3, growup: 2, knowledge: 2, pleasure: 2 }, p => p.me && !Object.keys(p.me.c).length && p.me.h[selfDear(p)[0]] > 3 ? [null] : []],
   ['wincon', () => 'Win a club contest', '🏅', 2200, { popularity: 3, fortune: 3, knowledge: 2, growup: 2 }, p => p.me && Object.keys(p.me.c).length ? [null] : []],
   ['quirk', q => `Find out what is odd about ${q}`, '🕵️', 700, { popularity: 2.4, knowledge: 2.4, romance: 1.5 }, p => p.me ? names(others(p, q => !q.hh && selfCurious(p, q))) : []],
