@@ -30,7 +30,7 @@ const fancy = (a, b) => clamp(a.likes.filter(k => LIKES[k]?.[1](b)).length * .4 
 /** how much a makes of something nice (v > 0) or nasty that happened with b. The same joke lands with one and not with the other */
 function takes(a, b, v) {
   if (little(a) || little(b)) return 1; const A = rel(a, b), B = rel(b, a), did = A.lt === G.t, S = SOCIAL[did ? A.last : B.lt === G.t ? B.last : ''], near = A.kin || A.s;
-  const f = fancy(a, b); if (v > 0) return clamp(1.04 + f * .65 + (S?.tr ? (a.pers[S.tr] - 5) * .07 : 0) + ((a._mood ?? 35) - 35) * .002, near ? .75 : .3, near ? 1.3 : 1.8) * (!near && A.d > 62 + f * 40 ? .5 : 1); // everybody likes some people only up to a point
+  const f = fancy(a, b); if (v > 0) return clamp(.98 + f * .72 + (S?.tr ? (a.pers[S.tr] - 5) * .07 : 0) + ((a._mood ?? 35) - 35) * .002, near ? .75 : .3, near ? 1.3 : 1.8) * (!near && A.d > 62 + f * 40 ? .5 : 1); // everybody likes some people only up to a point
   if (S?.mean) return did ? .4 : clamp(1.4 - (a.pers.nice - 5) * .06, 1.1, 1.7); if (S) return did ? 1.2 : .6; return clamp(1 - f * .3 - (a.pers.nice - 5) * .05, .7, 1.4);
 }
 const isBest = (a, b) => a.rel[b.id]?.l >= 70 && (b.rel[a.id]?.l >= 50 || !!a.rel[b.id].o);
@@ -70,7 +70,7 @@ function letDown(a, b, kind, on) {
 SOCIAL.letdown = { n: 'Let down gently', ic: '🍵', cat: 'Friendly', base: 300, up: [1, 0], down: [-1, 0], dur: 12, b: ['🍵', '😔', '🌱'], if: (p, q) => pines(q, p) };
 SOCIAL.spurn = { n: 'Crush all hope', ic: '🙈', cat: 'Mean', mean: 1, up: [-14, -6], dur: 7, b: ['🙅', '😂', '🙄'], if: (p, q) => pines(q, p) };
 /** patience was rewarded: x has at last fallen for p */
-function wonOver(p, x) { const R = rel(p, x), n = day() - R.w; delete R.w; delete R.no; ev(p, 'winover', x.id); if (p.hh) remember(p, '💘', `Won ${x.first} over`, 1); if (p.hh || x.hh) { burst(p.x, 1.8, p.z, 40, ['#ff6d8f', '#ffb0c4', '#ffffff'], { v: 1.2, up: 1.8 }); note(n > 1 ? `It took ${p.first} ${n} days. Now ${x.first} sees it too` : `${p.first} was sure of it. Now ${x.first} is too`, '💘', p); } }
+function wonOver(p, x) { const R = rel(p, x), n = day() - R.w; delete R.w; delete R.no; ev(p, 'winover', x.id); if (p.hh) remember(p, '💘', `Won ${x.first} over`, 1); if (p.hh || x.hh) { burst(p.x, 1.8 + wyOf(p.z), wzOf(p.z), 40, ['#ff6d8f', '#ffb0c4', '#ffffff'], { v: 1.2, up: 1.8 }); note(n > 1 ? `It took ${p.first} ${n} days. Now ${x.first} sees it too` : `${p.first} was sure of it. Now ${x.first} is too`, '💘', p); } }
 /** at midnight: the lifetime score follows the daily one a little, and feelings nobody looks after fade, on each side in its own time */
 function drift(p, id, R) {
   const q = byId(+id), v = clamp((R.d - R.l) * .05, -1.2, 1.2); if (v > 0 || !R.kin) R.l = clamp(R.l + v); if (R.u) R.u = Math.max(0, R.u - .7); if (R.d + R.l < 76) delete R.o;
@@ -84,7 +84,7 @@ function overIt(p, q, R, lone) {
 }
 
 /* ---------- sighs, letters and visits ---------- */
-POSE.sigh = (T, t, r) => { POSE.idle(T, t, r); const k = Math.max(0, Math.sin(t * 1.25)); T.chest[0] = .13 - k * .2; T.head[0] = .2 - k * .34; T.head[2] = .12; T.armL[0] = T.armR[0] = -.72 - k * .08; T.foreL[0] = T.foreR[0] = -1.75; T.armL[2] = -.3; T.armR[2] = .3; };
+POSE.sigh = (T, t, r) => { POSE.idle(T, t, r); const k = Math.max(0, Math.sin(t * 1.25)); T.chest[0] = .13 - k * .2; T.head[0] = .2 - k * .34; T.head[2] = .12; T.armL[0] = T.armR[0] = -.4 - k * .06; T.foreL[0] = T.foreR[0] = -1.75; T.armR[1] = .6; T.armL[1] = -.6; T.armL[2] = .1; T.armR[2] = -.1; };
 /** a thought with the face of q in it */
 function musing(p, q, ic = '💘') { if (p.away || speed > 2 || film) return; overs.filter(o => o.p === p && o.k === 'b').forEach(o => o.t = 0); const o = { p, k: 'b', el: el('div', 'bub think wish', wishPic({ a: q.id, ic })), t: 3.4 }; o.el.setAttribute('aria-hidden', 'true'); $('#overs').append(o.el); overs.push(o); }
 const PINING = [(p, q) => `${p.first} has been thinking about ${q.first} for twenty minutes. The kettle has given up`, (p, q) => `${p.first} is writing the name ${q.first} on a steamed-up window`, (p, q) => `${p.first} sighs in the direction of ${q.first}. It is the third sigh today`];
@@ -188,7 +188,7 @@ function dueAt(t) { let d = t + 4320 + irnd(-120, 120); const h = (d / 60) % 24;
 const expect = (m, f) => { m.preg = { t0: G.t, t: dueAt(G.t), by: f.id, sp: 0 }; };
 function* wishBaby(p, q) {
   yield* doSocial(p, q, 'hug'); if (dist(p, q) > 2.5) return; if (rel(p, q).d < 40 || isMad(q, p)) { bubble(q, '🙅'); return; } if (p.preg || q.preg || G.stork) { note('There is already one on the way', '🍼', p); return; }
-  const m = [p, q].find(x => x.g === 'f' && x.age === 'adult'), f = [p, q].find(x => x.g === 'm'); for (const x of [p, q]) bubble(x, m && f ? '❤️' : '👶'); burst(p.x, 1.8, p.z, 50, ['#ffd9e2', '#cfe8ff', '#ffffff'], { v: 1.3, up: 2 });
+  const m = [p, q].find(x => x.g === 'f' && x.age === 'adult'), f = [p, q].find(x => x.g === 'm'); for (const x of [p, q]) bubble(x, m && f ? '❤️' : '👶'); burst(p.x, 1.8 + wyOf(p.z), wzOf(p.z), 50, ['#ffd9e2', '#cfe8ff', '#ffffff'], { v: 1.3, up: 2 });
   if (m && f) { if (chance(f.age === 'elder' ? .5 : .8)) { expect(m, f); snd('want'); note(`${p.first} and ${q.first} wished for a baby. Something in the air says yes`, '🍼', p); } else { snd('no', p); note(`${p.first} and ${q.first} wished for a baby. Not this time`, '🍼', p); } return; }
   G.stork = { t: G.t + 1440 + rnd(0, 300), par: [p.id, q.id] }; snd('want'); note(`${p.first} and ${q.first} wrote to the stork. Expect a delivery tomorrow`, '🪽', p);
 }
