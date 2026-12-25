@@ -4,10 +4,24 @@
 import { readFileSync as r, writeFileSync as w, readdirSync, mkdirSync, copyFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const d = new URL('.', import.meta.url), read = f => r(new URL(f, d), 'utf8');
+/* Files whose blanks and comments stay out of the page: about a fifth smaller. Strings, templates and regular expressions are left as they are. */
+const TIGHT = /-pets\.js$/;
+function tight(s) {
+  let o = '', i = 0; const n = s.length, W = /[\w$]/, last = () => o[o.length - 1] || '';
+  const str = q => { let j = i + 1; while (s[j] !== q) { if (s[j] === '\\') j++; j++; } const r = s.slice(i, j + 1); i = j + 1; return r; };
+  const tpl = () => { let r = '`'; i++; while (s[i] !== '`') { if (s[i] === '\\') { r += s[i] + s[i + 1]; i += 2; } else if (s[i] === '$' && s[i + 1] === '{') { i += 2; let d = 1, a = i; while (d) { const c = s[i]; if (c === "'" || c === '"') str(c); else if (c === '`') tpl(); else { if (c === '{') d++; if (c === '}') d--; i++; } } r += '${' + tight(s.slice(a, i - 1)) + '}'; } else r += s[i++]; } i++; return r + '`'; };
+  while (i < n) {
+    const c = s[i]; if (c === "'" || c === '"') { o += str(c); continue; } if (c === '`') { o += tpl(); continue; }
+    if (c === '/' && s[i + 1] === '*') { i = s.indexOf('*/', i) + 2; continue; } if (c === '/' && s[i + 1] === '/') { i = s.indexOf('\n', i); if (i < 0) i = n; continue; }
+    if (c === '/' && /[=(,:;!&|?{}\[>\n]|^$/.test(last())) { let j = i + 1, k = 0; while (s[j] !== '/' || k) { if (s[j] === '\\') j++; else if (s[j] === '[') k = 1; else if (s[j] === ']') k = 0; j++; } j++; while (/[a-z]/.test(s[j])) j++; o += s.slice(i, j); i = j; continue; }
+    if (/\s/.test(c)) { let j = i, nl = 0; while (j < n && /\s/.test(s[j])) { if (s[j] === '\n') nl = 1; j++; } if (s[j] === '/' && (s[j + 1] === '*' || s[j + 1] === '/')) { if (nl && last() !== '\n' && last() !== ' ') o += '\n'; i = j; continue; } const a = last(), b = s[j] || ''; i = j; if (!a || a === '\n') continue; if (a === ' ') { continue; } if (nl) { if (!/[;,{(\[\n]/.test(a)) o += '\n'; continue; } if (W.test(a) && W.test(b) || (a === b && /[+\-]/.test(a)) || (W.test(a) && b === '\\')) o += ' '; else if (b === '.' && /\d/.test(s[j + 1] || '') && W.test(a)) o += ' '; continue; }
+    o += c; i++;
+  } return o.replace(/;}/g, '}');
+}
 const js = readdirSync(new URL('src/', d)).filter(f => /^\d.*\.js$/.test(f)).sort();
 const css = ['style', ...readdirSync(new URL('src/', d)).filter(f => /^style-.*\.css$/.test(f)).sort().map(f => f.slice(0, -4))];
 const safe = s => s.replace(/<\/script/gi, '<\\/script');
-const scripts = `<script>/* three.js r149, MIT licence, threejs.org */\n${safe(read('vendor/three.min.js'))}</script>\n<script>\n${safe(js.map(f => read('src/' + f)).join('\n'))}\n</script>`;
+const scripts = `<script>/* three.js r149, MIT licence, threejs.org */\n${safe(read('vendor/three.min.js'))}</script>\n<script>\n${safe(js.map(f => TIGHT.test(f) && !/^0/.test(f) ? tight(read('src/' + f)) : read('src/' + f)).join('\n'))}\n</script>`;
 const page = head => read('src/index.html').replace('/*STYLE*/', () => css.map(f => read(`src/${f}.css`)).join('\n')).replace('<!--HEAD-->', () => head).replace('<!--SCRIPTS-->', () => scripts);
 
 const single = page(`<link rel="icon" href="data:image/svg+xml;base64,${Buffer.from(read('pwa/logo.svg')).toString('base64')}">`);
