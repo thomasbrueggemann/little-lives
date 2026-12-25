@@ -10,7 +10,7 @@ const allPeople = () => G ? G.people : [];
 const byId = id => G.people.find(p => p.id === id);
 const fam = () => G.people.filter(p => p.hh);
 const present = () => G.people.filter(p => !p.away);
-const isWinter = () => G ? (G.opts.season === 'winter' || (G.opts.season === 'auto' && [11, 0, 1].includes(new Date().getMonth()))) : [11, 0, 1].includes(new Date().getMonth());
+const isWinter = () => G?.out?.pl === 'bay' ? false : G ? (G.opts.season === 'winter' || (G.opts.season === 'auto' && [11, 0, 1].includes(new Date().getMonth()))) : [11, 0, 1].includes(new Date().getMonth());
 const full = p => p.first + ' ' + p.last;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const they = p => p.g === 'f' ? 'she' : 'he', them = p => p.g === 'f' ? 'her' : 'him', their = p => p.g === 'f' ? 'her' : 'his';
@@ -658,7 +658,7 @@ const EVENTS = {
   birthday: { n: 'Birthday party', ic: '🎂', w: ['A sad little birthday', 'A quiet birthday', 'A cheerful birthday', 'A wonderful birthday', 'A birthday for the history books'] },
   wedding: { n: 'Wedding', ic: '💒', w: ['The wedding was a disaster', 'A stiff sort of wedding', 'A lovely wedding', 'A dream of a wedding', 'The wedding of the decade'] },
 };
-const evLevel = s => s < 15 ? 0 : s < 40 ? 1 : s < 62 ? 2 : s < 85 ? 3 : 4, isParty = E => E && !['date', 'outing', 'school', 'boss'].includes(E.k);
+const evLevel = s => s < 15 ? 0 : s < 40 ? 1 : s < 62 ? 2 : s < 85 ? 3 : 4, isParty = E => E && !['date', 'outing', 'famday', 'school', 'boss'].includes(E.k);
 function startEvent(k, host, ids, mins, inv = []) { G.event = { k, host: host.id, ids, inv, s: 30, end: G.t + mins, last: G.t }; ui('all'); }
 function score(v) { const E = G.event; if (!E) return; const was = evLevel(E.s); E.s = clamp(E.s + v * (v > 0 ? 1 - E.s / 150 : 1), 0, 100); if (v > 0) E.last = G.t; const l = evLevel(E.s); if (l > was && l > 1) { snd('want'); const h = byId(E.host); if (h && !h.away) float(h, '♥'.repeat(l), '#d9486b'); } }
 function endEvent() {
@@ -1018,7 +1018,7 @@ const LOTS = {
   },
   market() {
     hall(5, 5, 21, 15, 'siding', 'check', 'peach', 14); L.walls['h14,15'].t = 1; walls(2, 'h7,15 h9,15 h11,15 h17,15 h19,15 v5,10 v5,12 v21,9 v21,12');
-    lay('stall 11,7; stall 15,7,0,1; stall 7,11,0,2; stall 11,11; stall 17,11,0,1; till 18,7; plant 20,14; plant 5,14; crate 20,10,3; lamp 9,5; lamp 14,5; lamp 20,12; lamp 5,9; rail 13,14,2; bench 8,14,2; vase 13,5; bench 9,17; bench 17,17; veg 5,17; lantern 12,18; lantern 16,18; roses 6,15; roses 8,15; roses 18,15; ' + GREEN);
+    lay('stall 11,7; stall 15,7,0,1; stall 7,11,0,2; stall 11,11; stall 17,11,0,1; till 18,7; plant 20,14; plant 5,14; crate 20,10,3; lamp 9,5; lamp 14,5; lamp 20,12; lamp 5,9; rail 11,14,2; bench 8,14,2; vase 13,5; bench 9,17; bench 17,17; veg 5,17; lantern 12,18; lantern 16,18; roses 6,15; roses 8,15; roses 18,15; ' + GREEN);
   },
   library() {
     hall(4, 4, 22, 15, 'brick', 'dark', 'mocha', 14); walls(2, 'h6,15 h8,15 h10,15 h17,15 h19,15 v4,9 v4,12 v22,9 v22,12');
