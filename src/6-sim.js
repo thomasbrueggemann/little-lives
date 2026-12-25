@@ -20,7 +20,7 @@ const towns = () => G.people.filter(p => !p.hh && !p.svc && !p.ghost), atHome = 
 const isA = (o, t) => o.type === t || OBJ[o.type].as === t, Qo = o => (OBJ[o.type].q || 1) * (o.wear > 50 ? 1.3 - o.wear * .006 : 1);
 const homeLot = () => G.out ? G.out.lot : L;
 /** the name of a thing inside a sentence */
-const thing = t => OBJ[t].pn ? OBJ[t].n : OBJ[t].n[0].toLowerCase() + OBJ[t].n.slice(1);
+const thing = t => { const n = OBJ[t].n.replace(/^An? /, ''); return OBJ[t].pn && n === OBJ[t].n ? n : n[0].toLowerCase() + n.slice(1); }; // "The hole is in the way", not "The a hole"
 /** a living person, or what the family tree remembers of one */
 const info = id => byId(id) || G.tree[id], bump = (p, k, n = 1) => p.st[k] = (p.st[k] || 0) + n;
 
