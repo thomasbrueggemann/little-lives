@@ -67,6 +67,11 @@ function linkStairs() {
   links.clear(); const add = (a, b, c, o, up) => links.set(a, [...(links.get(a) || []), [b, c, o, up]]), shut = e => { const w = L.walls[e]; return w && w.t !== 1 && w.t !== 3; };
   for (const o of L.objs) if (OBJ[o.type]?.stair) { const [a, b] = stairEnds(o), [g1, g2] = stairGates(o); if (!walkable(...a) || !walkable(...b) || shut(g1) || shut(g2)) continue; const T = stairOf(o), c = (T.len - 13 * T.tr) + 13 * RISE * 2.4; add(pi(...a), pi(...b), c, o, true); add(pi(...b), pi(...a), c * .9, o, false); }
 }
+/** how far it is from a to b for somebody who cannot fly: with another storey in between it goes by the stairs */
+function way(a, b) {
+  const n = lvl(a.z), m = lvl(b.z), h = (p, x, z) => Math.hypot(p.x - x, p.z - z); if (n === m) return h(a, b.x, b.z); let d = 70;
+  for (const [i, l] of links) { const z = Math.floor(i / PW); if (lvl(z) !== n) continue; for (const [j, c] of l) { const Z = Math.floor(j / PW), k = lvl(Z); if (k === m || (k > n) === (m > n)) d = Math.min(d, h(a, i % PW + PX, z) + c + (k === m ? h(b, j % PW + PX, Z) : 16)); } } return d;
+}
 /** tiles upstairs with nothing under them: a room below, or one next to it, has to carry them */
 function loose() {
   const l = []; for (let n = 1; n <= topLvl(); n++) for (let z = n * STOREY; z < n * STOREY + LD; z++) for (let x = 0; x < LW; x++) if (decked(x, z)) { let ok = false; for (let a = -1; a < 2 && !ok; a++) for (let b = -1; b < 2 && !ok; b++) ok = roomAt(x + a, z + b - STOREY) > 0; if (!ok) l.push([x, z]); }
@@ -142,6 +147,12 @@ function* climbStairs(p, k, sp) {
       const q = stairAt(o, s.u); p.x = x = q[0]; p.z = z = q[1]; p.face = up ? q[3] : q[3] + Math.PI;
     }
   } finally { if (p._st === s) { p._st = null; if (p.x === x && p.z === z) { const c = gone ? findNearCell({ x: o.x + .5, z: o.z + .5 }) : stairEnds(o)[(s.u > T.len / 2) | 0]; p.x = c[0] + .5; p.z = c[1] + .5; } } }
+}
+/** cats take the stairs too, when there is something up there that is none of their business */
+function catStairs(c, d) {
+  const [X, Z] = c.path[0], k = !c.st && links.get(pi(Math.floor(c.x), Math.floor(c.z)))?.find(l => l[0] === pi(X, Z)); if (!c.st && !k) { c.path = []; c.s = 'sit'; c.t = 2; return; }
+  const s = c.st || (c.st = { o: k[2], up: k[3], u: k[3] ? 0 : stairOf(k[2]).len }), n = stairOf(s.o).len; if (!L.objs.includes(s.o)) { const q = findNearCell({ x: s.o.x, z: s.o.z }); c.x = q[0] + .5; c.z = q[1] + .5; c.st = null; c.path = []; return; }
+  s.u += (s.up ? .75 : -.85) * d; const q = stairAt(s.o, s.u); c.x = q[0]; c.z = q[1]; c.h = q[2]; c.f = q[3] + (s.up ? 0 : Math.PI); if (s.u > n || s.u < 0) { c.st = null; c.x = X + .5; c.z = Z + .5; c.path.shift(); }
 }
 /** the tile where somebody is standing or would step off the stairs */
 const footing = p => p._st ? stairEnds(p._st.o)[(p._st.u > stairOf(p._st.o).len / 2) | 0] : [Math.floor(p.x), Math.floor(p.z)];

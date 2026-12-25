@@ -76,7 +76,7 @@ function snapshot() {
   if (tool?.moving) d.lot.objs.push(plain(tool.moving)); // furniture in the hand goes back to where it stood
   const run = d.run = { ui: { cam: [cam.tx, cam.tz, cam.tyaw, cam.tpitch, cam.tdist].map(r2), speed: speed || lastSpeed || 1, mode: mode === 'buy' || mode === 'build' ? mode : 'live', tab, cat: buyCat, follow: follow?.id, lvl: seen }, here: [], nap: [], acts: {}, cats: {}, ask: openQuestions() };
   for (const p of G.people) { if (p.away) continue; if (!p.hh) run.here.push(p.id); if (p._bs) run.nap.push(p.id); const l = [...(p._cur ? [noteAct(p, p._cur.a, 1)] : []), ...(p._q || []).map(a => noteAct(p, a))]; if (l.length) run.acts[p.id] = l; }
-  for (const o of L.objs) if (o._cat) run.cats[o.id] = { x: r2(o._cat.x), z: r2(o._cat.z), f: r2(o._cat.f), s: o._cat.s === 'walk' ? 'sit' : o._cat.s, t: r2(o._cat.t) }; return d;
+  for (const o of L.objs) if (o._cat) run.cats[o.id] = { x: r2(o._cat.st ? stairEnds(o._cat.st.o)[0][0] + .5 : o._cat.x), z: r2(o._cat.st ? stairEnds(o._cat.st.o)[0][1] + .5 : o._cat.z), f: r2(o._cat.f), s: o._cat.s === 'walk' ? 'sit' : o._cat.s, t: r2(o._cat.t) }; return d;
 }
 
 /* ---------- starting again ---------- */
