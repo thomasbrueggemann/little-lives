@@ -157,6 +157,7 @@ const FRAG_HAIR = `if(uTip.y<0.){ // beard: single hairs that thin out at the ed
   float st=a*.42+.21+(b-.5)*.40*f1+(c-.5)*.30*f2; diffuseColor.rgb*=.46+1.0*st; diffuseColor.rgb*=mix(vec3(1.),vec3(1.09,1.02,.93),a);
   diffuseColor.rgb*=(.81+.38*smoothstep(.18,.82,k))*(1.+.22*smoothstep(.6,.82,b)*f1)*(.72+.28*smoothstep(0.,.75,vKR.x));
   if(uFl.w<.5) diffuseColor.rgb*=1.-.45*smoothstep(.0032,.0004,dx)*smoothstep(.066,.08,p.y)*smoothstep(-.06,-.03,p.z); roughnessFactor=.55+.18*b; kH=(a*.0026+k*.002+b*.0016*f1+c*.00035*f2); kHair=.2+st; kLim=.9;
+  if(uFl.w>1.5){ roughnessFactor=.8; kH*=.6; kHair=.12; }
   vec3 A=dFdx(-vViewPosition),B=dFdy(-vViewPosition); kT=(gl_FrontFacing?1.:-1.)*normalize(A*dFdy(s)-B*dFdx(s)+1e-9); if(!gl_FrontFacing) diffuseColor.rgb*=1.15; } }`;
 const FRAG_CLOTH = `{ float px=length(fwidth(vG)); float fade=smoothstep(.006,.001,px); float n=vn(vG*vec3(9.,5.,9.)+vKR.w*9.),m=vn(vG*vec3(26.,13.,26.)+vKR.w*5.);
   float we=sin(vG.x*2600.)*sin(vG.y*2600.); fade=smoothstep(.0014,.0005,px); diffuseColor.rgb*=.9+.14*n+.08*we*fade; roughnessFactor=.88; kH=n*.024+m*.008+we*.00012*fade; kSheen=.35; }`;
