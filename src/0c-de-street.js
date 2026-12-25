@@ -54,7 +54,7 @@ An inheritance came in: a flat above a sweet shop. = Es gab etwas zu erben: eine
 A cousin left them a house, with all the doors sticking. = Ein Vetter hat ihnen ein Haus vermacht, alle Türen klemmen.
 An aunt’s orchard cannot pick itself. = Der Obstgarten der Tante pflückt sich nicht von allein.
 #: ~stout_feud
-One of the two had to go, and {q} has the better hedge. = Einer von beiden musste weg, und {q} hat die bessere Hecke.
+One of the two had to go, and {q} has the better hedge. = Für beide war die Straße zu klein, und {q} hat die bessere Hecke.
 After the business with {q}, the street got rather short. = Nach der Sache mit {q} wurde die Straße ziemlich kurz.
 {q} waves too cheerfully, and that was the last straw. = {q} winkt viel zu fröhlich, das hat das Fass zum Überlaufen gebracht.
 #: ~stteen
