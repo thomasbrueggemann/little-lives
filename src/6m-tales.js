@@ -156,7 +156,7 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
     (p, q, r, x) => { const vote = n => () => { n += x.v.n + rnd(1.5); return n > 4.4 ? '>0 O.fountain A14 L5 c3' : n > 2.2 ? '>2 A8 L3 m5' : '>1 O.statue f6 c4'; }; return [vote(p.skills.charisma / 3), vote(pick([-2, 0, 2.5])), vote(rel(p, q).d / 30)]; }]);
   tale('egg', [3, 1, 'money'], () => G.money > 1200 ? alone() : null, [[(p, q, r, x) => (x.v.$ = 3000, '$-500 n6'), (p, q, r, x) => (x.v.$ = 400, '$-50 n6'), 's5 n6'].map((f, i) => i > 1 ? f : [f, () => G.money >= [500, 50][i]]),
     (p, q, r, x) => { once(x, () => { for (let i = 0; i < 2; i++) show(inside('crate')); }); return ['$160 k.charisma x.crate n6', 'x.crate L5 w0 n6', 'f4 n6']; }, ['s14 f8 n7', '$-150 f4 n7', '$240 x.crate f6 n7'],
-    (p, q, r, x) => { const v = x.v.$ || 0, all = v > 999; x.v.$ = v || 60; return [v ? () => `$${v} o.${all ? 'jukebox' : 'crate'} m2 c1` : 'O.statue f6 >0', () => `$${x.v.$} f10 ${all ? 'c1' : ''} m2`, v ? 'f12 m2 l3:7' : null]; }], { w: 1.4 });
+    (p, q, r, x) => { const v = x.v.$ || 0, all = v > 999; x.v.$ = v || 60; return [v ? () => 'm2 c1 $' + v + (all ? ' o.jukebox' : ' o.crate') : 'O.statue f6 >0', () => `$${x.v.$} f10 ${all ? 'c1' : ''} m2`, v ? 'f12 m2 l3:7' : null]; }], { w: 1.4 });
   tale('puss', [3, 1, 'pet'], () => !has('catbed') ? beside()() : null, [['S-1 f6 n3', 'o.catbed S-1 f8 n3', 'f3 n3'], ['&8 f6 n3', 'f-3 n3'], (p, q, r, x) => { once(x, () => comes(q)); return ['&20 n5', 'x.catbed f5 n5', 'x.catbed &12 f-6 n6']; },
     ['x.catbed o.catbed A10 m0 c1', 'x.catbed &22 A6 m0 w2']]);
 
@@ -173,7 +173,7 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
   tale('thurs', [1, 1, 'secret'], own('fennel', 2, ['Odile', 'Casper', 'Otto'], (o, c, m) => c.hh && out(m) && G.myst.end !== 'home'), [['&10', 'e-6 &12 m0', 'S-2 &10 &q8 S3 u.loaf:1']], wide);
   tale('cellar', [1, 1, 'secret'], own('lind', 2, ['Otto', 'Saga', 'Casper'], (o, s, c) => out(c) && G.myst.end !== 'home'), [() => ({ tx: F().loaf ? 0 : null, o: ['&r14 f8 m1', '&r26 f12 m2', '&10 fq12 L3'] })], wide);
 
-  /* ---------- small questions of everyday life: [if it goes well, if not, the other button, more people or a condition], in the order of the texts ---------- */
+  /* ---------- small questions of everyday life: [if it goes well, if not, the other button, more people or a condition], in the order of the texts */
   [['$35', 'e-6', 'f3'], ['S8 f4', 'f-5', 'f2'], ['$90 f4', 'S-5 f3', 'f1'], ['s14 f4', 'f-5', 'f2'], ['S8 f6 k.cooking', 'S-3 f-3', 'W.poster f3'], ['$70', 'f-4 s6', 'f3'], ['e18', 'e-10', 's8'], ['$60 s8', 's10 f-4', 'f3'], ['k.mechanical', 'e-8 f-3', 'f4'], ['S6 s6', 's-4', 'S1 f3'],
     ['$-25 O.gnome f8', '$-25 f-3', 'f2'], ['&12 f6', '&6 f-3 s5', '&5', 1], ['f12', 'f-2', 'f4'], ['s8 f6', '$-45', 'f5'], ['$50', '$-5 z-8', 'S1 f3'], ['f8 s6', 'f-5', 'e4'], ['f6', '$-50', '$-40'], ['S9 f6', 'f-4', 'f2'], [p => (hair(p), 'f12'), p => (hair(p, 1), 'f-3 s4'), 'f2'], ['$-60 $260', '$-60 W.painting f-2', 'f2'],
     ['$-10 s12 f6', '$-10 z-6 f-3', 's-2'], ['k.body', 's8 z-8 f-2', 's5'], ['$25 f6', 'f3', 'k.creativity'], ['s18 f8 L2', 'f-2', 'f5'], ['s14 f8', 'S-2 f3', 'f1'], ['k.body f3', 'k.body e-14', 'e8 f4'], ['k.logic s8', 's8 f2', 'f5'], ['z12', 'z-12 f-3', 'e-3'], ['$110', 'e-10 f-4', 'f4'], ['k.charisma f10 s10', 's6 f-6', 's5'],
@@ -188,7 +188,7 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
   { const f = fire; fire = function (p) { const j = p.job && { p: p.id, t: p.job.t, l: p.job.level, d: day() }; f(p); if (j && p.hh && G.plot) G.tl.job = j; }; }
   listen('order', () => { G.tl.act = G.t; });
 
-  /* ---------- the one who tells the stories: when does something come, and what? ---------- */
+  /* ---------- the director ---------- */
   /** days of quiet after it */
   const HUSH = { loss: 2.2, breakup: 1.2, taken: 1.2, fired: .9, fire: .8, burgled: .6, repo: .6, marry: .6, baby: .7, party: .3 }, idle = () => G.t - G.tl.act > 2160, ago = k => day() - (F().t?.[k] ?? -999), soon = k => PLOTS[k].near || k === 'coat';
   /** v: how the last days were, below 0 hard · hush: something has only just happened */
@@ -223,7 +223,7 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
   };
   { const f = dialog; dialog = function (o) { if (o.ask && G?.plot) told(o); return f(o); }; }
 
-  /* ---------- what goes on while nobody asks anything ---------- */
+  /* ---------- in the background ---------- */
   /** once a week a line in the chronicle: the titles of what was told */
   const chapter = () => { const n = ++G.tl.ch, seen = [], T = TALES().chap.l, l = G.tl.log.filter(e => e.t > G.t - 10080 && PLOTS[e.k] && !PLOTS[e.k].card && !seen.includes(e.k) && seen.push(e.k)).sort((a, b) => talesKind(b.k)[0] - talesKind(a.k)[0]).slice(0, 3).sort((a, b) => a.t - b.t); chronicle('📖', talesFill(T[l.length], [], { n, t: l[0]?.n, u: l[1]?.n, v: l[2]?.n })); note(talesFill(T[4], [], { n }), '📖'); };
   /** something stands at the door, or somebody remembers a day long ago */
