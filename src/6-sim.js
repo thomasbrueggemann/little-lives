@@ -174,8 +174,10 @@ function release(p) {
 }
 function* wait(p, mins, o = {}) {
   let t = 0; if (o.pose) pose(p, o.pose, o.prop);
-  while (t < mins) { const dt = yield; t += dt; if (o.r) for (const n in o.r) p.needs[n] = clamp(p.needs[n] + (o.r[n] + (o.r[n] > 0 ? NEEDS[n].dec : 0)) * dt); if (o.skill) learn(p, o.skill, dt, o.rate || 1); if (o.tick) o.tick(dt, t); if (o.until && o.until()) break; }
+  while (t < mins) { const dt = yield; t += dt; if (o.r) for (const n in o.r) p.needs[n] = clamp(p.needs[n] + (o.r[n] + (o.r[n] > 0 ? NEEDS[n].dec : 0)) * dt); if (o.skill) learn(p, o.skill, dt, o.rate || 1); if (o.tick) o.tick(dt, t); if (o.until && o.until()) { if (t < 1 && o.skill && p.hh && p._cur && !p._cur.a.auto) givesUp(p); break; } }
 }
+/** an order that ends in the first moment because a need is too low */
+function givesUp(p) { const n = p.needs, w = ['energy', 'hunger', 'bladder'].reduce((a, b) => n[b] < n[a] ? b : a); if (n[w] < -40) note(`${p.first} ${{ energy: 'is too tired for that', hunger: 'is too hungry for that', bladder: 'needs the toilet first' }[w]}`, { energy: '🛏️', hunger: '🍔', bladder: '🚽' }[w], p, 1); }
 /** where others stand, lie or are heading, as indexes of the path grid */
 const taken = p => new Set(G.people.filter(q => q !== p && !q.away && !q._carried && !q._on?.o.type).flatMap(q => q._to ? pi(...q._to) : q._post ? [-.6, .6].flatMap(a => [-.6, .6].map(b => pi(Math.floor(q.x + a * .9), Math.floor(q.z + b * .9)))) : pi(Math.floor(q.x), Math.floor(q.z)))); // whoever works behind a counter needs elbow room
 const cellOf = p => [Math.floor(p.x), Math.floor(p.z)];
