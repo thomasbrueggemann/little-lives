@@ -1056,7 +1056,7 @@ function cottage() {
   O('fridge', 16, 10); O('counter', 17, 10); O('stove', 18, 10); O('ksink', 19, 10); O('table', 16, 13); O('chair', 16, 12, 0); O('chair', 17, 12, 0); O('chair', 16, 14, 2); O('chair', 17, 14, 2); O('plant', 19, 14); O('lamp', 13, 14, 0, 1);
   O('bed2', 7, 5, 0, 1); O('nightstand', 6, 5); O('nightstand', 9, 5); O('dresser', 6, 8, 1); O('mirror', 10, 6, 3); O('painting', 10, 8, 3);
   O('toilet', 11, 5); O('basin', 12, 5); O('shower', 13, 5); O('tub', 13, 7, 3); O('lamp', 11, 8, 0, 2);
-  O('bed1', 14, 5, 0, 2); O('bed1', 19, 5, 0, 0); O('computer', 16, 5); O('easel', 18, 8, 3); O('lamp', 14, 8, 0, 0); O('toybox', 19, 9, 3);
+  O('bed1', 14, 5, 0, 2); O('bed1', 19, 5, 0, 0); O('computer', 16, 5); O('easel', 18, 8, 3); O('lamp', 14, 8, 0, 0); O('toybox', 18, 7, 3);
   O('grill', 23, 11, 3); O('bench', 21, 14, 2); O('mailbox', 12, LD - 1); O('tree', 2, 3); O('pine', 23, 2); O('tree', 2, 17, 0, 1); O('pine', 4, 9); O('roses', 7, 15); O('roses', 8, 15, 0, 1); O('roses', 12, 15, 0, 2); O('roses', 16, 15); O('roses', 17, 15, 0, 1); O('lantern', 9, 18); O('lantern', 15, 20); O('hedge', 0, LD - 1); O('hedge', 1, LD - 1); O('hedge', 2, LD - 1); O('hedge', 3, LD - 1); O('hedge', 22, LD - 1); O('hedge', 23, LD - 1); O('hedge', 24, LD - 1); O('hedge', 25, LD - 1); O('tree', 20, 18, 0, 2);
   return L;
 }
