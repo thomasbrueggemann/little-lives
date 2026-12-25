@@ -125,7 +125,7 @@ function saveGame(s = slot, quiet) {
   if (!G || !G._ready || !fam().length) return false; const cur = store.get('slot' + s), own = s === slot; if (own && cur && stampOf(cur) !== SV.stamp) { SV.last = Date.now(); if (!document.hidden) otherTab('conflict'); return false; }
   const at = Date.now(); let d, json; try { d = snapshot(); json = JSON.stringify(d); checkSave(JSON.parse(json)); } catch (e) { console.error(e); return saved(false, 'error', quiet); }
   if (own && cur && SV.ok && json === SV.json) return saved(true, '', quiet);
-  if (own && cur && intact(cur)) { const b = header(store.get('bak' + s)), h = header(cur); if (!b || !h || h.at - b.at > 6e4) store.set('bak' + s, cur); }
+  if (own && cur && intact(cur)) { const b = header(store.get('bak' + s)), h = header(cur); if (!b || !h || Math.abs(h.at - b.at) > 6e4) store.set('bak' + s, cur); }
   const raw = pack(json, at); let ok = store.set('slot' + s, raw); if (!ok && store.why === 'full') { const b = store.get('bak' + s); store.del('bak' + s); ok = store.set('slot' + s, raw); if (!ok && b) { store.set('bak' + s, b); store.why = 'full'; } } const why = store.why; if (ok && store.get('slot' + s) !== raw) ok = false;
   if (ok || why === 'blocked') store.set('meta' + s, JSON.stringify(metaOf(d, at))); if (!own) return ok; if (ok || why === 'blocked') { SV.stamp = stampOf(store.get('slot' + s)); SV.json = json; } return saved(ok, why, quiet);
 }
