@@ -58,7 +58,7 @@ function checkSave(d) {
     for (const k of ['wants', 'fears', 'mem', 'kissed', 'parents', 'likes']) p[k] = list(p[k]); p.rel = p.rel || {}; for (const k of ['x', 'z', 'face', 'days', 'aspS', 'aspPts', 'wantsDone', 'life']) if (!ok(p[k])) p[k] = { x: 13.5, z: LD + 1.5 }[k] || 0;
     if (!ASPS[p.asp]) p.asp = grown(p) || p.age === 'teen' ? 'family' : 'growup'; if (p.job && !JOBS[p.job.t]) p.job = null; if (p.job) p.job.level = clamp(p.job.level | 0, 0, JOBS[p.job.t].t.length - 1); p.first = p.first || '?'; p.last = p.last || d.fam || ''; if (p.grade != null && !ok(p.grade)) p.grade = 70;
   }
-  if (!ok(d.money)) d.money = 0; d.fam = String(d.fam || d.people.find(p => p.hh).last); d.opts = { ...SAVE_OPTS, ...d.opts }; if (!d.people.some(p => p.id === d.sel && p.hh)) d.sel = d.people.find(p => p.hh).id; return d;
+  if (!ok(d.money)) d.money = 0; d.fam = String(d.fam || d.people.find(p => p.hh).last); d.opts = { ...SAVE_OPTS, ...d.opts }; for (const k in SAVE_OPTS) if (d.opts[k] == null || (k === 'music' || k === 'sound') && !ok(d.opts[k])) d.opts[k] = SAVE_OPTS[k]; if (d.opts.gfx !== 'auto' && !QUALITY[d.opts.gfx]) d.opts.gfx = 'auto'; if (!d.people.some(p => p.id === d.sel && p.hh)) d.sel = d.people.find(p => p.hh).id; return d;
 }
 
 /* ---------- writing it down ---------- */
