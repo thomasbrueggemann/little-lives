@@ -184,7 +184,7 @@ const cellOf = p => [Math.floor(p.x), Math.floor(p.z)];
 /** walk to one of these cells, but not into somebody: when all are taken, wait nearby for a moment.
     near: standing beside them is just as good, at the buffet for example */
 function* goto(p, goals, run, near) {
-  if (blockDirty) refreshBlock(); let t = taken(p); const free = () => goals.filter(c => walkable(...c) && !t.has(pi(...c)));
+  if (blockDirty) refreshBlock(); let t = taken(p); const free = () => { const l = goals.filter(c => walkable(...c) && !t.has(pi(...c))); return l.length && goals.some(c => walkable(...c) && t.has(pi(...c))) && !findPath(...(p._on?.exit || cellOf(p)), l) ? [] : l; }; // a free tile that is shut in does not count, somebody is only in the way
   try {
     for (let n = 0; ; n++) {
       let f = free(); if (!f.length && goals.some(c => walkable(...c))) {
