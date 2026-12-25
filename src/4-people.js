@@ -153,7 +153,7 @@ function fallOf(P, o, hem) {
   return (d, x, y, z) => y > .97 * q ? d : smin(d, Math.max((Math.hypot(x / W, (z + .014 * t) / D) - 1) * D + .5 * Math.max(0, y - .89 * q), hem * q - .03 - y), .03 * t);
 }
 /** collars are cut from a strip that is laid round the neck and down onto the cloth: [width, point, half gap at the neck, height, standing] */
-const COLLAR = { shirt: [.019, .018, .005, 1.446], suit: [.017, .009, .004, 1.449], jacket: [.028, .015, .016, 1.445], lapel: [.033, .014, .022, 1.447], round: [.028, 0, .004, 1.444], shawl: [.032, 0, .03, 1.44], stand: [0, 0, .008, 1.452, 1], puff: [0, 0, .01, 1.458, 1.5] };
+const COLLAR = { shirt: [.018, .018, .0012, 1.443], suit: [.015, .017, .0006, 1.443], jacket: [.028, .015, .016, 1.445], lapel: [.033, .014, .022, 1.447], round: [.028, 0, .004, 1.444], shawl: [.032, 0, .03, 1.44], stand: [0, 0, .008, 1.452, 1], puff: [0, 0, .01, 1.458, 1.5] };
 function collarMesh(P, F, K, kind) {
   const { q, t } = P, [w0, tip, gap, top, stand] = COLLAR[kind], N = 44, p = [], n = [], ix = [];
   const B = (x, y, z) => smin(F.torso(x, y, z), F.neck(x, y, z), .04 * t), D = (x, y, z) => Math.min(K.top ? K.top(x, y, z) : 9, K.shirt ? K.shirt(x, y, z) : 9, B(x, y, z) - .003);
@@ -164,7 +164,7 @@ function collarMesh(P, F, K, kind) {
     const at = (r, y) => [sa * r, y, zc(y) + ca * r], down = r => { let y = 1.53 * q; for (let k = 0; k < 70; k++) { const v = D(sa * r, y, zc(y) + ca * r); if (v < .0006) break; y -= Math.max(.0009, v * .7); } return y; };
     const yT = Math.min(1.485 * q, Math.max((top - .013 * Math.max(0, ca)) * q, down(rn + .007) + .011 * q)); // above the edge of the cloth it sits on
     if (stand) { const yb = Math.min(down(rn + .016 * t), yT - .02 * q) - .004, th = (stand > 1 ? .011 : .005) * t; rows.push([at(rn + .014 * t + th, yb), at(rn + .004 + th, yT - .006 * q), at(rn + th * .6, yT), at(rn - .001, yT - .004 * q), at(rn - .002, yT - .03 * q)]); continue; }
-    const w = (w0 + tip * Math.exp(-((d / .42) ** 2))) * t, ro = rn + w, lim = yT - (w0 + tip) * 1.9 * t - .012, yo = Math.max(lim, Math.min(down(ro) + .005, yT - .006)), rm = rn + .004 + w * .45, ym = Math.max(down(rm) + .007, lerp(yT, yo, .4));
+    const w = (w0 + tip * Math.exp(-(((d - .42) / .2) ** 2)) - (stand ? 0 : .007 * Math.exp(-((d / .13) ** 2)))) * t /* two points with a notch between them, meeting at the top */, ro = rn + w, lim = yT - (w0 + tip) * 1.9 * t - .012, yo = Math.max(lim, Math.min(down(ro) + .005, yT - .006)), rm = rn + .004 + w * .45, ym = Math.max(down(rm) + .007, lerp(yT, yo, .4));
     rows.push([at(rn - .002, yT - .03 * q), at(rn + .001, yT - .004 * q), at(rn + .007, yT), at(rm, Math.min(ym, yT - .001)), at(ro, yo), at(ro - .0025, yo - .0045)]);
   }
   const M = rows[0].length, e = .002, lift = (v, c) => { for (let k = 0; k < 4; k++) { const [x, y, z] = v, d = D(x, y, z); if (d >= c) break; const gx = D(x + e, y, z) - D(x - e, y, z), gy = D(x, y + e, z) - D(x, y - e, z), gz = D(x, y, z + e) - D(x, y, z - e), L = Math.hypot(gx, gy, gz) || 1, s = (c - d) / L; v[0] += gx * s; v[1] += gy * s; v[2] += gz * s; } };
@@ -226,7 +226,7 @@ function clothFns(P, F, top, bottom) {
   const band = (r0, r1, yT, yB, gap, th, tilt = .2) => (x, y, z) => { const zz = z + .008 * t, u = clamp((y + zz * tilt - yB * q) / ((yT - yB) * q), 0, 1), R1 = lerp(r1, r0, u) * t, r = Math.hypot(x, zz / 1.04); let d = Math.abs(r - R1) * .82 - th * t; d = smax(d, y + zz * tilt - yT * q, .003); d = smax(d, yB * q - y - zz * tilt + .5 * Math.max(0, zz) * Math.exp(-(((Math.abs(x) - .035 * t) / (.022 * t)) ** 2)) * -.35, .003); return smax(d, -Math.max(Math.abs(x) - gap * t - (1 - u) * .022 * t, -zz), .003); };
   const nr = P.nr + .0085, shirtBand = band(nr + .001, nr + .021, 1.464, 1.411, .006, .0042);
   const collar = { shirt: shirtBand, polo: shirtBand, jacket: band(nr + .009, nr + .036, 1.468, 1.402, .014, .005), suit: band(nr + .001, nr + .017, 1.467, 1.418, .003, .0042) }[top];
-  const dress = top === 'dress' || top === 'sundress', shirt = top === 'suit' ? (() => { const T1 = F.torsoOf(.3); return cutCloth((x, y, z) => Math.max(T1(x, y, z) - .009 * t, 1.05 * q - y, .01 - z, Math.abs(x) - .1 * t), (x, y, z) => sdE(x, y - 1.485 * q, z - .012, (P.nr + .004) * t, .06 * t, (P.nr + .008) * t)); })() : null;
+  const dress = top === 'dress' || top === 'sundress', shirt = top === 'suit' ? (() => { const T1 = F.torsoOf(.3); return cutCloth((x, y, z) => Math.max(T1(x, y, z) - .009 * t, 1.05 * q - y, .01 - z, Math.abs(x) - .1 * t), (x, y, z) => sdE(x, y - 1.485 * q, z - .012, (P.nr + .004) * t, .048 * t, (P.nr + .008) * t)); })() : null;
   return { top: make[top] && make[top](), bottom: dress || !bottom ? null : bot[bottom](), skirt: !dress && (bottom === 'skirt' || bottom === 'pencil skirt'), dress, shirt, collar, ck: { shirt: 'shirt', polo: 'shirt', jacket: 'jacket', suit: 'suit' }[top], nk, nd: nd * q };
 }
 const BONES = ['root', 'spine', 'chest', 'neck', 'head', 'armL', 'foreL', 'handL', 'armR', 'foreR', 'handR', 'legL', 'shinL', 'footL', 'legR', 'shinR', 'footR'];
