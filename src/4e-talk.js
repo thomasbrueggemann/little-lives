@@ -15,12 +15,12 @@ const MOVE = {};
 const moveEase = (t, a, b) => { const v = clamp((t - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, moveHump = (t, a, b, c, d) => moveEase(t, a, b) * (1 - moveEase(t, c, d));
 /** half the depth of a body, at the chest */
 const moveDeep = p => .165 * p._r.P.q * (1 + .5 * Math.max(0, (p.look?.build ?? .5) - .5) + (p.look?.preg ? .25 * p.look.preg : 0));
-const mvKneels = (p, m) => !!(p._mv && MOVE[p._mv.k]?.kn && !p._on && p._r && m?._r && p._r.P.q - m._r.P.q > .22);
+const mvKneels = (p, m) => p._mv && MOVE[p._mv.k]?.kn && !p._on && p._r && m?._r && p._r.P.q - m._r.P.q > .22 ? m._r.P.q < .55 ? .6 : .415 : 0; // to small ones people sit down on their heels
 /** how far apart two people stand for a movement */
 const moveGap = (M, a, b) => M.D ? M.D(a, b) : M.b != null ? moveDeep(a) + moveDeep(b) + M.b : (M.d || .9) * (.3 + .35 * (a._r.P.q + b._r.P.q));
 /** everything a movement wants to know about the two; the points are in the plan */
 function moveCtx(p) {
-  const V = p._mv, m = V.m, r = p._r, R = m?._r, g = r.g.position, G2 = R?.g.position, cs = cos(p._f), sn = sin(p._f), A = V.i ? G2 : g, B = V.i ? g : G2, own = (P, kn, k) => (k - (kn ? .415 : 0)) * P.q;
+  const V = p._mv, m = V.m, r = p._r, R = m?._r, g = r.g.position, G2 = R?.g.position, cs = cos(p._f), sn = sin(p._f), A = V.i ? G2 : g, B = V.i ? g : G2, own = (P, kn, k) => (k - (kn || 0)) * P.q;
   const c = { p, m, r, R, i: V.i, v: V.v, V, q: r.P.q, mq: R?.P.q || r.P.q, w: r.P.w, mw: R?.P.w || r.P.w, sit: !!p._on, kn: mvKneels(p, m), mkn: R && mvKneels(m, p), sg: V.i ? -1 : 1 };
   /** a point of my own: x to my left, y up, z forward */
   c.me = (x, y, z) => new THREE.Vector3(g.x + x * cs + z * sn, y, g.z - x * sn + z * cs);
@@ -28,23 +28,28 @@ function moveCtx(p) {
   /** a point mvBoth know: al from 0 (the first) to 1 (the second), s to the left of the first */
   c.mid = (al, y, s = 0) => { const dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz) || 1; return new THREE.Vector3(A.x + dx * al + dz / d * s, y, A.z + dz * al - dx / d * s); };
   c.hy = k => { const a = R && !c.sit ? own(r.P, c.kn, k) : k * r.P.q - (c.sit ? .42 * r.P.q : 0), b = R ? own(R.P, c.mkn, k) - (m._on ? .42 * R.P.q : 0) : a, lo = Math.min(a, b); return lo + Math.abs(a - b) * .2; };
-  c.yi = k => k * c.mq - (c.mkn ? .415 * c.mq : 0) - (m._on ? .42 * c.mq : 0) + (m._y && !m._on ? m._y : 0); // height on the other body
-  c.ym = k => k * c.q - (c.kn ? .415 * c.q : 0) - (c.sit ? .42 * c.q : 0);
+  c.yi = k => k * c.mq - c.mkn * c.mq - (m._on ? .42 * c.mq : 0) + (m._y && !m._on ? m._y : 0); // height on the other body
+  c.ym = k => k * c.q - c.kn * c.q - (c.sit ? .42 * c.q : 0);
   c.head = (x, y, z) => { R.b.head.updateWorldMatrix(true, false); R.H.updateMatrix(); return new THREE.Vector3(x, y, z).applyMatrix4(R.H.matrix).applyMatrix4(R.b.head.matrixWorld); };
   /** a height for joined hands that the shorter one can lift them to without the taller one stooping */
-  c.hj = k => Math.max(c.hy(k), .82 * (R && !m._on && !c.mkn ? Math.max(c.q, c.mq) : c.q) - (c.kn ? .415 * c.q : 0) - (c.sit ? .42 * c.q : 0));
+  c.hj = k => Math.max(c.hy(k), .82 * (R && !m._on && !c.mkn ? Math.max(c.q, c.mq) : c.q) - c.kn * c.q - (c.sit ? .42 * c.q : 0));
   return c;
 }
 /** one arm: x lifts it forward (negative), o away from the body, f bends the elbow, w turns it */
 const armP = (T, k, x, o, f, w = 0, side = 0) => { const s = k === 'L' ? 1 : -1; T['arm' + k][0] = x; T['arm' + k][2] = o * s; T['arm' + k][1] = w * s; T['fore' + k][0] = f; T['fore' + k][2] = side * s; };
 const armsP = (T, x, o, f, w, side) => { armP(T, 'L', x, o, f, w, side); armP(T, 'R', x, o, f, w, side); };
 const mvCalm = (T, t, r) => { const s = sin(t * .6 + r.seed); T.root[2] = s * .012; T.chest[2] = -s * .014; T.foreL[0] = -.2; T.foreR[0] = -.22; T.chest[0] = sin(t * 1.1 + r.seed) * .012; };
-const kneelP = (T, r) => { T.legL[0] = T.legR[0] = -.12; T.shinL[0] = T.shinR[0] = 1.69; T.footL[0] = T.footR[0] = .7; T.root[2] = 0; r.drop = .415 * r.P.q; r.bob = 0; };
+const kneelP = (T, r, k = .415) => { const h = (k - .415) / .185; T.legL[0] = T.legR[0] = -.12 - h * 1.02; T.shinL[0] = T.shinR[0] = 1.69 + h * .85; T.footL[0] = T.footR[0] = .7; T.root[2] = 0; r.drop = k * r.P.q; r.bob = 0; };
 /** cross-legged on the floor */
 const floorP = (T, r) => { T.legL[0] = T.legR[0] = -1.42; T.legL[2] = .62; T.legR[2] = -.62; T.legL[1] = .55; T.legR[1] = -.55; T.shinL[0] = T.shinR[0] = 2.05; T.footL[0] = T.footR[0] = .5; r.drop = .77 * r.P.q; r.bob = 0; };
+/** heads turn to the one they talk to: down to the small, up to the tall, and sideways on a sofa */
+function lookAt(T, r, c, M, sit) {
+  if (!c.R || M.noLook || c.v === 'x') return; const g = r.g.position, h = c.R.g.position, dx = h.x - g.x, dz = h.z - g.z, d = Math.max(.35, Math.hypot(dx, dz)), eye = (P, kn, on, y) => 1.5 * P.q + .1 * P.hs - (kn || 0) * P.q - (on ? .42 * P.q : 0) + (on ? 0 : 0); const dn = Math.atan2(eye(r.P, c.kn, sit, 0) - eye(c.R.P, c.mkn, c.m._on, 0), d); T.head[0] += clamp(dn * .8, -.45, .5); T.neck[0] += clamp(dn * .2, -.1, .12);
+  if (sit) { const a = turnTo(Math.atan2(dx, dz) - c.p._f); if (abs(a) < 2) { T.head[1] += clamp(a * .75, -.85, .85); T.chest[1] += clamp(a * .2, -.25, .25); } }
+}
 function moveBody(T, t, r, sit) {
   const V = r.mv, M = V && MOVE[V.k]; r.free = ''; if (!M) return sit ? POSE.sit(T, t, r) : POSE.idle(T, t, r); const u = talkT - V.t0, c = V.c || {}; if (sit) POSE.sit(T, t, r); else mvCalm(T, t, r);
-  if (sit) { T.armL[0] = T.armR[0] = -.15; T.foreL[0] = T.foreR[0] = -.95; } (V.i && M.b2 || !V.i && M.a || M.b2 || M.a)(T, Math.max(0, u), r, c); if (sit) { sitLegs(T); T.root[0] = T.root[1] = T.root[2] = 0; T.footL[0] = T.footR[0] = 0; T.spine[0] = clamp(T.spine[0], -.2, .3); r.drop = r.bob = 0; } else if (c.kn) kneelP(T, r);
+  if (sit) { T.armL[0] = T.armR[0] = -.15; T.foreL[0] = T.foreR[0] = -.95; } (V.i && M.b2 || !V.i && M.a || M.b2 || M.a)(T, Math.max(0, u), r, c); if (sit) { sitLegs(T); T.root[0] = T.root[1] = T.root[2] = 0; T.footL[0] = T.footR[0] = 0; T.spine[0] = clamp(T.spine[0], -.2, .3); r.drop = r.bob = 0; } else if (c.kn) kneelP(T, r, c.kn); lookAt(T, r, c, M, sit);
 }
 POSE.tk = (T, t, r) => moveBody(T, t, r, 0); POSE.tks = (T, t, r) => moveBody(T, t, r, 1); SIT.tks = 1;
 
@@ -52,7 +57,7 @@ POSE.tk = (T, t, r) => moveBody(T, t, r, 0); POSE.tks = (T, t, r) => moveBody(T,
 { const f = pairOf; pairOf = p => { const V = p._mv, m = V && (V.m || p); return !m ? f(p) : m.away || !m._r ? null : [m, 'mv', !V.i]; }; }
 { const f = bodyTo; bodyTo = function (p, dt) {
   const r = p._r, V = p._mv; r.mv = V || null; if (V) V.c = V.c && V.c.m === V.m && V.c.r === r && V.c.R === V.m?._r ? V.c : V.m && !V.m._r ? { p, r, q: r.P.q, mq: 1, i: V.i, v: V.v, V } : moveCtx(p); if (V?.c) { V.c.sit = !!p._on; V.c.v = V.v; if (V.c.R) { V.c.kn = mvKneels(p, V.m); V.c.mkn = mvKneels(V.m, p); } }
-  if (p._mount?._r && !p._mount.away) return mountTo(p, dt); f(p, dt); const c = p._load; if (c?._r && c._mount === p && c._v?.n === frameNo) mountAt(c); if (V?.c && !p._on && MOVE[V.k].y) r.hop = (r.hop || 0) + MOVE[V.k].y(talkT - V.t0, V.i, r);
+  if (p._mount?._r && !p._mount.away) return mountTo(p, dt); f(p, dt); const c = p._load; if (c?._r && c._mount === p && c._v?.n === frameNo) mountAt(c); if (V?.c && !V.i && MOVE[V.k].show && (V.m || MOVE[V.k].solo)) MOVE[V.k].show(V.c, talkT - V.t0); if (V?.c && !p._on && MOVE[V.k].y) r.hop = (r.hop || 0) + MOVE[V.k].y(talkT - V.t0, V.i, r);
 }; }
 { const f = closeUp; closeUp = function (p, v, m, k, first, show) {
   const V = p._mv, M = V && MOVE[V.k]; if (!M || k !== 'mv') return f(p, v, m, k, first, show); if (!V.m || p._on || M.free) return show;
@@ -63,7 +68,7 @@ POSE.tk = (T, t, r) => moveBody(T, t, r, 0); POSE.tks = (T, t, r) => moveBody(T,
 /* ---------- where the hands are ---------- */
 { const f = pairHands; pairHands = function (p, r, v, n, t, body, hd, L, R) {
   const V = p._mv, M = V && MOVE[V.k]; if (!M) return v.pr ? f(p, r, v, n, t, body, hd, L, R) : [L, R]; if (!V.c?.me) return [null, null]; const fr = r.free || '', h = M.h && (V.m || M.solo) ? M.h(V.c, Math.max(0, talkT - V.t0), hd) : null; if (fr.includes('L')) L = null; if (fr.includes('R')) R = null;
-  return h ? [h[0] === undefined ? L : h[0], h[1] === undefined ? R : h[1]] : [L, R];
+  const far = a => a && V.m && Math.hypot(a[0].x - r.g.position.x, a[0].z - r.g.position.z) > (p._on || M.free ? .62 : 1.1) * r.P.q ? undefined : a, x = h && far(h[0]), y = h && far(h[1]); return h ? [x === undefined ? L : x, y === undefined ? R : y] : [L, R];
 }; }
 /* ---------- small ones on big ones ----------
    p._mount = who carries p, that person has p._load = p. p._mk = how: shoulders, back, toss, plane, horse */
@@ -81,6 +86,8 @@ POSE.mounted = (T, t, r) => {
   else if (k === 'back') { T.legL[0] = T.legR[0] = -1.1; T.legL[2] = .5; T.legR[2] = -.5; T.shinL[0] = T.shinR[0] = 1; armsP(T, -1.45, .05, -.5); T.spine[0] = .2; T.head[2] = .15; T.head[1] = .3; } else if (k === 'horse') { T.legL[2] = .55; T.legR[2] = -.55; T.legL[0] = T.legR[0] = -.7; T.shinL[0] = T.shinR[0] = .8; const s = sin(t * 5); armP(T, 'L', -.8, .1, -.3); armP(T, 'R', -2.2 - s * .3, .3, -.5); T.spine[0] = s * .08; r.bob = abs(s) * .04; }
   else if (k === 'toss') { T.legL[0] = T.legR[0] = -.35 - sin(t * 5) * .2; T.legL[2] = .35; T.legR[2] = -.35; T.shinL[0] = T.shinR[0] = .5; armsP(T, -.5, 1.3 + sin(t * 9) * .2, -.3); T.head[0] = .25; } else if (k === 'plane') { T.root[0] = 1.45; T.legL[0] = T.legR[0] = .1; T.shinL[0] = T.shinR[0] = .15; T.legL[2] = .12; T.legR[2] = -.12; armsP(T, -.2, 1.5, -.05); T.head[0] = -.7; T.neck[0] = -.3; T.root[2] = sin(t * 2) * .15; }
 }; SIT.mounted = 1;
+
+const loadUp = (C, k, how) => { k._mount = C; k._mk = how; C._load = k; }, loadOff = k => { const C = k._mount; if (C && C._load === k) C._load = null; k._mount = null; if (k._v) k._v.n = -9; };
 
 /* ---------- things in the air ---------- */
 /** p shows a loose thing at a place in the plan as long as the movement lasts */
@@ -159,10 +166,10 @@ Object.assign(MOVE, {
   patty: { kn: 1, d: .64, ...mvBoth((T, t, r) => { T.head[2] = sin(t * 3.4) * .06; r.bob = abs(sin(t * 6)) * .008; }), h: (c, t) => { const n = t < 5 ? t * 2.3 : 11.5 + (t - 5) * 3.6, s = Math.floor(n) % 6, y = c.hy(1.24), own = [[c.me(.014, y, .2 * c.w), 'in'], [c.me(-.014, y, .2 * c.w), 'in']], L = [c.mid(.5 - c.sg * .02, y + .04, c.sg * .11), 'fwd'], R = [c.mid(.5 - c.sg * .02, y + .04, -c.sg * .11), 'fwd'], X = [c.mid(.5 - c.sg * .02, y + .06, 0), 'fwd'], O = k => [c.me(k * .12, y - .05, .16 * c.w), 'fwd']; return s === 1 ? [O(1), X] : s === 3 ? [X, O(-1)] : s === 5 ? [L, R] : own; } },
   greet: { d: .72, a: (T, t, r) => greetP(T, t, r, 0), b2: (T, t, r) => greetP(T, t, r, 1), h: (c, t) => { const [k, u] = greetAt(c.V, t); return GREET[k][0](c, u); } },
   jive: { d: .82, dt: t => sin(t * 2.6) * .16, turn: (t, i) => i ? twirl(t) : 0, a: (T, t, r) => jiveP(T, t, r, 0), b2: (T, t, r) => jiveP(T, t, r, 1), h: (c, t) => { const w = t % 6, tw = w > 3.6 && w < 5, y = tw ? c.hj(1.72) : c.hj(1.02); return c.i ? [tw ? undefined : [c.mid(.52, y, -.13), 'down'], [c.mid(.52, y, tw ? 0 : .13), 'in']] : [[c.mid(.48, y, tw ? 0 : .13), 'up'], tw ? undefined : [c.mid(.48, y, -.13), 'up']]; } },
-  sword: { d: 1.35, dt: t => sin(t * 1.7) * .2, a: (T, t, r) => swordP(T, t, r, 0), b2: (T, t, r) => swordP(T, t, r, 1), pr: ['ladle', 'ladle'] },
+  sword: { d: 1.35, wide: 1, dt: t => sin(t * 1.7) * .2, a: (T, t, r) => swordP(T, t, r, 0), b2: (T, t, r) => swordP(T, t, r, 1), pr: ['ladle', 'ladle'] },
   pistols: { d: 1.6, a(T, t, r) { r.free = 'LR'; armP(T, 'R', -1.5 + moveHump(t % .9, 0, .05, .1, .4) * -.3, -.08, -.05); armP(T, 'L', -1.35, -.28, -.45); T.legL[0] = -.3; T.shinL[0] = .35; T.legR[0] = .25; T.shinR[0] = .15; T.head[2] = -.1; }, b2(T, t) { T.head[0] = -.06; T.root[2] = sin(t * 5) * .04; }, h: c => c.i ? MVH.up(c) : [undefined, undefined] },
   count: { solo: 1, a(T, t) { T.head[0] = .2; T.chest[0] = .12; mvNod(T, t); }, h: (c, t, hd) => MVH.eyes(c, t, hd) },
-  throwit: { far: 1, d: 3, a: (T, t, r, c) => tossP(T, t, r, c), b2: (T, t, r, c) => tossP(T, t, r, c), h: (c, t) => ballH(c, t) },
+  throwit: { free: 1, show: (c, t) => { const [, u] = throwAt(t), w = c.v === 'water'; if (w && u > .78) return; mvFloat(c.p, w ? 'ballw' : 'ballb', () => S(.07, w ? 'plas:#4aa3d8' : 'plas:#e8604c', 0, 0, 0), ...ballAt(c, t)); }, a: (T, t, r, c) => tossP(T, t, r, c), b2: (T, t, r, c) => tossP(T, t, r, c), h: (c, t) => ballH(c, t) },
   mirror: { d: .95, ...mvBoth((T, t, r) => { r.free = 'LR'; const n = Math.floor(t / 1.6) % 4, L = r.mv?.i ? 'R' : 'L', R = L === 'L' ? 'R' : 'L', s = L === 'L' ? 1 : -1, k = moveHump(t % 1.6, 0, .4, 1.2, 1.6); if (n === 0) armP(T, L, -.2, 2.3 * k, -.2); else if (n === 1) { armsP(T, -.4, 1.2 * k, -1.6 * k); T.root[2] = .12 * s * k; } else if (n === 2) { armP(T, R, -2.4 * k, .1, -.3); T['leg' + L][2] = .4 * s * k; } else { armsP(T, -1.4 * k, .1, -1.2 * k); T.head[2] = .3 * s * k; } }) },
   faces: { d: .8, a(T, t, r) { fwdLean(T, .2); T.head[2] = sin(t * 5) * .22; r.bob = abs(sin(t * 5)) * .02; }, b2(T, t) { T.chest[0] = .04 + sin(t * 10) * .02; T.head[0] = -.1; }, h: (c, t, hd) => c.i ? [undefined, undefined] : [[hd(.095 + sin(t * 14) * .012, .03, .03), 'fwd'], [hd(-.095 - sin(t * 14) * .012, .03, .03), 'fwd']] },
 });
@@ -184,12 +191,14 @@ function greetP(T, t, r, i) { const [k, u] = greetAt(r.mv, t); r.free = ''; GREE
 /** throwing something to and fro: the one who has it swings, the other gets ready. One throw takes 2.2 seconds */
 const throwAt = t => { const n = Math.floor(t / 2.2), u = (t % 2.2) / 2.2; return [n % 2, u, n]; };
 function tossP(T, t, r, c) { r.free = 'LR'; const [w, u] = throwAt(t), mine = w === c.i; T.legL[0] = -.2; T.shinL[0] = .3; T.legR[0] = .15; T.shinR[0] = .2; r.drop = .03 * r.P.q; if (mine) { const b = moveHump(u, .05, .3, .38, .5), f = moveHump(u, .38, .5, .6, .8); armP(T, 'R', -1.2 - b * 1.6 - f * .3, .15, -1.1 - b * .3 + f * 1); armP(T, 'L', -.9 + b * .3, .2, -.6); T.chest[1] = -b * .4 + f * .3; T.spine[0] = -b * .1 + f * .2; } else { const k = moveHump(u, .3, .6, .95, 1); armsP(T, -.7 - k * .55, .1, -1.1 + k * .35); T.chest[0] = .08; } }
-const ballH = () => [null, null];
+/** where the thing in the air is */
+const ballAt = (c, t) => { const [w, u] = throwAt(t), A = c.i ? c.m : c.p, B = c.i ? c.p : c.m, a = w ? B : A, b = w ? A : B, pt = (p, x, y, z) => { const g = p._r.g.position, S = sin(p._f), C = cos(p._f), q = p._r.P.q; return [g.x + (x * C + z * S) * q, y * q, g.z + (-x * S + z * C) * q]; }; const wind = pt(a, -.24, 1.5 + moveHump(u, .05, .3, .36, .46) * .2, .12 - moveHump(u, .05, .3, .36, .46) * .35), go = pt(a, -.2, 1.5, .45), to = pt(b, 0, 1.2, .3); if (u < .42) return wind; const k = Math.min(1, (u - .42) / .36), l = k; return [lerp(go[0], to[0], l), lerp(go[1], to[1], l) + sin(l * Math.PI) * .5, lerp(go[2], to[2], l)]; };
+const ballH = (c, t) => { if (!c.R) return [undefined, undefined]; const [w, u] = throwAt(t), mine = w === c.i, b = ballAt(c, t), v = new THREE.Vector3(...b); if (mine) return u < .44 ? [undefined, [v, 'fwd']] : [undefined, undefined]; if (u < .3) return [undefined, undefined]; if (u > .7 && c.v !== 'water') return [[v.clone().add(c.me(.07, 0, 0).sub(c.me(0, 0, 0))), 'in'], [v.clone().add(c.me(-.07, 0, 0).sub(c.me(0, 0, 0))), 'in']]; return [[c.me(.13, c.ym(1.25), .36), 'fwd'], [c.me(-.13, c.ym(1.25), .36), 'fwd']]; };
 
 /* ---------- love ---------- */
 /** two faces that meet: how far apart the bodies stand and how much each one leans */
 function faceMeet(A, B) {
-  const [a, b] = [A._r.P, B._r.P], l = P => .6 * P.q + .05 * P.hs, h = (P, w) => .9 * P.q + l(P) * cos(w), low = a.q < b.q ? a : b, top = low === a ? b : a, y = h(low, .08) + .045 * low.q, w = Math.max(.1, Math.acos(clamp((y - .9 * top.q) / l(top), .6, 1))), f = (P, v) => l(P) * sin(v) + .098 * P.hs, need = moveDeep(A) + moveDeep(B) + .015;
+  const [a, b] = [A._r.P, B._r.P], l = P => .6 * P.q + .05 * P.hs, h = (P, w) => .9 * P.q + l(P) * cos(w), low = a.q < b.q ? a : b, top = low === a ? b : a, y = h(low, .08) + .045 * low.q, w = Math.max(.1, Math.acos(clamp((y + .03 - .9 * top.q) / l(top), .6, 1))), f = (P, v) => l(P) * sin(v) + .098 * P.hs, need = moveDeep(A) + moveDeep(B) + .015;
   let wl = .08, wt = w, D = f(low, wl) + f(top, wt); for (let i = 0; i < 20 && D < need; i++) { wl += .02; wt += .02; D = f(low, wl) + f(top, wt); } return { D, w: low === a ? [wl, wt] : [wt, wl], up: low === a ? [1, 0] : [0, 1] };
 }
 const meetOf = c => c.fm && c.fm.a === c.r && c.fm.b === c.R ? c.fm.v : (c.fm = { a: c.r, b: c.R, v: c.i ? faceMeet(c.m, c.p) : faceMeet(c.p, c.m) }).v;
@@ -264,7 +273,7 @@ Object.assign(MOVE, {
   letgo: { kn: 1, d: .95, dt: t => .5 - moveEase(t, .4, 4) * .72, a: (T, t) => { T.head[0] = .1; T.chest[0] = .12; }, b2: (T, t, r) => { r.free = 'LR'; const s = sin(t * 6); T.legL[0] = -s * .42; T.legR[0] = s * .42; T.shinL[0] = Math.max(0, s) * .7; T.shinR[0] = Math.max(0, -s) * .7; T.legL[2] = .14; T.legR[2] = -.14; T.root[2] = cos(t * 6) * .13; armsP(T, -.7, .85 + sin(t * 4) * .2, -.3); r.bob = abs(s) * .02; }, h: (c, t) => c.i ? [undefined, undefined] : [[c.me(.2, c.ym(1.0), .42), 'in'], [c.me(-.2, c.ym(1.0), .42), 'in']] },
   plop: { kn: 1, d: .9, a: (T, t) => { T.head[0] = .16; T.chest[0] = .1; }, b2: (T, t, r) => { const k = moveEase(t, .2, .5); T.legL[0] = T.legR[0] = -1.45 * k; T.legL[2] = .3 * k; T.legR[2] = -.3 * k; T.shinL[0] = T.shinR[0] = .25 * k; r.drop = .77 * r.P.q * k; r.free = 'LR'; armsP(T, -.4, .6 - k * .3, -.4); T.head[0] = -.15; T.chest[0] = .06; }, h: (c, t, hd) => c.i ? [undefined, undefined] : [undefined, [hd(-.01, -.075, .125), 'face']] },
   words: { kn: 1, d: .8, a: (T, t) => { T.head[2] = sin(t * 2) * .1; T.chest[0] = .08; }, b2: (T, t, r) => { floorP(T, r); r.free = 'LR'; const k = moveHump(t % 3, 1.4, 1.8, 2.4, 2.8); armP(T, 'R', -.5 - k * .7, .15, -.9 + k * .6); armP(T, 'L', -.5, .1, -1); T.head[0] = -.22; T.head[2] = sin(t * 2.4) * .12; }, h: (c, t, hd) => { if (c.i) return [undefined, undefined]; const k = moveHump(t % 3, 0, .4, 1, 1.4); return [undefined, k > .4 ? [hd(-.03, -.09, .125), 'face'] : [c.me(-.18, c.ym(1.05), .4), 'up']]; }, pr: ['toy'] },
-  pottytime: { kn: 1, d: .72, a: (T, t) => { T.head[0] = .16; T.chest[0] = .1; }, b2: (T, t, r) => { sitLegs(T); T.legL[2] = .28; T.legR[2] = -.28; T.shinL[0] = T.shinR[0] = 1.35; r.drop = (.9 - .4) * r.P.q - .02; T.chest[0] = .12; T.head[0] = -.1 + sin(t * 1.3) * .1; }, h: (c, t) => c.i ? [[c.me(.09 * c.w, c.ym(.62), .24 * c.q), 'down'], [c.me(-.09 * c.w, c.ym(.62), .24 * c.q), 'down']] : t % 4 > 2.6 ? MOVE['r:clap'].h({ ...c, i: 1 }, t) : [undefined, undefined] },
+  pottytime: { kn: 1, d: .72, show: c => { const g = c.m._r.g.position; mvFloat(c.p, 'potty', () => G3(Lt([[0, 0], [.13, 0], [.15, .02], [.12, .13], [.15, .16], [.12, .165], [.1, .13], [.08, .04], [0, .03]], 'plas:#f2b84b'), B(.16, .16, .03, 'plas:#f2b84b', 0, .12, -.13)), g.x, 0, g.z, c.m._f); }, a: (T, t) => { T.head[0] = .16; T.chest[0] = .1; }, b2: (T, t, r) => { sitLegs(T); T.legL[2] = .28; T.legR[2] = -.28; T.shinL[0] = T.shinR[0] = 1.35; r.drop = (.9 - .4) * r.P.q - .02; T.chest[0] = .12; T.head[0] = -.1 + sin(t * 1.3) * .1; }, h: (c, t) => c.i ? [[c.me(.09 * c.w, c.ym(.62), .24 * c.q), 'down'], [c.me(-.09 * c.w, c.ym(.62), .24 * c.q), 'down']] : t % 4 > 2.6 ? MOVE['r:clap'].h({ ...c, i: 1 }, t) : [undefined, undefined] },
   songplay: { kn: 1, d: .72, a: (T, t) => { T.head[2] = sin(t * 3) * .14; T.root[2] = sin(t * 3) * .05; T.head[0] = .06; }, b2: (T, t, r) => { T.head[2] = -sin(t * 3) * .16; T.root[2] = sin(t * 3) * .09; r.bob = abs(sin(t * 3)) * .03; T.shinL[0] = T.shinR[0] = .12; }, h: (c, t) => MOVE['r:clap'].h({ ...c, i: 1 }, t * .66) },
   calmdown: { kn: 1, d: .72, a: (T, t) => { T.head[2] = .12; T.head[0] = .14; T.chest[0] = .1; }, b2: (T, t, r) => tantrumP(T, t, r, 1 - moveEase(t, 5, 7)), h: (c, t) => c.i ? [undefined, undefined] : t < 5 ? [[c.me(.14, c.ym(.98) - sin(t * 2.4) * .06, .4), 'down'], [c.me(-.14, c.ym(.98) - sin(t * 2.4) * .06, .4), 'down']] : [[c.it(.12 * c.mw, c.yi(1.3), .02), 'crown'], [c.head(0, .155, 0), 'crown']] },
   tossing: { d: .5, a: (T, t) => { T.head[0] = -.3 * moveHump(t % 2.1, .5, .8, 1.4, 1.7) + .05; T.legL[0] = T.legR[0] = -.12; T.shinL[0] = T.shinR[0] = .24 - .2 * moveHump(t % 2.1, .4, .6, 1.4, 1.7); }, h: (c, t) => c.i ? [undefined, undefined] : tossH(c, t) },
@@ -319,4 +328,18 @@ Object.assign(PROPS, {
   ballp: () => [S(.075, 'plas:#e8604c', 0, 0, 0), 'R', [.03, -.14, .06]],
   balloonw: () => [G3(S(.055, 'plas:#4aa3d8', 0, 0, 0, 1, 1.12, 1), S(.012, 'plas:#4aa3d8', 0, .062, 0)), 'R', [.03, -.13, .05]],
   tray: () => [G3(R(.42, .02, .28, 'wood:#c98f55', 0, 0, 0, .008), Lt([[0, .02], [.07, .02], [.09, .032], [.07, .026], [0, .026]], 'cer:#ffffff'), S(.032, 'plas:#f5d35e', .01, .036, .01, 1, .4, 1), C(.028, .07, 'cer:#e8a0a8', .14, .02, .05), S(.02, 'fab:#d9364f', -.15, .1, -.06), C(.003, .08, 'leaf:#4c8a4a', -.15, .02, -.06)), 'both', [0, -.2, .42]],
+});
+Object.assign(MOVE, {
+  reach: { d: .85, a: (T, t) => { T.chest[0] = .08; T.head[2] = .1; }, b2: (T, t) => { const k = moveEase(t, .4, 1); T.spine[0] = -.2 * k; T.chest[0] = -.08 * k; T.head[0] = .12 * k; T.head[1] = .25 * k; }, h: (c, t) => c.i ? t > .5 ? [[c.me(.11, c.ym(1.22), .28 * c.w), 'fwd'], [c.me(-.11, c.ym(1.22), .28 * c.w), 'fwd']] : [undefined, undefined] : t < 2.4 ? [[c.me(.24, c.ym(1.24), .42), 'in'], [c.me(-.24, c.ym(1.24), .42), 'in']] : [undefined, undefined] },
+  offer: { d: .82, a: (T) => { T.head[2] = .12; T.chest[0] = .06; }, b2: (T, t) => { T.head[0] = .08 + moveEase(t, .5, 1) * .12; }, h: (c, t) => c.i ? t > 1 ? [undefined, [c.me(-.06, c.hy(1.1), .3), 'up']] : [undefined, undefined] : [undefined, [c.mid(.42, c.hy(1.14), 0), 'up']] },
+  clink: { d: .85, ...mvBoth((T, t) => { T.head[0] = -.06 * moveHump(t % 4, 2, 2.5, 3.2, 3.8); }), h: (c, t, hd) => { const u = t % 4, k = moveHump(u, .2, .6, 1.2, 1.7); return [undefined, u < 1.8 ? [c.mid(.5 - c.sg * (.06 + .1 * (1 - k)), c.hy(1.2) + k * .1, 0), 'cup'] : [hd(-.012, -.085, .155), 'cup']]; }, pr: ['glass', 'glass'] },
+  floorwork: { d: .7, f: [.7, -.7], a: (T, t, r) => { floorP(T, r); T.head[0] = .25; T.chest[0] = .14; }, b2: (T, t, r) => { floorP(T, r); T.head[0] = .4; T.chest[0] = .24; T.head[1] = sin(t * .6) * .1; }, h: (c, t) => c.i ? [undefined, [c.me(-.06 + sin(t * 5) * .03, .1, .42 * c.q), 'down']] : [undefined, [c.me(-.12, .3 * c.q, .4 * c.q), 'point']], pr: [null, 'brush'], show: (c, t) => { const a = c.p, b = c.m, k = .42 * c.mq; mvFloat(a, 'exbook', () => G3(rot(B(.15, .008, .2, '#fffaf0', -.078, 0, 0), 0, 0, .06), rot(B(.15, .008, .2, '#fffaf0', .078, 0, 0), 0, 0, -.06)), b._r.g.position.x + sin(b._f) * k, .02, b._r.g.position.z + cos(b._f) * k, b._f); } },
+  cuddle: { free: 1, a: (T, t, r) => cuddleP(T, t, r), b2: (T, t, r) => cuddleP(T, t, r), h: c => { const s = c.v; return (c.q >= c.mq) === !(c.q === c.mq && c.i) ? s > 0 ? [undefined, undefined].fill([c.it(-.14 * c.mw * s, c.ym(1.32), -.02), 'crown'], 1, 2) : [[c.it(-.14 * c.mw * s, c.ym(1.32), -.02), 'crown'], undefined] : [undefined, undefined]; } },
+});
+/** v = 1: the other one sits to the right (slot 0 is on the left of the sofa, seen from the front) */
+function cuddleP(T, t, r) { const s = r.mv?.v || 1; T.spine[2] = -.1 * s; T.chest[2] = -.1 * s; T.head[2] = -.28 * s; T.head[1] = -.3 * s; T.head[0] = .05; }
+POSE.nestle = (T, t, r) => { POSE.sleep(T, t, r); const s = r.who?._nest || 1; T.root[1] = -.85 * s; T.head[1] = 0; T.head[0] = .1; armP(T, s > 0 ? 'R' : 'L', -1.2, .1, -.9); armP(T, s > 0 ? 'L' : 'R', -.9, .05, -1.2); T.legL[0] = -.3; T.legR[0] = -.45; T.shinL[0] = .5; T.shinR[0] = .7; }; LIE.nestle = 1;
+Object.assign(MOVE, {
+  tickle: { d: .58, dt: t => sin(t * 5) * .03, a: (T, t) => { fwdLean(T, .2); T.head[2] = sin(t * 4) * .1; }, b2: (T, t, r) => { r.free = 'LR'; T.spine[2] = sin(t * 9) * .14; T.chest[1] = sin(t * 7) * .2; T.head[0] = -.22; T.head[2] = sin(t * 8) * .14; armP(T, 'L', -.35, -.1 + sin(t * 9) * .08, -1.9); armP(T, 'R', -.35, -.1 - sin(t * 9) * .08, -1.9); T.legL[0] = -.28 * Math.max(0, sin(t * 9)); T.shinL[0] = .6 * Math.max(0, sin(t * 9)); r.bob = Math.max(0, sin(t * 9)) * .02; }, h: (c, t) => c.i ? undefined : [[c.it(-.17 * c.mw, c.yi(1.08) + sin(t * 17) * .03, .05), 'in'], [c.it(.17 * c.mw, c.yi(1.08) - sin(t * 19) * .03, .05), 'in']] },
+  pillowf: { d: .95, dt: t => sin(t * 2.1) * .12, ...mvBoth((T, t, r, c) => { r.free = 'LR'; const u = (t + c.i * .75) % 1.5, k = moveHump(u, .1, .4, .5, .95), hit = moveHump((t + (1 - c.i) * .75) % 1.5, .5, .62, .7, 1.1); armP(T, 'R', -1.1 - 1.7 * k + 1.1 * moveHump(u, .45, .6, .7, 1), .3 * (1 - k), -.6); armP(T, 'L', -1.2 * hit, .5, -1.1 * hit - .2); T.chest[1] = -.35 * k + .4 * moveHump(u, .45, .6, .7, 1); T.spine[0] = .1 - .2 * hit; T.head[0] = -.1 + .2 * hit; T.head[2] = .14 * hit; T.legL[0] = -.25 * k; T.shinL[0] = .3 * k; r.bob = .03 * k; }), pr: ['pillow', 'pillow'] },
 });
