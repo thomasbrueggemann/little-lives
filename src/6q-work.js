@@ -59,7 +59,7 @@ carHook('fillDefaults', (g, G) => { g(G); workInit(G); });
 function workHours(j) { const h = JOBS[j.t].h; return j.c === 'half' ? [h[0], h[0] + Math.ceil((h[1] - h[0]) / 2)] : h; }
 function workRate(p) { const j = p.job; return (j.pt ? .4 : j.c === 'half' ? .55 : j.c === 'app' ? .65 : 1) * (1 + (j.rise || 0)) * (p.deg?.t === j.t ? 1.1 : 1); }
 /** a pension grows with the working days of a whole life */
-function pensionOf(p) { return Math.round(JOBS[p.job.t].pay[p.job.level] * clamp(.18 + (p.wdays || 0) * .014, .18, .5) / 10) * 10; }
+function pensionOf(p) { return Math.round(JOBS[p.job.t].pay[p.job.level] * clamp(.1 + (p.wdays || 0) * .012, .14, .45) / 10) * 10; }
 /** where somebody would begin in career k: old experience, a neighbouring career, a diploma, a good school report */
 function workStart(p, k) {
   let lv = p.pastJob?.[k] ?? 0, why = lv ? 'Experience counts' : ''; const up = (n, w) => { if (n > lv) { lv = n; why = w; } };
@@ -103,7 +103,7 @@ carHook('fire', (g, p) => { const J = p.job, v = J.pt ? 0 : jobPay(p) * clamp(Ma
 carHook('comeHome', (g, p) => {
   const k = p.away?.k, J = k === 'work' && p.job, n = p.needs, add = (a, v) => n[a] = clamp(n[a] + v);
   if (J) { J.n = (J.n || 0) + 1; p.wdays = (p.wdays || 0) + 1; if (p._mood > 20) J.good = (J.good || 0) + 1; if (J.pace === 'hard') { J.perf += 10; add('energy', -14); add('fun', -10); } else if (J.pace === 'easy') { J.perf = Math.max(-99, J.perf - 13); add('energy', 10); add('fun', 10); } else if (J.pace === 'social') { J.perf -= 4; add('social', 12); } if (J.c === 'half') { J.perf -= 8; for (const a of ['energy', 'hunger', 'fun', 'comfort']) add(a, 14); } }
-  g(p); if (J) workAfter(p, J); else if (k === 'class') classOut(p); else if (k === 'truant') slipOut(p); else if (k === 'odd') oddJobOut(p); else if (k === 'school') schAfter(p);
+  g(p); if (J) { p._late = G.t + 45; workAfter(p, J); } else if (k === 'class') classOut(p); else if (k === 'truant') slipOut(p); else if (k === 'odd') oddJobOut(p); else if (k === 'school') schAfter(p);
 });
 function workAfter(p, J) {
   if (p.job !== J) return; if (J.c === 'app') { for (const s of JOBS[J.t].sk) learn(p, s, 35); if (J.n >= 6) { delete J.c; J.level = Math.min(9, J.level + 1); remember(p, '📜', `Finished the apprenticeship as ${JOBS[J.t].t[J.level]}`, 1); note(`${p.first} has finished the apprenticeship: full pay from now on, as ${JOBS[J.t].t[J.level]}`, '📜', p); snd('fanfare'); ev(p, 'promo'); } }
@@ -128,7 +128,7 @@ function workEffect(p, code, C) {
   return [out.join(' · '), up];
 }
 function workDraw(p, C, c, v, title, ic) {
-  const t = c.t.map(s => workFill(s, v)), help = SKILLS[c.by] || TRAITS[c.by][1], body = el('p', 'helps', `Helps: ${help}`);
+  const t = c.t.map(s => workFill(s, v)), help = SKILLS[c.by] || TRAITS[c.by][1], who = [['{q}', C.q], ['{r}', C.r]].filter(([s, id]) => c.t[0].includes(s) && byId(id)).map(x => byId(x[1])), body = el('div'); body.append(...(who.length ? [workFaces(who)] : []), el('p', 'helps', `Helps: ${help}`));
   const drop = () => { if (c.k === 'school') delete p.card; else if (p.job) delete p.job.card; };
   dialog({ ic, title, ask: ['card', p.id], text: t[0], body, buttons: [[t[1], () => {
     drop(); const ok = chance(workOdds(p, c)), J = p.job; snd(ok ? 'want' : 'bad'); const [bits, up] = workEffect(p, ok ? c.good : c.bad, C), text = ok ? t[3] : t[4];
@@ -144,7 +144,7 @@ carHook('askAgain', (g, a) => { const p = a[0] === 'card' && byId(a[1]); if (p &
 
 /* ---------- a task at home, once a day ---------- */
 ACTS.worktask = {
-  n: 'Prepare for work', nm: p => p.study && p.study.cw !== day() && !(p.job && p.job.task !== day()) ? 'Do the coursework' : p.job ? WORKTASK[p.job.t][0] : 'Do the coursework', icf: (o, p) => p?.job ? WORKTASK[p.job.t][1] : '📐', ad: { fun: 1 }, ok: p => p.hh && big(p) && (p.job && p.job.task !== day() || p.study && p.study.cw !== day()) && hour() > 6,
+  n: 'Prepare for work', nm: p => p.study && p.study.cw !== day() && !(p.job && p.job.task !== day()) ? 'Do the coursework' : p.job ? WORKTASK[p.job.t][0] : 'Do the coursework', icf: (o, p) => p?.job ? WORKTASK[p.job.t][1] : '📋', ad: { fun: 1 }, ok: p => p.hh && big(p) && (p.job && p.job.task !== day() || p.study && p.study.cw !== day()) && hour() > 6,
   auto: p => (p.study && p.study.cw !== day() ? 13 : 0) || (p.asp === 'fortune' ? 7 : 1) + p.pers.active * .5 + p.pers.neat * .3 - p.pers.playful * .35 + (p.job?.perf < 0 ? 2 : 0),
   gen: function* (p, o) {
     const s = o.type === 'computer' ? null : findSeat(p, true), ok = o.type === 'computer' ? yield* use(p, o) : s ? yield* use(p, s.o, s.si) : yield* goto(p, cellsAround(o)); if (!ok) return; yield* ownSpot(p); const J = p.job && p.job.task !== day() ? p.job : null, S = !J && p.study; if (!J && !S) return;
@@ -157,7 +157,7 @@ for (const t of ['table', 'computer', 'bookcase']) OBJ[t].acts.push('worktask');
 /* ---------- looking for work without being told ---------- */
 function workSeek() {
   if (G.opts.will === false || G.out) return; for (const p of fam()) {
-    if (p.age !== 'adult' || p.job || p.away || p.ill || p.preg || p.brk) continue; p.own = (p.own || 0) * .8; p.idle = (p.idle || 0) + 1; if (p.noseek > day()) continue;
+    if (p.age !== 'adult' || p.job || p.away || p.ill || p.preg || p.brk || G.biz?.staff.includes(p.id) && G.biz.days.slice(-3).some(d => d[1] > 40)) continue; p.own = (p.own || 0) * .8; p.idle = (p.idle || 0) + 1; if (p.noseek > day()) continue;
     const kids = fam().some(q => little(q) && !fam().some(o => o !== p && grown(o) && !o.job)), need = (p.asp === 'fortune' ? 3 : p.asp === 'pleasure' ? -2.4 : p.asp === 'knowledge' ? 1 : 0) + (p.pers.active - 5) * .5 + (G.money < 1500 ? 4 : G.money < 5000 ? 1.5 : G.money > 25000 ? -3 : 0) + (fam().some(q => !grown(q)) ? 1 : 0) - (kids ? 5 : 0) - Math.min(5, p.own / 90) - (G.biz?.staff?.includes(p.id) ? 6 : 0) + (p.idle - 4) * .8; if (need < 2.5 || !chance(.5)) continue;
     const o = nearest(p, 'computer') || nearest(p, 'phone'); if (!o) continue; p.idle = 2; enqueue(p, { n: 'Look for a job', ic: '📰', key: 'seek', auto: true, gen: function* (a) { if (!(yield* use(a, o))) return; yield* wait(a, 18, { pose: isA(o, 'computer') ? 'type' : 'phone', prop: isA(o, 'computer') ? null : 'phone' }); if (a.job) return; const l = workOffers(a).filter(x => x.c !== 'pt').sort((x, y) => y.fit + y.lv * 2 + jobTaste(a, y.k) - x.fit - x.lv * 2 - jobTaste(a, x.k)), x = l[0]; if (!x) return; workTake(a, x.k, x.lv, x.c); note(`${a.first} has been reading the vacancies and starts as ${JOBS[x.k].t[x.lv]} on the next working day`, JOBS[x.k].ic, a); snd('want'); bubble(a, JOBS[x.k].ic); } }); break;
   }
@@ -176,7 +176,12 @@ function bossRules() {
   if (!carHere(S, S.t, '#22262e', CURB[0] - 3, 10)) return; const c = S._c, h = byId(S.host), q = byId(S.id); G.bossD = null; if (!h?.hh || !h.job || G.event || !q || !atHome(q)) return; if (h.away) { G.bossNo = day() + 2; h.job.perf = clamp(h.job.perf - 15, -99, 120); note('The boss came, and the host was out', '🍷', h, 1); return; }
   invite(q, 'has come to dinner'); q.x = CURB[0] - 2.5; q.visit = G.t + 260; q.needs.hunger = 15; outOf(q, c); q._saw = []; startEvent('boss', h, [q.id], 230); G.event.s = 24; ui('all');
 }
-carHook('decide', (g, p) => { if (!p.hh) { const a = workGuest(p); if (a) return a; } return g(p); });
+carHook('decide', (g, p) => {
+  if (!p.hh) { const a = workGuest(p); if (a) return a; } const E = G.event;
+  const ch = p.hh && G.biz?.open && G.biz.staff.includes(p.id) && G.opts.will !== false && L.objs.find(o => SHOP[o.type]?.chair && ACTS.shopcut.ok(p, o) && !byId(o._w)._cust?.cut); if (ch) return objAct('shopcut', ch, true); // somebody sits there and waits
+  if (E?.k === 'boss' && E.host === p.id && !E.cook && !(G.food?.n > 0) && G.opts.will !== false) { E.cook = 1; const o = L.objs.find(o => !o.broken && !o.fire && OBJ[o.type].acts.includes('dinner')); if (o && ACTS.dinner.ok(p, o)) return objAct('dinner', o, true); } // nobody lets the boss go hungry
+  return g(p);
+});
 /** what the boss does at dinner, and what customers do in a shop */
 function workGuest(q) { if (q._cust) return shopAct(q); const E = G.event; if (E?.k !== 'boss' || !E.ids.includes(q.id)) return null; E.k = 'school'; try { return headAct(q); } finally { E.k = 'boss'; } }
 carHook('endEvent', g => { const E = G.event, l = E && evLevel(E.s); g(); if (E?.k === 'boss') { const p = byId(E.host), b = byId(E.ids[0]); if (!p?.job || !b) return; p.job.perf = clamp(p.job.perf + [-35, -10, 12, 35, 60][l], -99, 120); if (l > 2) { p.job.good = (p.job.good || 0) + l - 2; p.job.rise = Math.min(.3, (p.job.rise || 0) + .05); note(`${b.first} has raised the pay of ${p.first} by 5%`, '🍷', p); } } });
@@ -265,7 +270,7 @@ const workGlut = k => 1 / (1 + (G.work.glut[k] || 0) * .16);
 function shopOpen(on, p) {
   const B = shopOf(p); if (!!on === !!B.open) return; B.open = +!!on; for (const o of L.objs) if (o.type === 'shopsign') meshObj(o); shopNow(B); snd(on ? 'bell' : 'drawer');
   if (on) { B.bad = chance(.12) && B.tot > 6 ? pick(['inspector', 'thief', 'sour', 'press']) : ''; if (B.bad === 'sour') { const o = shopThings().find(o => SHOP[o.type].fade && o.st > 2); if (o) { o.st = Math.floor(o.st / 2); shopShow(o); note('A bad morning: half of the goods have gone off in the night', '🥀', p, 1); } } return; }
-  for (const q of present()) if (q._cust && !q._cust.paid) shopLeave(q); const [, v, n, l] = B.now; if (n || l) note(`The shop is closed. ${n} customer${n === 1 ? '' : 's'}, ${money(v)} in the till${l ? `, and ${l} went away without anything` : ''}`, '🏪', p); for (const id of B.staff) { const s = byId(id); if (s && n > 5) ev(s, 'goodshop'); }
+  for (const q of present()) if (q._cust && !q._cust.paid) shopLeave(q); const [D, v, n, l] = B.now; if (n || l && D % 3 === 0) note(`The shop is closed. ${n} customer${n === 1 ? '' : 's'}, ${money(v)} in the till${l ? `, and ${l} went away without anything` : ''}`, '🏪', p); for (const id of B.staff) { const s = byId(id); if (s && n > 5) ev(s, 'goodshop'); }
 }
 const shopStars = (d, B = G.biz) => { const was = Math.round(B.stars * 2); B.stars = clamp(B.stars + (d > 0 ? d * (5.2 - B.stars) / 3 : d), 1, 5); if (Math.round(B.stars * 2) !== was) for (const o of L.objs) if (o.type === 'shopsign') meshObj(o); };
 /** who is behind the counter or close enough to hear the bell */
@@ -286,7 +291,7 @@ function shopStranger() {
 function shopRules() {
   const B = G.biz; if (!B || G.out) return; const h = hour(), st = B.staff.map(byId).filter(p => p?.hh && !p.away && !asleep(p));
   if (!B.open) { if (B.auto && h >= 9 && h < 17 && !(B.shut === day()) && G.opts.will !== false && st.length && shopThings().length && L.objs.some(o => o.type === 'shopsign') && !G.event) shopOpen(1, st[0]); return; }
-  if (h >= 19 || h < 7 || !L.objs.some(o => o.type === 'shopsign') || G.event && isParty(G.event)) { shopOpen(0, st[0]); return; }
+  if (h >= 19 || h < 7 || B.auto && !st.length || !L.objs.some(o => o.type === 'shopsign') || G.event && isParty(G.event)) { shopOpen(0, st[0]); return; }
   const inn = present().filter(q => q._cust); if (inn.length >= 2 + (shopRank(B) >> 1) + (shopThings().length > 2 ? 1 : 0)) return; const rate = .016 * (.45 + B.stars / 3.4) * (1 + shopRank(B) * .22) * [1.2, 1, .75][B.price + 1] * (G.opts.season === 3 ? .85 : 1) * (h < 9 || h > 18 ? .4 : 1) * Math.min(1.35, .8 + shopThings().length * .15); if (!chance(rate)) return;
   const regs = Object.entries(B.regs).filter(([, n]) => n > 2).map(([id]) => byId(+id)).filter(q => q && atHome(q) && !q.hh), t = towns().filter(q => atHome(q) && big(q) && !q.far && !q.head); let q = regs.length && chance(.35) ? pick(regs) : t.length && chance(.6 - shopRank(B) * .08) ? pick(t) : shopStranger(); if (!q || !atHome(q)) return;
   const o = shopTarget(q); if (!o) { if (chance(.2)) shopNow(B)[3]++; return; } bring(q, chance(.5) ? -8 : LW + 8); q.visit = G.t + 150; q._cust = { o, st: 'come', t: G.t, d: B.vis++ }; if (SHOP[o.type].chair) o._w = q.id; if (B.bad === 'inspector' && B.vis % 2) { B.bad = ''; q._cust.insp = 1; } else if ((B.bad === 'thief' || q.far && chance(.03)) && !SHOP[o.type].chair && !SHOP[o.type].brings) { B.bad = ''; q._cust.thief = 1; } else if (B.bad === 'press') { B.bad = ''; q._cust.press = 1; }
@@ -327,9 +332,9 @@ function hairCut(q, g) {
 /* what the family can do in the shop */
 Object.assign(ACTS, {
   shopflip: { n: 'Open the shop', nm: () => G.biz?.open ? 'Close the shop' : 'Open the shop', ic: '🪧', ok: p => p.hh && big(p) && p.age !== 'child' && !G.out, gen: function* (p, o) { if (!(yield* goto(p, cellsAround(o), 0, 1))) return; const B = shopOf(p), on = !B.open; if (on && !shopThings().length) { note('A sign alone sells nothing. Under Buy, Own shop, there are counters and tables', '🪧', p); return; } if (on && (hour() < 7 || hour() >= 19)) { note('Customers come between seven and seven', '🪧', p); return; } yield* wait(p, 2, { pose: 'wave' }); if (!B.staff.includes(p.id) && !B.staff.length) B.staff.push(p.id); if (!on) B.shut = day(); shopOpen(on, p); if (on && !shopThings().some(o => shopFull(o) || SHOP[o.type].chair || SHOP[o.type].brings)) note('The shop is open, but the shelves are empty. Click a counter to fill it', '🏪', p); } },
-  shopbook: { n: 'Shop book', ic: '📒', ok: p => p.hh && !!G.biz, gen: function* (p, o) { if (!(yield* goto(p, cellsAround(o), 0, 1))) return; openShop(); } },
+  shopbook: { n: 'Shop book', ic: '📒', ok: p => p.hh && !!G.biz, gen: function* (p, o) { if (!(yield* goto(p, cellsAround(o), 0, 1))) return; openTill(); } },
   tend: { n: 'Serve customers', ic: '🏪', ad: { fun: 1 }, ok: p => p.hh && !!G.biz?.open && big(p) && p.age !== 'child' && !present().some(q => q !== p && q._cur?.a.key === 'tend'), auto: p => G.biz?.open ? (G.biz.staff.includes(p.id) ? 34 : 0) + (present().some(q => q._cust) ? 8 : 0) : 0,
-    gen: function* (p, o) { if (!(yield* use(p, o, 0))) return; const t0 = G.t; yield* wait(p, 240, { pose: 'idle', skill: 'charisma', rate: .25, tick: dt => { const q = present().find(q => q._cust && dist(q, p) < 3.4); pose(p, q ? 'talk' : 'idle'); if (q) p.face = angTo(p, q.x, q.z); else if (chance(dt * .02)) bubble(p, pick(['🧮', '🫖', '🪰'])); }, until: () => !G.biz?.open || p.needs.bladder < -45 || p.needs.hunger < -45 || p.needs.energy < -45 || G.t - t0 > 60 && p.needs.fun < -60 || shopThings().some(x => SHOP[x.type].chair && x._w && !present().some(q => q._cur?.a.key === 'shopcut')) }); } },
+    gen: function* (p, o) { if (!(yield* use(p, o, 0))) return; const t0 = G.t; yield* wait(p, 240, { pose: 'idle', skill: 'charisma', rate: .25, tick: dt => { const q = present().find(q => q._cust && dist(q, p) < 3.4); pose(p, q ? 'talk' : 'idle'); if (q) p.face = angTo(p, q.x, q.z); else if (chance(dt * .02)) bubble(p, pick(['🧮', '🫖', '🪰'])); }, until: () => !G.biz?.open || p.needs.bladder < -45 || p.needs.hunger < -45 || p.needs.energy < -45 || G.t - t0 > 60 && p.needs.fun < -60 || shopThings().some(x => SHOP[x.type].chair && byId(x._w)?._on && !present().some(q => q._cur?.a.key === 'shopcut')) }); } },
   shopfill: { n: 'Fill the counter', nm: (p, o) => SHOP[o.type].do, icf: o => SHOP[o.type].ic, ad: { fun: 1 }, ok: (p, o) => { const S = SHOP[o.type]; return p.hh && big(p) && p.age !== 'child' && !S.chair && (S.brings ? o.st > 0 : shopFull(o) + S.per <= shopCap(o) && G.money >= S.cost * S.per); }, auto: (p, o) => G.biz?.staff.includes(p.id) && hour() > 6 && hour() < 20 ? SHOP[o.type].brings ? 24 : shopFull(o) < shopCap(o) * .45 ? 26 : 0 : 0,
     gen: function* (p, o) {
       const S = SHOP[o.type], own = S.at && L.objs.find(x => isA(x, S.at) && !x.broken && !x.fire && freeSlot(p, x) >= 0); shopOf(p); if (own) { if (!(yield* use(p, own))) return; } else if (!(yield* goto(p, cellsAround(o), 0, 1))) return; if (!own) { const [x, z] = center(o); p.face = angTo(p, x, z); }
@@ -371,7 +376,7 @@ PHONE.bank = { n: 'Bank and insurance', ic: '🏦', ok: p => grown(p), f: () => 
 PHONE.oddjob = { n: 'Ask for odd jobs today', ic: '🧺', ok: p => big(p) && p.age !== 'child' && p.age !== 'elder' && !G.out && p.oddD !== day() && hour() > 6 && hour() < 16 && !(p.job && workday(p)) && !(isPupil(p) && isSchoolDay() && hour() < 15), f: p => { p.oddD = day(); const u = G.t + 240; enqueue(p, { n: 'Do odd jobs', ic: '🧺', auto: false, key: 'odd', gen: a => leaveFor(a, 'odd', u, 'Do odd jobs') }); } };
 function oddJobOut(p) { const v = irnd(9, 15) * 5 + p.skills.body * 4, n = p.needs; n.energy = clamp(n.energy - 28); n.hygiene = clamp(n.hygiene - 25); n.hunger = clamp(n.hunger - 25); n.fun = clamp(n.fun - 10); pay(v); bump(p, 'earned', v); p.own = (p.own || 0) + v; note(`${workLine('odd')} ${p.first} brings home ${money(v)}`, '🧺', p); }
 /** a pot of soup from somebody who has noticed that the light is off */
-function poorHelp() { if (G.money > 60 || G.out || G.help > day() - 6 || fam().some(p => p.job && !p.job.pt) || (G.bank?.save || 0) > 100) return; const p = fam().find(grown), q = p && friendsOf(p).filter(q => !q.hh && atHome(q)).sort((a, b) => p.rel[b.id].d - p.rel[a.id].d)[0]; G.help = day(); if (!p) return; if (q) { pay(120); G.stock = Math.min(foodCap(), G.stock + 6); note(`${q.first} left soup and an envelope with ${money(120)} at the door, and ran away`, '🥣', p); remember(p, '🥣', `${q.first} helped when the money was gone`, 1); shift(p, q, [8, 6], [2, 2]); } else note('The money is gone. The telephone knows ways out: odd jobs, the bank, a job', '💸', p, 1); }
+function poorHelp() { if (G.money > 60 || G.out || G.help > day() - 6 || fam().some(p => p.job && !p.job.pt) || (G.bank?.save || 0) > 100) return; const p = fam().find(grown), q = p && friendsOf(p).filter(q => !q.hh && grown(q) && atHome(q)).sort((a, b) => p.rel[b.id].d - p.rel[a.id].d)[0]; G.help = day(); if (!p) return; if (q) { pay(120); G.stock = Math.min(foodCap(), G.stock + 6); note(`${q.first} left soup and an envelope with ${money(120)} at the door, and ran away`, '🥣', p); remember(p, '🥣', `${q.first} helped when the money was gone`, 1); shift(p, q, [8, 6], [2, 2]); } else note('The money is gone. The telephone knows ways out: odd jobs, the bank, a job', '💸', p, 1); }
 
 /* ---------- the clock ---------- */
 carHook('hourly', (g, H) => {

@@ -98,7 +98,6 @@ The boss stood at the door, and nobody opened = Der Besuch vom Chef stand vor de
 The boss came, and the host was out = Der Besuch vom Chef kam, und niemand war zum Empfang da
 {q} has come to dinner = {q} kommt zum Essen
 {q} has raised the pay of {p} by 5% = {q} hat {p} den Lohn um 5 % erhöht
-{p} at work = {p} auf der Arbeit
 # ---------- school ----------
 Maths = Mathe
 Writing = Aufsatz
@@ -167,7 +166,7 @@ Half days = Halbe Tage
 Full days = Ganze Tage
 Apprenticeship, full pay after six days = Lehre, voller Lohn nach sechs Tagen
 {n}:00–{m}:00 = {n}:00–{m}:00
-free on {x}, {y} = frei: {x}, {y}
+free on {t}, {u} = frei: {t}, {u}
 As usual = Wie immer
 A normal day = Ein normaler Tag
 Work hard = Sich reinhängen
