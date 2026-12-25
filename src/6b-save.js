@@ -86,7 +86,7 @@ const RESUME = {}; // name: (person, ...values) => activity
 function redoAct(p, c) {
   const k = c.k || '', o = c.o && objById(c.o), q = c.w && byId(c.w), au = !!c.au, act = (gen, x) => ({ n: c.n, ic: c.ic, key: c.k, auto: au, gen, ...x }), eating = c.now && (c.p === 'siteat' || c.p === 'eat');
   if (c.x) return RESUME[c.x[0]]?.(p, ...c.x.slice(1));
-  if (k === 'commute') { const w = /school/i.test(c.n) ? 'school' : 'work', end = w === 'school' ? 14.5 : p.job && JOBS[p.job.t].h[1], until = day() * 1440 + end * 60; return end && act(a => leaveFor(a, w, until, c.n)); }
+  if (k === 'commute') { const w = /school/i.test(c.n) ? 'school' : 'work', end = w === 'school' ? 14.5 : p.job && jobH(p)[1], until = day() * 1440 + end * 60; return end && act(a => leaveFor(a, w, until, c.n)); }
   if (c.now && G.food && ['dinner', 'grill', 'eatserved'].includes(k) && (eating || k === 'eatserved' || c.f !== 'plate')) { if (eating || c.f === 'plate') G.food.n++; return act(grabFood); }
   if (eating) return act(a => eat(a, 40, 2)); if (k === 'eatserved') return G.food && act(grabFood);
   if (o && ACTS[k]) { if (!ACTS[k].ok(p, o)) return null; const a = objAct(k, o, au); return c.now && c.f === 'plate' && ['meal', 'dinner'].includes(k) ? { ...a, gen: z => paidAlready(a.gen(z)) } : a; }
