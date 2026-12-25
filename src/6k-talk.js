@@ -17,7 +17,9 @@ const peers=(p,q)=>grown(p)?grown(q):p.age===q.age,yng=q=>q.age==='child'||q.age
 const sweetOk=(p,q)=>p.age==='teen'&&q.age==='teen'&&!p.ghost&&!q.ghost&&!related(p,q)&&!kin(p,q)&&!(p.hh&&q.hh||p.hid&&p.hid===q.hid);
 const outside=p=>roomAt(p.x,p.z)===0,couple=(p,q)=>partnerOf(p)===q,lately=(p,q,n=1)=>rel(p,q).ag>=day()-n,sadness=q=>{const d=-5-(q._mood??30),c=q._pose==='cry'?1.5:0;return(d>0?Math.min(3,d/25):0)+c+(typeof moodOf==='function'&&moodOf(q)==='grief'?2:0)};
 /** somebody both of them knew who has died, the latest first */
-const missed2=(p,q)=>Object.values(G.tree).filter(t=>t.died>day()-60&&p.rel[t.id]&&q.rel[t.id]).sort((a,b)=>b.died-a.died)[0],mourning=()=>{if(G._moT!==G.t){G._moT=G.t;G._mo=Object.values(G.tree).some(t=>t.died>=day()-1&&fam().some(p=>p.rel[t.id]?.d>10))}return G._mo}; // asked for every entry: once a tick is enough
+const missed2=(p,q)=>Object.values(G.tree).filter(t=>t.died>day()-60&&t.kn?.includes(p.id)&&t.kn.includes(q.id)).sort((a,b)=>b.died-a.died)[0],mourning=()=>{if(G._moT!==G.t){G._moT=G.t;G._mo=Object.values(G.tree).some(t=>t.died>=day()-1&&fam().some(p=>t.kn?.includes(p.id)))}return G._mo}; // asked for every entry: once a tick is enough
+/** bury() clears the dead out of everybody's rel, so the tree keeps kn: who was fond of them */
+buildHook('bury',(g,p,...a)=>{const kn=G.people.filter(q=>q!==p&&q.rel[p.id]?.d>10&&(p.hh||q.rel[p.id].l>30)).map(q=>q.id);g(p,...a);const t=G.tree[p.id];if(t)t.kn=kn});
 const dusk=()=>hour()>19.5||hour()<5,seated2=(p,q)=>!!(p._on&&q._on),trait=(p,k)=>(p.pers[k]-5)/5;
 const REACT={ // how much each answer suits a character
  'r:grin':q=>1+trait(q,'outgoing')*.6,'r:laugh':q=>1+trait(q,'playful'),'r:slapknee':q=>.5+trait(q,'playful')*.8,'r:clap':q=>(yng(q)?1.4:.7)+trait(q,'outgoing')*.5,'r:moved':q=>.8+trait(q,'nice')*.9,'r:thumb':q=>1-trait(q,'outgoing')*.3,'r:blush':q=>.8-trait(q,'outgoing')*.9,'r:muse':q=>.8+trait(q,'neat')*.5+(q.skills.logic||0)*.05,'r:glow':q=>1+trait(q,'outgoing')*.5-trait(q,'nice')*.3,
