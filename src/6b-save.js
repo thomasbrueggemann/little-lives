@@ -11,7 +11,7 @@
    are doing are running generators: they are written down by name and target
    in "run", and started again from there.
    ============================================================ */
-const SAVE_V = 3, TAB = Math.random().toString(36).slice(2, 8), SLOTS = [1, 2, 3];
+const SAVE_V = 4, TAB = Math.random().toString(36).slice(2, 8), SLOTS = [1, 2, 3];
 let slot = 1;
 /** at: last time everything was safely stored · ok: did the last try work · stamp: the save in the slot that this tab knows about
     stopped: another tab took over · tell: a failure still has to be explained · place: slot chosen for a new family */
@@ -41,7 +41,7 @@ function harmless(v, k) { if (typeof v === 'string') return k === 'u' && !/^data
 const intact = raw => { try { return !!unpack(raw).people; } catch (e) { return false; } };
 
 /* ---------- checking and upgrading ---------- */
-const MIGRATE = { // from version n to n + 1. 3 has storeys, cars and illness: the game before that would throw them away, so it has to refuse
+const MIGRATE = { // from version n to n + 1. 3 has storeys, cars and illness, 4 all the things, places and animals after that: the game before would throw them away, so it has to refuse
   1: d => { d.opts = d.opts || {}; d.bill = d.bill || 0; },
 };
 const SAVE_OPTS = { aging: true, will: true, music: .5, sound: .7, season: 'auto', gfx: 'auto', walls: 'cut' };
