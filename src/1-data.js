@@ -57,7 +57,7 @@ const LIKES = {
   blonde: ['light hair', p => p.look.hairc === 4 || p.look.hairc === 5], dark: ['dark hair', p => p.look.hairc <= 1],
   red: ['red hair', p => p.look.hairc === 3 || p.look.hairc === 6], bright: ['dyed hair', p => p.look.hairc >= 8],
   cook: ['good cooks', p => p.skills.cooking >= 4], brainy: ['clever minds', p => p.skills.logic >= 3],
-  artsy: ['artists', p => p.skills.creativity >= 3], rich: ['high earners', p => p.job && p.job.level >= 4],
+  artsy: ['artists', p => p.skills.creativity >= 3], rich: ['high earners', p => p.job && p.job.level >= 6],
 };
 
 /* ---------- aspirations ---------- */
@@ -74,7 +74,7 @@ const ASPS = {
 const LIFEWANTS = {
   family: [{ t: 'Raise three children', f: p => kidsOf(p).filter(k => grown(k) || k.age === 'teen').length >= 3 }, { t: 'See two grandchildren born', f: p => grandkidsOf(p).length >= 2 }, { t: 'See two children grow into adults', f: p => kidsOf(p).filter(grown).length >= 2 }],
   romance: [{ t: 'Share a first kiss with four people', f: p => (p.kissed || []).length >= 4 }, { t: 'Go on six great dates', f: p => (p.st.date || 0) >= 6 }, { t: 'Go steady with three people', f: p => (p.st.steady || 0) >= 3 }],
-  fortune: [{ t: 'Reach the top of a career', f: p => p.job && !p.job.pt && p.job.level >= 6 }, { t: 'Have $60,000 in the bank', f: () => G.money >= 60000 }, { t: 'Earn $20,000 in wages', f: p => (p.st.earned || 0) >= 20000 }],
+  fortune: [{ t: 'Reach the top of a career', f: p => p.job && !p.job.pt && p.job.level >= 9 }, { t: 'Have $60,000 in the bank', f: () => G.money >= 60000 }, { t: 'Earn $20,000 in wages', f: p => (p.st.earned || 0) >= 20000 }],
   knowledge: [{ t: 'Master three skills', f: p => Object.values(p.skills).filter(s => s >= 10).length >= 3 }, { t: 'Reach level 5 in all seven skills', f: p => Object.values(p.skills).every(s => s >= 5) }, { t: 'Meet a ghost and discover a comet', f: p => p.st.ghost && p.st.comet }],
   popularity: [{ t: 'Have eight friends at once', f: p => friendsOf(p).length >= 8 }, { t: 'Throw five great parties', f: p => (p.st.party || 0) >= 5 }, { t: 'Have three best friends at once', f: p => G.people.filter(q => q !== p && isBest(p, q) && !p.rel[q.id].kin).length >= 3 }],
   pleasure: [{ t: 'Make thirty wants come true', f: p => (p.wantsDone || 0) >= 30 }, { t: 'Eat fifteen splendid meals', f: p => (p.st.feast || 0) >= 15 }, { t: 'Have eight wonderful outings', f: p => (p.st.outing || 0) >= 8 }],
@@ -82,28 +82,28 @@ const LIFEWANTS = {
 
 /* ---------- careers: levels 0..6 ---------- */
 const JOBS = {
-  culinary: { n: 'Culinary', ic: '🍳', sk: ['cooking', 'charisma'], h: [12, 19], off: [0, 1], pay: [130, 200, 290, 400, 560, 800, 1250],
-    t: ['Dishwasher', 'Prep Cook', 'Line Cook', 'Sous Chef', 'Head Chef', 'Restaurateur', 'Celebrity Chef'] },
-  medicine: { n: 'Medicine', ic: '🩺', sk: ['logic', 'mechanical'], h: [8, 15], off: [5, 6], pay: [170, 250, 350, 480, 660, 900, 1400],
-    t: ['Porter', 'Paramedic', 'Nurse', 'Junior Doctor', 'Specialist', 'Surgeon', 'Chief of Staff'] },
-  business: { n: 'Business', ic: '💼', sk: ['charisma', 'logic'], h: [9, 16], off: [5, 6], pay: [150, 230, 330, 470, 640, 920, 1500],
-    t: ['Post Room', 'Assistant', 'Analyst', 'Manager', 'Director', 'Vice President', 'Tycoon'] },
-  art: { n: 'Art', ic: '🎨', sk: ['creativity', 'charisma'], h: [11, 17], off: [2, 6], pay: [120, 190, 290, 420, 600, 870, 1450],
-    t: ['Paint Mixer', 'Street Artist', 'Illustrator', 'Gallery Regular', 'Art Director', 'Curator', 'Visionary'] },
-  athletics: { n: 'Athletics', ic: '⚽', sk: ['body', 'charisma'], h: [10, 16], off: [3, 4], pay: [140, 210, 310, 440, 620, 890, 1400],
-    t: ['Team Mascot', 'Ball Fetcher', 'Substitute', 'Starter', 'Star Player', 'Coach', 'Hall of Famer'] },
-  science: { n: 'Science', ic: '🔬', sk: ['logic', 'cleaning'], h: [9, 15], off: [5, 6], pay: [160, 240, 340, 470, 650, 910, 1450],
-    t: ['Test Subject', 'Lab Assistant', 'Field Researcher', 'Scientist', 'Inventor', 'Project Lead', 'Mad Scientist'] },
-  order: { n: 'Law & Order', ic: '🚓', sk: ['body', 'logic'], h: [9, 16], off: [1, 2], pay: [150, 220, 320, 450, 640, 880, 1400],
-    t: ['Traffic Warden', 'Night Watch', 'Constable', 'Detective', 'Sergeant', 'Inspector', 'Commissioner'] },
-  politics: { n: 'Politics', ic: '🏛️', sk: ['charisma', 'creativity'], h: [9, 15], off: [4, 5], pay: [140, 210, 320, 460, 650, 930, 1500],
-    t: ['Leaflet Folder', 'Door Knocker', 'Councillor', 'Deputy Mayor', 'Mayor', 'Minister', 'Head of State'] },
-  music: { n: 'Music', ic: '🎸', sk: ['creativity', 'body'], h: [16, 22], off: [0, 1, 2], pay: [130, 210, 320, 470, 680, 980, 1650],
-    t: ['Busker', 'Wedding Singer', 'Backing Vocals', 'Session Player', 'Headliner', 'Chart Topper', 'Living Legend'] },
-  mischief: { n: 'Mischief', ic: '🎩', sk: ['mechanical', 'body'], h: [17, 23], off: [3, 4], pay: [160, 250, 360, 500, 690, 950, 1550],
-    t: ['Lookout', 'Lock Fiddler', 'Getaway Driver', 'Card Sharp', 'Cat Burglar', 'Con Artist', 'Mastermind'] },
+  culinary: { n: 'Culinary', ic: '🍳', sk: ['cooking', 'charisma'], h: [12, 19], off: [0, 1], pay: [130, 200, 240, 290, 400, 480, 560, 800, 1020, 1250],
+    t: ['Potato Peeler', 'Soup Stirrer', 'Sauce Apprentice', 'Station Cook', 'Kitchen Captain', 'Pastry Poet', 'Head of the Kitchen', 'Restaurant Keeper', 'Star Collector', 'Palate of the Nation'] },
+  medicine: { n: 'Medicine', ic: '🩺', sk: ['logic', 'mechanical'], h: [8, 15], off: [5, 6], pay: [170, 250, 300, 350, 480, 570, 660, 900, 1150, 1400],
+    t: ['Tea Trolley Pusher', 'Ambulance Driver', 'Plaster Hand', 'Night Nurse', 'House Doctor', 'Ward Doctor', 'Knee Expert', 'Master of the Scalpel', 'Head of the Hospital', 'Miracle Worker'] },
+  business: { n: 'Business', ic: '💼', sk: ['charisma', 'logic'], h: [9, 16], off: [5, 6], pay: [150, 230, 280, 330, 470, 560, 640, 920, 1210, 1500],
+    t: ['Paperclip Sorter', 'Coffee Fetcher', 'Number Checker', 'Team Leader', 'Head of Department', 'Deal Maker', 'Board Member', 'Managing Director', 'Owner of the Building', 'Owner of the Street'] },
+  art: { n: 'Art', ic: '🎨', sk: ['creativity', 'charisma'], h: [11, 17], off: [2, 6], pay: [120, 190, 240, 290, 420, 510, 600, 870, 1160, 1450],
+    t: ['Brush Washer', 'Pavement Artist', 'Portrait Sketcher', 'Picture Book Painter', 'Gallery Painter', 'Muralist', 'Exhibition Maker', 'Museum Director', 'Famous Name', 'Old Master Still Living'] },
+  athletics: { n: 'Athletics', ic: '⚽', sk: ['body', 'charisma'], h: [10, 16], off: [3, 4], pay: [140, 210, 260, 310, 440, 530, 620, 890, 1140, 1400],
+    t: ['Towel Carrier', 'Ball Pumper', 'Bench Warmer', 'Squad Member', 'Team Captain', 'Goal Machine', 'National Player', 'Trainer', 'Club President', 'Monument of Sport'] },
+  science: { n: 'Science', ic: '🔬', sk: ['logic', 'cleaning'], h: [9, 15], off: [5, 6], pay: [160, 240, 290, 340, 470, 560, 650, 910, 1180, 1450],
+    t: ['Beaker Rinser', 'Button Presser', 'Data Collector', 'Researcher', 'Head of the Laboratory', 'Professor', 'Discoverer', 'Prize Winner', 'Genius on Duty', 'Namesake of a Theory'] },
+  order: { n: 'Law & Order', ic: '🚓', sk: ['body', 'logic'], h: [9, 16], off: [1, 2], pay: [150, 220, 270, 320, 450, 540, 640, 880, 1140, 1400],
+    t: ['Ticket Writer', 'Lantern Patrol', 'Desk Officer', 'Beat Officer', 'Investigator', 'Case Cracker', 'Head of the Watch', 'Superintendent', 'Police President', 'Conscience of the City'] },
+  politics: { n: 'Politics', ic: '🏛️', sk: ['charisma', 'creativity'], h: [9, 15], off: [4, 5], pay: [140, 210, 260, 320, 460, 560, 650, 930, 1220, 1500],
+    t: ['Leaflet Folder', 'Door Knocker', 'Speech Carrier', 'Councillor', 'Deputy Mayor', 'Committee Chair', 'Mayor', 'Minister', 'Party Leader', 'Head of State'] },
+  music: { n: 'Music', ic: '🎸', sk: ['creativity', 'body'], h: [16, 22], off: [0, 1, 2], pay: [130, 210, 260, 320, 470, 580, 680, 980, 1320, 1650],
+    t: ['Busker', 'Wedding Singer', 'Band Member', 'Backing Vocals', 'Session Player', 'Opening Act', 'Headliner', 'Chart Topper', 'Stadium Filler', 'Living Legend'] },
+  mischief: { n: 'Mischief', ic: '🎩', sk: ['mechanical', 'body'], h: [17, 23], off: [3, 4], pay: [160, 250, 300, 360, 500, 600, 690, 950, 1250, 1550],
+    t: ['Lookout', 'Lock Fiddler', 'Key Copier', 'Escape Cyclist', 'Card Sharp', 'Safe Whisperer', 'Roof Climber', 'Elegant Thief', 'Harbour Boss', 'The Great Unknown'] },
 };
-/* what level 4 of each career unlocks in the catalogue, under Career */
+/* what level 5 of each career unlocks in the catalogue, under Career */
 const PERKS = { culinary: 'oven', medicine: 'skeleton', business: 'podium', art: 'wheel', athletics: 'climb', science: 'lab', order: 'course', politics: 'globe', music: 'drums', mischief: 'safe' };
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const CARDS = [
@@ -306,25 +306,25 @@ const NAMES = {
 };
 const LASTS = ['Applewood', 'Fennel', 'Birdwhistle', 'Marlow', 'Pepperkorn', 'Lindqvist', 'Okafor', 'Tanaka', 'Bramble', 'Quill', 'Moreau', 'Dandelion', 'Ashworth', 'Brook', 'Castellan', 'Demir', 'Elderflower', 'Forsberg', 'Gupta', 'Hollis', 'Ibarra', 'Juniper', 'Kowalski', 'Larkin', 'Mendes', 'Nakamura', 'Osei', 'Plum', 'Rossi', 'Sorrel', 'Thistle', 'Vance'];
 const NEIGHBOURS = [ // the people of Marrow Lane. Their houses, ties, memories and secrets are in 6c-story.js, which knows them by their first name
-  { first: 'Odile', last: 'Fennel', g: 'f', age: 'adult', days: 14, asp: 'family', pers: [7, 5, 6, 4, 7], skills: { cooking: 7, creativity: 3 }, work: ['culinary', 3], look: { skin: 1, hair: 'bun', hairc: 2, eyes: 1, top: 'shirt', topc: 9, bottom: 'jeans', botc: 6, fw: .4, jaw: .35, nose: .4 }, bio: 'Sets the table for five. Four people live here.' },
+  { first: 'Odile', last: 'Fennel', g: 'f', age: 'adult', days: 14, asp: 'family', pers: [7, 5, 6, 4, 7], skills: { cooking: 7, creativity: 3 }, work: ['culinary', 4], look: { skin: 1, hair: 'bun', hairc: 2, eyes: 1, top: 'shirt', topc: 9, bottom: 'jeans', botc: 6, fw: .4, jaw: .35, nose: .4 }, bio: 'Sets the table for five. Four people live here.' },
   { first: 'Agnes', last: 'Fennel', g: 'f', age: 'elder', days: 4, asp: 'knowledge', pers: [6, 3, 2, 3, 5], look: { skin: 2, hair: 'bun', hairc: 7, eyes: 2, top: 'dress', topc: 4, bottom: 'skirt', botc: 7, fw: .6, jaw: .6, nose: .85, glasses: 1 }, bio: 'Says there are no biscuits left. There are.' },
   { first: 'Casper', last: 'Fennel', g: 'm', age: 'teen', days: 3, asp: 'knowledge', pers: [3, 3, 6, 5, 6], look: { skin: 2, hair: 'curly', hairc: 3, eyes: 1, top: 'hoodie', topc: 10, bottom: 'jeans', botc: 6, fw: .55, jaw: .6, nose: .7 }, bio: 'Plays the drums in a band that is mostly Lotte.' },
   { first: 'Willa', last: 'Fennel', g: 'f', age: 'child', days: 2, asp: 'growup', pers: [6, 6, 7, 6, 6], look: { skin: 2, hair: 'pigtails', hairc: 3, eyes: 2, top: 'tee', topc: 2, topd: 1, bottom: 'shorts', botc: 4, fw: .6, jaw: .5, nose: .75, freck: 1 }, bio: 'Has measured the pond. Twice.' },
-  { first: 'Gus', last: 'Pepperkorn', g: 'm', age: 'adult', days: 12, asp: 'family', pers: [4, 6, 5, 7, 10], skills: { cooking: 2, cleaning: 4 }, work: ['business', 2], look: { skin: 3, hair: 'crop', hairc: 2, eyes: 4, top: 'tee', topc: 3, bottom: 'trousers', botc: 6, fw: .8, jaw: .6, nose: .5, beard: 4 }, bio: 'Makes his own jam. Will give you jam.' },
+  { first: 'Gus', last: 'Pepperkorn', g: 'm', age: 'adult', days: 12, asp: 'family', pers: [4, 6, 5, 7, 10], skills: { cooking: 2, cleaning: 4 }, work: ['business', 3], look: { skin: 3, hair: 'crop', hairc: 2, eyes: 4, top: 'tee', topc: 3, bottom: 'trousers', botc: 6, fw: .8, jaw: .6, nose: .5, beard: 4 }, bio: 'Makes his own jam. Will give you jam.' },
   { first: 'Pip', last: 'Pepperkorn', g: 'm', age: 'child', days: 2, asp: 'growup', pers: [2, 8, 9, 9, 6], look: { skin: 3, hair: 'spiky', hairc: 2, eyes: 4, top: 'tee', topc: 1, bottom: 'shorts', botc: 6, fw: .7, jaw: .5, nose: .4 }, bio: 'Collects snails. Names them all Kevin.' },
-  { first: 'Dario', last: 'Moreau', g: 'm', age: 'adult', days: 13, asp: 'romance', pers: [5, 9, 5, 6, 5], skills: { creativity: 6, charisma: 4 }, work: ['music', 2], look: { skin: 2, hair: 'long', hairc: 0, eyes: 1, top: 'long sleeve', topc: 0, bottom: 'trousers', botc: 11, fw: .4, jaw: .6, nose: .6, beard: 1 }, bio: 'Brings flowers to the supermarket.' },
+  { first: 'Dario', last: 'Moreau', g: 'm', age: 'adult', days: 13, asp: 'romance', pers: [5, 9, 5, 6, 5], skills: { creativity: 6, charisma: 4 }, work: ['music', 3], look: { skin: 2, hair: 'long', hairc: 0, eyes: 1, top: 'long sleeve', topc: 0, bottom: 'trousers', botc: 11, fw: .4, jaw: .6, nose: .6, beard: 1 }, bio: 'Brings flowers to the supermarket.' },
   { first: 'Lotte', last: 'Moreau', g: 'f', age: 'teen', days: 3, asp: 'popularity', pers: [5, 7, 6, 7, 5], skills: { creativity: 4 }, look: { skin: 2, hair: 'ponytail', hairc: 8, eyes: 3, top: 'hoodie', topc: 8, bottom: 'trousers', botc: 11, fw: .42, jaw: .4, nose: .3 }, bio: 'In a band. The band is mostly her.' },
   { first: 'Kenji', last: 'Tanaka', g: 'm', age: 'adult', days: 14, asp: 'fortune', pers: [9, 5, 6, 2, 4], skills: { logic: 5, cleaning: 5 }, look: { skin: 1, hair: 'short', hairc: 0, eyes: 0, top: 'suit', topc: 6, bottom: 'trousers', botc: 6, fw: .5, jaw: .5, nose: .45 }, bio: 'Irons his socks. Owns three umbrellas.' },
-  { first: 'Vera', last: 'Tanaka', g: 'f', age: 'adult', days: 13, asp: 'knowledge', pers: [7, 4, 4, 5, 6], skills: { logic: 5, mechanical: 3 }, work: ['medicine', 3], look: { skin: 2, hair: 'waves', hairc: 1, eyes: 3, top: 'turtleneck', topc: 4, bottom: 'pencil skirt', botc: 11, fw: .42, jaw: .35, nose: .28 }, bio: 'Has been about to say something since the spring.' },
+  { first: 'Vera', last: 'Tanaka', g: 'f', age: 'adult', days: 13, asp: 'knowledge', pers: [7, 4, 4, 5, 6], skills: { logic: 5, mechanical: 3 }, work: ['medicine', 4], look: { skin: 2, hair: 'waves', hairc: 1, eyes: 3, top: 'turtleneck', topc: 4, bottom: 'pencil skirt', botc: 11, fw: .42, jaw: .35, nose: .28 }, bio: 'Has been about to say something since the spring.' },
   { first: 'Hana', last: 'Tanaka', g: 'f', age: 'child', days: 3, asp: 'growup', pers: [9, 4, 4, 4, 7], skills: { logic: 3 }, look: { skin: 1, hair: 'fringe', hairc: 0, eyes: 3, top: 'shirt', topc: 9, bottom: 'skirt', botc: 6, fw: .45, jaw: .4, nose: .35 }, bio: 'Straight As. Notices everything.' },
   { first: 'Beatrix', last: 'Bramble', g: 'f', age: 'elder', days: 3, asp: 'popularity', pers: [6, 9, 3, 4, 3], look: { skin: 1, hair: 'bun', hairc: 7, eyes: 2, top: 'dress', topc: 7, bottom: 'skirt', botc: 7, fw: .5, jaw: .5, nose: .6, glasses: 3 }, bio: 'Knows everything about everyone. Will tell you.' },
   { first: 'Barnaby', last: 'Bramble', g: 'm', age: 'elder', days: 3, asp: 'pleasure', pers: [3, 2, 3, 6, 4], skills: { logic: 6 }, look: { skin: 1, hair: 'receding', hairc: 7, eyes: 2, top: 'polo', topc: 3, bottom: 'trousers', botc: 10, fw: .5, jaw: .55, nose: .62, beard: 2 }, bio: 'Has not spoken to his sister for thirty-one years. Keeps a list.' },
-  { first: 'Imani', last: 'Okafor', g: 'f', age: 'adult', days: 11, asp: 'knowledge', pers: [8, 4, 4, 4, 7], skills: { logic: 7, creativity: 4 }, work: ['science', 3], look: { skin: 5, hair: 'curly', hairc: 0, eyes: 0, top: 'hoodie', topc: 6, bottom: 'trousers', botc: 10, fw: .45, jaw: .4, nose: .5, glasses: 1 }, bio: 'Has a telescope and opinions about Pluto.' },
+  { first: 'Imani', last: 'Okafor', g: 'f', age: 'adult', days: 11, asp: 'knowledge', pers: [8, 4, 4, 4, 7], skills: { logic: 7, creativity: 4 }, work: ['science', 4], look: { skin: 5, hair: 'curly', hairc: 0, eyes: 0, top: 'hoodie', topc: 6, bottom: 'trousers', botc: 10, fw: .45, jaw: .4, nose: .5, glasses: 1 }, bio: 'Has a telescope and opinions about Pluto.' },
   { first: 'Amara', last: 'Okafor', g: 'f', age: 'teen', days: 2, asp: 'knowledge', pers: [4, 7, 5, 8, 5], look: { skin: 5, hair: 'afro', hairc: 0, eyes: 0, top: 'tee', topc: 2, topd: 3, bottom: 'jeans', botc: 6, fw: .5, jaw: .4, nose: .5 }, bio: 'Reads other people’s notebooks. Only the good ones.' },
   { first: 'Saga', last: 'Lindqvist', g: 'f', age: 'adult', days: 10, asp: 'pleasure', pers: [2, 7, 3, 10, 6], skills: { charisma: 4 }, work: ['art', 1], look: { skin: 0, hair: 'braids', hairc: 5, eyes: 2, top: 'tee', topc: 2, bottom: 'shorts', botc: 4, fw: .4, jaw: .3, nose: .3, freck: 1 }, bio: 'Has never once been on time.' },
   { first: 'Otto', last: 'Brown', g: 'm', age: 'adult', days: 15, asp: 'family', pers: [7, 2, 5, 4, 8], skills: { cooking: 9, cleaning: 4 }, look: { skin: 2, hair: 'curly', hairc: 0, eyes: 2, top: 'turtleneck', topc: 10, bottom: 'trousers', botc: 11, fw: .62, jaw: .7, nose: .85, beard: 2, glasses: 4 }, bio: 'Lodger. Pays in coins. Wears sunglasses in the bath.' },
-  { first: 'Mina', last: 'Thistle', g: 'f', age: 'adult', days: 8, asp: 'fortune', pers: [6, 6, 7, 4, 6], skills: { body: 4, logic: 4 }, work: ['order', 3], look: { skin: 3, hair: 'ponytail', hairc: 1, eyes: 4, top: 'shirt', topc: 6, bottom: 'trousers', botc: 11, fw: .45, jaw: .45, nose: .4 }, bio: 'Detective. Has a wall with photographs and red string.' },
-  { first: 'Jasper', last: 'Thistle', g: 'm', age: 'adult', days: 9, asp: 'family', pers: [4, 7, 8, 8, 7], skills: { mechanical: 6, body: 5 }, work: ['mischief', 4], look: { skin: 0, hair: 'quiff', hairc: 6, eyes: 1, top: 'jacket', topc: 11, bottom: 'jeans', botc: 11, fw: .4, jaw: .6, nose: .5 }, bio: 'Works nights at the biscuit factory. Never has any biscuits.' },
+  { first: 'Mina', last: 'Thistle', g: 'f', age: 'adult', days: 8, asp: 'fortune', pers: [6, 6, 7, 4, 6], skills: { body: 4, logic: 4 }, work: ['order', 4], look: { skin: 3, hair: 'ponytail', hairc: 1, eyes: 4, top: 'shirt', topc: 6, bottom: 'trousers', botc: 11, fw: .45, jaw: .45, nose: .4 }, bio: 'Detective. Has a wall with photographs and red string.' },
+  { first: 'Jasper', last: 'Thistle', g: 'm', age: 'adult', days: 9, asp: 'family', pers: [4, 7, 8, 8, 7], skills: { mechanical: 6, body: 5 }, work: ['mischief', 6], look: { skin: 0, hair: 'quiff', hairc: 6, eyes: 1, top: 'jacket', topc: 11, bottom: 'jeans', botc: 11, fw: .4, jaw: .6, nose: .5 }, bio: 'Works nights at the biscuit factory. Never has any biscuits.' },
   { first: 'Nell', last: 'Thistle', g: 'f', age: 'toddler', days: 1, asp: 'growup', pers: [3, 7, 8, 8, 6], look: { skin: 1, hair: 'short', hairc: 6, eyes: 4, top: 'tee', topc: 8, bottom: 'shorts', botc: 6 } },
   { first: 'Arlo', last: 'Thistle', g: 'm', age: 'baby', asp: 'growup', pers: [5, 5, 5, 6, 7], look: { skin: 2, hairc: 1, eyes: 1, topc: 2 } },
 ];

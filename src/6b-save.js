@@ -65,7 +65,7 @@ function checkSave(d) {
 /** one entry of somebody's to-do list. An activity may carry save: [name, ...plain values] to be rebuilt by RESUME[name] */
 function noteAct(p, a, now) {
   const c = { n: a.n, ic: a.ic }, w = a.who && (byId(a.to) || G.people.find(q => q !== p && q.first === a.who && q._hold === p) || G.people.find(q => q !== p && q.first === a.who && !q.away)); if (a.key) c.k = a.key; if (a.o?.id) c.o = a.o.id; if (w) c.w = w.id; if (a.auto) c.au = 1; if (a.save) c.x = a.save;
-  if (now) { c.now = 1; c.p = p._pose; if (p._carry) c.f = p._carry; if (p._on?.o.type) { c.s = p._on.si[0]; if (!c.k && c.p === 'sleep' && p._on.o.type === 'crib') { c.k = 'cribsleep'; c.o = p._on.o.id; } } } return c;
+  if (now) { c.now = 1; c.p = p._pose; if (p._carry) c.f = p._carry; if (p._on?.o.type) { c.s = p._on.si[0]; if (!c.k && c.p === 'sleep' && isA(p._on.o, 'crib')) { c.k = 'cribsleep'; c.o = p._on.o.id; } } } return c;
 }
 /** questions that are still open on the screen and must be asked again */
 const openQuestions = () => [...document.querySelectorAll('.dlg[data-ask]')].map(e => JSON.parse(e.dataset.ask));
