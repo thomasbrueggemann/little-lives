@@ -17,8 +17,7 @@
    An entry can also be a function (p, q, r, x) that returns such a line, or [entry, may it be pressed?].
 
    The director (storyTime and newPlot at the end) decides when something comes and what.
-   In the save, per household: G.tl { log: what was told, act: when the player last gave an order, bg, card, note: when the
-   next small thing may come, ch: chapter, mail: what arrives later } and for all houses G.tf { fact: how it went }
+   Saved: G.tl per household (log, act: last order of the player, bg card note: when the next may come, mail), G.tf for all houses
    ============================================================ */
 Object.assign(HF, { tl: { log: [], act: 0, bg: 0, card: 0, note: 0, ch: 0, mail: [] } });
 /** the texts: key → { ic, l: lines, x: extras } */
@@ -162,7 +161,7 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
     ['x.catbed o.catbed A10 m0 c1', 'x.catbed &22 A6 m0 w2']]);
 
   /* ---------- what the houses of the lane know about each other: the second half of a story is told next door ---------- */
-  const F = talesFacts, own = (k, d, n, f) => () => { const l = done(k, d) && ownCast(...n); return l && l.every(p => p.hh ? !p.away : atHome(p)) && (!f || f(...l)) ? l : null; }, out = p => !p.hh, thief = p => p.job?.t === 'mischief', wide = { w: 5, again: 0 };
+  const F = talesFacts, own = (k, d, n, f) => () => { const l = done(k, d) && ownCast(...n); return l && l.every(p => p.hh ? !p.away : atHome(p)) && (!f || f(...l)) ? l : null; }, out = p => !p.hh, thief = p => p.job?.t === 'mischief', wide = { w: 5, again: 0, sec: 1 };
   tale('ink', [1, 1, 'secret'], () => { const l = [some(['Clara', 'Applewood']), some(['Theo', 'Applewood']), lane1('Barnaby')]; return done('apple') && l.every(Boolean) && l[0].hh && l[1].hh && !l[0].away && !l[2].hh && atHome(l[2]) ? l : null; }, [() => ({ tx: F().blot === 'sent' ? 0 : null, o: ['!r &r20 s15 u.ink:told', 'f14 m1 u.ink:kept', '&6 fq-6 u.ink:shown'] })], wide);
   tale('blot', [1, 1, 'secret'], () => { const l = ownCast('Barnaby', 'Beatrix'), c = some(['Clara', 'Applewood']); return done('bramble') && l && l[1].hh && !l[0].away && c && !c.hh ? [...l, c] : null; }, [() => ({ tx: F().ink ? 0 : null, o: ['&10 &r20 m1 u.blot:sent', '&16 f8 m1 u.blot:sent', '&8 b1 u.blot:burnt'] })], wide);
   tale('spoon', [2, 0, 'secret'], own('pepper', 2, ['Gus', 'Pip', 'Jasper'], (g, p, j) => out(j) && thief(j)), [['f-4 u.spoon:police', 'S-1 f8 n3', 'f20 e15 m0'], ['&r18 S-2 fq12 u.spoon:jam', '&r12 f14 m0 u.spoon:gift']], wide);
@@ -190,33 +189,36 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
   listen('order', () => { G.tl.act = G.t; });
 
   /* ---------- the one who tells the stories: when does something come, and what? ---------- */
-  /** for so many days nothing else happens after it: news of this size is a story already */
+  /** days of quiet after it */
   const HUSH = { loss: 2.2, breakup: 1.2, taken: 1.2, fired: .9, fire: .8, burgled: .6, repo: .6, marry: .6, baby: .7, party: .3 }, idle = () => G.t - G.tl.act > 2160, ago = k => day() - (F().t?.[k] ?? -999), soon = k => PLOTS[k].near || k === 'coat';
-  /** v: how the last days have been, below 0 rather hard · hush: something has only just happened */
+  /** v: how the last days were, below 0 hard · hush: something has only just happened */
   const sky = () => { const l = fam().filter(big); let v = 0; for (const p of l) { for (const m of p.mem) if (m.day > day() - 5) v += m.good ? .6 : -1.3; v += clamp((p._mood - 35) / 40, -1, 1); } return { v: v / (l.length || 1) - (G.money < 200) - (G.billDay != null && day() - G.billDay > 2) / 2, hush: G.plot.deeds.some(d => G.t < d.t + (HUSH[d.k] || 0) * 1440) }; };
   newPlot = function () {
     const P = G.plot, S = G.tl, W = sky(), c = [], said = [...new Set(S.log.map(e => e.k))].filter(k => PLOTS[k] && !PLOTS[k].card).slice(0, 3).map(talesKind), arcs = P.on.filter(x => talesKind(x.k)[0] > 2).length; if (P.on.length > 3) return null;
     const young = S.log.some(e => PLOTS[e.k]?.tl?.[0] > 2 && !e.s && e.t > G.t - 5760);
     for (const k in PLOTS) {
-      const K = PLOTS[k], [z, m, th] = talesKind(k); if (K.card || running(k) || P.done[k] != null && !(K.again && rested1(k, K.tl || m < 0 || soon(k) ? K.again : Math.max(K.again, 35))) || !K.own && !soon(k) && (G.t < P.fresh || ago(k) < [45, 45, 60, 90][z])) continue;
+      const K = PLOTS[k], [z, m, th] = talesKind(k); if (K.card || running(k) || P.done[k] != null && !(K.again && rested1(k, K.tl || m < 0 || soon(k) ? K.again : Math.max(K.again, 35))) || !K.own && (soon(k) ? ago(k) < 25 : G.t < P.fresh || ago(k) < [45, 45, 60, 90][z])) continue;
       if (!K.own && !soon(k) && (W.hush && (m < 1 || z > 2) || z > 2 && K.tl && (arcs > 1 || young))) continue; let who; try { who = K.if(); } catch (e) { console.error(k, e); } if (!who) continue;
       c.push([K.own ? 9 : rnd() ** (1 / ((K.w || .1) * (soon(k) ? 6 : 1) * (W.v < -.7 ? m > 0 ? 4.5 : m < 0 ? .12 : 1 : W.v > 1.5 ? m > 0 ? .6 : m < 0 ? 3.2 : 1 : 1) * (said.some(t => t[2] === th) ? .15 : 1) * (m < 0 && said[0]?.[1] < 0 ? .1 : 1) * (z < 3 ? 1 : (arcs ? 1 : 2.5) * (idle() ? .4 : 1)) * (ago(k) < 100 ? .3 : 1))), k, who]);
     }
     c.sort((a, b) => b[0] - a[0]); if (!c.length) return null; const [, k, who] = c[0]; if (!PLOTS[k].own) P.fresh = G.t + rnd(.9, 1.7) * 1440 * (idle() ? 1.7 : 1); return startPlot(k, who);
   };
   const card = () => { G.tl.card = G.t + rnd(2.2, 4) * 1440 * (idle() ? 1.6 : 1); for (const k of Object.keys(PLOTS).filter(k => PLOTS[k].card && !running(k) && ago(k) > 40).sort(() => rnd() - .5).sort((a, b) => ago(b) - ago(a))) { const who = PLOTS[k].if(); if (who) return startPlot(k, who); } return null; };
+  /** the secrets of a ready household come in the evening, when everybody is back from work and school */
+  const secret = () => { for (const k in PLOTS) if (PLOTS[k].sec && G.plot.done[k] == null && !running(k)) { const who = PLOTS[k].if(); if (who) return startPlot(k, who); } };
   storyTime = function (H) {
-    const P = G.plot, S = G.tl; if (G.out || G.trip || G.event || modal || $('#pie') || H < 9 || H > 20 || P.next && (G.t < P.next || H < 19 && chance(.55)) || !home(p => big(p) && !asleep(p)).length || fam().some(p => p._dying)) return;
+    const P = G.plot, S = G.tl; if (G.out || G.trip || G.event || modal || $('#pie') || H < 9 || H > 20 || !home(p => big(p) && !asleep(p)).length || fam().some(p => p._dying)) return;
+    const W = sky(); let own = P.next && H > 16 && !W.hush && G.t > (S.log[0]?.t || 0) + 240 && secret(); if (!own && P.next && (G.t < P.next || H < 19 && chance(.55))) return;
     if (!P.next) { P.next = G.t + (ownTale() ? 0 : 900); P.fresh = Math.max(P.fresh, G.t + 1000); S.card = G.t + 2600; if (P.next > G.t) return; }
-    const W = sky(), here = x => { const l = x.who.map(byId).filter(p => p?.hh); return G.t > x.t + 2880 ? !l[0]?.away : !l.some(p => p.away); };
+    const here = x => { const l = x.who.map(byId).filter(p => p?.hh); return G.t > x.t + 2880 ? !l[0]?.away : !l.some(p => p.away); };
     const due = P.on.filter(x => G.t >= x.t && here(x) && (!W.hush || x.v.heir || PLOTS[x.k].own || talesKind(x.k)[1] > 0)).sort((a, b) => a.t - b.t);
-    for (let i = 0; i < 6; i++) { const x = !W.hush && G.t > S.card && (!due.length || G.t > S.card + 2880) && card() || due.shift() || newPlot(); if (!x || tellPlot(x)) return; }
+    for (let i = 0; i < 6; i++) { const x = own || !W.hush && G.t > S.card && (!due.length || G.t > S.card + 2880) && card() || due.shift() || newPlot(); if (!x || tellPlot(x)) return; own = 0; }
   };
-  /** a question is on the table: it goes into the log, says what was decided the last time and keeps the next one away for a while */
+  /** a question is on the table: log it, say what was decided the last time, keep the next one away for a while */
   const told = o => {
     const P = G.plot, S = G.tl; if (o.ask[0] !== 'plot') { if (P.next) P.next = Math.max(P.next, G.t + 240); return; } const x = P.on.find(x => x.k === o.ask[1]), was = x?.v.was; if (!x) return; let e = S.log[0];
     if (!(e?.k === x.k && e.s === x.s && e.t > G.t - 60)) { S.log.unshift(e = { t: Math.round(G.t), k: x.k, s: x.s, n: o.title }); S.log.length = Math.min(S.log.length, 40); (F().t ??= {})[x.k] = day(); }
-    P.next = G.t + rnd(650, 1150) * (idle() ? 1.6 : 1); if (was && o.body) { const n = day() - was[1]; o.body.append(el('p', 'was', esc(talesFill(TALES().was.l[Math.min(n, 2)], [], { n, t: was[0] })))); }
+    P.next = G.t + rnd(650, 1150) * (idle() ? 1.6 : 1); { const h = P.next / 60 % 24; if (h < 9 || h > 19) P.next += ((33 - h) % 24 + rnd() ** 1.4 * 9) * 60; } if (was && o.body) { const n = day() - was[1]; o.body.append(el('p', 'was', esc(talesFill(TALES().was.l[Math.min(n, 2)], [], { n, t: was[0] })))); }
     o.buttons = o.buttons.map(([t, f, k, ok], i) => [t, () => { e.e = i; x.v.was = [t, day()]; f(); }, k, ok]);
   };
   { const f = dialog; dialog = function (o) { if (o.ask && G?.plot) told(o); return f(o); }; }
