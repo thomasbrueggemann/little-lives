@@ -15,9 +15,9 @@ const isMad = (w, x) => !!x && (w.rel[x.id]?.f || 0) > G.t;
 const crushAt = (a, b) => 68 - fancy(a, b) * 20 - (a.asp === 'romance' ? 8 : 0);
 /** after something tender: do they feel more than before? */
 function hearts(a, b) {
-  const up = []; for (const [x, y] of [[a, b], [b, a]]) { const R = rel(x, y), at = crushAt(x, y); if (!R.c && R.d >= at) R.c = 1; else if (R.c === 1 && R.l >= at - 8 && R.d > 45) R.c = 2; else continue; up.push([x, y, R.c]); }
+  const pined = [pines(b, a) && b, pines(a, b) && a], up = []; for (const [x, y] of [[a, b], [b, a]]) { const R = rel(x, y), at = crushAt(x, y); if (!R.c && R.d >= at) R.c = 1; else if (R.c === 1 && R.l >= at - 8 && R.d > 45) R.c = 2; else continue; up.push([x, y, R.c]); }
   for (const [x, y, c] of up) { ev(x, c > 1 ? 'love' : 'crush', y.id); if (x.hh) remember(x, c > 1 ? '❤️' : '😍', c > 1 ? `In love with ${y.first}` : `Fell for ${y.first}`, 1); bubble(x, c > 1 ? '❤️' : '😍'); }
-  const won = up.find(([x, y]) => rel(y, x).c && rel(y, x).w != null && !rel(y, x).s); if (won) return wonOver(won[1], won[0]); if (!up.length || !(a.hh || b.hh)) return; snd('want'); const [x, y, c] = up[0]; if (up.length > 1 && up[1][2] === c) note(c > 1 ? `${x.first} and ${y.first} are in love` : `${x.first} and ${y.first} have fallen for each other`, c > 1 ? '❤️' : '😍', x); else for (const [x, y, c] of up) note(c > 1 ? `${x.first} is in love with ${y.first}` : `${x.first} has fallen for ${y.first}`, c > 1 ? '❤️' : '😍', x);
+  const won = up.find(([, y]) => pined.includes(y)); if (won) return wonOver(won[1], won[0]); if (!up.length || !(a.hh || b.hh)) return; snd('want'); const [x, y, c] = up[0]; if (up.length > 1 && up[1][2] === c) note(c > 1 ? `${x.first} and ${y.first} are in love` : `${x.first} and ${y.first} have fallen for each other`, c > 1 ? '❤️' : '😍', x); else for (const [x, y, c] of up) note(c > 1 ? `${x.first} is in love with ${y.first}` : `${x.first} has fallen for ${y.first}`, c > 1 ? '❤️' : '😍', x);
 }
 /** what the heart adds to acceptChance(p, q): q decides about p */
 function heartSays(p, q, S) { const R = q.rel[p.id] || {}; return (isMad(q, p) ? S === SOCIAL.sorry ? -12 : -75 : 0) + (S.rom ? (R.c || 0) * 8 + fancy(q, p) * 14 : fancy(q, p) * 7) + (S.status === 'engaged' ? R.c > 1 ? 20 : -20 : 0); }
@@ -47,6 +47,24 @@ function changeRel(a, b, d, l) {
 /** something a holds against b, who hardly gives it a thought */
 const hurt = (a, b, d, l) => shift(a, b, [d, l], [d * .15, l * .15]);
 
+/* ---------- family is more than blood ---------- */
+/** p and those before p, n generations back. Whoever is called mother or father counts, too */
+function forebears(p, n) { const s = new Set([p.id]); let l = [p]; while (n--) l = l.flatMap(q => q.parents.concat(Object.keys(q.rel || {}).filter(i => q.rel[i].kin === 'parent').map(Number))).filter(i => !s.has(i) && s.add(i)).map(info).filter(Boolean); return s; }
+/** whom p is or was married to, or is going out with */
+const mates = p => [...(p.wed || []), ...(p.rel ? Object.keys(p.rel).filter(i => p.rel[i].s).map(Number) : [])];
+/** is a, by marriage, a parent, grandparent, brother or sister of b? */
+const stepOf = (a, b) => { const B = forebears(b, 2), P = forebears(a, 1), Q = forebears(b, 1); B.delete(b.id); P.delete(a.id); Q.delete(b.id); return mates(a).some(i => B.has(i)) || [...P].some(i => { const q = info(i); return q && mates(q).some(j => j !== i && Q.has(j)); }); };
+/* also related: great-grandparents and great-aunts, step family, and whoever looked after the other as a child (roof). A couple stays one when their parents marry */
+{ const f = related; related = function (a, b) {
+  if (f(a, b) || a.rel?.[b.id]?.roof) return true; const A = forebears(a, 1), B = forebears(b, 1); if ([...forebears(b, 3)].some(i => A.has(i)) || [...forebears(a, 3)].some(i => B.has(i))) return true;
+  return !a.rel?.[b.id]?.s && !a.wed.includes(b.id) && (stepOf(a, b) || stepOf(b, a));
+}; }
+/** a child remembers the grown-ups it lived with, and the children it was small with */
+function oneRoof() { for (const h of G.homes) { const m = membersOf(h); for (const k of m) if (!grown(k)) for (const q of m) if (q !== k && (grown(q) || k.age !== 'teen')) rel(k, q).roof = rel(q, k).roof = 1; }
+  for (const p of G.people) for (const i in p.rel) if (p.rel[i].c && !p.rel[i].s && byId(+i) && !canRomance(p, byId(+i))) p.rel[i].c = 0; // the lane marries after midnight has looked at the feelings
+}
+for (const n of ['fillDefaults', 'moveIn', 'takeAway', 'townDay']) listen(n, oneRoof);
+
 /* ---------- unanswered ---------- */
 /** a would like to be more than friends, b has no idea or no wish */
 const pines = (a, b) => { const R = a.rel[b.id], S = b.rel[a.id]; return !!(R?.c && S && !S.c && !R.s) && canRomance(a, b); };
@@ -56,7 +74,7 @@ function afterwards(p, q, d) {
   if (d > 5 && Q.u && ['hug', 'compliment', 'flowers', 'advice', 'toast', 'show'].includes(k)) Q.u = Math.max(0, Q.u - 1);
   if (k === 'letdown' || k === 'spurn') { letDown(p, q, k === 'letdown', 1); return; } if (!canRomance(p, q)) return;
   if (S.rom && d < 0) { if (!P.c && !partnerOf(p) && P.d >= crushAt(p, q)) P.c = 1; if (!P.s) letDown(q, p, q.pers.nice + Q.d * .05 + rnd(-2, 2) > 4.5 && !isMad(q, p)); return; }
-  if (d > 0 && !S.rom) for (const [x, y, R] of [[p, q, P], [q, p, Q]]) if (!R.c && R.d >= crushAt(x, y) && fancy(x, y) > .3 && !partnerOf(x) && !(partnerOf(y) && x.pers.nice > 3) && chance(.08)) { R.c = 1; bubble(x, '😍'); ev(x, 'crush', y.id); if (x.hh) { remember(x, '😍', `Fell for ${y.first}`, 1); if (!y.rel[x.id].c) note(`${x.first} has fallen for ${y.first} and is telling nobody, very loudly`, '😍', x); } } // it can also happen without a single kiss
+  if (d > 0 && !S.rom) for (const [x, y, R] of [[p, q, P], [q, p, Q]]) if (!R.c && R.d >= crushAt(x, y) && fancy(x, y) > .3 && !partnerOf(x) && !(partnerOf(y) && x.pers.nice > 3) && chance(.08)) { const pined = pines(y, x); R.c = 1; bubble(x, '😍'); ev(x, 'crush', y.id); if (x.hh) { remember(x, '😍', `Fell for ${y.first}`, 1); if (!y.rel[x.id].c) note(`${x.first} has fallen for ${y.first} and is telling nobody, very loudly`, '😍', x); } if (pined) wonOver(y, x); } // it can also happen without a single kiss
 }
 const KINDLY = [(a, b) => `${a.first} lets ${b.first} down gently. There is tea, and it helps a little`, (a, b) => `“You are lovely,” says ${a.first}, and ${b.first} knows what comes next`, (a, b) => `${a.first} explains to ${b.first} that it is not about the haircut`];
 const HARSHLY = [(a, b) => `${a.first} laughs. ${b.first} was not telling a joke`, (a, b) => `“With you?” asks ${a.first}. ${b.first} will remember the tone`, (a, b) => `${a.first} turns ${b.first} down so loudly that the neighbours nod`];
@@ -70,12 +88,12 @@ function letDown(a, b, kind, on) {
 SOCIAL.letdown = { n: 'Let down gently', ic: '🍵', cat: 'Friendly', base: 300, up: [1, 0], down: [-1, 0], dur: 12, b: ['🍵', '😔', '🌱'], if: (p, q) => pines(q, p) };
 SOCIAL.spurn = { n: 'Crush all hope', ic: '🙈', cat: 'Mean', mean: 1, up: [-14, -6], dur: 7, b: ['🙅', '😂', '🙄'], if: (p, q) => pines(q, p) };
 /** patience was rewarded: x has at last fallen for p */
-function wonOver(p, x) { const R = rel(p, x), n = day() - R.w; delete R.w; delete R.no; ev(p, 'winover', x.id); if (p.hh) remember(p, '💘', `Won ${x.first} over`, 1); if (p.hh || x.hh) { burst(p.x, 1.8 + wyOf(p.z), wzOf(p.z), 40, ['#ff6d8f', '#ffb0c4', '#ffffff'], { v: 1.2, up: 1.8 }); note(n > 1 ? `It took ${p.first} ${n} days. Now ${x.first} sees it too` : `${p.first} was sure of it. Now ${x.first} is too`, '💘', p); } }
+function wonOver(p, x) { const R = rel(p, x), n = day() - (R.w ?? day()); delete R.w; delete R.no; ev(p, 'winover', x.id); if (p.hh) remember(p, '💘', `Won ${x.first} over`, 1); if (p.hh || x.hh) { burst(p.x, 1.8 + wyOf(p.z), wzOf(p.z), 40, ['#ff6d8f', '#ffb0c4', '#ffffff'], { v: 1.2, up: 1.8 }); note(n > 1 ? `It took ${p.first} ${n} days. Now ${x.first} sees it too` : `${p.first} was sure of it. Now ${x.first} is too`, '💘', p); } }
 /** at midnight: the lifetime score follows the daily one a little, and feelings nobody looks after fade, on each side in its own time */
 function drift(p, id, R) {
   const q = byId(+id), v = clamp((R.d - R.l) * .05, -1.2, 1.2); if (v > 0 || !R.kin) R.l = clamp(R.l + v); if (R.u) R.u = Math.max(0, R.u - .7); if (R.d + R.l < 76) delete R.o;
   if (q && !R.kin && !R.s && R.d > 0 && !little(p) && !little(q)) { const f = fancy(p, q); R.d = clamp(R.d + f); if (f < -.2) R.l = clamp(R.l + f * .4); }
-  if (!R.c) { delete R.w; return; } const c = R.c, lone = q && pines(p, q); if (lone) { R.w ??= day(); if (R.d > 0) R.d = clamp(R.d - 1.5); } else { delete R.w; delete R.no; }
+  if (R.c && q && !canRomance(p, q)) R.c = 0; if (!R.c) { delete R.w; return; } const c = R.c, lone = q && pines(p, q); if (lone) { R.w ??= day(); if (R.d > 0) R.d = clamp(R.d - 1.5); } else { delete R.w; delete R.no; }
   if (homeOf(p)?.wait > day()) return; if (c === 1 && R.d < 35 || c === 2 && R.l < 35 || lone && (R.no > 2 || day() - R.w > 6 + c * 3 + (p.asp === 'family' ? 3 : p.asp === 'romance' ? -3 : 0)) && chance(.4)) { R.c = lone ? c - 1 : 0; if (!R.c && q) overIt(p, q, R, lone); }
 }
 function overIt(p, q, R, lone) {
@@ -153,6 +171,14 @@ FEARS.push(
   ['unloved', q => `${q} falling out of love`, '🥀', 3000, p => { const q = partnerOf(p); return q && q.rel[p.id]?.c ? [q.id] : []; }],
 );
 Object.assign(DREAD, { spurned: () => 3, unloved: p => { const q = partnerOf(p); return q && rel(q, p).l < 45 ? 4 : .6; } }); Object.assign(STIRS, { spurned: { overit: 4, 'soc:argue': 3 }, unloved: { 'soc:kiss': 4, 'soc:hug': 4, date: 4 } }); STIRS.crush.winover = 3;
+/** wants and fears about somebody who has died, left or changed go away: the first list needs its own condition, the second at least a chance of love */
+const ONLYIF = ['engage', 'marry', 'winover', 'overit', 'soc:letdown', 'birthday', 'teach', 'private', 'carlesson', 'job', 'grade', 'growwell', 'badbirthday', 'unloved', 'cheated', 'spurned', 'breakup'], FORLOVE = ['soc:flirt', 'soc:kiss', 'soc:serenade', 'steady', 'love'];
+function canStill(p, w, all) {
+  const n = typeof w.a === 'number', q = n && byId(w.a); if (n && !q || w.k === 'died' && !q.hh || FORLOVE.includes(w.k) && !canRomance(p, q) || w.k === 'steady' && partnerOf(p)) return false;
+  if (!ONLYIF.includes(w.k)) return true; const l = all.find(W => W[0] === w.k)?.at(-1)(p) || []; return n ? l.includes(w.a) : l.length > 0;
+}
+{ const f = rollWants; rollWants = function (p) { p.wants = p.wants.filter(w => canStill(p, w, WANTS)); f(p); }; }
+for (const n of ['bury', 'breakUp', 'takeAway']) listen(n, () => { for (const p of fam()) { if (!p.wants) continue; const l = p.wants.filter(w => canStill(p, w, WANTS)); p.fears = (p.fears || []).filter(w => canStill(p, w, FEARS)); if (l.length === p.wants.length) continue; p.wants = l; while (p.wants.length < 4) { const w = newWant(p); if (!w) break; p.wants.push(w); } } ui('wants'); });
 /** who on the lane feels more, or less, than the other: [who, whom, today, long term, crush or love] */
 const UNEVEN = [['Imani', 'Saga', -20, 72, 2], ['Saga', 'Imani', 22, 40], ['Gus', 'Odile', 62, 48, 1], ['Odile', 'Gus', 30, 32], ['Agnes', 'Gus', -34, -20], ['Gus', 'Agnes', 6, 8], ['Vera', 'Dario', -38, 10], ['Dario', 'Vera', 8, 40], ['Beatrix', 'Otto', 38, 30], ['Otto', 'Beatrix', 8, 6]];
 /** older saves keep both directions as they are, and everybody who was a friend stays one */
@@ -215,8 +241,8 @@ function deliver(p) {
 
 /* ---------- the same behind closed doors ---------- */
 function offBirth(a, b) {
-  const k = mkPerson({ age: 'baby', last: a.last, look: mixLook(a, b, 'f'), parents: [a.id, b.id], hid: a.hid }); k.away = { k: 'off' }; initRun(k); G.people.push(k); for (const p of [a, b]) { setKin(p, k, 'child', 'parent'); for (const T of [rel(p, k), rel(k, p)]) { T.d = 60; T.l = 45; T.met = 1; } } for (const q of kidsOf(a)) if (q !== k) setKin(q, k, 'sibling');
-  for (const q of fam()) if (a.parents.includes(q.id) || b.parents.includes(q.id)) { setKin(q, k, 'family'); rel(q, k).met = rel(k, q).met = 1; ev(q, 'grandchild'); remember(q, '👶', `Became a grandparent: ${k.first}`, 1); note(`${full(a)} and ${b.first} have a baby: ${k.first}`, '👶', q); } news(`${full(a)} and ${full(b)} have a baby, ${k.first}`, '👶');
+  const k = mkPerson({ age: 'baby', last: a.last, look: mixLook(a, b, 'f'), parents: [a.id, b.id].filter(Boolean), hid: a.hid }); k.away = { k: 'off' }; initRun(k); G.people.push(k); for (const p of [a, b]) if (p.rel) { setKin(p, k, 'child', 'parent'); for (const T of [rel(p, k), rel(k, p)]) { T.d = 60; T.l = 45; T.met = 1; } } for (const q of kidsOf(a)) if (q !== k) setKin(q, k, 'sibling');
+  for (const q of fam()) if (a.parents.includes(q.id) || b.parents.includes(q.id)) { setKin(q, k, 'family'); rel(q, k).met = rel(k, q).met = 1; ev(q, 'grandchild'); remember(q, '👶', `Became a grandparent: ${k.first}`, 1); note(b.rel ? `${full(a)} and ${b.first} have a baby: ${k.first}` : `${full(a)} has a baby: ${k.first}`, '👶', q); } news(b.rel ? `${full(a)} and ${full(b)} have a baby, ${k.first}` : `${full(a)} has a baby, ${k.first}`, '👶');
 }
 /** bellies of the neighbours; families you have played wait for you */
-function townBellies() { for (const p of towns()) { if (!p.preg || homeOf(p)?.played) continue; if (G.t < p.preg.t) { const s = bellyOf(p); if (s !== (p.look.preg || 0) && atHome(p)) { p.look.preg = s; dropRig(p._r); p._r = null; } continue; } const f = byId(p.preg.by); p.preg = null; delete p.look.preg; dropRig(p._r); p._r = null; if (membersOf(homeOf(p) || { id: -1 }).length < 8) offBirth(p, f || p); } }
+function townBellies() { for (const p of towns()) { if (!p.preg || homeOf(p)?.played) continue; if (G.t < p.preg.t) { const s = bellyOf(p); if (s !== (p.look.preg || 0) && atHome(p)) { p.look.preg = s; dropRig(p._r); p._r = null; } continue; } const f = info(p.preg.by) || { look: p.look, parents: [] }; p.preg = null; delete p.look.preg; dropRig(p._r); p._r = null; if (membersOf(homeOf(p) || { id: -1 }).length < 8) offBirth(p, f); } }

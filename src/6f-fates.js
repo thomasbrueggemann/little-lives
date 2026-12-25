@@ -14,7 +14,7 @@ function zap(p) {
 }
 
 /* ---------- fire ---------- */
-const burnable = o => { const d = OBJ[o.type]; return !o.fire && !o.broken && !d.layer && !d.stair && !['garden', 'bath'].includes(d.cat) && !['urn', 'puddle', 'dish', 'mailbox', 'cake', 'swag'].includes(o.type) && roomAt(o.x + .5, o.z + .5) > 0; };
+const burnable = o => { const d = OBJ[o.type]; return !o.fire && !o.broken && !o.out && !o._run && !d.layer && !d.stair && !['garden', 'bath'].includes(d.cat) && !['urn', 'puddle', 'dish', 'mailbox', 'cake', 'swag'].includes(o.type) && roomAt(o.x + .5, o.z + .5) > 0; };
 /** the flames are out: p was in time, or nobody was */
 function burnt(o, p) {
   o.fire = null; if (OBJ[o.type].acts?.includes('repair')) { o.broken = true; if (p) note('The fire is out. That thing needs a repair now', '🧯', p); return; }

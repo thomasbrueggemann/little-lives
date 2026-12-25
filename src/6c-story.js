@@ -126,11 +126,13 @@ function homecoming(how) {
 
 /* ---------- one thing at a time ---------- */
 const running = k => G.plot.on.some(x => x.k === k), rested1 = (k, n) => !(G.plot.done[k] > day() - n);
-function startPlot(k, who, t = G.t, v = {}) { const x = { k, who: who.map(p => p.id ?? p), s: 0, t, v }; G.plot.on.push(x); return x; }
+function startPlot(k, who, t = G.t, v = {}) { const x = { k, who: who.map(p => p.id ?? p), s: 0, t, v }; x.h = roofs(x); G.plot.on.push(x); return x; }
+/** who of them lives in this house (1), elsewhere (0) or no longer (2): a story ends when that changes, only a will waits for it */
+const roofs = x => x.who.map(i => byId(i) ? byId(i).hh ? 1 : 0 : 2).join(''), moved = x => x.k !== 'will' && (!byId(x.who[0])?.hh || !PLOTS[x.k].own && !!x.h && x.h !== roofs(x));
 function closePlot(x) { G.plot.on = G.plot.on.filter(q => q !== x); G.plot.done[x.k] = day(); }
 /** puts a step of a plot on the table */
 function tellPlot(x) {
-  const K = PLOTS[x.k], who = x.who.map(i => K?.dead ? info(i) : byId(i)); if (!K || who.some(p => !p)) { closePlot(x); return false; }
+  const K = PLOTS[x.k], who = x.who.map(i => K?.dead ? info(i) : byId(i)); if (!K || who.some(p => !p) || moved(x)) { closePlot(x); return false; }
   const q = K.s[x.s]?.(who, x); if (!q) { closePlot(x); return false; } G.plot.next = G.t + rnd(560, 900); const l = (q.who || who).filter(p => p && p.look), body = () => { const e = el('div', 'cast', faces(l.slice(0, 5))); return e; };
   dialog({ ic: q.ic, title: q.t, ask: ['plot', x.k], text: q.tx, body: body(), esc: false, buttons: q.o.map(([n, f, ok]) => [n, () => { x.nx = 0; const r = f ? f() : ''; if (!x.nx) closePlot(x); delete x.nx; ui('all'); if (r) dialog({ ic: q.ic, title: q.t, text: r, body: body(), buttons: [['Go on', NIL]] }); }, 'tell', ok]) }); snd('mail'); return true;
 }
@@ -145,7 +147,7 @@ function newPlot() {
 function storyTime(H) {
   const P = G.plot; if (G.out || G.trip || G.event || modal || $('#pie') || H < 9 || H > 20 || G.t < P.next || P.next && H < 19 && chance(.6) || !fam().some(p => big(p) && !p.away && !asleep(p)) || fam().some(p => p._dying)) return;
   if (!P.next) { P.next = G.t + (ownTale() ? 0 : 900); P.fresh = Math.max(P.fresh, G.t + 1000); if (P.next > G.t) return; }
-  for (let i = 0; i < 4; i++) { const x = P.on.filter(x => G.t >= x.t).sort((a, b) => a.t - b.t)[0] || newPlot(); if (!x) return; if (tellPlot(x)) return; }
+  for (let i = 0; i < 4; i++) { const x = P.on.filter(x => G.t >= x.t && !(byId(x.who[0])?.hh && byId(x.who[0]).away)).sort((a, b) => a.t - b.t)[0] || newPlot(); if (!x) return; if (tellPlot(x)) return; }
 }
 /** the story of the household that is being played, if it has one: key of LANE */
 const ownTale = () => { const h = G.homes.find(h => h.id === G.home); return h?.tale || (G.myst?.elias && G.home === 1 ? 'apple' : null); };
@@ -157,7 +159,7 @@ const SHAME = { accident: ['💦', 'An unfortunate accident'], faint: ['😵', '
 listen('ev', (_, p, k, a) => {
   if (k === 'soc:old' || k === 'soc:secret' || k === 'soc:gossip') { const q = byId(a); if (q && p._oldT !== G.t) { q._oldT = G.t; oldTimes(p, q, k); } }
   if (!p.hh || little(p)) return; if (k === 'soc:kiss' || k === 'soc:flirt' || k === 'soc:serenade') { const c = partnerOf(p), q = byId(a); if (c && q && c !== q) deed('affair', [p.id, q.id, c.id]); }
-  if (SHAME[k] && !p.mem.some(m => m.ic === SHAME[k][0] && m.day > day() - 2)) remember(p, ...SHAME[k], 0); if (LEAFLET[k] || SHAME[k]) deed(k, [p.id]); const M = MOMENTS[k]; if (M) M(p, a);
+  if (SHAME[k] && k !== 'accident' && !p.mem.some(m => m.ic === SHAME[k][0] && m.day > day() - 2)) remember(p, ...SHAME[k], 0); if (LEAFLET[k] || SHAME[k]) deed(k, [p.id]); const M = MOMENTS[k]; if (M) M(p, a);
 });
 /** two people talk about the past: a memory changes hands, and sometimes a clue */
 function oldTimes(p, q, k) {
@@ -206,7 +208,7 @@ function keepPic(u, t, ic, w = 2) {
 /** the player's camera puts its picture into the album with this */
 function snapAlbum(t) { const u = expose(camera); if (u) keepPic(u, t, '📷', 5); ui('panel'); }
 /** remembers a moment. Few and good ones: small moments wait until the album has been left alone for a while */
-function moment(ic, t, who, w = 2, line, later = 0) { if (line) chronicle(ic, line === true ? t : line); if (shots.some(s => s.t === t) || G.pics.some(p => p.t === t) || G._pic > G.t - (w < 3 ? 1000 : w < 4 ? 90 : 0)) return; G._pic = G.t; shots.push({ ic, t, who: who.filter(Boolean).map(p => p.id), w, at: G.t + later }); }
+function moment(ic, t, who, w = 2, line, later = 0) { if (line) chronicle(ic, line === true ? t : line); if (ic !== '👶' && (shots.some(s => s.t === t) || G.pics.some(p => p.t === t)) || G._pic > G.t - (w < 3 ? 1000 : w < 4 ? 90 : 0)) return; G._pic = G.t; shots.push({ ic, t, who: who.filter(Boolean).map(p => p.id), w, at: G.t + later }); }
 listen('tick', () => { if (G._hello && !modal) { G._hello = 0; if (ownTale()) openTale(ownTale()); } const i = shots.findIndex(s => G.t >= s.at); if (i < 0) return; const s = shots.splice(i, 1)[0], l = s.who.map(byId).filter(Boolean); let u = ''; try { u = snapOf(l); } catch (e) { console.error('album', e); } if (!u && s.w > 2 && (s.n = (s.n || 0) + 1) < 12) { s.at = G.t + 45; shots.push(s); return; } if (u || s.w > 2) { keepPic(u, s.t, s.ic, s.w); ui('panel'); } });
 /** what is worth a picture, and what is worth a line in the chronicle */
 const MOMENTS = {
@@ -214,11 +216,11 @@ const MOMENTS = {
   marry: (p, a) => { const q = byId(a); if (q && (p.id < a || !q.hh)) moment('💒', `${p.first} and ${q.first}, married and slightly crushed`, [p, q], 4, `${p.first} and ${q.first} got married`); }, breakup: p => { chronicle('💔', `${p.first} is on ${p.g === 'f' ? 'her' : 'his'} own again`); },
   baby: p => { const k = kidsOf(p).at(-1); if (k && G._babe !== k.id) { G._babe = k.id; moment('👶', 'One minute old, and already in charge', [k, p], 4); } }, fire: p => moment('🔥', `${p.first} and the dinner`, [p], 3, 'The kitchen burned'), burgled: () => chronicle('🎭', 'The house was burgled'),
   party: p => moment('🎉', `${p.first}, long after the crisps ran out`, [p, ...present().filter(q => q !== p && dist(p, q) < 4)].slice(0, 4), 2, `${p.first} gave a party people still talk about`), date: p => moment('🌹', `${p.first} on a very good evening`, [p, ...present().filter(q => q !== p && dist(p, q) < 3)].slice(0, 2), 2), ghost: p => moment('👻', `${p.first} and somebody who is not there`, [p], 2, 'Somebody who is no longer here walked through the house at night'),
-  promo: p => { if (p.job?.level > 2) moment('📈', `${p.first}, one floor higher`, [p], 1, p.job.level > 5 ? `${p.first} reached the top at work` : null); }, fired: p => chronicle('📉', `${p.first} lost the job`), accident: p => moment('💦', `${p.first}. No questions, please`, [p], 2), faint: p => moment('😵', `${p.first}, resting her eyes`.replace('her', p.g === 'f' ? 'her' : 'his'), [p], 2), 'do:fish': p => moment('🎣', `${p.first} and a fish. It was bigger`, [p], 1), grandchild: p => chronicle('👶', `${p.first} became a grandparent`),
+  promo: p => { if (p.job?.level > 2) moment('📈', `${p.first}, one floor higher`, [p], 1, p.job.level > 5 ? `${p.first} reached the top at work` : null); }, fired: p => chronicle('📉', `${p.first} lost the job`), accident: p => moment('💦', `${p.first}. No questions, please`, [p], 2), faint: p => moment('😵', `${p.first}, resting ${their(p)} eyes`, [p], 2), 'do:fish': p => moment('🎣', `${p.first} and a fish. It was bigger`, [p], 1), grandchild: p => chronicle('👶', `${p.first} became a grandparent`),
 };
 listen('growUp', (_, p) => { if (p.hh) moment('🎂', { toddler: `${p.first} can stand now. The vases have moved up`, child: `${p.first} has teeth and opinions`, teen: `${p.first}, who is too old for photographs`, adult: `${p.first}, grown up, allegedly`, elder: `${p.first}, now with a cushion of ${p.g === 'f' ? 'her' : 'his'} own` }[p.age], [p], 3, { toddler: `${p.first} turned into a toddler`, child: `${p.first} turned into a child`, teen: `${p.first} turned into a teenager`, adult: `${p.first} turned into an adult`, elder: `${p.first} turned into an elder` }[p.age], 3); });
 listen('birth', () => { const k = fam().at(-1); if (k?.age === 'baby') chronicle('👶', `${k.first} was born`); });
-listen('adoptNow', () => { const k = fam().at(-1); if (k) { chronicle('🧒', `${k.first} joined the family`); moment('🧒', `${k.first}, first day, new shoes`, [k], 3, null, 4); } });
+{ const f = adoptNow; adoptNow = function () { const n = G.people.length; f(); const k = G.plot && G.people.length > n && G.people.at(-1); if (k) { chronicle('🧒', `${k.first} joined the family`); moment('🧒', `${k.first}, first day, new shoes`, [k], 3, null, 4); } }; }
 listen('moveOut', h => { if (h) for (const p of membersOf(h).filter(grown)) chronicle('📦', `${p.first} moved out and took the good pan`); });
 listen('travelNow', () => { if (G.out) { const l = fam().filter(p => !p.away || p.away.k === 'trip').slice(0, 4); moment('🚗', `A day at ${PLACES[G.out.pl].n}`, l, 1, null, 14); } });
 
@@ -229,7 +231,7 @@ listen('haunt', () => { for (const g of G.people) if (g.ghost && G.tree[g.who]?.
 { const f = townDay; townDay = function () { const w = G.homes.filter(h => h.wait > day() && !h.played); for (const h of w) h.played = 1; try { f(); } finally { for (const h of w) h.played = 0; } if (G.plot) offstage(); }; }
 /** nobody came: their story ends without us, and the lane talks about it */
 function offstage() {
-  for (const h of G.homes) { if (!h.wait || h.wait > day() || h.played || h.id === G.home) continue; const k = h.tale; h.wait = 0; if (!LANE[k]?.end) continue; news(LANE[k].end, '🏘️'); const [a, b] = LANE[k].who.map(lane1);
+  for (const h of G.homes) { if (!h.wait || h.wait > day() || h.played || h.id === G.home) continue; const k = h.tale; h.wait = 0; if (!LANE[k]?.end || k === 'okafor' && lane1('Saga')?.hh) continue; news(LANE[k].end, '🏘️'); const [a, b] = LANE[k].who.map(lane1);
     if (k === 'fennel' && a && lane1('Gus') && !G.myst.end && !partnerOf(a) && !lane1('Gus').hh && !partnerOf(lane1('Gus'))) { rel(a, lane1('Gus')).s = rel(lane1('Gus'), a).s = 'steady'; feel(a, lane1('Gus'), 30); } if ((k === 'bramble' || k === 'okafor') && a) { const q = k === 'bramble' ? b : lane1('Saga'); if (q) { feel(a, q, 80, 10); if (k === 'okafor' && !partnerOf(a) && !partnerOf(q)) rel(a, q).s = rel(q, a).s = 'steady'; } } if (k === 'lind' && !G.myst.end) homecoming('own'); if (k === 'thistle' && b && !b.hh) b.job = { t: 'order', level: 1, perf: 20 }; return; }
 }
 /** Kevin does not sleep where one puts him. Nobody knows why */
