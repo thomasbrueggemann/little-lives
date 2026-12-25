@@ -1784,6 +1784,7 @@ That is outside the plot = Das liegt außerhalb vom Grundstück
 A wall is in the way = Da ist eine Wand im Weg
 Somebody is standing there = Da steht jemand
 Something is in the way = Da ist etwas im Weg
+{p} cannot get to the {o} = {p} kommt nicht {o.zum}
 Not enough money: {$} = Das Geld reicht nicht: {$}
 You get {$} back = Du bekommst {$} zurück
 Sell for {$} = Verkaufen für {$}
