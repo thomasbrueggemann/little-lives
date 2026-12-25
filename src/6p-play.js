@@ -17,6 +17,7 @@ function playSay(p, k, lv, A, v = {}) {
 }
 let playTxs; const playTx = k => { if (!playTxs) { playTxs = {}; for (const r of PLAYTX.trim().split('\n')) { const m = /^(\w+) (\d) (.+)$/.exec(r); if (m) ((playTxs[m[1]] ||= {})[m[2]] ||= []).push(m[3]); } } return playTxs[k] || {}; };
 const playOnce = (p, k, ic, tx, good = 1) => { const m = p.plM || (p.plM = []); if (!p.hh || m.includes(k)) return; m.push(k); remember(p, ic, tx, good); };
+const playOft = (p, k, add) => { const D = p._plD?.d === day() ? p._plD : (p._plD = { d: day() }); if (add) D[k] = (D[k] || 0) + 1; return Math.pow(.5, D[k] || 0); };
 const playTaste = (b, tr, c = .3, ages = '') => p => Math.max(.2, b + (tr ? (p.pers[tr] - 5) * c : 0) + (playFits(ages, p) ? 1.5 : 0));
 /** an entry of a submenu, or the same activity after loading */
 const playAct = (k, o, auto, n, ic, x) => { const a = objAct(k, o, auto, [n, ic, x]); a.save = ['plx', k, o.id, n, ic, x]; a.auto = auto; return a; };
@@ -92,7 +93,7 @@ function* playGame(p, o, k, x, A) {
     }, until: () => worn(p) || o.broken || !L.objs.includes(o) || (D.out && hourDark() && G.t - s0 > 20) || (D.need && lone > (g.n ? 5 : 22)) || (enough(p, s0) && (g.n === 0 || G.t - s0 > 70)) });
     if (D.need && !g.n && lone > 20) { bubble(p, '😕'); if (!A?.auto) playSay(p, 'lonely', 2, A); }
   } finally { p._pg = null; p._act = -99; p._gear = null; g.ids = g.ids.filter(i => i !== p.id); if (!g.ids.length && T._g === g) T._g = null; }
-  if (G.t - s0 > 15) { ev(p, 'do:' + k); PLAYDONE[k]?.(p, o, g, A); }
+  if (G.t - s0 > 15) { playOft(p, k, 1); ev(p, 'do:' + k); PLAYDONE[k]?.(p, o, g, A); }
 }
 const playMid = g => { const l = g.ids.map(byId).filter(Boolean); return [l.reduce((s, q) => s + q.x, 0) / l.length, l.reduce((s, q) => s + q.z, 0) / l.length]; };
 function playTurn(T, g, D, k, o, A) {
@@ -123,8 +124,8 @@ const playSub = k => (p, o) => {
 for (const k in PLAYG) {
   const D = PLAYG[k], ta = playTaste(...D.t); ACTS[k] = { n: D.n, ic: D.ic, ad: { fun: D.co === undefined ? 46 : 40, social: 8 }, v: 1, ok: playOk(k, D), to: playSub(k), gen: (p, o, x, A) => playGame(p, o, k, x, A),
     nm: (p, o) => playHost(o, k)?._g?.ids.length && !playHost(o, k)._g.ids.includes(p.id) ? 'Join in' : D.n,
-    auto: (p, o) => { const g = playHost(o, k)?._g; if (g?.ids.length) return g.ids.length >= D.max || g.ids.some(i => isMad(p, byId(i))) ? -99 : 5 + g.ids.reduce((s, i) => s + (p.rel[i]?.d || 0), 0) / 30; return D.need && !present().some(q => q !== p && playFits(D.a, q) && playIdle(q)) ? -99 : 0; } };
-  TASTE[k] = k === 'project' ? p => p.age === 'child' && isSchoolDay() ? 3 : .3 : k === 'campfire' ? p => hourDark() && !bedtime(p) ? ta(p) + 2.4 : .4 : ta;
+    auto: (p, o) => { if (worn(p)) return -999; const g = playHost(o, k)?._g; if (g?.ids.length) return g.ids.length >= D.max || g.ids.some(i => isMad(p, byId(i))) ? -99 : (4 + g.ids.reduce((s, i) => s + (p.rel[i]?.d || 0), 0) / 30) * playOft(p, k); return D.need && !present().some(q => q !== p && playFits(D.a, q) && playIdle(q)) ? -99 : 0; } };
+  const T0 = k === 'project' ? p => p.age === 'child' && isSchoolDay() ? 3 : .3 : k === 'campfire' ? p => hourDark() && !bedtime(p) ? ta(p) + 2.4 : .4 : ta; TASTE[k] = p => T0(p) * playOft(p, k);
 }
 
 /* ---------- alone ----------
@@ -146,21 +147,22 @@ const PLAYS = {
   shipkit: { n: 'Build the ship in the bottle', ic: '⛵', a: 'tae', ps: 'tweezer', m: 70, sk: 'mechanical', ad: { fun: 26 }, r: { fun: .6 }, t: [1.6, 'active', -.35, 'e'], hob: 'tinker', pro: .32 },
   chem: { n: 'Mix two things', ic: '⚗️', a: 'tae', ps: 'cook', m: 35, sk: 'logic', ad: { fun: 28 }, r: { fun: .8 }, t: [1.6, 'neat', -.3], hob: 'science' },
   crystal: { n: 'Listen to the ether', ic: '📻', a: 'ctae', ps: 'tuner', m: 45, sk: 'mechanical', ad: { fun: 26 }, r: { fun: .6 }, t: [1.5, 'outgoing', -.2, 'e'], hob: 'science' },
-  massage: { n: 'Be kneaded', ic: '💆', a: 'tae', ps: 'kneaded', m: 30, ad: { comfort: 60, energy: 8 }, r: { comfort: 2.6, energy: .25, fun: .3 }, e: .4, t: [1.6, 'active', -.2, 'e'], bad: .03 },
+  massage: { n: 'Be kneaded', ic: '💆', a: 'tae', ps: 'kneaded', m: 30, ad: { comfort: 34, energy: 4 }, r: { comfort: 2.6, energy: .25, fun: .3 }, e: .4, t: [1.6, 'active', -.2, 'e'], bad: .03 },
   hammock: { n: 'Swing in the hammock', ic: '🌴', a: 'ctae', ps: 'lounge', m: 60, sk: 'body', e: .6, ad: { comfort: 34, energy: 10, fun: 12 }, r: { comfort: 1.6, energy: .22, fun: .5 }, t: [2, 'active', -.3], hob: 'nature', out: 1 },
   photolook: { n: 'Look at the photos', ic: '🖼️', a: 'ctae', ps: 'arms', m: 8, ad: { fun: 12, social: 6 }, r: { fun: 1.2, social: .8 }, t: [.8, 'nice', .1, 'e'], ok: () => (G.photos || []).length > 0 },
-  ducks2: { n: 'Sail the ducks', ic: '🐤', a: 'c', ps: 'soak', m: 35, ad: { fun: 40, hygiene: 60 }, r: { fun: 1.3, hygiene: 3, comfort: 1 }, t: [2], ok: p => has('tub').length > 0, tub: 1 },
-  cuppa: { n: 'Have a coffee', ic: '☕', a: 'tae', ps: 'drink', pr: 'cup', m: 10, ad: { energy: 26, comfort: 4 }, r: { energy: 1.2, fun: .5, bladder: -1.6 }, t: [.9, 'active', .1], ok: (p, o) => o.cup > 0 && (p.cof?.[0] !== day() || p.cof[1] < 4 || !p._cur), v: 1 },
+  ducks2: { n: 'Sail the ducks', ic: '🐤', a: 'c', ps: 'soak', m: 35, ad: { fun: 40, hygiene: 24 }, r: { fun: 1.3, hygiene: 3, comfort: 1 }, t: [2], ok: p => has('tub').length > 0, tub: 1 },
+  cuppa: { n: 'Have a coffee', ic: '☕', a: 'tae', ps: 'drink', pr: 'cup', m: 10, ad: { energy: 26, comfort: 4 }, r: { energy: 1.2, fun: .5, bladder: -1.6 }, t: [.9, 'active', .1], ok: (p, o) => o.cup > 0 && (p.cof?.[0] !== day() || p.cof[1] < 4 || !p._cur), auto: p => p.cof?.[0] === day() && p.cof[1] > 1 || bedtime(p) || p.age === 'teen' && p.cof?.[0] === day() ? -99 : 0 },
   brew: { n: 'Make a pot of coffee', ic: '☕', a: 'tae', ps: 'cook', m: 6, sk: 'cooking', e: .7, ad: { energy: 10 }, t: [.2], ok: (p, o) => !(o.cup > 0), auto: p => hour() > 6 && hour() < 10 ? 8 : isParty(G.event) || mealtime() ? 3 : -99, bad: .02 },
-  cuddly: { n: 'Cuddle', ic: '🧸', a: 'lct', ps: 'teddy', m: 14, ad: { comfort: 40, social: 34, fun: 8 }, r: { comfort: 1.8, social: 1.7, fun: .4 }, t: [1.4, 'outgoing', -.2, 'l'], hide: 1 },
+  cuddly: { n: 'Cuddle', ic: '🧸', a: 'lct', ps: 'teddy', m: 14, ad: { comfort: 24, social: 20, fun: 8 }, r: { comfort: 1.8, social: 1.7, fun: .4 }, t: [1.4, 'outgoing', -.2, 'l'], hide: 1 },
 };
 function* playSolo(p, o, x, A, k) {
   const D = PLAYS[k], au = A?.auto; if (D.tub) { const t = nearest(p, 'tub'); if (!t || !(yield* use(p, o))) return; yield* wait(p, 1.5, { pose: 'cook' }); if (!(yield* use(p, t))) return; } else if (D.at || !OBJ[o.type].slots?.length) { if (!(yield* goto(p, cellsAround(o)))) return; p.face = angTo(p, ...center(o)); p._use = o; } else if (!(yield* use(p, o))) return;
   if (D.stock && !G.out) { if (G.stock < D.stock) return; G.stock -= D.stock; } if (D.hide) o._hid = 1; if (D.gear) p._gear = D.gear; const s0 = G.t, lv = playLv(p, D.sk, D.e), z = (D.pro ? stint({ auto: au }) : D.m); let end = 0; p._act = -99; p._stop = 0;
   try { yield* wait(p, z, { pose: D.ps, prop: D.pr, skill: D.sk, rate: .8, r: D.r, tick: dt => { PLAYEACH[k]?.(p, o, dt, lv, G.t - s0); if (D.pro && (o.pr = (o.pr || 0) + dt * D.pro * (.6 + p.skills[D.sk] * .09)) >= 100) { o.pr = 0; end = 1; } }, until: () => end || p._stop || worn(p) && z > 12 || !L.objs.includes(o) || !D.pro && z > 20 && p.needs.fun > 97 && G.t - s0 > 25 }); } finally { o._hid = 0; p._gear = null; }
+  if (au && G.t - s0 < 3 && !end) p._bad[o.id] = G.t; else playOft(p, k, 1);
   if (!D.pro || end) PLAYFIN[k]?.(p, o, lv, A, x); else if (p.hh && !au) playSay(p, k, 1, A, { n: Math.round(o.pr) }); ev(p, 'do:' + k); if (!D.pro || end) if (PLAYFIN[k] === undefined) playSay(p, k, lv, A); if (D.bad) playBreak(p, o, D.bad, A);
 }
-for (const k in PLAYS) { const D = PLAYS[k]; ACTS[k] = { n: D.n, ic: D.ic, ad: D.ad, v: 1, auto: D.auto, ok: (p, o) => playFits(D.a, p) && !o.broken && (!D.out || !hourDark()) && (!D.ok || D.ok(p, o)), gen: (p, o, x, A) => playSolo(p, o, x, A, k) }; TASTE[k] = playTaste(...D.t); if (D.on) OBJ[D.on].acts.push(k); }
+for (const k in PLAYS) { const D = PLAYS[k]; ACTS[k] = { n: D.n, ic: D.ic, ad: D.ad, v: 1, auto: (p, o) => worn(p) ? -999 : D.auto ? D.auto(p, o) : 0, ok: (p, o) => playFits(D.a, p) && !o.broken && (!D.out || !hourDark()) && (!D.ok || D.ok(p, o)), gen: (p, o, x, A) => playSolo(p, o, x, A, k) }; const T0 = playTaste(...D.t); TASTE[k] = p => T0(p) * playOft(p, k); if (D.on) OBJ[D.on].acts.push(k); }
 ACTS.brew.v = ACTS.stoke.v = ACTS.fishcare.v = ACTS.whisk.v = ACTS.toast.v = ACTS.micro.v = 0; OBJ.fireplace.slots ||= [];
 
 /* ---------- when things break: each in its own manner, with its own cure: [what happened, what to do, icon, minutes, pose, thing in the hand] ---------- */
@@ -296,21 +298,21 @@ Object.assign(TASTE, { hide: p => p.age === 'child' ? 3.5 : 1.4, kite: playTaste
 const PLAYINS = { violin: 'violins', dbass: 'bassist', accordion: 'squeeze', trumpet: 'blow', mic: 'croon', synth: 'keys' }, playIns = q => { const a = q._cur?.a, o = q._use; return PLAYINS[q._pose] || !a?.o ? null : ['jam', 'gig', 'street'].includes(a.key) && Object.values(PLAYINS).includes(q._pose) ? OBJ[a.o.type].ins : q._pose === 'piano' ? 'piano' : q._pose === 'strum' ? 'guitar' : q._pose === 'drum' ? 'drums' : null; };
 const playBand = p => present().filter(q => playIns(q) && (q === p || playNear(p, q, 11))), playGood = l => l.reduce((s, q) => s + q.skills.creativity, 0) / l.length + Math.min(2, (l.length - 1) * .6);
 function* playMusic(p, o, m, A, each) {
-  const n = OBJ[o.type].ins, big1 = n === 'mic' || n === 'synth'; if (!big1) o._hid = 1; let c = 0;
+  const n = OBJ[o.type].ins, big1 = n === 'mic' || n === 'synth'; if (!big1) o._hid = 1; let c = 0; const s0 = G.t;
   try { yield* wait(p, m, { pose: PLAYINS[n], skill: n === 'mic' ? 'charisma' : 'creativity', rate: .9, r: { fun: .7 }, tick: dt => {
     const l = playBand(p); if (l.length > 1) { p.needs.social = clamp(p.needs.social + .7 * dt); p.needs.fun = clamp(p.needs.fun + .3 * dt); for (const q of l) if (q !== p) { const R = rel(p, q); R.met = 1; R.d = clamp(R.d + .06 * dt); } } if ((c += dt) > 12) { c = 0; const k = playGood(l); for (const q of present()) if (big(q) && !l.includes(q) && playNear(p, q, 8) && !asleep(q)) { q.needs.fun = clamp(q.needs.fun + (k - 2.5) * .8); if (chance(.35)) bubble(q, k > 5 ? '👏' : k > 2.5 ? '🎶' : '🙉'); if (k > 5 && !q._cur && !q._on) pose(q, 'clap'); } if (chance(.3)) bubble(p, '🎵'); }
-    each?.(dt, l); }, until: () => worn(p) || o.broken || enough(p, G.t - 31) && A?.auto }); } finally { o._hid = 0; }
+    each?.(dt, l); }, until: () => worn(p) || o.broken || A?.auto && enough(p, s0) }); } finally { o._hid = 0; }
 }
 const playCallBand = (p, key, x) => { const free = L.objs.filter(q => !q.broken && (OBJ[q.type].ins ? freeSlot(p, q) >= 0 && !q._hid : (q.type === 'piano' || q.type === 'guitar') && freeSlot(p, q) >= 0) && lvl(q.z) === lvl(p.z)); for (const q of present().filter(q => q !== p && big(q) && playIdle(q) && (q.skills.creativity > 1 || q.pers.outgoing > 6 || typeof hobbyLv !== 'undefined' && hobbyLv(q, 'music') > 3)).sort((a, b) => b.skills.creativity - a.skills.creativity).slice(0, 4)) { const o = free.sort((a, b) => way(q, a) - way(q, b)).find(o => ACTS[OBJ[o.type].ins ? key : o.type]?.ok(q, o)); if (!o) continue; free.splice(free.indexOf(o), 1); if (q._cur) finish(q, true); enqueue(q, objAct(OBJ[o.type].ins ? key : o.type, o, true, OBJ[o.type].ins ? [key === 'gig' ? 'Play in the band' : 'Make music', '🎶', x] : undefined), true); bubble(q, '🎶'); } };
 Object.assign(ACTS, {
-  jam: { n: 'Make music', ic: '🎶', ad: { fun: 34, social: 6 }, v: 1, nm: (p, o) => o.type === 'mic' ? 'Sing' : 'Make music', ok: (p, o) => big(p) && !o.broken, auto: p => playBand(p).some(q => q !== p) ? 4 : 0, gen: function* (p, o, x, A) { if (!(yield* use(p, o))) return; const join = playBand(p).length > 0; if (!join) playCallBand(p, 'jam', 1); const s0 = G.t; let top = 1; yield* playMusic(p, o, stint(A), A, (dt, l) => { top = Math.max(top, l.length); }); if (G.t - s0 < 12) return; ev(p, 'do:jam'); const lv = Math.min(4, Math.floor(p.skills[o.type === 'mic' ? 'charisma' : 'creativity'] / 2.2)); if (top > 2) playOnce(p, 'jam', '🎶', 'Played together until nobody wanted to go to bed'); playSay(p, top > 1 ? 'jam' : 'solo', lv, A); } },
+  jam: { n: 'Make music', ic: '🎶', ad: { fun: 34, social: 6 }, v: 1, nm: (p, o) => o.type === 'mic' ? 'Sing' : 'Make music', ok: (p, o) => big(p) && !o.broken, auto: p => worn(p) ? -999 : playBand(p).some(q => q !== p) ? 4 * playOft(p, 'jam') : 0, gen: function* (p, o, x, A) { if (!(yield* use(p, o))) return; playOft(p, 'jam', 1); const join = playBand(p).length > 0; if (!join) playCallBand(p, 'jam', 1); const s0 = G.t; let top = 1; yield* playMusic(p, o, stint(A), A, (dt, l) => { top = Math.max(top, l.length); }); if (G.t - s0 < 12) return; ev(p, 'do:jam'); const lv = Math.min(4, Math.floor(p.skills[o.type === 'mic' ? 'charisma' : 'creativity'] / 2.2)); if (top > 2) playOnce(p, 'jam', '🎶', 'Played together until nobody wanted to go to bed'); playSay(p, top > 1 ? 'jam' : 'solo', lv, A); } },
   gig: { n: 'Play for the guests', ic: '🎤', ad: { fun: 10 }, v: 1, ok: (p, o) => big(p) && !o.broken && !G.out && present().filter(q => !q.hh && q.visit > G.t).length > 1, auto: p => p.skills.creativity > 2 && isParty(G.event) ? 5 : -99, gen: function* (p, o, x, A) {
     if (!(yield* use(p, o))) return; const lead = x?.[2] !== 1; if (lead) { G.band ||= { n: pick(['The Late Buses', 'Four Left Shoes', 'Wet Paint', 'The Spare Keys', 'Cold Soup', 'The Quiet Neighbours', 'Lost Luggage', 'Sunday Trousers']), g: 0 }; playCallBand(p, 'gig', 1); } let tip = 0, c = 0, most = 1;
     yield* playMusic(p, o, 60, null, (dt, l) => { if (!lead) return; most = Math.max(most, l.length); if ((c += dt) > 12) { c = 0; const k = playGood(l), gs = present().filter(q => !q.hh && !q.svc && playNear(p, q, 12)); if (G.event) score(k > 3 ? k * .7 : -2); if (k > 3) tip += gs.length * k * 1.3; } }); if (!lead || !p.hh) return; G.band.g++; const lv = clamp(Math.floor(playGood(playBand(p).concat(p)) / 2.2), 0, 4); if (tip > 0) pay(Math.round(tip)); if (G.band.g === 1) for (const q of fam()) if (q === p || q._cur?.a.key === 'gig') remember(q, '🎤', `First concert with ${G.band.n}`, 1); ev(p, 'do:gig'); playSay(p, 'gig', lv, null, { x: G.band.n, $: money(Math.round(tip)) });
   } },
   street: { n: 'Play by the street for coins', ic: '🪙', ad: { fun: 6 }, ok: p => big(p) && !G.out && !hourDark(), auto: p => p.skills.creativity > 4 && G.money < 800 ? 4 : -99, gen: function* (p, o, x, A) { if (!(yield* use(p, o))) return; o._hid = 1; let t = 0, c = 0; try { if (!(yield* goto(p, [[10, LD], [18, LD], [9, LD], [19, LD]]))) return; p.face = 0; yield* wait(p, 90, { pose: PLAYINS[OBJ[o.type].ins], skill: 'creativity', rate: .8, r: { fun: .3, social: .3 }, until: () => worn(p) || hourDark(), tick: dt => { if ((c += dt) > 15) { c = 0; const n = Math.round(rnd(2, 6) * (1 + p.skills.creativity)); t += n; if (p.hh) pay(n); } } }); } finally { o._hid = 0; } if (t) playSay(p, 'street', p.skills.creativity > 5 ? 4 : t > 60 ? 2 : 0, A, { $: money(t), bad: 0 }); } },
 });
-TASTE.jam = p => 2.4 + p.skills.creativity * .3 + (typeof hobbyLv === 'undefined' ? 0 : hobbyLv(p, 'music') * .2);
+TASTE.jam = p => (1.6 + p.skills.creativity * .3 + (typeof hobbyLv === 'undefined' ? 0 : hobbyLv(p, 'music') * .2)) * playOft(p, 'jam');
 
 /* ---------- the clock: washing gets dry, robots run, letters are answered ---------- */
 playHook('everyMinute', f => { f(); if (!L || G.out) return; for (const o of L.objs) switch (o.type) {
