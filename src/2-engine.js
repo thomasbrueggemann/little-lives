@@ -75,12 +75,12 @@ const FRAG_LEAF = `{ diffuseColor.rgb*=mix(.42,1.32,cT.r)*(.9+.2*vn(vWP*1.3)); d
 const FRAG_SKIN = `{ float n=vn(vG*30.); diffuseColor.rgb*=.965+.07*n; roughnessFactor=.5+.12*n; kSkin=1.; }`;
 /* faces: brows, lashes, lips, blush and hairline are painted by the shader in rest-pose head space,
    the eye and mouth openings are cut out per pixel, and expressions push the vertices */
-const PARS_FACE = `uniform vec4 uF1,uF2,uF3,uF4,uF5,uF6,uEx; uniform vec3 uHC,uBC,uLC,uSC; uniform vec4 uMk;`;
-const VERT_FACE = `{ vec3 p=position; float ax=abs(p.x),sx=p.x<0.?-1.:1.,fz=smoothstep(.03,.06,p.z);
+let PARS_FACE = `uniform vec4 uF1,uF2,uF3,uF4,uF5,uF6,uEx; uniform vec3 uHC,uBC,uLC,uSC; uniform vec4 uMk;`;
+let VERT_FACE = `{ vec3 p=position; float ax=abs(p.x),sx=p.x<0.?-1.:1.,fz=smoothstep(.03,.06,p.z);
   float j=uEx.y*smoothstep(uF3.x+.004,uF3.x-.010,p.y)*smoothstep(-.03,.045,p.z)*smoothstep(-.135,-.105,p.y); transformed.y-=j*.0105; transformed.z-=j*.004;
   float c=exp(-sq((ax-uF3.y)/.0155)-sq((p.y-uF3.x)/.014))*fz; transformed+=vec3(sx*.0034,.0046,-.0016)*c*uEx.x*(uEx.x<0.?1.35:1.);
   float k=exp(-sq((ax-.037)/.017)-sq((p.y+.028)/.016))*fz*max(uEx.x,0.); transformed+=vec3(sx*.0014,.0024,.0026)*k; }`;
-const FRAG_FACE = `{ vec3 p=vG; float ax=abs(p.x),px=length(fwidth(p))*.6+1e-6,fz=smoothstep(.02,.05,p.z); vec3 q=vec3(ax,p.yz); vec3 C=diffuseColor.rgb;
+let FRAG_FACE = `{ vec3 p=vG; float ax=abs(p.x),px=length(fwidth(p))*.6+1e-6,fz=smoothstep(.02,.05,p.z); vec3 q=vec3(ax,p.yz); vec3 C=diffuseColor.rgb;
   float n1=vn(p*38.),n2=vn(p*150.); roughnessFactor=.47+.14*n1; kSkin=1.; kH=(vn(p*430.)-.5)*.00010*smoothstep(.0009,.0003,px); C*=.965+.07*n1;
   float lum=dot(C,vec3(.3,.6,.1)),pale=smoothstep(.08,.45,lum);
   float warm=smoothstep(.036,.0,distance(q,vec3(.042,-.030,.068)))*(.45+uF5.x)+.45*smoothstep(.02,.002,distance(q,vec3(0.,-.026,.108)))+.5*smoothstep(.03,.008,distance(q,vec3(.082,0.,-.01)))+.22*smoothstep(.02,.0,distance(q,vec3(0.,-.1,.082)));
