@@ -13,7 +13,7 @@ const NZ = Float32Array.from({ length: 512 }, (_, i) => { const v = Math.sin(i *
 const nz2 = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f *= f * (3 - 2 * f); g *= g * (3 - 2 * g); const a = i + j * 57, A = NZ[a & 511], B = NZ[a + 1 & 511], C2 = NZ[a + 57 & 511], D = NZ[a + 58 & 511]; return A + (B - A) * f + (C2 - A + (A - B - C2 + D) * f) * g; };
 
 /** surface nets: turns a distance function into a smooth mesh. sym = the shape mirrors at x 0, so only half is worked out */
-function meshSDF(f, lo, hi, h, cull, sym) {
+function meshSDF(f, lo, hi, h, cull, sym, raw) { // raw: the caller settles the vertices and normals itself
   const n = [0, 1, 2].map(i => Math.ceil((hi[i] - lo[i]) / h) + 1); let x0 = lo[0]; const half = Math.ceil(hi[0] / h); if (sym) { n[0] = 2 * half + 1; x0 = -half * h; }
   const [nx, ny, nz] = n, y0 = lo[1], z0 = lo[2], nq = nx * ny, D = new Float32Array(nq * nz), BL = 6, r1 = h * BL * .87 * 1.35, r2 = h * 1.74 * 1.4, xe = sym ? half + 1 : nx;
   for (let k = 0; k < nz; k += BL) for (let j = 0; j < ny; j += BL) for (let i = 0; i < xe; i += BL) {
@@ -30,8 +30,8 @@ function meshSDF(f, lo, hi, h, cull, sym) {
     v[0] = D[o]; v[1] = D[o + 1]; v[2] = D[o + nx]; v[3] = D[o + nx + 1]; v[4] = D[o + nq]; v[5] = D[o + nq + 1]; v[6] = D[o + nq + nx]; v[7] = D[o + nq + nx + 1];
     let sx = 0, sy = 0, sz = 0, c = 0;
     for (let q = 0; q < 12; q++) { const a = EDGES[q][0], b = EDGES[q][1]; if ((v[a] < 0) !== (v[b] < 0)) { const t = v[a] / (v[a] - v[b]); sx += (a & 1) + t * ((b & 1) - (a & 1)); sy += (a >> 1 & 1) + t * ((b >> 1 & 1) - (a >> 1 & 1)); sz += (a >> 2) + t * ((b >> 2) - (a >> 2)); c++; } }
-    let x = x0 + (i + sx / c) * h, y = y0 + (j + sy / c) * h, z = z0 + (k + sz / c) * h, gx, gy, gz;
-    for (let it = 0; it < 2; it++) {
+    let x = x0 + (i + sx / c) * h, y = y0 + (j + sy / c) * h, z = z0 + (k + sz / c) * h, gx = 0, gy = 0, gz = 0;
+    for (let it = raw ? 2 : 0; it < 2; it++) {
       const a = f(x + e, y - e, z - e), b = f(x - e, y - e, z + e), c1 = f(x - e, y + e, z - e), d = f(x + e, y + e, z + e);
       gx = a - b - c1 + d; gy = -a - b + c1 + d; gz = -a + b - c1 + d; const L = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1; gx /= L; gy /= L; gz /= L;
       if (!it) { const s = clamp((a + b + c1 + d) * .25, -h * .5, h * .5); x -= gx * s; y -= gy * s; z -= gz * s; }
@@ -478,11 +478,12 @@ function relax(g, f, nk, e = .0014) {
   const P = g.attributes.position.array, N = g.attributes.normal.array, I = g.index.array, n = P.length, S = new Float32Array(n), C = new Float32Array(n / 3);
   const ring = (A, out) => { out.fill(0); C.fill(0); for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 3; k++) { const a = I[t + k], b = I[t + (k + 1) % 3]; for (let c = 0; c < 3; c++) { out[a * 3 + c] += A[b * 3 + c]; out[b * 3 + c] += A[a * 3 + c]; } C[a]++; C[b]++; } };
   ring(P, S);
-  for (let i = 0; i < n; i += 3) {
+  for (let i = 0; i < n; i += 6) {   // the mesh is mirrored: every other vertex is the twin of the one before it
     const w = C[i / 3] || 1, x = lerp(P[i], S[i] / w, .7), y = lerp(P[i + 1], S[i + 1] / w, .7), z = lerp(P[i + 2], S[i + 2] / w, .7);
     const a = f(x + e, y - e, z - e), b = f(x - e, y - e, z + e), c = f(x - e, y + e, z - e), d = f(x + e, y + e, z + e);
     const gx = a - b - c + d, gy = -a - b + c + d, gz = -a + b - c + d, L = Math.hypot(gx, gy, gz) || 1, s = clamp((a + b + c + d) * .25 / Math.max(.6, L / (4 * e)), -.002, .002);
     P[i] = x - gx / L * s; P[i + 1] = y - gy / L * s; P[i + 2] = z - gz / L * s; N[i] = gx / L; N[i + 1] = gy / L; N[i + 2] = gz / L;
+    P[i + 3] = -P[i]; P[i + 4] = P[i + 1]; P[i + 5] = P[i + 2]; N[i + 3] = -N[i]; N[i + 4] = N[i + 1]; N[i + 5] = N[i + 2];
   }
   ring(N, S);
   for (let i = 0; i < n; i += 3) { const w = 2 / (C[i / 3] || 1), x = N[i] + S[i] * w, y = N[i + 1] + S[i + 1] * w, z = N[i + 2] + S[i + 2] * w, L = Math.hypot(x, y, z) || 1; N[i] = x / L; N[i + 1] = y / L; N[i + 2] = z / L; }
@@ -494,7 +495,7 @@ function relax(g, f, nk, e = .0014) {
   }
   return g;
 }
-const headGeo = (l, age, g, m, nr) => shape(headKey(l, age, g) + nr.toFixed(3), () => { const f = headF(m, nr); return withLids(relax(meshSDF(f, [-.1, -.165, -.125], [.1, .135, .115], .0047, null, 1), f, m.nk), m, f); });
+const headGeo = (l, age, g, m, nr) => shape(headKey(l, age, g) + nr.toFixed(3), () => { const f = headF(m, nr); return withLids(relax(meshSDF(f, [-.1, -.138, -.125], [.1, .135, .115], .0047, null, 1, 1), f, m.nk), m, f); });
 function hairGeo(style, m, d, over) {
   return shape('hair' + style + (over || '') + m.W.toFixed(2) + m.b + (m.hat || ''), () => { const S0 = skullF(m), g = meshSDF(d.f, over === 2 ? [d.lo[0], d.lo[1], d.lo[2] - .02] : d.lo, d.hi, d.h, (x, y, z) => S0(x, y, z) < -.006, d.sym), p = g.attributes.position, e = new Float32Array(p.count); for (let i = 0; i < p.count; i++) e[i] = clamp((d.edge(p.getX(i), p.getY(i), p.getZ(i)) - d.e0) / .021, 0, 1); g.setAttribute('aE', new THREE.BufferAttribute(e, 1)); return g; });
 }
