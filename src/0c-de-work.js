@@ -104,7 +104,7 @@ The colleagues are on their way. Food, music, and no word about the photocopier 
 The boss stood at the door, and nobody opened = Der Besuch vom Chef stand vor der Tür, und niemand hat aufgemacht
 The boss came, and the host was out = Der Besuch vom Chef kam, und niemand war zum Empfang da
 {q} has come to dinner = {q} kommt zum Essen
-{q} has raised the pay of {p} by 5% = {q} hat {p} den Lohn um 5 % erhöht
+{q} has raised {p}’s pay by 5% = {q} hat {p} den Lohn um 5 % erhöht
 # ---------- school ----------
 Maths = Mathe
 Writing = Aufsatz
@@ -879,7 +879,7 @@ Your greatest hit was written by {q}. Nobody knows, not even {q}. = Dein größt
 Say so on stage = Es auf der Bühne sagen
 Hum it more quietly = Ihn leiser summen
 The hall rose for {q}. The second verse was a duet. = Der Saal stand für {q} auf. Die zweite Strophe war ein Duett.
-{q} is happy, and so is the lawyer of {q}. = {q} freut sich, und die Anwältin von {q} auch.
+{q} is happy, and so is {q}’s lawyer. = {q} freut sich, und die Anwältin von {q} auch.
 #: card music 0-9 playful .55 | n:fun20 n:social15 | n:energy-25
 The encore is over. Nobody is leaving. There is one song left, and it has forty verses. = Die Zugabe ist vorbei. Niemand geht. Ein Lied ist noch übrig, und es hat vierzig Strophen.
 All forty = Alle vierzig

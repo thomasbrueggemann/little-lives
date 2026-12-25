@@ -327,11 +327,11 @@ Wore the same as {p} = Hatte dasselbe an wie {p}
 {p} and {q} are wearing the same thing. Each of them was first = {p} und {q} tragen dasselbe. Beide hatten es zuerst
 Finally bought what looked so good at the rail = Endlich gekauft, was an der Stange so gut aussah
 Something new to wear for {$} = Etwas Neues zum Anziehen für {$}
-Now one can see it: {p} has the nose of {q} = Jetzt sieht man es: {p} hat die Nase von {q}
-Now one can see it: {p} has the chin of {q} = Jetzt sieht man es: {p} hat das Kinn von {q}
-Now one can see it: {p} has the eyes of {q} = Jetzt sieht man es: {p} hat die Augen von {q}
-Now one can see it: {p} has the ears of {q}. They will have to be grown into = Jetzt sieht man es: {p} hat die Ohren von {q}. Da muss man erst reinwachsen
-Now one can see it: {p} has the mouth of {q}, and uses it just as much = Jetzt sieht man es: {p} hat den Mund von {q} und benutzt ihn genauso oft
+Now one can see it: {p} has {q}’s nose = Jetzt sieht man es: {p} hat die Nase von {q}
+Now one can see it: {p} has {q}’s chin = Jetzt sieht man es: {p} hat das Kinn von {q}
+Now one can see it: {p} has {q}’s eyes = Jetzt sieht man es: {p} hat die Augen von {q}
+Now one can see it: {p} has {q}’s ears. They will have to be grown into = Jetzt sieht man es: {p} hat die Ohren von {q}. Da muss man erst reinwachsen
+Now one can see it: {p} has {q}’s mouth, and uses it just as much = Jetzt sieht man es: {p} hat den Mund von {q} und benutzt ihn genauso oft
 {p} looks more like me every day = {p} sieht mir jeden Tag ähnlicher
 
 # ---------- a few words about somebody ----------

@@ -189,7 +189,7 @@ carHook('decide', (g, p) => {
 });
 /** what the boss does at dinner, and what customers do in a shop */
 function workGuest(q) { if (q._cust) return shopAct(q); const E = G.event; if (E?.k !== 'boss' || !E.ids.includes(q.id)) return null; E.k = 'school'; try { return headAct(q); } finally { E.k = 'boss'; } }
-carHook('endEvent', g => { const E = G.event, l = E && evLevel(E.s); g(); if (E?.k === 'boss') { const p = byId(E.host), b = byId(E.ids[0]); if (!p?.job || !b) return; p.job.perf = clamp(p.job.perf + [-35, -10, 12, 35, 60][l], -99, 120); if (l > 2) { p.job.good = (p.job.good || 0) + l - 2; p.job.rise = Math.min(.3, (p.job.rise || 0) + .05); note(`${b.first} has raised the pay of ${p.first} by 5%`, '🍷', p); } } });
+carHook('endEvent', g => { const E = G.event, l = E && evLevel(E.s); g(); if (E?.k === 'boss') { const p = byId(E.host), b = byId(E.ids[0]); if (!p?.job || !b) return; p.job.perf = clamp(p.job.perf + [-35, -10, 12, 35, 60][l], -99, 120); if (l > 2) { p.job.good = (p.job.good || 0) + l - 2; p.job.rise = Math.min(.3, (p.job.rise || 0) + .05); note(`${b.first} has raised ${p.first}’s pay by 5%`, '🍷', p); } } });
 
 /* ---------- school years ---------- */
 const SUBJECTS = { maths: ['Maths', '➗', 'logic'], writing: ['Writing', '✒️', 'creativity'], nature: ['Nature study', '🐸', 'logic'], sport: ['Sport', '🤸', 'body'], music: ['Music lessons', '🎶', 'creativity'], woodwork: ['Woodwork', '🪚', 'mechanical'], kitchen: ['School kitchen', '🥣', 'cooking'], debate: ['Debating', '🗣️', 'charisma'] };

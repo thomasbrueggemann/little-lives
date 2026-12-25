@@ -164,7 +164,7 @@ And then it knocked. {q} has moved closer to the fire. = Und dann hat es geklopf
 #: tw tales-3
 Nobody goes to the toilet alone tonight. {p} is pleased. = Heute geht niemand allein aufs Klo. {p} ist zufrieden.
 #: tw castle-0
-The sea has inspected the castle of {p}, and kept it. = Das Meer hat die Burg von {p} besichtigt und behalten.
+The sea has inspected {p}’s castle, and kept it. = Das Meer hat die Burg von {p} besichtigt und behalten.
 #: tw castle-1
 Four towers, one of them on purpose. = Vier Türme, einer davon mit Absicht.
 #: tw castle-2
@@ -276,7 +276,7 @@ Morning. The skeleton kept quiet about everything. = Morgen. Das Skelett hat dic
 #: tw spot-1
 {t} again, two minutes late and proud of it. = Wieder {t}, zwei Minuten zu spät und stolz darauf.
 #: tw spot-2
-{t}! New in the notebook of {p}: {n} of eight. = {t}! Neu im Heft von {p}: {n} von acht.
+{t}! New in {p}’s notebook: {n} of eight. = {t}! Neu im Heft von {p}: {n} von acht.
 #: tw spot-3
 All eight engines are in the notebook. {p} was invited to pull the whistle. = Alle acht Loks stehen im Heft. {p} durfte an der Pfeife ziehen.
 #: tw farewell-1
@@ -358,7 +358,7 @@ Two authors at one table. {p} was asked for a signature, too. = Zwei, die schrei
 #: tw reading-2
 {p} read, and nobody coughed. {$} for books at the door. = {p} hat gelesen, und niemand hat gehustet. {$} für Bücher an der Tür.
 #: tw knead-1
-Something in the back of {p} said “click”, and then “thank you”. = Etwas im Rücken von {p} hat „knack“ gesagt und dann „danke“.
+Something in {p}’s back said “click”, and then “thank you”. = Etwas im Rücken von {p} hat „knack“ gesagt und dann „danke“.
 #: tw knead-2
 {p} came in as a plank and goes home as a noodle. = {p} kam als Brett und geht als Nudel.
 #: tw karaoke-0
@@ -370,7 +370,7 @@ In the chorus the whole room joined in with {p}. = Beim Refrain hat der ganze Ra
 #: tw karaoke-3
 Somebody dropped a tray. {p} went on, and how. = Jemand hat ein Tablett fallen lassen. {p} hat weitergesungen, und wie.
 #: tw gifts-1
-In the bag of {p}: {t}. Now for the right person. = In der Tasche von {p}: {t}. Fehlt noch die richtige Person.
+In {p}’s bag: {t}. Now for the right person. = In der Tasche von {p}: {t}. Fehlt noch die richtige Person.
 #: tw gift-0
 {q} unwraps it: {t}. “Oh,” says {q}, and after a while: “No, really.” = {q} packt aus: {t}. „Oh“, sagt {q}, und nach einer Weile: „Nein, wirklich.“
 #: tw gift-1
@@ -522,7 +522,7 @@ One dessert, two spoons. {p} let {q} have the last bit, and will mention it. = E
 #: tw date-oyster-0
 {p} and {q} both reached for the bill, and then neither did. = {p} und {q} haben beide nach der Rechnung gegriffen und sie dann beide liegen lassen.
 #: tw date-moth
-{p} knows everything about the hands of {q}, and nothing about the film. = {p} weiß alles über die Hände von {q} und nichts über den Film.
+{p} knows everything about {q}’s hands, and nothing about the film. = {p} weiß alles über die Hände von {q} und nichts über den Film.
 #: tw date-moth-0
 {q} explained the film to {p}. During the film. = {q} hat {p} den Film erklärt. Während des Films.
 #: tw date-lake
@@ -650,7 +650,7 @@ Dear {p}, I may be passing your street soon, quite by accident, with a cake. You
 #: tw pen-4
 {q} from the holidays is standing at the door, by accident, with a cake. = {q} aus dem Urlaub steht vor der Tür, ganz zufällig, mit Kuchen.
 #: tw adv-bay
-A seal is lying on the towel of {p}. It looks as if it had booked. = Auf dem Handtuch von {p} liegt ein Seehund. Er sieht aus, als hätte er gebucht.
+A seal is lying on {p}’s towel. It looks as if it had booked. = Auf dem Handtuch von {p} liegt ein Seehund. Er sieht aus, als hätte er gebucht.
 #: tw adv-bay-10
 {p} asked politely. The seal turned over, and that was the answer. = {p} hat höflich gefragt. Der Seehund hat sich umgedreht, und das war die Antwort.
 #: tw adv-bay-11
