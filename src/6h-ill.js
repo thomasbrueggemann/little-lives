@@ -302,7 +302,7 @@ const mayGo = p => unwell(p) && !p.away && (p.sick || []).includes(day()) && (p.
 function goAnyway(p) { const D = day(); p.ill.dec = p.ill.go = D; if (!mayGo(p)) return; p.sick = p.sick.filter(d => d !== D); if (p.offD === D) p.offD = -1; if (schoolAge(p) && isSchoolDay() && hour() < 8.8) { p.wDay = D - 1; p.back = D - 1; } note(`${p.first} is going after all, with a handkerchief in every pocket`, ILLS[p.ill.k].ic, p); ui('all'); }
 /** with free will people decide for themselves in the morning; the player may change it until the car comes */
 function sickMorning(p) {
-  const I = p.ill, D = day(); if (I.dec === D || !I.on || I.go === D) return; const k = dueOut(p), h = hour(); if (!k || h < (k === 'work' ? jobH(p)[0] - 1.6 : 6.3) || (k === 'work' && h < 5)) return; I.dec = D; if (!G.opts.will || I.k === 'hic') return;
+  const I = p.ill, D = day(); if (I.dec === D || !I.on || I.go === D) return; const k = dueOut(p), h = hour(); if (!k || h < (k === 'work' ? jobH(p)[0] - 1.8 : 6.3) || (k === 'work' && h < 5)) return; I.dec = D; if (!G.opts.will || I.k === 'hic') return;
   const s = sev(p); if (k === 'school' ? s > .24 : s > (p.asp === 'fortune' ? .6 : p.pers.active > 7 || (p.sick || []).filter(d => D - d < 14).length > 2 ? .5 : .32) || I.k === 'lungs') { I.dec = 0; callSick(p); } else if (k === 'work' && s > .2) note(`${p.first} is going to work, cough or no cough. Click ${p.first} to change that`, ILLS[I.k].ic, p);
 }
 { const f = dailyRoutine; dailyRoutine = function (p) { if (p.ill && p.hh && !p.away) sickMorning(p); f(p); }; }
