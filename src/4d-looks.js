@@ -208,7 +208,7 @@ function sewTop(P,F,c,k) {
   clothFns = (P,F,top,bottom) => {
     const c = TOPS2[top],b = BOTTOMS2[bottom],K = was(P,F,c ? null : top,b ? null : bottom),{ q,t } = P;
     if (c && top !== 'none') {
-      const T1 = F.torsoOf(.3);Object.assign(K,{ top: sewTop(P,F,c,top),dress: !!(c.one && c.cone),id: c.id,ct: ct(c,P),nk: c.nk || .07,nd: (c.nd || 0)*q,y0: c.legs ? .05 : c.hem - .06,wd: c.cone ? c.gown ? .1 : .05 : c.quilt ? .02 : 0,skin: c.legs ? '' : c.cone ? c.gown || c.hem < .5 ? 'gown' : c.sl ? 'flap' : 'skirt' : '', // without sleeves nothing beside the hips belongs to the arm
+      const T1 = F.torsoOf(.3);Object.assign(K,{ top: sewTop(P,F,c,top),dress: !!(c.one && c.cone),id: c.id,ct: ct(c,P),nk: c.nk || .07,nd: (c.nd || 0)*q,y0: c.legs ? .05 : c.hem - .06,wd: c.cone ? c.gown ? .1 : .05 : c.quilt ? .02 : 0,skin: c.legs ? '' : c.cone ? (c.gown || c.hem < .5 ? 'gown' : c.sl ? 'flap' : 'skirt') + (c.one ? '' : '+') : '', // without sleeves nothing beside the hips belongs to the arm
         over: c.hood ? 1 : c.coat ? 2 : 0,colc: c.colc,cut: c,fine: c.coat || c.bare ? 1.14 : c.cone ? 1.0 : .88 });
       K.collar = c.col ? COLLARS[c.col](P) : null;K.ck = c.col;if (c.one) K.bottom = null;if (c.under) { K.under = c.under;K.sy = (c.uy || c.hem) - .02;const uy = c.uy ?? c.hem + .015;K.shirt = cutCloth((x,y,z) => MX(T1(x,y,z) - .008*t,uy*q - y,.008 - z,AB(x) - .1*t),(x,y,z) => sdE(x,y - 1.485*q,z - .012,(P.nr + (c.under === 1 ? .012 : .004))*t,.06*t,(P.nr + (c.under === 1 ? .018 : .008))*t));}
     }
@@ -230,11 +230,12 @@ function sewTop(P,F,c,k) {
   };
   // long skirts follow the knee as well, and a sleeve that hangs beside a skirt stays with the arm
   const sk = skin;skin = (g,P,mode) => {
+    const coat = mode && mode.endsWith('+');if (coat) mode = mode.slice(0,-1); // a coat stays close to each trouser leg; a skirt is one sheet from knee to knee, or it folds through itself at every step
     if (mode !== 'gown' && mode !== 'flap' && mode !== 'skirt') return sk(g,P,mode);sk(g,P,'');const A = g.attributes.position.array,si = g.attributes.skinIndex.array,sw = g.attributes.skinWeight.array,{ q,t } = P;
     for (let i = 0,n = A.length/3;i < n;i++) {
       const x = A[i*3],y = A[i*3 + 1],o = i*4;if (mode !== 'skirt' && y < 1.0*q && y > .82*q && AB(x) > (P.shx + (P.shy - y)*Math.tan(APOSE) + .08*t)/2 + .012*t) continue;
       let sp = 0,rt = 0;for (let c = 0;c < 4;c++) { const b = si[o + c],v = sw[o + c];if (b === BI.spine) sp += v;else if (b === BI.root) rt += v;else if (y >= 1.0*q && (b === BI.legL || b === BI.legR)) si[o + c] = BI.root; } if (y >= 1.0*q) continue; // above the hips no leg pulls at the cloth, and the spine lets go of it little by little
-      sp = sp/(sp + rt || 1);const s = sstep(1.0*q,.8*q,y),w = mode === 'gown' ? .09 + .05*sstep(.6*q,.2*q,y) : .09,l = sstep(-w*P.w,w*P.w,x),k = mode === 'gown' ? sstep(.56*q,.42*q,y)*.9 : 0;
+      sp = sp/(sp + rt || 1);const s = sstep(1.0*q,.8*q,y),w = coat ? .09 : mode === 'gown' ? .18 + .05*sstep(.6*q,.2*q,y) : .17,l = sstep(-w*P.w,w*P.w,x),k = mode === 'gown' ? sstep(.56*q,.42*q,y)*.9 : 0;
       if (y > .8*q || !k) { si[o] = BI.root;sw[o] = (1 - s)*(1 - sp);si[o + 1] = BI.legL;sw[o + 1] = s*l;si[o + 2] = BI.legR;sw[o + 2] = s*(1 - l);si[o + 3] = BI.spine;sw[o + 3] = (1 - s)*sp;} else { si[o] = BI.legL;sw[o] = l*(1 - k);si[o + 1] = BI.shinL;sw[o + 1] = l*k;si[o + 2] = BI.legR;sw[o + 2] = (1 - l)*(1 - k);si[o + 3] = BI.shinR;sw[o + 3] = (1 - l)*k;}
     }
     return g;
