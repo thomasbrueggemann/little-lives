@@ -269,15 +269,15 @@ function skin(g, P, mode) {
 /** a second shape for whatever hangs below the waist, worn when the legs are up: it lies on the thighs, closes underneath and falls from the knees.
     Kept as the way from the standing shape, which the bones then carry to the place meant for it.
     Not a morph target: with the textures of the cloth shader three.js then dropped whole garments */
-function sitShape(g, P, over) { // over: it lies on trousers
+function sitShape(g, P, over) { // over: it lies on trousers (2: an apron, already below the belly)
   if (g.userData.sit) return g;
   const { q, t } = P, p = g.attributes.position, A = p.array, si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array, n = p.count;
   const turn = (x, y, rx, rz = 0) => new THREE.Matrix4().makeTranslation(x, y, 0).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, 0, rz))).multiply(new THREE.Matrix4().makeTranslation(-x, -y, 0));
   const kn = .09 * P.w, M = {}; for (const s of [1, -1]) { const side = s > 0 ? 'L' : 'R'; M[BI['leg' + side]] = turn(s * P.hx, P.hip, -1.48, s * .1); M[BI['shin' + side]] = M[BI['leg' + side]].clone().multiply(turn(s * kn, P.knee, 1.42)); M[BI['foot' + side]] = M[BI['shin' + side]]; }
   const K = new THREE.Vector3(kn, P.knee, 0).applyMatrix4(M[BI.legL]), L = P.hip - P.knee, ty = (K.y - P.hip) / L, tz = K.z / L, spread = K.x - kn;
-  const to = new Float32Array(A.length), at = new Float32Array(A), back = [], ease = new Float32Array(n), v = new THREE.Vector3(), B = new THREE.Matrix4(), E = B.elements, big = .01 * Math.max(0, P.bu) + (over ? .028 : 0); let low0 = 9; for (let i = 1; i < A.length; i += 3) low0 = Math.min(low0, A[i]); const span = low0 < P.knee - .12 * q ? .3 : .6; // cloth sags a little between the thighs, a long skirt lies taut from knee to knee
+  const to = new Float32Array(A.length), at = new Float32Array(A), back = [], ease = new Float32Array(n), v = new THREE.Vector3(), B = new THREE.Matrix4(), E = B.elements, big = over === 2 ? .006 * Math.max(0, P.bu) + .012 : .01 * Math.max(0, P.bu) + (over ? .028 : 0); let low0 = 9; for (let i = 1; i < A.length; i += 3) low0 = Math.min(low0, A[i]); const span = low0 < P.knee - .12 * q ? .3 : .6; // cloth sags a little between the thighs, a long skirt lies taut from knee to knee
   for (let i = 0; i < n; i++) {
-    const x = A[i * 3], y = A[i * 3 + 1], z = A[i * 3 + 2], d = P.hip - y, w = sstep(.02 * q, .17 * q, d);
+    const x = A[i * 3], y = A[i * 3 + 1], z = A[i * 3 + 2], d = P.hip - y, w = over === 2 ? sstep(-.08 * q, .06 * q, d) : sstep(.02 * q, .17 * q, d);
     to[i * 3] = x; to[i * 3 + 1] = y; to[i * 3 + 2] = z; if (d < -.1 * q) continue;
     E.fill(0); E[15] = 1; for (let c = 0; c < 4; c++) { const wt = sw[i * 4 + c], m = M[si[i * 4 + c]]; if (!wt) continue; for (let k = 0; k < 15; k++) E[k] += wt * (m ? m.elements[k] : k % 5 ? 0 : 1); }
     v.set(x, y, z).applyMatrix4(B); const moves = w || over && z < 0 && d > -.06 * q; if (moves) {
@@ -654,7 +654,7 @@ function buildRig(l0, age, g) {
   const eyes = [1, -1].map(s => { const e = put(eg, eyeMat(l.eyes), false); e.position.set(s * m.ex, m.ey, eyeZ(m)); e.scale.setScalar(eyeR(m)); return e; });
   const hf = headF(m, nr); let mz = .13; for (let i = 0; i < 30; i++) { const v = hf(0, m.my, mz); if (v < .0004) break; mz -= v * .9; } const mi = put(mouthGeo(), lipMat(), false); mi.position.set(0, m.my, mz - .001); mi.scale.set(m.mw / .0196, 1, 1);
   if (l.glasses && l.glasses < 5 && !tiny) { const gg = shape('specs' + l.glasses + m.ex.toFixed(4) + m.W.toFixed(2), () => glassesGeo(l.glasses, m)); put(gg[0], softMat(l.glasses === 1 ? '#8c7443' : '#231c1a', .28)); const ln2 = put(gg[1], l.glasses === 4 ? softMat('#0d0f12', .08) : charMats.lens || (charMats.lens = stdMat({ color: '#cfdbe2', roughness: .05, transparent: true, opacity: .055, depthWrite: false }, { snow: false })), false); ln2.receiveShadow = false; }
-  const more = trimmings({ l, l0, age, g, P, F, K, T, q, m, H, b, sk, d, hs, key, tiny, nr, fu, hc, sc, tc, c2, add, put, rigidTo, body, lo, hi, G0 });
+  const more = trimmings({ l, l0, age, g, P, F, K, T, q, m, H, b, sk, d, hs, key, tiny, nr, fu, hc, sc, tc, c2, add, sits, put, rigidTo, body, lo, hi, G0 });
   const cur = {}; BONES.forEach(n => cur[n] = [0, 0, n === 'armL' ? .1 : n === 'armR' ? -.1 : 0]);
   return { g: root, body: bodyG, b, P, skirt: !!(K.skirt || K.dress), H, eyes, ex: ex.value, cur, y: 0, lay: 0, props: {}, blink: rnd(4), look: [0, 0], glance: rnd(1, 6), seed: rnd(9), mouth: mi, face: { s: .3, o: 0, b: 0 }, fNow: { s: .3, o: 0, b: 0 }, seats: seats.length ? seats : null, hipW: widthAt(P, 1.02 * P.q, [top, bot]), seatW: widthAt(P, .9 * P.q, [top, bot]), front: [frontAt(P, .93 * P.q, [top, bot]), frontAt(P, 1.17 * P.q, [top, bot])], clear: Math.min(.34, Math.asin(clamp((widthAt(P, P.shy - (P.a + P.fo + .02), [top, bot]) + .026 * P.hand - P.shx) / (P.a + P.fo + .03), 0, 1))), ...more };
 }
