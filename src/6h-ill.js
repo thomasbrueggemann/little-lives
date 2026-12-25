@@ -271,7 +271,8 @@ for (const t in OBJ) if (OBJ[t].as === 'stove' || t === 'stove' || OBJ[t].acts?.
 /* ---------- the doctor, and medicine at the door ---------- */
 SVC.doctor = {
   n: 'the doctor', names: ['Dr. Philippa', 'Dr. Anselm'], look: { top: 'jacket', topc: 9, bottom: 'trousers', botc: 6, glasses: 1 }, car: '#e9e4d6', max: 170, start: q => note(`${q.first} is here, with a bag from which it clinks`, '🩺', q),
-  task: (q, c) => { const s = c.d.seen || (c.d.seen = []), p = fam().filter(p => unwell(p) && !p.away && !s.includes(p.id)).sort((a, b) => (b.id === c.d.p) - (a.id === c.d.p) || sev(b) - sev(a))[0]; if (!p) return; s.push(p.id); return { n: 'Examine', ic: '🩺', key: 'ill:look', gen: h => visitSick(h, p, c) }; },
+  /** seen: whom the doctor has set out for, up to three times. Only I.doc says that somebody was examined: the game may be saved and loaded in between */
+  task: (q, c) => { const s = c.d.seen || (c.d.seen = []), p = fam().filter(p => unwell(p) && !p.away && !(G.t - (p.ill.doc ?? -9999) < 240) && s.filter(i => i === p.id).length < 3).sort((a, b) => (b.id === c.d.p) - (a.id === c.d.p) || sev(b) - sev(a))[0]; if (!p) return; s.push(p.id); return { n: 'Examine', ic: '🩺', key: 'ill:look', gen: h => visitSick(h, p, c) }; },
   bye: (q, c) => { if (!c.d.done) note(`${q.first} found nobody to examine and had a look at the cat`, '🩺', q); },
 };
 function* visitSick(h, p, c) {
