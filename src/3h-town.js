@@ -129,7 +129,7 @@ const TT={
  fleastall:T('Flea stall',2,1,['#8c2f39','#2f6b57','#3d5a98'],'fab',['rummage'],st([-.5,1],[.5,1]),{env:3}),
  pumpbed:T('Pumpkin bed',2,2,['#f2893c'],'fab',['pumpfeed','pumpweigh'],st([0,1.5],[1.5,0],[-1.5,0],[0,-1.5]),{env:4}),
  gardshed:T('Garden shed',2,2,['#7fb7ad','#c98f55','#b8473a'],'wood',['shed'],st([-.5,1.5]),{env:3}),
- hiveskep:T('Beehive',1,1,['#d9b27a'],'wood',['honey'],st([0,1],[1,0])),
+ hiveskep:T('Beehive',1,1,['#d9b27a'],'wood',['twhoney'],st([0,1],[1,0])),
  twcrow:T('Scarecrow',1,1,['#3d5a98','#8c2f39'],'fab',['crow'],st([0,1]),{env:3}),
  twheap:T('Compost',1,1,['#a9713f'],'wood',['heap'],st([0,1],[1,0],[-1,0])),
  dino:T('Skeleton of something large',4,2,['#efe6d2'],'stone',['twgaze','touch','hidein'],st([-1.5,1.5],[-.5,1.5],[.5,1.5],[1.5,1.5]),{env:10}),
