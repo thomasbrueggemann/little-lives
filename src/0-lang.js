@@ -72,7 +72,7 @@ const Lang = (() => {
   function fill(p, m, g, any) {
     const V = {}; for (const [i, s] of p.slots.entries()) { const r = m[i + 1], t = kind(s); let v = r;
       if (t === 'p') { v = person(r, any); if (!v) return null; if (s[0] === 'p') g = v.g; } if (t === 'f' && p.vague && !(G && (G.fam === r || G.homes?.some(h => h.n === r)))) return null; if (t === 'P') { v = list(r, n => person(n, any)?.n ?? null); if (!v) return null; }
-      if (t === 'x' && /[^.][.!?] \p{Lu}|^(?:The|An?|It|Not|Nobody) \p{Ll}/u.test(r)) return null; if (t === 'o') { v = D.nouns.get(low(r)); if (!v) return null; } if (t === 'h') v = { g: /^(she|her)$/i.test(r) ? 'f' : 'm' }; if (t === 'O') { v = list(r, n => { const o = D.nouns.get(low(n)); return o ? noun(o) : null; }); if (!v) return null; } V[s] = v; }
+      if (t === 'x' && /[^.][.!?] \p{Lu}|^(?:The|An?|It|Not|Nobody) \p{Ll}/u.test(r)) return null; if (t === 'o') { v = D.nouns.get(low(r)); if (!v) return null; } if (t === 'h') v = { g: /^(she|her)$/i.test(r) ? 'f' : 'm' }; if (t === 'O') { v = list(r, n => { const o = D.nouns.get(low(n)); return o ? n[0] === up(n[0]) ? up(noun(o)) : noun(o) : null; }); if (!v) return null; } V[s] = v; }
     for (const s of p.slots) if (kind(s) === 't') { let v = find(V[s], g, 1); if (v == null) { if (!any || p.n < 6) return null; gaps.push(V[s]); v = V[s]; } V[s] = v; }
     return two(p.v, g).replace(/\{(?:([\w$]\d?)(?:\.(\w+))?)?(?:\?([^|}]*)\|([^}]*))?\}/g, (_, s, form, a, b) => {
       if (a != null) { if (!s) uses = 1; const v = s ? V[s] : { g }; return typeof v === 'string' ? (v === '1' ? a : b) : v.g === 'f' ? b : a; } const v = V[s];
