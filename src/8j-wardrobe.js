@@ -80,7 +80,7 @@ const weds = p => G?.event?.k === 'wedding' && (G.event.host === p.id || partner
 /* ---------- when people change ---------- */
 /** p puts on what belongs to an occasion, for so many minutes (by: the player asked for it) */
 function dress(p,k,mins = 90,by) { p.fit = k && k !== 'day' ? { k,t: G.t + mins,...(by && { by: 1 }) } : by ? { k: 'day',t: G.t + mins,by: 1 } : null;}
-const SPORTY = { workout: 1,train: 1,climb: 1,yoga: 1,skate: 1,gym: 1 };
+const SPORTY = { workout: 1,train: 1,football: 1,hoop: 1,badminton: 1,pingpong: 1,trampoline: 1,skiprope: 1,cycle: 1,poolskate: 1 };
 /** what p has to wear at this moment, looked at in every picture */
 function fitNow(p,bed) {
   if (p.age === 'baby' || p.ghost) return null;const s = p._pose,cold = wrapUp(p);if (s === 'shower' || s === 'bath' || s === 'soak') return 'swim';if (bed) return 'sleep';if (p._try) return 'try';if (p.svc) return cold ? 'winter' : null;
@@ -93,7 +93,7 @@ function fitRules(p) {
   if (a) { if (a.k === 'work' && a.until && p.job) { if (by && { sleep: 1,swim: 1,bath: 1 }[p.fit.k]) oddAtWork(p);if (!by || a.until > p.fit.t) p.fit = { k: 'work',t: a.until + 12 + h1 * 60 + lazy * 6 };} return;}
   if (key === 'sleep' || key === 'cribsleep') { if (s === 'sleep') p.fit = { k: 'sleep',t: G.t + (little(p) ? 40 : neat > 7 ? 8 + h1 * 10 : neat < 3 ? 60 + h1 * 170 : 20 + h1 * 60) };return;}
   if (s === 'shower' || s === 'bath') { p.fit = G.out ? null : { k: 'bath',t: G.t + 9 + h1 * 6 + lazy };return;} if (s === 'soak') { p.fit = { k: isWinter() ? 'bath' : 'swim',t: G.t + 9 };return;}
-  if (little(p)) return;if (SPORTY[key] && s !== 'walk' && s !== 'idle') { if (!by) p.fit = { k: 'sport',t: G.t + 10 + lazy * 3 + h1 * 12 };return;}
+  if (little(p)) return;if (SPORTY[key] && s !== 'walk' && s !== 'idle') { if (!by && (p.hh || G.out)) p.fit = { k: 'sport',t: G.t + 10 + lazy * 3 + h1 * 12 };return;}
   const wet = p.fit && G.t < p.fit.t && { bath: 1,swim: 1 }[p.fit.k];if (key === 'soc:marry') { p.fit = { k: 'formal',t: G.t + 240 };const q = partnerOf(p);if (q && !q.away) q.fit = { k: 'formal',t: G.t + 240 };return;} if (wet || by) return;
   if (E && (p.id === E.host || E.ids.includes(p.id) || p.hh && !G.out && !little(p) && { wedding: 1,party: 1,birthday: 1 }[E.k])) { const k = E.k === 'wedding' ? 'formal' : E.k === 'date' || E.k === 'party' && (h > 16 || p.pers.outgoing > 6) || E.k === 'birthday' && p.pers.outgoing > 4 ? 'out' : null;if (k) { p.fit = { k,t: G.t + 20 + h1 * 50 };return;} }
   if (G.out?.pl === 'club' && p.hh) { p.fit = { k: 'out',t: G.t + 30 };return;}
