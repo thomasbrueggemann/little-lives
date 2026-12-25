@@ -80,3 +80,14 @@
   Band.ens=()=>E&&{n:E.P.S.bpm,who:E.l.map(m=>[m.p.first,m.ins,m.sk]),q:E.P.q.length,sec:E.P.S.form[E.P.sec]};
   playHook('music',f=>{f();if(!A.c||A.c.state!=='running'||!G||!L)return;if(!A.on||mode!=='live'||!speed||modal){heard.clear();return stopAll();}if(speed<3)people();together();});
 }
+
+/* ---------- with a belly ----------
+   What jolts, climbs or falls is nothing for the heavily pregnant: it is not offered, and a thing that has nothing else to offer
+   says why. Whoever has a belly at all does not start it unasked. */
+const ROUGH=['trampoline','football','badminton','hoop','skiprope','hopscotch','treehouse','cycle','workout','petcourse','heapjump','pooldive','poolbomb','poolrace','poolskate','ride','slide','ski','strike','hike','lakeswim','iceout','badge'];
+const tooRound=(p,k,o,unasked)=>bellyOf(p)>(unasked?0:1)&&(ROUGH.includes(k)||k==='train'&&['punchbag','climb','course','tightrope'].includes(o?.type));
+for(const k of[...ROUGH,'train'])if(ACTS[k]){const A=ACTS[k],ok=A.ok,au=A.auto;A.okAny=ok;A.ok=(p,o)=>!tooRound(p,k,o)&&ok(p,o);A.auto=(p,o)=>tooRound(p,k,o,1)?-99:au?au(p,o):0;}
+for(const k of['jog','jacks','lap'])if(PASTIMES[k]){const ok=PASTIMES[k].ok;PASTIMES[k].ok=p=>!bellyOf(p)&&(!ok||ok(p));}
+for(const k of['puddles','snowfight']){const ok=OUTDO[k].ok;OUTDO[k].ok=p=>!bellyOf(p)&&ok(p);}
+{const f=objMenu;objMenu=function(o,x,y){const p=selP(),l=p&&bellyOf(p)>1&&!o.fire?OBJ[o.type].acts.filter(k=>ACTS[k]):[];
+  if(l.some(k=>tooRound(p,k,o)&&ACTS[k].okAny(p,o))&&!l.some(k=>ACTS[k].ok(p,o)))return void note(`${p.first} would rather not, with a belly that size`,'🤰',p);return f(o,x,y);};}

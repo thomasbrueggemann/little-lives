@@ -63,7 +63,7 @@ const playTables=()=>{const by=new Map();for(const o of L.objs)if(isA(o,'chair')
 const playOk=(k,D)=>(p,o)=>playFits(D.a,p)&&!o.broken&&(!D.out||!hourDark()||p._cur?.a.o===o)&&(k!=='board'||playTables().length>0)&&(k!=='project'||schoolAge(p)||o._g||fam().some(schoolAge));
 /** asks others to join in, those who like it and each other first */
 function playCall(p,o,k,D,only){
-  const T=playHost(o,k)||o,room=D.max-(T._g?.ids.length||1),l=present().filter(q=>q!==p&&playFits(D.a,q)&&playOk(k,D)(q,o)&&(only?q.id===only:playIdle(q)));
+  const T=playHost(o,k)||o,room=D.max-(T._g?.ids.length||1),l=present().filter(q=>q!==p&&playFits(D.a,q)&&playOk(k,D)(q,o)&&!tooRound(q,k,o,!only)&&(only?q.id===only:playIdle(q)));
   const want=q=>PLAYG[k].t[0]*.5+(q.pers.playful-5)*.3+(playFits(D.t[3]||'',q)?3:0)+(p.rel[q.id]?.d||0) / 22-way(p,q)*.08-(q.needs.fun>88?3:0)-(isMad(q,p)||isMad(p,q)?99:0)+rnd(-2,2)+(k==='project'||k==='picbook'?(grown(q)&&!grown(p)?3:0):0);
   for(const[w,q]of l.map(q=>[want(q),q]).sort((a,b)=>b[0]-a[0]).slice(0,room)){
     if(w<(only?-20:1.2)){if(only){bubble(q,'🙅');playSay(p,'nojoin',2,null,{q:q.first});}continue;}
