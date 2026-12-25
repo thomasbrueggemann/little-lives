@@ -213,7 +213,7 @@ Object.assign(POSE,{
   sunlie(T,t){T.armL[2]=2.5;T.armR[2]=-2.5;T.foreL[0]=T.foreR[0]=-1.9;T.legR[0]=-.5;T.shinR[0]=.95;T.head[0]=.1;T.chest[0]=sin(t*1.1)*.02;},
 });LIE.angel=LIE.sunlie=1;
 function lawnCell(p,clear){
-  const l=[];for(let i=0;i<170&&l.length<(p.mid?40:9);i++){const x=irnd(1,LW-2),z=irnd(1,LD-2);if(roomAt(x,z)||!walkable(x,z)||cost[pi(x,z)]>2||L.floor[idx(x,z)]||clear&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>!walkable(x+a,z+b)||roomAt(x+a,z+b)))continue;l.push([x,z]);}
+  const l=[];for(let i=0;i<170&&l.length<(p.mid?40:9);i++){const x=irnd(1,LW-2),z=irnd(1,LD-2);if(roomAt(x,z)||!walkable(x,z)||cost[pi(x,z)]>2||L.floor[idx(x,z)]||clear&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>!walkable(x+a,z+b)||roomAt(x+a,z+b)||L.floor[idx(x+a,z+b)]))continue;l.push([x,z]);}
   return l.sort((a,b)=>Math.hypot(a[0]- p.x,(a[1]- p.z)*.7)- Math.hypot(b[0]- p.x,(b[1]- p.z)*.7)+(p.mid?0:(b[1]- a[1])*.3))[0];
 }
 const youngish=p=>p.age==='child'?4:p.age==='teen'?1:p.age==='elder'?-2:0,hopIn=(p,x,z,f)=>{lieAt(p,x+.5,z+.5,.02,f??p.face);p._on={o:{},si:[],exit:[x,z]};};
