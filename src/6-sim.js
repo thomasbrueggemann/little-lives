@@ -636,7 +636,7 @@ function birth(par = G.stork.par, how) {
   const cr = L.objs.find(o => o.type === 'crib' && freeSlot(k, o) >= 0); if (cr) { const c = cellsAround(cr)[0] || [cr.x, cr.z]; k.x = c[0] + .5; k.z = c[1] + .5; sitOn(k, cr, 0, 'baby'); } else { const no = taken(k), d = doorCell().inn, c = findNearCell(M.away ? { x: 13, z: 13 } : M, { has: i => no.has(i) || !findPath(...d, [[PX + i % PW, Math.floor(i / PW)]]) }); lieAt(k, c[0] + .5, c[1] + .5, 0, 0); } pose(k, 'baby');
   burst(k.x, 1, k.z, 60, ['#ffd9e2', '#cfe8ff', '#ffffff'], { v: 1.2, up: 2 }); snd('baby'); for (const q of [A, B2]) { ev(q, 'baby'); remember(q, '👶', `${k.first} was born`, 1); } ui('all');
   playFilm('birth', [k]);
-  dialog({ ic: '👶', title: g === 'f' ? 'It’s a girl!' : 'It’s a boy!', ask: ['name', k.id], text: how > 1 ? 'And there is another one! What is the name?' : how ? 'A new face looks around and is not impressed yet. What is the name?' : cr ? 'The stork left a bundle in the crib. What is the name?' : 'The stork left a bundle on the floor, as there is no crib yet. What is the name?', input: k.first, buttons: [['Welcome home', v => nameBaby(k, v)]] });
+  dialog({ ic: '👶', title: g === 'f' ? 'It’s a girl!' : 'It’s a boy!', ask: ['name', k.id], text: how > 1 ? 'And there is another one! What is the name?' : how ? 'A new face looks around and is not impressed yet. What is the name?' : cr ? 'The stork left a bundle in the crib. What is the name?' : 'The stork left a bundle on the floor, as there is no crib yet. What is the name?', input: k.first, buttons: [['Welcome home', v => { nameBaby(k, v); if (!cr) note('There is no free crib. You will find one under Kids', '🌙', k); }]] });
 }
 
 /* ---------- neighbours, visits ---------- */
