@@ -119,7 +119,7 @@ function homeDecor(h,l){
  const L0=L;L=l;computeRooms();for(const k in l.walls)if(l.walls[k].t===2&&homeHash(k+n)%5){const[x,z]=k.slice(1).split(',').map(Number),v=k[0]==='v',o=roomAt(x,z)?{x,z,r:v?1:0}:v?{x:x-1,z,r:3}:{x,z:z-1,r:2};if(roomAt(o.x,o.z))add.push({type:s+'Curt',...o,c});}L=L0;
  for(const o of add)l.objs.push({id:l.nid++,...o});if(L)computeRooms();return l;
 }
-{const ah=addHome;addHome=function(n,people,st){const h=ah(n,people,st),p=people.find(grown)||people[0];if(p){h.sty=homeTaste(p)[0];if(h.sty==='el'&&h.st.money<3000)h.sty='gr';}return h;};}
+{const ah=addHome;addHome=function(n,people,st){const h=ah(n,people,st),g=people.filter(grown),l=(g.length?g:people).map(homeTaste);if(l.length){const u=k=>G.homes.filter(q=>q.sty===k).length+(k==='el'&&h.st.money<3000?2:0),low=a=>a.reduce((x,y)=>u(y)<u(x)?y:x);let k=low(l.map(t=>t[0]));if(u(k))k=low(homeKeys.filter(q=>!l.some(t=>t[1]===q)));h.sty=k;}return h;};}
 
 /** a set of furniture for a room. use: what the room is for · all: with everything that makes it cosy. Returns the things, which are taken out again */
 const HOMEUSE={living:'Living room',bed:'Bedroom',dining:'Dining room',kitchen:'Kitchen',study:'Study',bath:'Bathroom',kids:'Kids’ room'};
