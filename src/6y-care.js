@@ -37,7 +37,7 @@ function* nursVisit(p, id) {
   yield* step('med', 480);
   if (under(q) || q.ill?.k === 'lungs') yield* step('temp', 420);
   yield* step('look', 1300);
-  if (q.needs.hunger < 55 && !(G.food?.n > 0 && G.t < G.food.until) && NURSE.soup.ok(p, q) && sinceIll(q, 'soup') > 240) yield* step('soup', 240); else yield* step('tea', 220);
+  if (nursSick(q) && q.needs.hunger < 55 && !(G.food?.n > 0 && G.t < G.food.until) && NURSE.soup.ok(p, q) && sinceIll(q, 'soup') > 240) yield* step('soup', 240); else yield* step('tea', 220);
   if (p !== q && inBed(q)) yield* step('tuck', 300);
   if (p !== q && nursSick(q) && !q.away && !nursUrgent(p) && (yield* toBedside(p, q))) {
     yield* ownSpot(p); if (q.away) return; p.face = angTo(p, q.x, q.z); const kid = under(q);
