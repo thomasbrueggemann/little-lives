@@ -58,6 +58,7 @@ All = Alles
 Back to the usual = Zurück zum Üblichen
 {p} likes that very much = {p} gefällt das sehr
 {p} would rather go in a sack = {p} ginge lieber in einem Sack
+{p} is happiest in something {t} = {p} fühlt sich am wohlsten in etwas {t}
 {p} is happiest in something plain = {p} fühlt sich am wohlsten in etwas Schlichtem
 {p} is happiest in something smart = {p} fühlt sich am wohlsten in etwas Elegantem
 {p} is happiest in something sporty = {p} fühlt sich am wohlsten in etwas Sportlichem
