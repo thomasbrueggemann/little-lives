@@ -891,7 +891,7 @@ function tickPerson(p, dt) {
   if (p._q.length) { const a = p._q.shift(); p._cur = { a, it: a.gen(p), t: G.t }; ui('queue'); advance(p, 0); return; }
   if (p._pose !== 'idle' && !POSE_IDLE[p._pose]) pose(p, 'idle'); p._pose = n.bladder < -65 ? 'desperate' : n.energy < -70 ? 'tired' : n.hunger < -75 ? 'hungry' : 'idle';
   if (chance(dt * .035)) { const w = Object.keys(NEEDS).reduce((a, b) => n[a] < n[b] ? a : b); if (n[w] < -30) bubble(p, { hunger: '🍔', comfort: '🛋️', bladder: '🚽', hygiene: '🚿', energy: '🛏️', fun: '🎮', social: '👥', room: '🧹' }[w], 1); }
-  if (p._idle > .05) { const x = Math.floor(p.x), z = Math.floor(p.z); if (G.people.some(q => q !== p && !q.away && !q._carried && !q._on && (q._to ? q._to[0] === x && q._to[1] === z : (q._cur || q.id < p.id) && Math.floor(q.x) === x && Math.floor(q.z) === z))) { p._idle = 0; enqueue(p, makeRoom()); return; } }
+  if (p._idle > .05) { const x = Math.floor(p.x), z = Math.floor(p.z); if (G.people.some(q => q !== p && !q.away && !q._carried && !q._on && (q._to ? q._to[0] === x && q._to[1] === z : (q._cur || q.age === 'baby' || q.id < p.id) && Math.floor(q.x) === x && Math.floor(q.z) === z))) { p._idle = 0; enqueue(p, makeRoom()); return; } }
   p._idle += dt; const patience = p.id === G.sel ? 9 : 2.5; if (p._idle > patience && (G.opts.will || !p.hh) && (p.hh || p.visit)) { p._idle = rnd(-1, 1.5); const a = decide(p); if (a) enqueue(p, a); else if (chance(.4)) { const c = [Math.floor(p.x) + irnd(-4, 4), Math.floor(p.z) + irnd(-4, 4)]; if (walkable(...c) && cost[pi(...c)] < 3 && (roomAt(...c) || !roomAt(p.x, p.z))) enqueue(p, { n: 'Wander', ic: '🚶', auto: true, gen: function* (q) { yield* goto(q, [c]); } }); } }
   if (!p.hh && !p.visit && !p.away && !p._cur && !p._q.length) p.away = { k: 'off' };
 }
