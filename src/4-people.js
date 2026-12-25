@@ -64,16 +64,16 @@ let needle = null; // {n}: how many new shapes may be made before the tailor put
 /* ---------- proportions ---------- */
 const APOSE = .56;
 /** height, thickness, head size, babyness */
-const PROP = { baby: [.3, .56, .8, 1], toddler: [.44, .63, .93, .85], child: [.7, .75, 1.01, .45], teen: [.94, .9, 1.03, .1], adult: [1, 1, 1.05, 0], elder: [.975, 1.02, 1.05, 0] };
+const PROP = { baby: [.3, .56, .8, 1], toddler: [.44, .63, .93, .85], child: [.7, .75, 1.01, .45], teen: [.94, .9, 1.07, .1], adult: [1, 1, 1.09, 0], elder: [.975, 1.02, 1.09, 0] };
 function proportions(age, g, build = .5, pr = 0) {
-  let [q, t, hs, b] = PROP[age]; const f = g === 'f', big = age === 'adult' || age === 'elder' || age === 'teen'; if (f && big) { q *= .955; hs *= .965; }
-  const bu = (Math.round(build * 8) / 8 - .5) * 2, w = (q + t) / 2, shx = (f && big ? .15 : big ? .176 : .158) * w * (1 + .03 * bu), a = .265 * q, fo = .235 * q, s = Math.sin(APOSE), c = Math.cos(APOSE), shy = 1.385 * q;
-  return { q, t, hs, b, bu, pr, big, old: age === 'elder', f: f && big, w, shx, shy, a, fo, el: [shx + s * a, shy - c * a], wr: [shx + s * (a + fo), shy - c * (a + fo)], hip: .9 * q, hx: .082 * w, knee: .49 * q, ank: .088 * q, waist: 1.06 * q, chest: 1.24 * q, neck: 1.42 * q, head: 1.5 * q, tall: 1.5 * q + .2 * hs, nr: (f && big ? .044 : big ? .053 : .047) * (1 + .07 * bu) };
+  let [q, t, hs, b] = PROP[age]; const f = g === 'f', big = age === 'adult' || age === 'elder' || age === 'teen'; if (f && big) { q *= .955; hs *= .975; }
+  const bu = (Math.round(build * 8) / 8 - .5) * 2, w = (q + t) / 2, shx = (f && big ? .14 : big ? .166 : .152) * w * (1 + .03 * bu), a = .265 * q, fo = .235 * q, s = Math.sin(APOSE), c = Math.cos(APOSE), shy = 1.385 * q;
+  return { q, t, hs, b, bu, pr, big, hand: t * (f && big ? .98 : 1.07) * (b > .8 ? 1.06 : 1), old: age === 'elder', f: f && big, w, shx, shy, a, fo, el: [shx + s * a, shy - c * a], wr: [shx + s * (a + fo), shy - c * (a + fo)], hip: .9 * q, hx: .082 * w, knee: .49 * q, ank: .088 * q, waist: 1.06 * q, chest: 1.24 * q, neck: 1.42 * q, head: 1.5 * q, tall: 1.5 * q + .2 * hs, nr: (f && big ? .044 : big ? .053 : .047) * (1 + .07 * bu) };
 }
 /** half width, half depth and forward shift of the trunk, from the crotch to the neck */
 const TRUNK = {
-  m: [[.8, .085, .07, -.006], [.85, .146, .106, -.01], [.9, .158, .114, -.012], [.96, .15, .107, -.004], [1.02, .14, .1, .002], [1.07, .136, .097, .004], [1.13, .143, .101, .004], [1.2, .156, .11, .002], [1.27, .163, .112, -.004], [1.33, .15, .096, -.012], [1.38, .1, .07, -.018], [1.43, .056, .054, -.018]],
-  f: [[.8, .085, .072, -.008], [.85, .152, .108, -.014], [.9, .168, .116, -.016], [.96, .152, .104, -.008], [1.02, .124, .089, .002], [1.07, .111, .081, .005], [1.13, .116, .084, .005], [1.2, .128, .092, .001], [1.27, .134, .09, -.005], [1.33, .122, .08, -.013], [1.38, .082, .06, -.018], [1.43, .047, .047, -.018]],
+  m: [[.8, .085, .07, -.006], [.85, .142, .104, -.01], [.9, .154, .112, -.012], [.96, .146, .105, -.004], [1.02, .137, .1, .002], [1.07, .132, .096, .004], [1.13, .138, .1, .004], [1.2, .15, .108, .002], [1.27, .158, .11, -.004], [1.33, .148, .096, -.012], [1.38, .104, .072, -.018], [1.43, .054, .052, -.018]],
+  f: [[.8, .085, .072, -.008], [.85, .148, .104, -.012], [.9, .163, .11, -.013], [.96, .15, .101, -.008], [1.02, .122, .087, .002], [1.07, .108, .08, .005], [1.13, .113, .083, .005], [1.2, .124, .09, .001], [1.27, .132, .089, -.005], [1.33, .122, .08, -.013], [1.38, .086, .062, -.018], [1.43, .046, .046, -.018]],
   k: [[.8, .085, .075, 0], [.85, .138, .11, -.004], [.9, .147, .118, -.006], [.98, .142, .115, .004], [1.06, .137, .113, .01], [1.13, .137, .11, .007], [1.2, .139, .106, .001], [1.28, .137, .096, -.005], [1.34, .12, .082, -.012], [1.39, .08, .062, -.016], [1.44, .05, .05, -.016]],
 };
 /** a tube whose cross-section follows a profile; loose lets cloth fall straight from the chest */
@@ -95,19 +95,19 @@ function bodyFns(P) {
   const torsoOf = loose => {
     const L0 = lathe(pts, P, loose), k = (.045 + .05 * loose) * t; return (x, y, z) => {
       const ax = Math.abs(x); let d = L0(x, y, z);
-      if (y > 1.1 * q) { d = smin(d, sdC(ax, y, z, .02 * t, 1.44 * q, -.024 * t, P.shx - .014 * t, 1.374 * q, -.008 * t, .03 * t, .034 * t * la), .05 * t); if (fr) d = smin(d, sdE(ax - .053 * w, y - 1.245 * q, z - .06 * t, .046 * t * la, .046 * t * la, .041 * t * la), k); else if (big) d = smin(d, sdE(ax - .062 * w, y - 1.275 * q, z - .066 * t, .062 * t, .042 * t, .036 * t), k); }
-      else d = smin(d, sdS(ax - .066 * w, y - .885 * q, z + .046 * t, (big ? .079 : .07) * t * lt), .055 * t);
+      if (y > 1.1 * q) { d = smin(d, sdC(ax, y, z, .028 * t, (fr ? 1.408 : 1.418) * q, -.024 * t, P.shx - .012 * t, 1.372 * q, -.01 * t, .029 * t, .033 * t * la), .045 * t); if (fr) d = smin(d, sdE(ax - .053 * w, y - 1.245 * q, z - .06 * t, .046 * t * la, .046 * t * la, .041 * t * la), k); else if (big) d = smin(d, sdE(ax - .062 * w, y - 1.275 * q, z - .066 * t, .062 * t, .042 * t, .036 * t), k); }
+      else d = smin(d, sdE(ax - .066 * w, y - .888 * q, z + .046 * t, (big ? fr ? .074 : .068 : .068) * t * lt, (big ? .08 : .07) * t * lt, (big ? fr ? .074 : .067 : .066) * t * lt), .05 * t);
       return d;
     };
   };
   const torso = torsoOf(0), neck = (x, y, z) => sdC(x, y, z, 0, 1.36 * q, -.026 * t, 0, 1.56 * q, -.002, (P.nr + .006) * t, P.nr * t);
   // limbs: radius follows the muscle along the bone
   const limb = (px, y, z, ax, ay, az, bx, by, bz, R) => { const dx = bx - ax, dy = by - ay, dz = bz - az, t2 = clamp(((px - ax) * dx + (y - ay) * dy + (z - az) * dz) / (dx * dx + dy * dy + dz * dz), 0, 1), x1 = px - ax - dx * t2, y1 = y - ay - dy * t2, z1 = z - az - dz * t2; return Math.sqrt(x1 * x1 + y1 * y1 + z1 * z1) - R(t2); };
-  const am = (fr ? .86 : big ? 1.04 : .95) * t * la, lm = t * lt, bump = (u, c, s) => Math.exp(-(((u - c) / s) ** 2));
-  const ru = u => (.0355 + .0105 * bump(u, .2, .2) + .006 * bump(u, .5, .24)) * am, rf = u => (.0275 + .0105 * bump(u, .22, .3) + .003 * (1 - u)) * am;
-  const rt = u => (.0505 + (fr ? .0385 : .034) * (1 - u) ** .85 + .004 * bump(u, .45, .25)) * lm, rs = u => (.0335 + .013 * bump(u, .02, .16) + (fr ? .0165 : .018) * bump(u, .3, .22)) * lm;
-  const arm = (x, y, z) => { const ax = Math.abs(x); return smin(limb(ax, y, z, P.shx, P.shy, 0, P.el[0], P.el[1], -.004 * t, ru), limb(ax, y, z, P.el[0], P.el[1], -.004 * t, P.wr[0], P.wr[1], 0, rf), .02 * t); };
-  const leg = (x, y, z) => { const ax = Math.abs(x); return smin(limb(ax, y, z, P.hx, P.hip, -.002, .09 * w, P.knee, .006 * t, rt), limb(ax, y, z, .09 * w, P.knee, .002 * t, .094 * w, P.ank, -.012 * t, rs) + .3 * Math.max(0, z) * sstep(P.ank, .2 * q, y) * sstep(P.knee, .4 * q, y), .03 * t); };
+  const am = (fr ? .86 : big ? 1.04 : .95) * t * la, lm = t * lt, bump = (u, c, s) => Math.exp(-(((u - c) / s) ** 2)), wr = .0232 * P.hand;
+  const ru = u => (.0318 + .0122 * bump(u, .13, .22) + .0068 * bump(u, .55, .2)) * am, rf = u => lerp((.0262 + .0115 * bump(u, .2, .25) + .005 * (1 - u)) * am, wr, sstep(.45, 1, u));
+  const rt = u => (.0455 + (fr ? .0405 : .036) * (1 - u) ** .9 + .0045 * bump(u, .5, .25)) * lm, rs = u => (.0312 + .0095 * bump(u, 0, .15) + (fr ? .0175 : .0195) * bump(u, .3, .2)) * lm;
+  const arm = (x, y, z) => { const ax = Math.abs(x); return smin(limb(ax, y, z, P.shx, P.shy, 0, P.el[0], P.el[1], -.006 * t, ru), limb(ax, y, z, P.el[0], P.el[1], -.006 * t, P.wr[0], P.wr[1], 0, rf), .016 * t); };
+  const leg = (x, y, z) => { const ax = Math.abs(x), u = (y - P.knee) / q + .11, calf = u > -.15 && u < .15 ? (1 - u * u * 44) ** 2 : 0, d = smin(limb(ax, y, z, P.hx, P.hip, -.002, .09 * w, P.knee, .006 * t, rt), limb(ax, y, z + .01 * t * calf, .09 * w, P.knee, .002 * t, .094 * w, P.ank, -.012 * t, rs) + .28 * Math.max(0, z) * sstep(P.ank, .2 * q, y) * sstep(P.knee, .4 * q, y), .03 * t); return Math.abs(y - P.knee) < .08 * q ? smin(d, sdE(ax - .09 * w, y - P.knee - .006 * q, z - .024 * t, .03 * lm, .036 * lm, .025 * lm), .022 * t) : d; };
   return { torso, torsoOf, neck, arm, leg };
 }
 /** clothing shapes as distance functions; the fine detail is in the 'wear' shader */
@@ -189,10 +189,10 @@ function joinRigid(parts) {
 /** a relaxed left hand: palm towards -x, thumb forward, fingers curling a little */
 const handGeo = () => geo('hand', () => {
   const S0 = []; // finger segments: [ax, ay, az, bx, by, bz, r1, r2]
-  [[-.0262, .86, .0082], [-.0088, .97, .0088], [.0088, 1, .009], [.0262, .92, .0087]].forEach(([z, l, r], i) => { let x = 0, y = -.078 + Math.abs(i - 2) * .003, a = .1 + (3 - i) * .05, zz = z; for (const [len, bend, k] of [[.036, .24, 1], [.024, .3, .92], [.019, .2, .82]]) { const nx = x - Math.sin(a) * len * l, ny = y - Math.cos(a) * len * l, z2 = zz + z * .05; S0.push([x, y, zz, nx, ny, z2, r * k, r * k * .93]); x = nx; y = ny; zz = z2; a += bend; } });
+  [[-.0272, .86, .0077], [-.0092, .97, .0083], [.009, 1, .0085], [.0272, .92, .0082]].forEach(([z, l, r], i) => { let x = 0, y = -.078 + Math.abs(i - 2) * .003, a = .1 + (3 - i) * .05, zz = z; for (const [len, bend, k] of [[.036, .24, 1], [.024, .3, .92], [.019, .2, .82]]) { const nx = x - Math.sin(a) * len * l, ny = y - Math.cos(a) * len * l, z2 = zz + z * .05; S0.push([x, y, zz, nx, ny, z2, r * k, r * k * .93]); x = nx; y = ny; zz = z2; a += bend; } });
   return meshSDF((x, y, z) => {
     let d = sdC(x, y, z * .9, 0, .025, 0, 0, -.015, 0, .0225, .0225); d = smin(d, sdE(x + .001, y + .05, z + .001, .0135, .042, .0375), .02); d = smin(d, sdE(x + .008, y + .036, z - .018, .012, .024, .014), .012);
-    let e = 1; for (const s of S0) e = smin(e, sdC(x, y, z, ...s), .0025); d = smin(d, e, .007);
+    let e = 1; for (const s of S0) e = smin(e, sdC(x, y, z, ...s), .0012); d = smin(d, e, .006);
     return smin(d, smin(sdC(x, y, z, -.004, -.02, .022, -.012, -.05, .046, .0118, .0098), sdC(x, y, z, -.012, -.05, .046, -.019, -.079, .053, .0098, .0078), .004), .01);
   }, [-.06, -.175, -.055], [.04, .055, .075], .0052);
 });
@@ -384,7 +384,7 @@ function buildRig(l0, age, g) {
   const body = shape('body' + key, () => {
     const f = (x, y, z) => { let d = F.torso(x, y, z); if (y > .7 * q) d = smin(d, F.arm(x, y, z), .032 * P.t); if (y < 1.05 * q) d = smin(d, F.leg(x, y, z), .03 * P.t); return y > 1.25 * q ? smin(d, F.neck(x, y, z), .04 * P.t) : d; };
     const hide = (x, y, z) => (K.top && K.top(x, y, z) < -.007) || (K.bottom && K.bottom(x, y, z) < -.007);
-    const m = skin(meshSDF(f, lo, hi, hh, hide, 1), P), hand = handGeo(), s = P.t * (P.f ? .9 : .98) * (tiny ? 1.05 : 1), parts = [[m, G0, null]];
+    const m = skin(meshSDF(f, lo, hi, hh, hide, 1), P), hand = handGeo(), s = P.hand, parts = [[m, G0, null]];
     for (const [sx, b] of [[1, BI.handL], [-1, BI.handR]]) parts.push([hand, new THREE.Matrix4().makeTranslation(sx * P.wr[0], P.wr[1], 0).multiply(new THREE.Matrix4().makeRotationZ(sx * APOSE)).multiply(new THREE.Matrix4().makeScale(s * sx, s, s)), b]);
     return joinRigid(parts);
   });
@@ -393,7 +393,7 @@ function buildRig(l0, age, g) {
   const rigidTo = (g1, b) => { const n = g1.attributes.position.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = b; sw[i * 4] = 1; } g1.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g1.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); return g1; };
   const shirt = K.shirt && shape('shirt' + key, () => skin(meshSDF(K.shirt, [-.15, (K.sy || 1) * q, -.02], [.15, 1.55 * q, .22], .009, null, 1), P));
   const collar = K.collar && shape('collar' + key, () => rigidTo(meshSDF(K.collar, [-.12 * P.t, 1.37 * q, -.12 * P.t], [.12 * P.t, 1.52 * q, .12 * P.t], .0046 * Math.max(.7, P.t), null, 1), BI.chest));
-  const sk0 = l.outfit || age === 'baby' ? 3 : l.shoes, low = (sk0 === 2 || sk0 === 9) && longLegs(T, one) ? 1 : 0, feet = (n, G) => geo(n + sk0 + low + [age, P.f].join(), () => joinRigid([1, -1].map(s => [G, new THREE.Matrix4().makeTranslation(s * .094 * P.w, P.ank, 0).multiply(new THREE.Matrix4().makeRotationY(s * .12)).multiply(new THREE.Matrix4().makeScale(s * P.t * (P.f ? .92 : 1), P.ank / .086, P.t * (P.f ? .93 : 1))), s > 0 ? BI.footL : BI.footR])));
+  const sk0 = l.outfit || age === 'baby' ? 3 : l.shoes, low = (sk0 === 2 || sk0 === 9) && longLegs(T, one) ? 1 : 0, feet = (n, G) => geo(n + sk0 + low + [age, P.f].join(), () => joinRigid([1, -1].map(s => [G, new THREE.Matrix4().makeTranslation(s * .094 * P.w, P.ank, 0).multiply(new THREE.Matrix4().makeRotationY(s * .12)).multiply(new THREE.Matrix4().makeScale(s * P.t * (P.f ? 1 : 1.09), P.ank / .086, P.t * (P.f ? 1 : 1.1))), s > 0 ? BI.footL : BI.footR])));
 
   const root = new THREE.Group(), bodyG = new THREE.Group(); root.add(bodyG); root.userData.rig = 1;
   const b = {}; BONES.forEach(n => { b[n] = new THREE.Bone(); b[n].name = n; });
