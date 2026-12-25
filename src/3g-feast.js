@@ -8,7 +8,7 @@
    v no meat or fish, o in the oven, r nothing on the stove, h over the fire; p u a w the season it belongs to; crop:key it is better with that from the garden; $n portions for all |
    how it looks on a plate, and after "/" on the table. First letter the crockery: P plate B bowl T board G glass, on the table also D baking dish N pot C cake stand.
    Then kind, colour and number: f filled h heap s noodles b balls c chunks l leaves t slices m a piece w wedge i sticks e fried egg a stack o domes d drops q crust z cake x candles u dip g burger j waffle p roast bird y whole fish */
-const FOODLIST = `Cheese on toast|🧀|0|14|60|ls|v o $3|P mk2 dy4 fy
+const FOODLIST = `#Cheese on toast|🧀|0|14|60|ls|v o $3|P mk2 dy4 fy
 Tomato soup|🍅|0|18|65|ld|v crop:tomato|B fr dw5 lg3/N fr dw7 lg4
 Spaghetti|🍝|1|22|74|ld|v crop:tomato|P hn sn6 fr0 bb3 lg3/B hn sn14 dr9 lg5
 Vegetable curry|🍛|2|26|79|ld|v crop:carrot|P hw ck5 co4 cg4/N fo cg7 co8 cy5
@@ -76,7 +76,7 @@ Cream layer cake|🎂|8|60|50|kt|v o $6|P wp1 bw2 br1/C zp1 zw2 bw7 br7
 Elderberry jam|🍯|2|30|0|j|v crop:berry $1|G fv/G fv
 Barbecue|🌭|0|0|0||h|P ib3 cr2 cg2 lg2/T ib8 mB1 cy4 cr5 lg4
 Pizza|🍕|0|0|0|||P wy1 tr2 lG2/T zk1 qk1 fr tr6 lG6
-Wedding cake|💒|0|0|0||v|P ww1 bp2/C zw1 zw2 zw3 bp12 lg5`.split('\n').map(t => {
+Wedding cake|💒|0|0|0||v|P ww1 bp2/C zw1 zw2 zw3 bp12 lg5`.slice(1).split('\n').map(t => {
   const [n, ic, lv, mn, hu, at, op, look] = t.split('|'), o = op.split(' '), has1 = k => o.includes(k), num = k => o.find(x => x[0] === k)?.slice(1); return { R: [n, ic, +lv, +mn, +hu], at, v: has1('v'), oven: has1('o'), raw: has1('r'), S: { p: 'spring', u: 'summer', a: 'autumn', w: 'winter' }[o.find(x => x.length === 1 && 'puaw'.includes(x))], crop: o.find(x => x.startsWith('crop:'))?.slice(5), $: +num('$') || 6, look: look.split('/') };
 });
 /** the same order as RECIPES; the first twelve were there before. Rows after the last recipe are only looks */
@@ -158,7 +158,7 @@ const cropBed = (k, n, sz = 1) => geoObj(['crop', k, n, sz].join(), () => {
   const [, , , , , , , m, f, H, lc, fc, fr, fn] = CROPS[k], q = [.22, .5, .85, 1][n], h = H * q, c = 'leaf:' + lc, out = [];
   for (let r = 0; r < (f === 'v' && m < 3 ? 1 : 3); r++) for (let i = 0; i < m; i++) { const x = -.78 + (i + .5) * 1.56 / m, z = f === 'v' && m < 3 ? 0 : -.25 + r * .25, y = .2, a = i * 2.1 + r, cnt = Math.round(({ t: 16, r: 14, s: 34, v: 16 }[f] || 0) * (.4 + .6 * q));
     if (f === 't') out.push(leaves(cnt, [[x, y + h * .5, z, h * .42 + .02, h * .5, h * .42 + .02]], h * .5 + .03, c, { w: k === 'carrot' ? .2 : .5, droop: -.8 }));
-    if (f === 'r') for (let j = 0; j < 9; j++) out.push(rot(S(h * (.55 + .1 * (j % 3)), 'stone:' + lc, x + Math.cos(j * 2.4) * h * .06 * j * .5, y + h * .3, z + Math.sin(j * 2.4) * h * .06 * j * .5, .9, .75, .3), .5, j * 2.4, 0)); if (f === 'r' && n > 1) out.push(S(h * .5, 'stone:' + shade(lc, 1.1), x, y + h * .45, z, 1, .9, 1));
+    if (f === 'r') for (let j = 0; j < 9; j++) out.push(rot(S(h * (.55 + .1 * (j % 3)), 'stone:' + lc, x + Math.cos(j * 2.4) * h * .06 * j * .5, y + h * .3, z + Math.sin(j * 2.4) * h * .06 * j * .5, .9, .75, .3), .5, j * 2.4, 0)); if (f === 'r' && n > 1) out.push(S(h * .5, 'stone:' + lc, x, y + h * .45, z, 1, .9, 1));
     if (f === 'b') for (let j = 0; j < 5; j++) out.push(blade(h * (1 + .1 * j), .02 + .012 * (k === 'leek'), .5 + .1 * j, c, x, y, z, a + j * 1.26, .1));
     if (f === 'c') { out.push(C(.016, h, c, x, y, z, .01, 8)); for (let j = 0; j < 7; j++) out.push(blade(h * .55, .055, 1.5, c, x, y + h * (.15 + j * .11), z, a + j * 2.5, .35)); }
     if (f === 's') { out.push(C(.008, H * 1.08, 'wood:#a9825a', x, .15, z, .006, 6)); out.push(leaves(cnt, [[x, y + h * .52, z, .085, h * .52, .085]], .1, c, { w: .6 })); }
@@ -183,7 +183,7 @@ Object.assign(OBJ, {
   berrybush: { n: 'Berry bush', cat: 'garden', p: 70, w: 1, d: 1, env: 2, cols: Object.values(BUSH).map(t => t[5]), slots: [{ at: [0, 1] }], acts: ['pickfruit', 'water'], d1: 'One for the bowl, one for me. Two for me.' },
   herbs: { n: 'Herb box', cat: 'garden', p: 55, w: 1, d: 1, env: 2, cols: ['#b9703f', '#6f8f8a', '#f3efe6'], slots: [{ at: [0, 1] }], acts: ['pickherbs', 'water'], d1: 'Thyme, chives, and something that was here before.' },
   flowerbed: { n: 'Flower bed', cat: 'garden', p: 90, w: 2, d: 1, env: 6, cols: ['#e8604c', '#8661b0', '#f2b84b', '#f7f3ea'], slots: [{ at: [0, 1] }], acts: ['pickflowers', 'water', 'admire'], d1: 'For bouquets, apologies and Tuesdays.' },
-  greenhouse: { n: 'Greenhouse', cat: 'garden', p: 1450, w: 3, d: 3, env: 7, cols: ['#f3efe6', '#4f7f6a', '#2c2e35'], slots: [{ at: [0, 2] }], acts: ['plant', 'water', 'pickveg'], d1: 'Summer, in a box. Tomatoes for Christmas would be possible, if one had Christmas.' },
+  greenhouse: { n: 'Greenhouse', cat: 'garden', p: 1450, w: 3, d: 3, env: 7, cols: ['#f3efe6', '#4f7f6a', '#2c2e35'], slots: [{ at: [0, 2] }], acts: ['plant', 'water', 'pickveg'], d1: 'Summer, in a box. Tomatoes in January, for anybody who can wait that long.' },
   compost: { n: 'Compost bin', cat: 'garden', p: 60, w: 1, d: 1, env: -1, cols: ['#a9713f', '#5d7f4d'], slots: [{ at: [0, 1] }], acts: ['turncompost'], d1: 'Eats leftovers and turns them into bigger pumpkins.' },
   scarecrow: { n: 'Scarecrow', cat: 'garden', p: 45, w: 1, d: 1, env: 2, cols: ['#c9525a', '#4aa3d8', '#8a6a3a'], slots: [{ at: [0, 1] }], acts: ['admire'], d1: 'The birds respect him. That makes them the only ones.' },
   hive: { n: 'Bee hive', cat: 'garden', p: 260, w: 1, d: 1, env: 3, cols: ['#f2c14e', '#8fc9bd', '#f3efe6'], slots: [{ at: [0, 1] }], acts: ['honey'], d1: 'Forty thousand lodgers who pay in honey.' },
@@ -243,4 +243,4 @@ const FHATS = {
   wreath: () => [leaves(46, Array.from({ length: 12 }, (_, i) => [Math.cos(i * .524) * .104, .06, Math.sin(i * .524) * .104, .022, .02, .022]), .05, 'leaf:#5f9a45'), Array.from({ length: 12 }, (_, i) => S(.02, 'fab:' + ['#f3a6b4', '#fffaf0', '#f2c14e', '#8661b0'][i % 4], Math.cos(i * .524) * .114, .068, Math.sin(i * .524) * .114, 1, .7, 1))],
   veil: () => [Lt([[.09, .1], [.112, .05], [.12, -.05], [.17, -.24], [.2, -.42]], '#fffaf0', 0, 0, -.02, 24), Array.from({ length: 9 }, (_, i) => S(.018, 'fab:#fffaf0', Math.cos(i * .7) * .1, .085, Math.sin(i * .7) * .1))], bobble: () => [Lt([[.106, .02], [.112, .06], [.098, .11], [.05, .155], [0, .165]], 'fab:#c9525a', 0, 0, -.005, 20), Lt([[.108, 0], [.118, .02], [.108, .04]], 'fab:#f3efe6', 0, .025, -.005, 20), S(.032, 'fab:#f3efe6', 0, .185, -.005)],
 };
-const hatModel = k => geoObj('fhat' + k, () => FHATS[k]().flat(9).map(m => { if (k === 'veil' && m.geometry.type === 'LatheGeometry') m.material = hatModel.v = hatModel.v || new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: .42, side: THREE.DoubleSide, roughness: .9, depthWrite: false }); return m; }));
+const hatModel = k => geoObj('fhat' + k, () => FHATS[k]().flat(9).map(m => { if (k === 'veil' && m.geometry.type === 'LatheGeometry') m.geometry = new THREE.LatheGeometry(m.geometry.parameters.points, 24, .95, 4.38), m.material = hatModel.v = hatModel.v || new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: .42, side: THREE.DoubleSide, roughness: .9, depthWrite: false }); return m; }));
