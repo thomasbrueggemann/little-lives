@@ -22,7 +22,7 @@ function burnt(o, p) {
 }
 /** once a minute while something burns */
 function burnRules() {
-  const F = L.objs.filter(o => o.fire); if (!F.length) return; const own = present().filter(p => p.hh && big(p));
+  const F = L.objs.filter(o => o.fire); if (!F.length) { for (const p of fam()) p._burn = 0; return; } const own = present().filter(p => p.hh && big(p));
   if (F.length < 4) for (const o of F) if (G.t - o.fire > 22 && chance(.035)) { const [x, z] = center(o), n = L.objs.filter(q => burnable(q) && Math.hypot(center(q)[0] - x, center(q)[1] - z) < 1.9 && roomAt(q.x + .5, q.z + .5) === roomAt(o.x + .5, o.z + .5))[0] || (chance(.3) ? L.objs.find(q => burnable(q) && lvl(q.z) === lvl(o.z) + 1 && Math.hypot(center(q)[0] - x, center(q)[1] - z - STOREY) < 1.6) : 0); if (n) { n.fire = G.t; note(`The fire has reached the ${thing(n.type)}`, '🔥', null, 1); snd('alarm'); break; } }
   const busy = present().filter(p => [p._cur?.a, ...p._q].some(a => a?.n === 'Put out the fire')).length; if (busy < F.length) { const p = own.filter(q => q.age !== 'child' && !asleep(q) && !q._hold && !q.brk && ![q._cur?.a, ...q._q].some(a => a?.n === 'Put out the fire'))[0], o = F[busy] || F[0]; if (p && G.opts.will) { stopAll(p); enqueue(p, { n: 'Put out the fire', ic: '🧯', auto: false, gen: q => extinguish(q, o) }); } }
   for (const p of own) {
