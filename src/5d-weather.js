@@ -97,18 +97,23 @@ function wxStrike(){
 
 /* from one frame to the next */
 /** what the weather wants to be right now, and how fast it gets there. n: minutes that have passed */
-function wxRun(n){
-  const S=seasonNow(),D=wxOf(),K=WXK[D.k],h=hour(),W=wxG(),P=seasonPart(),c=G.opts.season==='cycle',on=K.r&&h>D.a&&h<D.b,k=n>60?1:1-Math.exp(-n / 9),to=(q,v)=>{WX[q]+=(v-WX[q])*k;};
+function wxRun(n,jump){
+  const S=seasonNow(),D=wxOf(),K=WXK[D.k],h=hour(),W=wxG(),P=seasonPart(),c=G.opts.season==='cycle',on=K.r&&h>D.a&&h<D.b,k=jump?1:1-Math.exp(-n / 9),to=(q,v)=>{WX[q]+=(v-WX[q])*k;};
   const near=K.r&&h>D.a-1&&h<D.b+.4;to('cloud',K.r&&!near?(D.k==='snow'?.55:D.k==='rain'?.6:.2):K.c);to('rain',on&&D.k!=='snow'?K.r:0);to('snow',on&&D.k==='snow'?K.r:0);to('fog',K.f&&(h>3&&h<11||h>20)?.9:K.f?.35:on&&D.k==='rain'?.12:0);to('wind',K.w*(near||!K.r?1:.5));to('hot',D.k==='hot'&&h>9&&h<20?1:0);
   to('bow',D.k==='shower'&&h>D.b&&h<D.b+1.6&&h>7&&h<18.5?1:0);WX.k=D.k;WX.S=S;
   const H=n / 60;W.w=clamp(W.w +(WX.rain>.1?WX.rain*H*1.6:-H*(WX.cloud>.5?.12:.28)*(S==='winter'?.5:1)),0,1);if(!atBay())W.d=clamp(W.d +(WX.snow>.1?WX.snow*H*.16:S==='winter'?(D.k==='frost'?0:-H*.012):-H*.22),0,1.6);if(S==='winter'&&!c)W.d=Math.max(W.d,.45);
   W.l=clamp(S==='autumn'?Math.min(c?P*1.25:.7,W.l+H*(.02+WX.wind*.05)):W.l-H*.09,0,1);
   WX.wet=W.w;WX.aut=S==='autumn'?(c?clamp(P*1.9+.12,0,1):.85):S==='winter'?1:0;WX.thin=S==='autumn'?(c?clamp((P-.55)*2,0,.9):.15):S==='spring'&&c?clamp(.8-P*3.2,0,.8):0;WX.spr=S==='spring'?(c?clamp(Math.min(P*4,(1.15-P)*2.5),0,1):.85):0;WX.deep=clamp((snowOn()- .5) / .7,0,1);WX.dry=S==='summer'?.35+.45*WX.hot:0;
 }
+/** keeps WX up to date: each frame, each minute, and right after a game was loaded (then nothing melts or piles up) */
+function wxKeep(){
+  const n=G.t-WX.t,same=WX.g===G.wx;if(n<0||n>60||!same){WX.t=G.t;WX.g=wxG();wxRun(same?clamp(n,0,3e3):0,1);lastSky=lastEnv=-99;}
+  else if(n>.4){WX.t=G.t;const a=WX.cloud+WX.fog+WX.rain;wxRun(n);if(abs(a-WX.cloud-WX.fog-WX.rain)>.004)lastSky=-99;if(abs(WX.cloud+WX.rain -(WX.env??0))>.22){WX.env=WX.cloud+WX.rain;lastEnv=-99;}}
+}
 /** before the light of a frame is worked out */
 function wxFrame(dt){
   if(!G){const S=seasonNow();WX.aut=S==='autumn'?.8:0;WX.spr=S==='spring'?.8:0;WX.thin=WX.wet=WX.deep=WX.rain=WX.snow=WX.fog=WX.cloud=WX.bow=0;}
-  else{const n=G.t-WX.t;if(n<0||n>60||WX.g!==G.wx){WX.t=G.t;wxRun(999);WX.g=G.wx;lastSky=lastEnv=-99;}else if(n>.4){WX.t=G.t;const a=WX.cloud+WX.fog+WX.rain;wxRun(n);if(abs(a-WX.cloud-WX.fog-WX.rain)>.004)lastSky=-99;if(abs(WX.cloud+WX.rain -(WX.env??0))>.22){WX.env=WX.cloud+WX.rain;lastEnv=-99;}}}
+  else wxKeep();
   U.uWx.value.set(WX.wet,WX.aut,WX.spr,WX.thin);U.uWy.value.set(G?G.wx.l:WX.aut*.4,WX.rain,WX.deep,WX.dry||0);U.uWind.value=WX.wind;U.uGreen.value=G?.opts.season==='cycle'?1-clamp(WX.aut*2,0,1):0;skyU.uOver.value=WX.cloud*.9;
 }
 /** after the light: snow on the ground, what falls, fog, thunder */
