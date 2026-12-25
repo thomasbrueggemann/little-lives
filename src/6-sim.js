@@ -533,7 +533,7 @@ function decide(p) {
   }
   if (G.food?.n > 0 && G.t < G.food.until && p.needs.hunger < (mealtime() ? 65 : 45) && !(p._bad.eatserved > G.t - 40)) c.push([40 + 80 * pull(p.needs.hunger), { n: 'Eat', ic: '🍽️', auto: true, key: 'eatserved', gen: grabFood }]);
   petWill(p, c);
-  ownWill(p, c); whimCap(p, c); c.sort((a, b) => b[0] - a[0]); const t = c[0]; if (!t || t[0] < 3) return null; const w = whimPick(c), r = w[1] || objAct(w[2], w[3], true); p._did = [r.key, ...(p._did || []).filter(k => k !== r.key)].slice(0, 5); return r;
+  ownWill(p, c); whimCap(p, c); c.sort((a, b) => b[0] - a[0]); const t = c[0]; if (!t || t[0] < 3) return null; const w = whimDue(p, c) || whimPick(c), r = w[1] || objAct(w[2], w[3], true); p._did = [r.key, ...(p._did || []).filter(k => k !== r.key)].slice(0, 5); return r;
 }
 
 /* ---------- time ---------- */
