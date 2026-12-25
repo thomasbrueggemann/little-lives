@@ -8,7 +8,7 @@ billiard|der Billardtisch|Geometrie mit Getränkekarte.
 foosball|der Tischkicker|Zweiundzwanzig Spieler, kein einziges Knie.
 pingpong|die Tischtennisplatte|Nach Ansicht der Gäste auch ein Esstisch.
 gamebox|der Spieleschrank|Für jeden Tisch mit Stühlen. In jeder Schachtel liegen die Teile eines anderen Spiels.
-console|die Spielkonsole|Zwei Pads. Das zweite ist das mit der klebrigen Taste. Es bekommt immer der Besuch.
+console|die Spielkonsole|Zwei Controller. Der zweite ist der mit der klebrigen Taste. Den bekommt immer der Besuch.
 jigsaw|der Puzzletisch|Tausend Teile Himmel und eines mit Kuh.
 hopscotch|das Hüpfkästchen|Kreide, ein Stein und sehr strenge Schiedsrichter.
 marbles|der Murmelkreis|Die erste findet man selbst, nachts, barfuß.
@@ -54,7 +54,7 @@ clothesline|die Wäscheleine|So erfährt die Straße am schnellsten, was man tr�
 ironing|das Bügelbrett|Lässt sich leicht zusammenklappen. In der Theorie, und auf Fingern.
 sewing|die Nähmaschine|Hosen gehen lang hinein und kommen kurz heraus.
 massage|der Massagesessel|Sechs Programme. Nummer fünf heißt „Teig“.
-hammock|die Hängematte|Hinein braucht man Talent. Heraus braucht man Glück.
+hammock|die Hängematte|Hinein kommt man mit Talent, heraus mit Glück.
 campfire|die Feuerstelle|Lieder, Äpfel am Stock und Geschichten, die länger werden.
 tripod|die Kamera|Drei, zwei, eins. Jemand blinzelt. Es ist immer dieselbe Person.
 photowall|die Schnappschusswand|Zeigt, was die Kamera gesehen hat. Leere Rahmen nennt man modern.
@@ -64,7 +64,7 @@ numbers|das Zahlenbild|Vierzehn ist keine Farbe. Nach einer Stunde doch.
 pottery|die Töpferecke|Ton merkt sich jeden Fehler und zeigt ihn dem Besuch.
 shipkit|das Flaschenschiff|Niemand weiß, wie es hineinkommt. Am wenigsten, wer es baut.
 chemset|die Chemieecke|Als Erstes hat sich die Anleitung aufgelöst.
-crystalset|das Detektorradio|Läuft mit gar nichts. Spricht am besten nachts und meistens ausländisch.
+crystalset|das Detektorradio|Läuft mit gar nichts. Spricht am besten nachts und meistens in fremden Sprachen.
 capsule|die Zeitkapsel|Vergraben, jahrelang warten, über die eigene Handschrift staunen.
 bathtoys|das Badeentenregal|Elf Enten und ein Admiral. Sie brauchen eine Wanne.`;
   // key | what one does
@@ -183,7 +183,7 @@ Repariert. {p} betrachtet es etwas länger als nötig
 {p} gewinnt gegen {q} und den Wind
 {p} gewinnt. Drei Federbälle wohnen jetzt auf dem Dach
 {p} hat das Level allein geschafft und niemanden, dem man es erzählen könnte
-{p} schlägt {q}. Es lag am Pad, sagt {q}
+{p} schlägt {q}. Es lag am Controller, sagt {q}
 {p} hat dreimal gegen sich selbst gewonnen
 {p} gewinnt zwei Murmeln von {q}, eine davon die grüne
 {p} trifft sechs von vierzig Würfen und zählt nur die sechs
