@@ -231,7 +231,7 @@ listen('haunt', () => { for (const g of G.people) if (g.ghost && G.tree[g.who]?.
 { const f = townDay; townDay = function () { const w = G.homes.filter(h => h.wait > day() && !h.played); for (const h of w) h.played = 1; try { f(); } finally { for (const h of w) h.played = 0; } if (G.plot) offstage(); }; }
 /** nobody came: their story ends without us, and the lane talks about it */
 function offstage() {
-  for (const h of G.homes) { if (!h.wait || h.wait > day() || h.played || h.id === G.home) continue; const k = h.tale; h.wait = 0; if (!LANE[k]?.end) continue; news(LANE[k].end, '🏘️'); const [a, b] = LANE[k].who.map(lane1);
+  for (const h of G.homes) { if (!h.wait || h.wait > day() || h.played || h.id === G.home) continue; const k = h.tale; h.wait = 0; if (!LANE[k]?.end || k === 'okafor' && lane1('Saga')?.hh) continue; news(LANE[k].end, '🏘️'); const [a, b] = LANE[k].who.map(lane1);
     if (k === 'fennel' && a && lane1('Gus') && !G.myst.end && !partnerOf(a) && !lane1('Gus').hh && !partnerOf(lane1('Gus'))) { rel(a, lane1('Gus')).s = rel(lane1('Gus'), a).s = 'steady'; feel(a, lane1('Gus'), 30); } if ((k === 'bramble' || k === 'okafor') && a) { const q = k === 'bramble' ? b : lane1('Saga'); if (q) { feel(a, q, 80, 10); if (k === 'okafor' && !partnerOf(a) && !partnerOf(q)) rel(a, q).s = rel(q, a).s = 'steady'; } } if (k === 'lind' && !G.myst.end) homecoming('own'); if (k === 'thistle' && b && !b.hh) b.job = { t: 'order', level: 1, perf: 20 }; return; }
 }
 /** Kevin does not sleep where one puts him. Nobody knows why */
