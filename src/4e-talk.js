@@ -164,7 +164,7 @@ jive:{d:.82,dt:t=>sin(t*2.6)*.16,turn:(t,i)=>i?twirl(t):0,a:(T,t,r)=>jiveP(T,t,r
 sword:{d:1.35,wide:1,dt:t=>sin(t*1.7)*.2,a:(T,t,r)=>swordP(T,t,r,0),b2:(T,t,r)=>swordP(T,t,r,1),pr:['ladle','ladle']},
 pistols:{d:1.6,a(T,t,r){r.free='LR';armP(T,'R',-1.5+moveHump(t%.9,0,.05,.1,.4)*-.3,-.08,-.05);armP(T,'L',-1.35,-.28,-.45);T.legL[0]=-.3;T.shinL[0]=.35;T.legR[0]=.25;T.shinR[0]=.15;T.head[2]=-.1},b2(T,t){T.head[0]=-.06;T.root[2]=sin(t*5)*.04},h:c=>c.i?MVH.up(c):[]},
 count:{solo:1,a(T,t){T.head[0]=.2;T.chest[0]=.12;mvNod(T,t)},h:(c,t,hd)=>MVH.eyes(c,t,hd)},
-throwit:{free:1,show:(c,t)=>{const[,u]=throwAt(t),w=c.v==='water';if(w&&u>.78)return;mvFloat(c.p,w?'ballw':'ballb',()=>S(.07,w?'plas:#4aa3d8':'plas:#e8604c',0,0,0),...ballAt(c,t))},a:(T,t,r,c)=>tossP(T,t,r,c),b2:(T,t,r,c)=>tossP(T,t,r,c),h:(c,t)=>ballH(c,t)},
+throwit:{free:1,show:(c,t)=>{const[,u]=throwAt(t),w=c.v==='water';if(!c.m?._r||w&&u>.78)return;mvFloat(c.p,w?'ballw':'ballb',()=>S(.07,w?'plas:#4aa3d8':'plas:#e8604c',0,0,0),...ballAt(c,t))},a:(T,t,r,c)=>tossP(T,t,r,c),b2:(T,t,r,c)=>tossP(T,t,r,c),h:(c,t)=>ballH(c,t)},
 mirror:{d:.95,...mvBoth((T,t,r)=>{r.free='LR';const n=Math.floor(t/1.6)%4,L=r.mv?.i?'R':'L',R=L==='L'?'R':'L',s=L==='L'?1:-1,k=moveHump(t%1.6,0,.4,1.2,1.6);if(n===0)armP(T,L,-.2,2.3*k,-.2);else if(n===1){armsP(T,-.4,1.2*k,-1.6*k);T.root[2]=.12*s*k}else if(n===2){armP(T,R,-2.4*k,.1,-.3);T['leg'+L][2]=.4*s*k}else{armsP(T,-1.4*k,.1,-1.2*k);T.head[2]=.3*s*k}})},
 faces:{d:.8,a(T,t,r){fwdLean(T,.2);T.head[2]=sin(t*5)*.22;r.bob=abs(sin(t*5))*.02},b2(T,t){T.chest[0]=.04+sin(t*10)*.02;T.head[0]=-.1},h:(c,t,hd)=>c.i?[]:[[hd(.095+sin(t*14)*.012,.03,.03),'fwd'],[hd(-.095-sin(t*14)*.012,.03,.03),'fwd']]},
 });

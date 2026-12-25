@@ -261,7 +261,7 @@ function casWear(m,b,h) {
   if (printable) { const pk = P === 'top' ? 'topd' : 'botd';b.append(sec('Pattern',tiles(DESIGNS.map((n,i) => [i,n]),F[pk] || 0,i => set(pk,i),P === 'top' ? 'print' : 'printb',spin)));}
   const r = el('div','row2');r.append(btn('🎲 Put something together',() => { keep();const o = K === 'day' || K === 'out' ? newWear(m) : fitDefault({ ...m,fits: null,sd: irnd(1,9999) },K);if (K === 'day') { for (const q of FITPARTS) if (q !== 'outfit') delete m.look[q];Object.assign(m.look,{ topc2: 9,topd: 0 },o);} else (m.fits || (m.fits = {}))[K] = { topc2: 9,topd: 0,...o };snd('swish');redo(['',1]);},'dice'));if (K !== 'day' && m.fits?.[K]) r.append(btn('Back to the usual',up(() => { delete m.fits[K];},spin),'dice'));b.append(r);const s = fitScore(m,fitLook(m,K));b.append(el('small','hint',s > 0 ? `${esc(m.first)} likes that very much` : s < 0 ? `${esc(m.first)} would rather go in a sack` : `${esc(m.first)} is happiest in something ${love}`));
 }
-const casPrice = v => Math.round(v * (G?.out?.pl === 'market' ? .8 : 1));
+const casPrice = v => Math.round(v * (G?.out?.pl === 'market' ? .8 : twSale() ? .6 : 1));
 /** what is on the stage and not yet in the wardrobe */
 const casNew = () => { const m = cas.m[0],s = new Map();for (const f of [m.look,...Object.values(m.fits || {})]) for (const k of WARES) if (f[k] && !cas.own.has(wareId(k,f[k])) && priceOf(k,f[k])) s.set(wareId(k,f[k]),[k,f[k],casPrice(priceOf(k,f[k]))]);return s;};
 const casBill = () => { let n = 0;for (const [,x] of casNew()) n += x[2];return n;};
