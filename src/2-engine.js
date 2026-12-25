@@ -407,7 +407,8 @@ function autoQuality(ms) {
   } else if (gfx.ms < 17.8 && gfx.q < (gfx.maxQ ?? 3)) { gfx.q++; gfx.cool = 2; setupTargets(); }
 }
 /** small picture of a 3D thing for the catalogue and portraits */
-const thumbRT = new THREE.WebGLRenderTarget(384, 384, { type: THREE.FloatType, samples: Math.min(4, Math.max(0, ...renderer.getContext().getInternalformatParameter(36161, 34836, 32937) || [])) }); // some phones cannot smooth float pictures
+const floats = renderer.extensions.has('EXT_color_buffer_float'); // others can only do half of it
+const thumbRT = new THREE.WebGLRenderTarget(384, 384, { type: floats ? THREE.FloatType : THREE.HalfFloatType, samples: Math.min(4, Math.max(0, ...renderer.getContext().getInternalformatParameter(36161, floats ? 34836 : 34842, 32937) || [])) }); // some phones cannot smooth float pictures
 const thumbScene = new THREE.Scene(), thumbCam = new THREE.PerspectiveCamera(26, 1, .05, 60), thumbKey = new THREE.DirectionalLight('#fff3df', 2.1);
 thumbKey.position.set(2, 4, 4); thumbScene.add(thumbKey);
 let dayEnv = null;
@@ -420,7 +421,7 @@ function snap(obj, from, look, bg, gain = 1.15) {
   thumbCam.position.set(500 + from[0], from[1], 500 + from[2]); thumbCam.lookAt(500 + look[0], look[1], 500 + look[2]);
   const cc = new THREE.Color(); renderer.getClearColor(cc); const ca = renderer.getClearAlpha();
   renderer.setClearColor('#000', 0); renderer.setRenderTarget(thumbRT); renderer.clear(); renderer.render(thumbScene, thumbCam);
-  const N = 192, M = N * 2, buf = new Float32Array(M * M * 4); renderer.readRenderTargetPixels(thumbRT, 0, 0, M, M, buf);
+  const N = 192, M = N * 2, buf = new Float32Array(M * M * 4), tt = thumbRT.texture, ty = tt.type; tt.type = THREE.FloatType; renderer.readRenderTargetPixels(thumbRT, 0, 0, M, M, buf); tt.type = ty; // reading as float always works
   renderer.setRenderTarget(null); renderer.setClearColor(cc, ca); thumbScene.remove(holder); U.uSnow.value = sn; U.uOut.value.copy(uo); LEAFFALL.visible = lf;
   const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N);
   const o = [0, 0, 0], rrt = v => (v * (v + .0245786) - .000090537) / (v * (.983729 * v + .432951) + .238081), out = v => { v = clamp(v, 0, 1); return 255 * (v < .0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - .055); };
