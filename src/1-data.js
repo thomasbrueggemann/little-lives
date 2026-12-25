@@ -214,7 +214,6 @@ const OBJ = {
   vase: { n: 'Fresh flowers', cat: 'decor', p: 110, w: 1, d: 1, env: 7, cols: ['#e58bb0', '#f5d35e', '#8661b0'], acts: ['admire'], d1: 'From the market this morning.' },
   fireplace: { n: 'Fireplace', cat: 'decor', p: 900, w: 2, d: 1, env: 10, cols: ['#b06b4f', '#e9e2d4', '#7d8a96'], slots: [], light: [0, .5, .5], warm: 1, acts: ['admire'], d1: 'Crackles politely.' },
   xmas: { n: 'Festive tree', cat: 'decor', p: 120, w: 1, d: 1, env: 9, cols: ['#e8604c', '#d9a52e', '#4aa3d8'], light: [0, 1.2, 0], acts: ['present', 'admire'], d1: 'One present per person, per day. The needles stay until August.' },
-  catbed: { n: 'Cat (with basket)', cat: 'decor', p: 200, w: 1, d: 1, env: 4, cols: ['#d98a3d', '#3a3a3f', '#e9e2d4', '#8b8f96'], acts: [], d1: 'The basket is decorative. The cat knows.' },
   lamp: { n: 'Floor lamp', cat: 'light', p: 90, w: 1, d: 1, env: 3, cols: ['#f5d9a0', '#e8604c', '#8fc9bd'], light: [0, 1.7, 0], acts: [], d1: 'Turns itself on at dusk. It has never been told when dusk is.' },
   lantern: { n: 'Garden lantern', cat: 'light', p: 70, w: 1, d: 1, env: 2, cols: ['#2c2e35', '#f3efe6'], light: [0, 1, 0], acts: [], d1: 'For paths, late arrivals and people who said they would be back by nine.' },
   tree: { n: 'Maple tree', cat: 'garden', p: 150, w: 1, d: 1, env: 2, cols: ['#6fae58', '#d98a3d', '#c9525a'], acts: [], d1: 'Two hundred years, instantly.' },

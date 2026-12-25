@@ -160,7 +160,7 @@ function meshObj(o) {
   objG.add(o._m); return o._m;
 }
 function addObj(type, x, z, r = 0, c = 0, extra) { const o = { id: L.nid++, type, x, z, r, c, ...extra }; o._u = []; L.objs.push(o); meshObj(o); blockDirty = true; return o; }
-function removeObj(o) { objG.remove(o._m); L.objs = L.objs.filter(q => q !== o); blockDirty = true; if (o._cat) { peopleG.remove(o._cat.rig.g); } if (!OBJ[o.type].layer) for (const q of L.objs) if (q.y && cellsOf(o).some(c => c[0] === q.x && c[1] === q.z)) { q.y = 0; meshObj(q); } }
+function removeObj(o) { objG.remove(o._m); L.objs = L.objs.filter(q => q !== o); blockDirty = true; if (!OBJ[o.type].layer) for (const q of L.objs) if (q.y && cellsOf(o).some(c => c[0] === q.x && c[1] === q.z)) { q.y = 0; meshObj(q); } }
 const objById = id => L.objs.find(o => o.id === id);
 const tallType = {}; // things that would hide a picture on the wall behind them
 const isTall = t => tallType[t] ??= new THREE.Box3().setFromObject(objModel(t, 0)).max.y > 1.5;
@@ -232,7 +232,8 @@ function wallAt(px, py) { const g = groundAt(px, py), o = ray.ray.origin, t = WT
 function pickAt(px, py, noPeople) {
   aim(px, py); const under = coverAt(noPeople); let best = null, bd = 1e9; const test = (x0, y0, z0, x1, y1, z1, hit, bias = 0) => { const n = lvl(z0 + .5), Y = n * FLOORH, Z = n * STOREY; if (under[n] < 0) return; bx3.min.set(x0, y0 + Y, z0 - Z); bx3.max.set(x1, y1 + Y, z1 - Z); const q = ray.ray.intersectBox(bx3, v3); if (q) { const d = q.distanceTo(ray.ray.origin) + bias; if (d < bd && d < under[n]) { bd = d; best = hit; } } }; // on a lower storey only what no floor or roof covers
   if (!noPeople) for (const p of allPeople()) { if (p.away || !p._r) continue; const P = p._r.P, s = .24 * P.t + .06; if (p._r.lay > .5) { const y = p._r.y, a = p.face, L2 = P.tall * .5; const cx = p.x - Math.sin(a) * L2 * .3, cz = p.z - Math.cos(a) * L2 * .3; test(cx - .45, y - .1, cz - .45, cx + .45, y + .35, cz + .45, { p }, -1.2); } else { const y = p._st && p._r.g.position.y; test(p.x - s, Math.max(0, p._r.y) + y || 0, p.z - s, p.x + s, p._r.y + P.tall + (y || 0), p.z + s, { p }, -.6); } }
-  for (const o of L.objs) { const d = OBJ[o.type]; if (d.layer === 'rug' || (o._m && !o._m.visible)) continue; if (o._cat && !noPeople) { const c = o._cat; test(c.x - .22, 0, c.z - .22, c.x + .22, .42, c.z + .22, { cat: o }, -.8); } const [w, dd] = foot(o); if (d.layer === 'wall' || d.layer === 'win') { const f = dirOf(o.r), cx = o.x + .5 - f[0] * .43, cz = o.z + .5 - f[1] * .43; test(cx - .43 * Math.abs(f[1]) - .04, 1.2, cz - .43 * Math.abs(f[0]) - .04, cx + .43 * Math.abs(f[1]) + .04, 1.95, cz + .43 * Math.abs(f[0]) + .04, { o }); } else test(o.x + .08, objY(o) + (d.layer === 'ceil' ? 1.7 : 0), o.z + .08, o.x + w - .08, objY(o) + (o._h || 1), o.z + dd - .08, { o }, d.layer === 'item' ? -.5 : 0); }
+  if (!noPeople) petBoxes(test);
+  for (const o of L.objs) { const d = OBJ[o.type]; if (d.layer === 'rug' || (o._m && !o._m.visible)) continue; const [w, dd] = foot(o); if (d.layer === 'wall' || d.layer === 'win') { const f = dirOf(o.r), cx = o.x + .5 - f[0] * .43, cz = o.z + .5 - f[1] * .43; test(cx - .43 * Math.abs(f[1]) - .04, 1.2, cz - .43 * Math.abs(f[0]) - .04, cx + .43 * Math.abs(f[1]) + .04, 1.95, cz + .43 * Math.abs(f[0]) + .04, { o }); } else test(o.x + .08, objY(o) + (d.layer === 'ceil' ? 1.7 : 0), o.z + .08, o.x + w - .08, objY(o) + (o._h || 1), o.z + dd - .08, { o }, d.layer === 'item' ? -.5 : 0); }
   return best;
 }
 function toScreen(x, y, z) { v3.set(x, y, z).project(camera); return v3.z > 1 ? null : [(v3.x + 1) / 2 * innerWidth, (1 - v3.y) / 2 * innerHeight]; }

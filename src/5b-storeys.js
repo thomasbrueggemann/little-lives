@@ -150,12 +150,6 @@ function* climbStairs(p, k, sp) {
     }
   } finally { if (p._st === s) { p._st = null; if (p.x === x && p.z === z) { const c = gone ? findNearCell({ x: o.x + .5, z: o.z + .5 }) : stairEnds(o)[(s.u > T.len / 2) | 0]; p.x = c[0] + .5; p.z = c[1] + .5; } } }
 }
-/** cats take the stairs too, when there is something up there that is none of their business */
-function catStairs(c, d) {
-  const [X, Z] = c.path[0], k = !c.st && links.get(pi(Math.floor(c.x), Math.floor(c.z)))?.find(l => l[0] === pi(X, Z)); if (!c.st && !k) { c.path = []; c.s = 'sit'; c.t = 2; return; }
-  const s = c.st || (c.st = { o: k[2], up: k[3], u: k[3] ? 0 : stairOf(k[2]).len }), n = stairOf(s.o).len; if (!L.objs.includes(s.o)) { const q = findNearCell({ x: s.o.x, z: s.o.z }); c.x = q[0] + .5; c.z = q[1] + .5; c.st = null; c.path = []; return; }
-  s.u += (s.up ? .75 : -.85) * d; const q = stairAt(s.o, s.u); c.x = q[0]; c.z = q[1]; c.h = q[2]; c.f = q[3] + (s.up ? 0 : Math.PI); if (s.u > n || s.u < 0) { c.st = null; c.x = X + .5; c.z = Z + .5; c.path.shift(); }
-}
 /** the tile where somebody is standing or would step off the stairs */
 const footing = p => p._st ? stairEnds(p._st.o)[(p._st.u > stairOf(p._st.o).len / 2) | 0] : [Math.floor(p.x), Math.floor(p.z)];
 
@@ -217,7 +211,7 @@ function layBoards() { for (let z = seen * STOREY; seen && z < seen * STOREY + L
 /** when the last stairs to a storey are gone, whoever is up there comes down; so does a baby or a cat whose floor is gone */
 function bringDown() {
   if (blockDirty) refreshBlock(); const way = new Set([0]), up = []; for (let n = 1; n < NLV; n++) for (const [i, l] of links) if (way.has(lvl(Math.floor(i / PW)))) for (const [j] of l) way.add(lvl(Math.floor(j / PW))); // which storeys the stairs reach from the ground
-  const off = (x, z) => { const n = lvl(z); return n && (!way.has(n) || !solid(x, z)); }; for (const o of L.objs) if (o._cat && !o._cat.st && off(Math.floor(o._cat.x), Math.floor(o._cat.z))) { peopleG.remove(o._cat.rig.g); o._cat = null; }
+  const off = (x, z) => { const n = lvl(z); return n && (!way.has(n) || !solid(x, z)); }; petSettle(off);
   for (const p of present()) { if (p._carried || p._st) continue; const c = p._on?.o?.type ? p._on.exit || [p._on.o.x, p._on.o.z] : [Math.floor(p.x), Math.floor(p.z)], n = lvl(c[1]); if (!n || (way.has(n) && (p.age !== 'baby' || p._on || solid(...c)))) continue; stopAll(p); release(p); const q = findNearCell({ x: c[0], z: wzOf(c[1]) }, taken(p)); p.x = q[0] + .5; p.z = q[1] + .5; if (p.age === 'baby') lieAt(p, p.x, p.z, 0, 0); up.push(p); }
   const idle = L.objs.filter(o => OBJ[o.type].stair && ![...links.values()].some(l => l.some(k => k[2] === o))); if (idle.length) note('Nobody can use the stairs like this. They need a free tile at both ends', '🪜'); else if (!up.length && topLvl() && !way.has(topLvl())) note('Lovely up there, and nobody can get up. Stairs are under Build', '🪜');
   if (up.length) note(up.length > 1 ? `No stairs any more: ${up.map(p => p.first).join(', ')} had to climb down the drainpipe` : `No stairs any more: ${up[0].first} had to climb down the drainpipe`, '🪜', up[0]);
