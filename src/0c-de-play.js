@@ -139,7 +139,7 @@ scrubwall|Wand schrubben
 keepart|Zur Kunst erklären
 cuddlysew|Ohr wieder annähen
 gig|Für die Gäste spielen
-street|An der Straße für Kleingeld spielen`;
+busker|An der Straße für Kleingeld spielen`;
   // type | what went wrong | the cure
   const bad = String.raw`coffeepot|Die Kaffeemaschine ist verkalkt und hustet|Entkalken
 toaster|Im Toaster steckt eine halbe Scheibe und glüht|Toast mit dem Holzlöffel befreien
