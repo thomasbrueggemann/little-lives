@@ -103,7 +103,7 @@ edible = essbar
 good = gut
 very good = sehr gut
 splendid = großartig
-{t} ({u}) is served = Das Essen steht bereit: {t}, {u}
+Food is ready: {t} ({u}) = Das Essen steht bereit: {t}, {u}
 
 # ---------- kitchen ----------
 Cookbook = Kochbuch
@@ -155,7 +155,7 @@ no meat = ohne Fleisch
 In season = Hat gerade Saison
 From the garden = Aus dem Garten
 Never tried = Noch nie probiert
-Cooked {n} times, at best {t} = {n}-mal gekocht, bestes Ergebnis: {t}
+Cooked {x} times, at best {t} = {x}-mal gekocht, bestes Ergebnis: {t}
 The recipe of the family: {t} = Das Rezept der Familie: {t}
 
 # ---------- garden ----------
