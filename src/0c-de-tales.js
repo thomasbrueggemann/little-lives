@@ -155,7 +155,7 @@ It looks like a museum that does not sell anything. {p} walks through it sideway
 Sell them to the next couple = Sie dem nächsten Paar verkaufen
 $230 for the lot. One of them will come back for the silver wedding, one can be sure of that. = $230 für alle. Eine davon kommt zur Silberhochzeit zurück, da kann man sicher sein.
 Write honest thank-you cards = Ehrliche Dankeskarten schreiben
-“Dear aunt, the second one was not necessary either.” She is said to have laughed, after a while. = „Liebe Tante, auch die zweite wäre nicht nötig gewesen.“ Sie soll gelacht haben, nach einer Weile.
+“Dear Aunt, the second one was not necessary either.” She is said to have laughed, after a while. = „Liebe Tante, auch die zweite wäre nicht nötig gewesen.“ Sie soll gelacht haben, nach einer Weile.
 #+
 Wrote honest thank-you cards = Hat ehrliche Dankeskarten geschrieben
 # ~march 📅
@@ -222,7 +222,7 @@ There is a poem in the street leaflet: “To somebody who holds the bus door ope
 Praise it, to nobody in particular = Es loben, ganz allgemein
 “Whoever wrote that can write,” says {q} to the kettle. Behind the door somebody starts breathing again. = „Wer das geschrieben hat, kann schreiben“, sagt {q} zum Wasserkocher. Hinter der Tür fängt jemand wieder an zu atmen.
 Claim to have written it = Behaupten, es sei von einem selbst
-{q} is asked about it at the baker’s for days. {p} has never been so embarrassed, or so grateful. = {q} wird tagelang beim Bäcker darauf angesprochen. {p} war noch nie etwas so peinlich und noch nie für etwas so dankbar.
+{q} is asked about it at the baker’s for days. {p} has never been so embarrassed, or so grateful. = {q} wird tagelang beim Bäcker darauf angesprochen. {p} war noch nie etwas so peinlich. Und so dankbar war {p?er|sie} auch noch nie.
 Ask who holds the bus door open = Fragen, wer die Bustür aufhält
 Silence. Then a name, very quietly, and after that two hours in which {q} must not say anything. {h7} manages it. = Stille. Dann ein Name, sehr leise, und danach zwei Stunden, in denen {q} nichts sagen darf. {q?Er|Sie} schafft es.
 #+
@@ -431,7 +431,7 @@ Recognise it = Ihn anerkennen
 {q} appears at the border with a bowl of fruit, as a neighbouring country. The anthem is played. It is very loud. = {q} erscheint mit einer Obstschale an der Grenze, als Nachbarland. Die Hymne erklingt. Sie ist sehr laut.
 Introduce customs duties = Zölle einführen
 Socks now cost 10 cents in each direction. By the evening {q} has earned 40 cents, and nobody has clean socks. = Socken kosten jetzt 10 Cent pro Richtung. Am Abend hat {q} 40 Cent verdient, und niemand hat saubere Socken.
-Switch off the wireless = Das WLAN abschalten
+Switch off the Wi-Fi = Das WLAN abschalten
 Four minutes later the young nation is standing in the living room and wants to negotiate. = Vier Minuten später steht die junge Nation im Wohnzimmer und will verhandeln.
 # ~state1 🍕
 A state visit = Staatsbesuch
