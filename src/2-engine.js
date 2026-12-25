@@ -149,10 +149,13 @@ const FRAG_WEAR = `{ vec3 p=vG,C=diffuseColor.rgb; float q=uD.x,t=uD.y,g=uG.x,ds
   else if(g<30.&&g!=23.&&g!=27.){ float kn=exp(-sq((y-.49)/.055)),an2=smoothstep(.24,.12,y),cr=exp(-sq((y-.87)/.04)); H+=(g==26.?.35:1.)*vn(vec3(p.y*52./q,(ax*3.+p.z)*14.,sx*3.))*(.0014+.0034*kn+.0060*an2)+cr*vn(vec3((ax*1.4+p.y*.6)*62.,p.z*12.,2.))*.007*(g==26.?.3:1.); }
   else if(g==23.||g==27.) H+=vn(vec3(an*(g==23.?6.:2.5),p.y*5.,1.))*.006;
   if(g==5.||g==11.) H+=smoothstep(1.02,.8,y)*vn(vec3(an*7.,p.y*3.,2.))*.010;
+  // patterns belong either to the trunk or to the sleeve: coordinates are never blended, the cut lies in the armhole seam
+  if(g<20.) arm=y>1.2?step(uS.x+.004*t+(1.385-y)*.10*q,ax):step(.5,arm);
+  float aw=atan(p.z,(ax-uS.x)*.8473+(p.y-uS.y)*.5312)*.05*t; // round the sleeve
   // cloth structure
   float tw=(g==24.||g==9.)?sin((p.x+p.y*1.0+p.z)*2300.)*fine:0.;
   if(g==24.||g==9.){ float wn=vn(p*vec3(60.,18.,60.)); C*=.84+.22*wn+.10*tw; if(g==24.) C*=mix(1.,1.32,smoothstep(.055,.0,abs(ax-.088*t))*smoothstep(.40,.62,y)*smoothstep(.90,.76,y)*step(0.,p.z)); H+=tw*.00012; rg=.92; }
-  else if(g==2.||g==10.){ float kx=mix(an*.13,p.z*.9,arm)*620.,ky=mix(p.y,al,arm)*430.; float kn=abs(sin(kx+sin(ky)*.9)); C*=.93+.1*kn*fine; H+=kn*.0005*fine; rg=.95; }
+  else if(g==2.||g==10.){ float kx=mix(an*.13,aw,arm)*620.,ky=mix(p.y,al,arm)*430.; float kn=abs(sin(kx+sin(ky)*.9)); C*=.93+.1*kn*fine; H+=kn*.0005*fine; rg=.95; }
   else { float we=sin(p.x*2500.)*sin(p.y*2500.); C*=.965+.06*we*fine; H+=we*.0001*fine; if(g==4.||g==27.||g==21.) rg=.8; if(g==26.) rg=.62; }
   // prints
   if(ds>.5&&g<20.&&g!=4.&&g!=3.){ float aB=arm; arm=y>1.2?step(uS.x+.004*t+(1.385-y)*.10*q,ax):step(.5,arm); float sc=mix(p.y,uS.y-al*1.05,arm); vec3 P=uC2; float mk=0.;
