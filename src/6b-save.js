@@ -83,7 +83,7 @@ function snapshot() {
 
 /* ---------- starting again ---------- */
 /** the first payment of an activity that was paid for before saving is given back */
-function* paidAlready(it) { let r = it.next(), back = 1; while (!r.done) { const dt = yield, m = G.money; r = it.next(dt); if (back && G.money < m) { G.money = m; back = 0; } } }
+function* paidAlready(it) { try { let r = it.next(), back = 1; while (!r.done) { const dt = yield, m = G.money; r = it.next(dt); if (back && G.money < m) { G.money = m; back = 0; } } } finally { it.return(); } }
 const RESUME = {}; // name: (person, ...values) => activity
 function redoAct(p, c) {
   const k = c.k || '', o = c.o && objById(c.o), q = c.w && byId(c.w), au = !!c.au, act = (gen, x) => ({ n: c.n, ic: c.ic, key: c.k, auto: au, gen, ...x }), eating = c.now && (c.p === 'siteat' || c.p === 'eat');
