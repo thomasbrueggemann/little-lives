@@ -95,7 +95,7 @@ function bodyFns(P) {
   const torsoOf = loose => {
     const L0 = lathe(pts, P, loose), k = (.045 + .05 * loose) * t; return (x, y, z) => {
       const ax = Math.abs(x); let d = L0(x, y, z);
-      if (y > 1.1 * q) { d = smin(d, sdC(ax, y, z, .028 * t, (fr ? 1.408 : 1.418) * q, -.024 * t, P.shx - .012 * t, 1.372 * q, -.01 * t, .029 * t, .033 * t * la), .045 * t); if (fr) d = smin(d, sdE(ax - .053 * w, y - 1.245 * q, z - .06 * t, .046 * t * la, .046 * t * la, .041 * t * la), k); else if (big && y < 1.45 * q) d = smin(d, sdC(ax, y, z, .012 * t, 1.386 * q, .046 * t, .098 * t, 1.394 * q, .022 * t, .0068 * t, .006 * t), .012 * t); }
+      if (y > 1.1 * q) { d = smin(d, sdC(ax, y, z, .028 * t, (fr ? 1.408 : big ? 1.428 : 1.418) * q, -.024 * t, P.shx - .012 * t, 1.372 * q, -.01 * t, .029 * t, .033 * t * la), .045 * t); if (fr) d = smin(d, sdE(ax - .053 * w, y - 1.245 * q, z - .06 * t, .046 * t * la, .046 * t * la, .041 * t * la), k); if (big && y > 1.35 * q && y < 1.45 * q) d = smin(d, sdC(ax, y, z, .012 * t, (fr ? 1.381 : 1.386) * q, (fr ? .037 : .047) * t, (fr ? .084 : .1) * t, (fr ? 1.39 : 1.395) * q, (fr ? .016 : .022) * t, .0072 * t, .006 * t), .011 * t); }
       else d = smin(d, sdE(ax - .066 * w, y - .888 * q, z + .046 * t, (big ? fr ? .074 : .068 : .068) * t * lt, (big ? .08 : .07) * t * lt, (big ? fr ? .074 : .067 : .066) * t * lt), .05 * t);
       return d;
     };
