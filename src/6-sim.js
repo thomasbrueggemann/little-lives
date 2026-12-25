@@ -387,7 +387,7 @@ function acceptChance(p, q, S, key) {
   if (S.rom) { s += chemistry(p, q) * 13; const o = partnerOf(q); if (o && o !== p) s -= 55; } if (kin(p, q) && !S.rom) s += 18; if (S.status === 'married') s += 40; return s + heartSays(p, q, S);
 }
 function* approach(p, q) {
-  for (let i = 0; i < 6; i++) { if (q.away) return false; if (dist(p, q) < 1.5 && !p._on && (!q._on?.o.type || cellsAround(q._on.o).some(c => c[0] === Math.floor(p.x) && c[1] === Math.floor(p.z)))) return true; const g = around(q); if (!g.length) return false; const target = [q.x, q.z], it = goto(p, g); let r = it.next(); while (!r.done) { if (Math.hypot(q.x - target[0], q.z - target[1]) > 2.5) { it.return(); break; } const dt = yield; r = it.next(dt); } if (r.done && r.value === false) return false; } return dist(p, q) < 2.2;
+  for (let i = 0; i < 6; i++) { if (q.away) return false; if (dist(p, q) < 1.5 && !p._on && (!q._on?.o.type || cellsAround(q._on.o).some(c => c[0] === Math.floor(p.x) && c[1] === Math.floor(p.z)))) return true; const g = around(q); if (!g.length) return false; const target = [q.x, q.z], it = goto(p, g); let r; try { r = it.next(); while (!r.done && Math.hypot(q.x - target[0], q.z - target[1]) <= 2.5) { const dt = yield; r = it.next(dt); } } finally { it.return(); } if (r.done && r.value === false) return false; } return dist(p, q) < 2.2;
 }
 function* withPerson(p, q, f) {
   if (p._on && p._pose !== 'soak' && dist(p, q) > 1.6) release(p);
