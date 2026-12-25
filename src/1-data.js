@@ -16,7 +16,7 @@ const irnd = (a, b) => Math.floor(rnd(a, b + 1));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const chance = p => Math.random() < p;
 const cap = s => s[0].toUpperCase() + s.slice(1);
-const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const money = n => (Math.round(n) < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
 
 /* ---------- lot ---------- */
 const LW = 26, LD = 22;           // lot width / depth in tiles
