@@ -149,13 +149,15 @@ const carAct = (o, R0, ic = '🚗') => ({ n: R0.n, ic, auto: false, key: 'commut
 RESUME.carparty = (p, id, by, ids, k, until, n, each, ic) => { const o = carById(id); if (!o || o.out || G.out || G.t > until) return null; const R0 = o._go || (o._go = { k, by, ids, until, n, each: each || undefined, t: G.t }); return carAct(o, R0, ic); };
 /** the car does not start: more likely the more it is worn */
 function carFails(o, p) { if (!chance(Math.max(0, ((o.wear || 0) - 38) / 62) * .2)) return false; o.broken = true; snd('carfail', o); note(`The ${OBJ[o.type].n} will not start. It sounds like an offended duck`, '🔧', p, 1); return true; }
+/** a car that leaves takes nobody along by mistake: whoever sits in it or works on it stops */
+function carClear(o) { for (const q of G.people) if (!q.away && (q._on?.o === o || q._cur?.a.o === o)) { finish(q, true); if (q._on) release(q); } }
 /** a minute later: is everybody in? Then off, or out again */
 function carGo(o) {
   const lift = q => { const k = o._go.each?.[q.id]?.[0] || o._go.k; if (k === 'work') q.jDay = day() - 1; if (k === 'school') q.wDay = day() - 1; };
   const R0 = o._go, l = R0.ids.map(byId).filter(Boolean), inn = l.filter(q => inCar(q, o)), wait = l.some(q => !q.away && (q._cur?.a.run === R0 || q._q.some(a => a.run === R0))); if (wait && G.t < R0.t + 45) return; for (const q of l) if (R0.miss?.includes(q.id)) lift(q); if (R0.miss) o._no = G.t; if (!inn.length) { o._go = null; return; }
   const d = inn.find(q => q.id === R0.by) || inn.find(canDrive); if (!d || (R0.l && inn.length < 2) || (R0.k !== 'lesson' && !canDrive(d)) || wayOf(o.type, o.x, o.z, o.r, o).block || carFails(o, d)) { carOff(o, inn); return; }
   for (const q of inn) if (q._ride) q._ride.i = q === d ? 0 : q._ride.i || 1; for (const q of inn) if (q !== d) { if (q.away.k === d.away.k && Math.abs(q.away.until - d.away.until) < 50) q.away.until = d.away.until; else delete q.away.car; }
-  for (const q of G.people) if (q._on?.o === o) { stopAll(q); release(q); } o.out = { k: R0.k, by: d.id, until: d.away.until }; o.music = 0; snd('carstart', o); if (speed < 3) ownOut(o); else for (const q of inn) q._ride = null; o._go = null; blockDirty = true; lotVer++;
+  carClear(o); o.out = { k: R0.k, by: d.id, until: d.away.until }; o.music = 0; snd('carstart', o); if (speed < 3) ownOut(o); else for (const q of inn) q._ride = null; o._go = null; blockDirty = true; lotVer++;
 }
 /** everybody out again; whoever has to be somewhere takes the lift */
 function carOff(o, inn) { o._go = null; o._no = G.t; const D = day(); for (const q of inn) { const k = q.away.k, i = q._ride?.i || 0; q.away = null; stepOut(q, o, i); if (k === 'work') q.jDay = D - 1; if (k === 'school') q.wDay = D - 1; } if (o.broken) for (const q of inn) if (grown(q)) { bubble(q, '😤'); break; } }
@@ -195,7 +197,7 @@ carHook('tickTrip', g => {
 carHook('travelNow', g => {
   const T = G.trip, o = T?.fit && carById(T.car), inn = o ? T.fit.map(byId).filter(p => p && inCar(p, o)) : [], d = inn.find(p => p.id === T.by) || inn.find(canDrive);
   if (d && !T._gone) {
-    if (!T.off) { if (G.out && speed < 3 && o._kerb && !roadFree(TOWNX)) return; if (!G.out && carFails(o, d)) { tripTaxi(T, o); return; } T.off = G.t; chipSig = ''; d._ride && (d._ride.i = 0); snd('carstart', G.out ? { x: TOWNX, z: LD + 3 } : o); if (speed < 3) { if (G.out) { const c = o._kerb; o._kerb = null; if (c) { o._run = kerbOff(c); c.own = o.id; c.o = o; c.dir = 1; c.ph = 'lane'; } } } if (!G.out) { o._go = null; o.out = { k: 'trip', by: d.id }; if (speed < 3) ownOut(o); } }
+    if (!T.off) { if (G.out && speed < 3 && o._kerb && !roadFree(TOWNX)) return; if (!G.out && carFails(o, d)) { tripTaxi(T, o); return; } T.off = G.t; chipSig = ''; d._ride && (d._ride.i = 0); snd('carstart', G.out ? { x: TOWNX, z: LD + 3 } : o); if (speed < 3) { if (G.out) { const c = o._kerb; o._kerb = null; if (c) { o._run = kerbOff(c); c.own = o.id; c.o = o; c.dir = 1; c.ph = 'lane'; } } } if (!G.out) { carClear(o); o._go = null; o.out = { k: 'trip', by: d.id }; if (speed < 3) ownOut(o); } }
     if (speed < 3 && o._run && o._run.x < LW + 4 && G.t - T.off < 60) return; T._gone = 1; }
   const lost = inn.length && !d, out0 = G.out?.car; g(); for (const p of G.people) p._ride = null; for (const q of carsHome()) q._run = q._kerb = null;
   if (G.out) { const c = d ? o.id : null; if (out0 && out0 !== c) { const q = carById(out0); if (q) q.out = null; } if (lost && o) o.out = null; if (c) { G.out.car = c; tendCars(0); for (const p of inn) if (!p.away) stepOut(p, o, T.fit.indexOf(p.id)); } autosave(); return; }
@@ -275,7 +277,7 @@ const carGuard = o => L.objs.some(q => q.type === 'caralarm' && Math.hypot(q.x +
 function* carTheft(p, o, c) {
   if (!(yield* goto(p, carDoorCells(o)))) { c.d.car = 0; return; } p.face = angTo(p, ...center(o)); yield* wait(p, 7, { pose: 'crouch', prop: 'wrench', tick: dt => { if (chance(dt * .3)) bubble(p, '🤫'); } }); c.d.car = 0; if (!carHome(o)) return; G.st.thief = day();
   if (carGuard(o)) { o._blink = 14; snd('caralarm', o); c.d.seen = 1; bubble(p, '😱'); note('The car alarm! The thief is running, and the whole street is awake', '🎭', null, 1); for (const q of fam()) if (!q.away && big(q) && asleep(q)) stopAll(q); G.st.guarded = 1; goHome(p); return; }
-  p._ride = { o, i: 0, s: 1, from: [p.x, p.z], t: 0 }; p.away = { k: 'off' }; const w = carWorth(o); o.out = { k: 'stolen', t: G.t, back: chance(.72) ? G.t + rnd(700, 2600) : 0, w }; snd('carstart', o); if (speed < 3) ownOut(o); else p._ride = null; blockDirty = true; lotVer++; note(`Somebody is driving off in the ${OBJ[o.type].n}. It is none of you`, '🎭', null, 1); for (const q of fam()) { ev(q, 'carstolen'); if (big(q)) remember(q, '🎭', `The ${OBJ[o.type].n} was stolen`, 0); }
+  carClear(o); p._ride = { o, i: 0, s: 1, from: [p.x, p.z], t: 0 }; p.away = { k: 'off' }; const w = carWorth(o); o.out = { k: 'stolen', t: G.t, back: chance(.72) ? G.t + rnd(700, 2600) : 0, w }; snd('carstart', o); if (speed < 3) ownOut(o); else p._ride = null; blockDirty = true; lotVer++; note(`Somebody is driving off in the ${OBJ[o.type].n}. It is none of you`, '🎭', null, 1); for (const q of fam()) { ev(q, 'carstolen'); if (big(q)) remember(q, '🎭', `The ${OBJ[o.type].n} was stolen`, 0); }
 }
 /** the police find it, or the insurance pays */
 function carFound(o) { if (o.out.back) { o.out = { k: 'found' }; o.dirt = Math.min(100, (o.dirt || 0) + 45); o.wear = Math.min(100, (o.wear || 0) + 10); if (chance(.5)) o.scr = Math.min(3, (o.scr || 0) + 1); return; } const v = Math.round((o.out.w || carWorth(o)) * .7); pay(v); note(`The ${OBJ[o.type].n} is gone for good. The insurance pays ${money(v)}`, '✉️', null, 1); removeObj(o); lotVer++; refreshRooms(); }
