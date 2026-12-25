@@ -12,20 +12,24 @@ const sdC = (x, y, z, ax, ay, az, bx, by, bz, r1, r2 = r1) => { const dx = bx - 
 const NZ = Float32Array.from({ length: 512 }, (_, i) => { const v = Math.sin(i * 91.7 + 3.1) * 43758.55; return v - Math.floor(v); });
 const nz2 = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f *= f * (3 - 2 * f); g *= g * (3 - 2 * g); const a = i + j * 57, A = NZ[a & 511], B = NZ[a + 1 & 511], C2 = NZ[a + 57 & 511], D = NZ[a + 58 & 511]; return A + (B - A) * f + (C2 - A + (A - B - C2 + D) * f) * g; };
 
+let netD = null, netV = null; // the work space of meshSDF, kept: a new one for every shape is a megabyte or two for the garbage collector
 /** surface nets: turns a distance function into a smooth mesh. sym = the shape mirrors at x 0, so only half is worked out */
 function meshSDF(f, lo, hi, h, cull, sym, raw) { // raw: the caller settles the vertices and normals itself
   const n = [0, 1, 2].map(i => Math.ceil((hi[i] - lo[i]) / h) + 1); let x0 = lo[0]; const half = Math.ceil(hi[0] / h); if (sym) { n[0] = 2 * half + 1; x0 = -half * h; }
-  const [nx, ny, nz] = n, y0 = lo[1], z0 = lo[2], nq = nx * ny, D = new Float32Array(nq * nz), BL = 6, r1 = h * BL * .87 * 1.35, r2 = h * 1.74 * 1.4, xe = sym ? half + 1 : nx;
+  const [nx, ny, nz] = n, y0 = lo[1], z0 = lo[2], nq = nx * ny, D = netD && netD.length >= nq * nz ? netD : new Float32Array(nq * nz), BL = 6, wx = Math.ceil(nx / BL), wy = Math.ceil(ny / BL), wz = Math.ceil(nz / BL), near = new Uint8Array((wx + 1) * (wy + 1) * (wz + 1)), r1 = h * BL * .87 * 1.35, r2 = h * 1.74 * 1.4, xe = sym ? half + 1 : nx;
   for (let k = 0; k < nz; k += BL) for (let j = 0; j < ny; j += BL) for (let i = 0; i < xe; i += BL) {
-    const c = f(x0 + (i + 3) * h, y0 + (j + 3) * h, z0 + (k + 3) * h), far = Math.abs(c) > r1;
+    const c = f(x0 + (i + 3) * h, y0 + (j + 3) * h, z0 + (k + 3) * h), far = Math.abs(c) > r1; near[i / BL + (wx + 1) * (j / BL + (wy + 1) * (k / BL))] = far ? c < 0 ? 2 : 4 : 1;
     for (let k1 = k; k1 < k + BL && k1 < nz; k1 += 3) for (let j1 = j; j1 < j + BL && j1 < ny; j1 += 3) for (let i1 = i; i1 < i + BL && i1 < xe; i1 += 3) {
       const e = far ? c : f(x0 + (i1 + 1) * h, y0 + (j1 + 1) * h, z0 + (k1 + 1) * h), F2 = far || Math.abs(e) > r2;
       for (let c2 = k1; c2 < k1 + 3 && c2 < nz; c2++) for (let b = j1; b < j1 + 3 && b < ny; b++) for (let a = i1, o = i1 + nx * b + nq * c2; a < i1 + 3 && a < xe; a++, o++) D[o] = F2 ? e : f(x0 + a * h, y0 + b * h, z0 + c2 * h);
     }
   }
   if (sym) for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) { const o = nx * j + nq * k; for (let i = 0; i < half; i++) D[o + nx - 1 - i] = D[o + i]; }
-  const V = new Int32Array(nq * nz).fill(-1), P = [], N = [], I = [], O = [], e = h * .3, v = new Float32Array(8), xc = sym ? half : nx - 1;
-  for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0, o = nx * j + nq * k; i < xc; i++, o++) {
+  const V = netV && netV.length >= nq * nz ? netV : new Int32Array(nq * nz).fill(-1), P = [], N = [], I = [], O = [], e = h * .3, v = new Float32Array(8), xc = sym ? half : nx - 1; netD = netV = null;
+  // a block is looked through if it, or one it touches further on, lies near the surface or on the other side of it
+  for (let k = 0; k < wz; k++) for (let j = 0; j < wy; j++) for (let i = 0; i < wx; i++) { const o = i + (wx + 1) * (j + (wy + 1) * k), y1 = wx + 1, z1 = y1 * (wy + 1), m = near[o] | near[o + 1] | near[o + y1] | near[o + y1 + 1] | near[o + z1] | near[o + z1 + 1] | near[o + z1 + y1] | near[o + z1 + y1 + 1]; if (m & 1 || m === 6) near[o] |= 8; }
+  for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0, o = nx * j + nq * k, w = (wx + 1) * ((j / BL | 0) + (wy + 1) * (k / BL | 0)); i < xc; i++, o++) {
+    if (i % BL === 0 && !(near[w + i / BL] & 8)) { i += BL - 1; o += BL - 1; continue; }
     const s0 = D[o] < 0; if (s0 === D[o + 1] < 0 && s0 === D[o + nx] < 0 && s0 === D[o + nx + 1] < 0 && s0 === D[o + nq] < 0 && s0 === D[o + nq + 1] < 0 && s0 === D[o + nq + nx] < 0 && s0 === D[o + nq + nx + 1] < 0) continue;
     v[0] = D[o]; v[1] = D[o + 1]; v[2] = D[o + nx]; v[3] = D[o + nx + 1]; v[4] = D[o + nq]; v[5] = D[o + nq + 1]; v[6] = D[o + nq + nx]; v[7] = D[o + nq + nx + 1];
     let sx = 0, sy = 0, sz = 0, c = 0;
@@ -47,6 +51,7 @@ function meshSDF(f, lo, hi, h, cull, sym, raw) { // raw: the caller settles the 
     if (s !== D[o + nx] < 0) quad(V[o], V[o - nq], V[o - nq - 1], V[o - 1], !s);
     if (s !== D[o + nq] < 0) quad(V[o], V[o - 1], V[o - 1 - nx], V[o - nx], !s);
   }
+  for (const o of O) V[o] = -1; netD = D; netV = V;
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g;
 }
 const EDGES = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
@@ -251,6 +256,7 @@ function skin(g, P, mode) {
   for (let i = 0, o = 0; i < p.count; i++, o += 4) {
     const x = A[i * 3], y = A[i * 3 + 1], z = A[i * 3 + 2], ax = Math.abs(x), R1 = x > 0 ? 0 : 1;
     if (mode === 'skirt' && y < 1.0 * q) { const s = sstep(1.0 * q, .8 * q, y), l = sstep(-.09 * P.w, .09 * P.w, x); si[o] = BI.root; sw[o] = 1 - s; si[o + 1] = BI.legL; sw[o + 1] = s * l; si[o + 2] = BI.legR; sw[o + 2] = s * (1 - l); continue; }
+    if (i & 1 && x && x === -A[i * 3 - 3] && y === A[i * 3 - 2] && z === A[i * 3 - 1] && !(mode === 'skirt' && y < 1.0 * q)) { for (let c = 0; c < 4; c++) { const b = si[o - 4 + c]; si[o + c] = b >= BI.legL ? b + (R1 ? 3 : -3) : b >= BI.armL ? b + (R1 ? 3 : -3) : b; sw[o + c] = sw[o - 4 + c]; } continue; } // the twin of the vertex before
     // keep the side of the chest from following the arm, and the other way round
     const xm = (P.shx + (P.shy - y) * Math.tan(APOSE) + .08 * t) / 2 + .012 * t, below = sstep(P.shy - .005 * q, P.shy - .06 * q, y), arm = sstep(xm - .018 * t, xm + .018 * t, ax), fa = lerp(1, arm, below), ft = lerp(1, 1 - arm, below); let m = 9;
     for (let k = 0; k < n; k++) { const s = seg[k]; D[k] = sdC(ax, y, z, s[1], s[2], 0, s[3], s[4], 0, s[5]); W[k] = k === 4 || k === 5 ? fa : ft; if (W[k] > .4 && D[k] < m) m = D[k]; }
@@ -373,12 +379,13 @@ function headF(m, nr) {
   return (x, y, z) => {
     const ax = Math.abs(x); let d = S0(x, y, z); if (y > .075 || z < -.075) return y > .075 ? d : smin(d, neck(x, y, z), .02);
     if (y < .05) {   // the lower face is ONE surface, drawn as half widths and front depth from below the eyes to the jaw edge; cheeks, chin and the mouth are gentle swellings of it, so that there is no seam or hollow between them
-      const t1 = sstep(-.008, -.092, y), t2 = clamp((-.056 - y) / (-.056 - cy + .008), 0, 1), w = lerp(lerp(wc, wj, t1), wch, t2 ** 1.9) * (1 - .09 * sstep(-.014, .022, y)), dz = z - .014;
+      const t1 = sstep(-.008, -.092, y), t2 = clamp((-.056 - y) / (-.056 - cy + .008), 0, 1), w = lerp(lerp(wc, wj, t1), wch, t2 ** 1.9) * (1 - .09 * sstep(-.014, .022, y)), dz = z - .014, kf = lerp(.019, .005, sstep(.004, -.026, y));
+      if (!(z <= .014 && Math.max((Math.max(ax / w, -dz / .05) - 1) * Math.min(w, .05) * .9, y - .02) > d + kf)) { // else it lies too far off to change anything
       const zf = .064 - .005 * t2 + .0024 * bell((y - m.my) / .027) * bell(x / .04) + (.0032 + .0014 * chin) * bell((y - cy - .004) / .016) * bell(x / (wch * 1.5)), zr = z > .014 ? zf : .05;
       const u = Math.abs(x) / w, v = Math.abs(dz) / zr, e = (u ** 2.7 + v ** 2.7) ** (1 / 2.7), at = (x0, y0, sx, sy) => bell((Math.abs(x) - x0) / sx) * bell((y - y0) / sy);
       const swell = z > .014 ? (apple * at(.033, -.035, .02, .019) + (.022 + .014 * cheek) * at(.052, -.022, .019, .018) - (old ? sunk * at(.048, -.052, .022, .025) - jowl * at(.03, -.077, .016, .014) : 0)) * sstep(.014, .034, z) : 0;
       const yb = cy - .0105 + (jy - .02 - cy + .0105) * clamp((.064 - z) / .058, 0, 1) ** 1.15;                        // under side: the jaw line rises to its angle below the ear
-      d = smin(d, smax(smax((e - 1 - swell) * Math.min(w, zr) * .9, yb - y, .014), y - .02, .02), lerp(.019, .005, sstep(.004, -.026, y)));
+      d = smin(d, smax(smax((e - 1 - swell) * Math.min(w, zr) * .9, yb - y, .014), y - .02, .02), kf); }
     }
     d = smin(d, sdC(ax, y, z, .053 * W, -.015, .036, .062 * W, -.008, .01, .0085, .005), .032);
     if (z > .02) {
