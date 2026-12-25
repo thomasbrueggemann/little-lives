@@ -4,6 +4,10 @@
    ============================================================ */
 let L = null;                                   // current lot: {floor, walls, objs, nid}
 const idx = (x, z) => z * LW + x, inLot = (x, z) => x >= 0 && z >= 0 && x < LW && z < LD;
+/* Storeys. The simulation is flat: what stands upstairs has z + STOREY for each storey above the ground, so
+   distances, rooms, walls and paths of different storeys never touch. Only drawing and pointing lift it into place. */
+const STOREY = 40, FLOORH = 2.8;
+const lvl = z => Math.max(0, Math.floor(z / STOREY)), wyOf = z => lvl(z) * FLOORH, wzOf = z => z - lvl(z) * STOREY; // storey, height of its floor, z in the world
 const newLot = () => ({ floor: new Array(LW * LD).fill(0), walls: {}, objs: [], nid: 1 });
 const wk = (o, x, z) => o + x + ',' + z;         // 'h3,4' north edge of cell · 'v3,4' west edge
 const edgeTo = (x, z, dx, dz) => dx === 1 ? wk('v', x + 1, z) : dx === -1 ? wk('v', x, z) : dz === 1 ? wk('h', x, z + 1) : wk('h', x, z);
