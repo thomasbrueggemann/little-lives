@@ -87,7 +87,7 @@ let FRAG_FACE = `{ vec3 p=vG; float ax=abs(p.x),px=length(fwidth(p))*.6+1e-6,fz=
   float warm=smoothstep(.036,.0,distance(q,vec3(.042,-.030,.068)))*(.45+uF5.x)+.45*smoothstep(.02,.002,distance(q,vec3(0.,-.026,.108)))+.5*smoothstep(.03,.008,distance(q,vec3(.082,0.,-.01)))+.22*smoothstep(.02,.0,distance(q,vec3(0.,-.1,.082)));
   C*=mix(vec3(1.),mix(vec3(1.12,.86,.8),vec3(1.05,.76,.70),pale),clamp(warm,0.,1.1)*.62);
   float old=uF5.z, fzone=fz*smoothstep(.034,.012,abs(p.y+.016))*smoothstep(.06,.045,ax);
-  if(uF5.y>.01&&fzone>.01){ vec2 g=vec2(p.x+p.z*.4*sign(p.x),p.y)*360.,id=floor(g),f=fract(g)-.5; float h=vn(vec3(id,3.)),h2=vn(vec3(id,11.)),h3=vn(vec3(id,23.)); float d=length(f-(vec2(h,h2)-.5)*.5); float fr=smoothstep(.34,.08,d+(.5-h3)*.2)*step(.46-.22*step(1.5,uF5.y),vn(vec3(id*.21,7.))*.6+h3*.4);
+  if(uF5.y>.01&&fzone>.01){ vec2 g=vec2(p.x-p.z*.4*sign(p.x),p.y)*360.,id=floor(g),f=fract(g)-.5; float h=vn(vec3(id,3.)),h2=vn(vec3(id,11.)),h3=vn(vec3(id,23.)); float d=length(f-(vec2(h,h2)-.5)*.5); float fr=smoothstep(.34,.08,d+(.5-h3)*.2)*step(.46-.22*step(1.5,uF5.y),vn(vec3(id*.21,7.))*.6+h3*.4);
     C*=mix(vec3(1.),vec3(.80,.63,.50),fr*min(uF5.y,1.)*fzone*smoothstep(.0016,.0006,px)); C*=mix(vec3(1.),vec3(.96,.92,.89),min(uF5.y,1.)*fzone*.6); }
   if(p.z>.03){
    // eyes. The two rims of the lids are real strips of skin (vLid), everything else of an eye's surroundings is painted
@@ -115,7 +115,7 @@ let FRAG_FACE = `{ vec3 p=vG; float ax=abs(p.x),px=length(fwidth(p))*.6+1e-6,fz=
    C*=mix(vec3(1.),vec3(1.2,1.14,1.11),exp(-sq((ax-.0115)/.007)-sq((p.y+.012)/.016))*fz);   // the side of the nose takes light from the cheek
    float un=smoothstep(.019,.004,length((q-vec3(0.,-.036+uMk.w,.089+uF6.w))*vec3(.7,1.5,.8))); C*=mix(vec3(1.),vec3(1.34,1.2,1.13),un);   // light from below through the skin
    C*=mix(vec3(1.),vec3(.78,.66,.63),smoothstep(.0042+px,.001,length((q-vec3(.0056*uMk.z,-.0366+uMk.w,.0915+uF6.w))*vec3(1.,1.2,.55)))); 
-   float wg=abs(length(q.xy-vec2(.0102*uMk.z,-.0292+uMk.w))-.0074); float al=smoothstep(.0017,.0,wg)*smoothstep(.013,.0165,ax/uMk.z+.35*(p.y+.03))*smoothstep(-.036,-.030,p.y)*step(p.y,-.0205); C*=1.-.035*al; kH-=.0002*al;
+   float wg=abs(length(q.xy-vec2(.0102*uMk.z,-.0292+uMk.w))-.0074); float al=smoothstep(.0017,.0,wg)*smoothstep(.013,.0165,ax/uMk.z+.35*(p.y+.03))*smoothstep(-.036,-.030,p.y)*smoothstep(-.018,-.023,p.y); C*=1.-.035*al; kH-=.0002*al;
    // mouth
    float my=p.y-uF3.x,um=ax/uF3.y,k=clamp(1.-um*um,0.,1.),ys=-.0003+.0009*smoothstep(0.,.36,um)-.0009*um*um; float ou=uEx.y*.0032*sqrt(k),od=uEx.y*.0056*sqrt(k); float m=my-ys;
    if(uEx.y>.03&&um<1.&&m<ou&&m>-od) discard;
@@ -131,7 +131,7 @@ let FRAG_FACE = `{ vec3 p=vG; float ax=abs(p.x),px=length(fwidth(p))*.6+1e-6,fz=
   }
   // stubble and the painted base of a beard: a soft, grainy shadow along jaw and upper lip
   if(uF5.w>.01){ float w0=uF5.w<.4?1.6:1.,nz=(vn(p*240.)-.5)*.007+(vn(p*90.)-.5)*.005,y=p.y+nz,x=ax+nz*.6;
-    float lo2=smoothstep(.006*w0,-.012*w0,y+.048-(x-.028)*.95)*smoothstep(-.014,.014,p.z+nz)*smoothstep(-.132,-.108,y); float mo=smoothstep(.034,.018,x-(p.y+.05)*.5)*smoothstep(-.036,-.046,y)*smoothstep(.045,.062,p.z);
+    float lo2=smoothstep(.006*w0,-.012*w0,y+.048-(x-.028)*.95)*smoothstep(-.014,.014,p.z+nz)*smoothstep(-.074,-.062,y+max(p.z-.022,0.)*.8); float mo=smoothstep(.034,.018,x-(p.y+.05)*.5)*smoothstep(-.036,-.046,y)*smoothstep(.045,.062,p.z);
     float lipz=smoothstep(.9,1.5,length(vec2(ax/(uF3.y*1.02),(p.y-uF3.x+.0008)/.0086))); float sb=max(lo2,mo)*(p.z>.05?lipz:1.); float grain=smoothstep(.0011,.0003,px);
     float dots=mix(.78,.78+.13*(smoothstep(.3,.7,vn(p*900.))-.5)+.08*(vn(p*420.)-.5),grain); vec3 sc=mix(C*vec3(.5,.49,.53),uBC,.3); C=mix(C,sc,clamp(sb*min(uF5.w*1.5,.95)*dots,0.,1.)); }
   // scalp under the hair, with a soft hairline
@@ -256,7 +256,7 @@ function fx(m, o = {}) {
           float sc=aI.w*(1.-inb*step(.5,rm.b))*(1.-inb*step(.002,max(texture2D(uRoom,(aI.xy+1.+vec2(rd.x,0.))*rq).r,texture2D(uRoom,(aI.xy+1.+vec2(0.,rd.y))*rq).r))); float ca=cos(aI.z),sa=sin(aI.z); vec3 t=transformed; t.xz=mat2(ca,-sa,sa,ca)*t.xz; t.y*=mix(1.,.5,uSnow);
           float wv=sin(uTime*1.7+aI.x*.6+aI.y*.45)+.5*sin(uTime*3.3+aI.x*1.7-aI.y); t.xz+=vec2(.022,.014)*wv*(position.y/.14); transformed=t*sc+vec3(aI.x,0.,aI.y);
           vKR.x=position.y/.14; vG=vec3(aI.x,aI.w,aI.y);` : ''}`)
-      .replace('#include <shadowmap_vertex>', '#include <shadowmap_vertex>' + (o.face ? '\n#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS>0\n vDirectionalShadowCoord[0].z-=.0014*vDirectionalShadowCoord[0].w; // a face ignores the shadow map within 12 cm: its texels are as big as a nose\n#endif' : ''))
+      .replace('#include <shadowmap_vertex>', '#include <shadowmap_vertex>' + (o.face || kind === 'skin' ? '\n#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS>0\n vDirectionalShadowCoord[0].z-=.0014*vDirectionalShadowCoord[0].w; // a face, and the neck under it, ignores the shadow map within 12 cm: its texels are as big as a nose\n#endif' : ''))
       .replace('#include <project_vertex>', `#include <project_vertex>\n{ vec4 w=vec4(transformed,1.);
         #ifdef USE_INSTANCING\n w=instanceMatrix*w;\n#endif\n vWP=(modelMatrix*w).xyz; }`);
     s.fragmentShader = s.fragmentShader

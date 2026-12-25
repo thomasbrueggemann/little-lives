@@ -13,7 +13,7 @@ const NZ = Float32Array.from({ length: 512 }, (_, i) => { const v = Math.sin(i *
 const nz2 = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f *= f * (3 - 2 * f); g *= g * (3 - 2 * g); const a = i + j * 57, A = NZ[a & 511], B = NZ[a + 1 & 511], C2 = NZ[a + 57 & 511], D = NZ[a + 58 & 511]; return A + (B - A) * f + (C2 - A + (A - B - C2 + D) * f) * g; };
 
 /** surface nets: turns a distance function into a smooth mesh. sym = the shape mirrors at x 0, so only half is worked out */
-function meshSDF(f, lo, hi, h, cull, sym) {
+function meshSDF(f, lo, hi, h, cull, sym, raw) { // raw: the caller settles the vertices and normals itself
   const n = [0, 1, 2].map(i => Math.ceil((hi[i] - lo[i]) / h) + 1); let x0 = lo[0]; const half = Math.ceil(hi[0] / h); if (sym) { n[0] = 2 * half + 1; x0 = -half * h; }
   const [nx, ny, nz] = n, y0 = lo[1], z0 = lo[2], nq = nx * ny, D = new Float32Array(nq * nz), BL = 6, r1 = h * BL * .87 * 1.35, r2 = h * 1.74 * 1.4, xe = sym ? half + 1 : nx;
   for (let k = 0; k < nz; k += BL) for (let j = 0; j < ny; j += BL) for (let i = 0; i < xe; i += BL) {
@@ -30,8 +30,8 @@ function meshSDF(f, lo, hi, h, cull, sym) {
     v[0] = D[o]; v[1] = D[o + 1]; v[2] = D[o + nx]; v[3] = D[o + nx + 1]; v[4] = D[o + nq]; v[5] = D[o + nq + 1]; v[6] = D[o + nq + nx]; v[7] = D[o + nq + nx + 1];
     let sx = 0, sy = 0, sz = 0, c = 0;
     for (let q = 0; q < 12; q++) { const a = EDGES[q][0], b = EDGES[q][1]; if ((v[a] < 0) !== (v[b] < 0)) { const t = v[a] / (v[a] - v[b]); sx += (a & 1) + t * ((b & 1) - (a & 1)); sy += (a >> 1 & 1) + t * ((b >> 1 & 1) - (a >> 1 & 1)); sz += (a >> 2) + t * ((b >> 2) - (a >> 2)); c++; } }
-    let x = x0 + (i + sx / c) * h, y = y0 + (j + sy / c) * h, z = z0 + (k + sz / c) * h, gx, gy, gz;
-    for (let it = 0; it < 2; it++) {
+    let x = x0 + (i + sx / c) * h, y = y0 + (j + sy / c) * h, z = z0 + (k + sz / c) * h, gx = 0, gy = 0, gz = 0;
+    for (let it = raw ? 2 : 0; it < 2; it++) {
       const a = f(x + e, y - e, z - e), b = f(x - e, y - e, z + e), c1 = f(x - e, y + e, z - e), d = f(x + e, y + e, z + e);
       gx = a - b - c1 + d; gy = -a - b + c1 + d; gz = -a + b - c1 + d; const L = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1; gx /= L; gy /= L; gz /= L;
       if (!it) { const s = clamp((a + b + c1 + d) * .25, -h * .5, h * .5); x -= gx * s; y -= gy * s; z -= gz * s; }
@@ -341,12 +341,15 @@ const soleGeo = k => geo('sole' + k, () => { const f = shoeF(k), up = [.06, .073
 
 /* ---------- heads ---------- */
 /** every measure of a face in head space (metres, eyes near y 0); shared by the sculpt and the face shader */
+/** the body's own neck as a distance field, seen from the head: the head ends on exactly this */
+function neckOf(P) {
+  let F; return (x, y, z) => { F ??= bodyFns(P); const X = x * P.hs, Y = (y + .082) * P.hs + 1.5 * P.q, Z = (z + .022) * P.hs, c = F.neck(X, Y, Z); return (y > -.04 || c > .025 ? c : smin(F.torso(X, Y, Z), c, .04 * P.t)) / P.hs; };
+}
 function faceOf(l, age, g) {
   const b = PROP[age][3], big = !little({ age }) && age !== 'child', f = g === 'f' ? 1 : 0, F1 = big ? f : .5, k = v => (v - .5) * 2, kd = 1 - .6 * b, old = age === 'elder' ? 1 : 0;
   // what the sliders do not say comes out of them all the same, so that no two faces are alike
   const h = i => hash1(Math.round(l.fw * 100) * 7 + Math.round(l.jaw * 100) * 13 + Math.round(l.nose * 100) * 29 + i * 71) - .5;
-  const P = proportions(age, g, l.build, l.preg), in_ = (y, z) => [(y * P.q - 1.5 * P.q) / P.hs - .082, z * P.t / P.hs - .022], nk = [...in_(1.36, -.026), ...in_(1.56, 0), (P.nr + .006) * P.t / P.hs, P.nr * P.t / P.hs];   // the body's neck, seen from the head
-  nk[3] -= .002 / P.hs;
+  const P = proportions(age, g, l.build, l.preg), nk = neckOf(P);
   // the cut of the whole face: oval, long, round, square, heart, narrow; [width, length, cheekbones, jaw, chin, eye distance]
   const cut = [[1, 0, 0, 0, 0, 0], [.975, .75, -.001, -.002, -.001, -.3], [1.03, -.65, .002, .005, .002, .4], [1.01, -.15, 0, .0075, .0065, .2], [1.02, .1, .003, -.0055, -.0045, .3], [.945, .35, -.002, -.003, -.001, -.5]][Math.min(5, (h(31) + .5) * 6 | 0)], kb = 1 - .7 * b;
   const W = (.985 + .068 * k(l.fw)) * (1 + (cut[0] - 1) * kb) * (1 - .03 * F1 * (1 - b)), eS = 1 + .085 * k(l.eyeS) + .24 * b + .085 * F1 * (1 - b);
@@ -363,8 +366,8 @@ function headF(m, nr) {
   const wc = (.0655 + .0016 * cheek + .003 * m.bu + m.cc) * W, wj = (.0535 + .0105 * jaw * k1 - .0035 * f * k1 + .002 * b + .006 * fat + m.cj) * W, wch = .019 + .006 * jaw * k1 - .004 * f * k1 + .006 * fat + m.cch;
   const apple = (.028 + .026 * f + .05 * b + .05 * fat + .014 * cheek) * (1 - .6 * old), sunk = old * .03 * lean, jowl = old * .035, bell = u => Math.exp(-u * u);
   const tipZ = .0975 + .0065 * nose - .0105 * b, tipY = -.0243 + .001 * b - .002 * nose + ny + .0015 * b + .0022 * m.tipUp * k1 - .0022 * old;
-  // the neck is the body's own, a hair wider so that it covers it, and dives into it lower down: no step, no second neck
-  const [ay, az, by, bz, ra, rb] = m.nk, neck = (x, y, z) => sdC(x, y, z, 0, ay, az, 0, by, bz, ra, rb) - .0016 + .0044 * sstep(-.085, -.135, y);
+  // the neck is the body's own, a hair wider so that it covers it, and dives into it right under the jaw: no step, no second neck
+  const neck = (x, y, z) => m.nk(x, y, z) - .0014 + .0036 * sstep(-.066, -.088, y) + .0045 * sstep(-.098, -.125, y);
   return (x, y, z) => {
     const ax = Math.abs(x); let d = S0(x, y, z); if (y > .075 || z < -.075) return y > .075 ? d : smin(d, neck(x, y, z), .02);
     if (y < .05) {   // the lower face is ONE surface, drawn as half widths and front depth from below the eyes to the jaw edge; cheeks, chin and the mouth are gentle swellings of it, so that there is no seam or hollow between them
@@ -384,6 +387,7 @@ function headF(m, nr) {
       d = smin(d, sdE(x, y - tipY, z - tipZ, .0084 * nw, .0078, .0088), .009);                                          // tip
       d = smin(d, sdE(ax - .0096 * nw, y + .0288 - ny, z - tipZ + .0108, .0056 * nw, .0058, .0086), .012);                      // wings
       d = smin(d, sdE(x, y + .0325 - ny, z - tipZ + .006, .0036, .0042, .008), .006);
+      d = smin(d, sdC(ax, y, z, .0045, -.006, .081 - .003 * b, .0095 * nw, -.0215 + ny, tipZ - .019, .0035, .0058 * nw), .011);   // the side of the nose runs into the cheek, without a pit beside it
       d = smax(d, -sdE(ax - .0056 * nw, y + .0385 - ny, z - tipZ + .0035, .0024 * nw, .0024, .0045), .005);                       // nostrils
       const mz = .0792 - .003 * b - 14 * x * x;                                                                          // lips sit on a curved muzzle
       // the mesh is coarser than a lip's edge: soft volumes here, the outline, the seam and the corners are the shader's
@@ -518,7 +522,30 @@ function withLids(g, m, f) {
   out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); out.setAttribute('aLid', new THREE.BufferAttribute(a, 3)); out.setIndex([...g.index.array, ...l.I.map(i => i + k)]); g.dispose(); return out;
 }
 /** fine near the face, and only half worked out */
-const headGeo = (l, age, g, m, nr) => shape(headKey(l, age, g) + nr.toFixed(3), () => { const f = headF(m, nr); return withLids(meshSDF(f, [-.1, -.165, -.125], [.1, .135, .115], .0047, null, 1), m, f); });
+/** evens out a meshed head: the mesher leaves every vertex a little off the surface, which shows as bands, dark flecks and a ragged jaw.
+    Each one moves towards its neighbours, then back onto the surface, and the normals are averaged once over the ring around it */
+function relax(g, f, nk, e = .0014) {
+  const P = g.attributes.position.array, N = g.attributes.normal.array, I = g.index.array, n = P.length, S = new Float32Array(n), C = new Float32Array(n / 3);
+  const ring = (A, out) => { out.fill(0); C.fill(0); for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 3; k++) { const a = I[t + k], b = I[t + (k + 1) % 3]; for (let c = 0; c < 3; c++) { out[a * 3 + c] += A[b * 3 + c]; out[b * 3 + c] += A[a * 3 + c]; } C[a]++; C[b]++; } };
+  ring(P, S);
+  for (let i = 0; i < n; i += 6) {   // the mesh is mirrored: every other vertex is the twin of the one before it
+    const w = C[i / 3] || 1, x = lerp(P[i], S[i] / w, .7), y = lerp(P[i + 1], S[i + 1] / w, .7), z = lerp(P[i + 2], S[i + 2] / w, .7);
+    const a = f(x + e, y - e, z - e), b = f(x - e, y - e, z + e), c = f(x - e, y + e, z - e), d = f(x + e, y + e, z + e);
+    const gx = a - b - c + d, gy = -a - b + c + d, gz = -a + b - c + d, L = Math.hypot(gx, gy, gz) || 1, s = clamp((a + b + c + d) * .25 / Math.max(.6, L / (4 * e)), -.002, .002);
+    P[i] = x - gx / L * s; P[i + 1] = y - gy / L * s; P[i + 2] = z - gz / L * s; N[i] = gx / L; N[i + 1] = gy / L; N[i + 2] = gz / L;
+    P[i + 3] = -P[i]; P[i + 4] = P[i + 1]; P[i + 5] = P[i + 2]; N[i + 3] = -N[i]; N[i + 4] = N[i + 1]; N[i + 5] = N[i + 2];
+  }
+  ring(N, S);
+  for (let i = 0; i < n; i += 3) { const w = 2 / (C[i / 3] || 1), x = N[i] + S[i] * w, y = N[i + 1] + S[i + 1] * w, z = N[i + 2] + S[i + 2] * w, L = Math.hypot(x, y, z) || 1; N[i] = x / L; N[i + 1] = y / L; N[i + 2] = z / L; }
+  // where head and body cross on the neck, the head is lit as the body's neck is: no edge in the shading
+  for (let i = 0; i < n; i += 3) {
+    const x = P[i], y = P[i + 1], z = P[i + 2]; if (y > -.058) continue;
+    const a = nk(x + e, y - e, z - e), b = nk(x - e, y - e, z + e), c = nk(x - e, y + e, z - e), d = nk(x + e, y + e, z + e), w = sstep(-.058, -.072, y) * sstep(.006, .003, Math.abs((a + b + c + d) * .25)); if (!w) continue;
+    const gx = a - b - c + d, gy = -a - b + c + d, gz = -a + b - c + d, l = Math.hypot(gx, gy, gz) || 1, X = lerp(N[i], gx / l, w), Y = lerp(N[i + 1], gy / l, w), Z = lerp(N[i + 2], gz / l, w), L = Math.hypot(X, Y, Z) || 1; N[i] = X / L; N[i + 1] = Y / L; N[i + 2] = Z / L;
+  }
+  return g;
+}
+const headGeo = (l, age, g, m, nr) => shape(headKey(l, age, g) + nr.toFixed(3), () => { const f = headF(m, nr); return withLids(relax(meshSDF(f, [-.1, -.138, -.125], [.1, .135, .115], .0047, null, 1, 1), f, m.nk), m, f); });
 function hairGeo(style, m, d, over) {
   return shape('hair' + style + (over || '') + m.W.toFixed(2) + m.b + (m.hat || ''), () => { const S0 = skullF(m), g = meshSDF(d.f, over === 2 ? [d.lo[0], d.lo[1], d.lo[2] - .02] : d.lo, d.hi, d.h, (x, y, z) => S0(x, y, z) < -.006, d.sym), p = g.attributes.position, e = new Float32Array(p.count); for (let i = 0; i < p.count; i++) e[i] = clamp((d.edge(p.getX(i), p.getY(i), p.getZ(i)) - d.e0) / .021, 0, 1); g.setAttribute('aE', new THREE.BufferAttribute(e, 1)); return g; });
 }
