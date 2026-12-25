@@ -269,7 +269,7 @@ function lock(a, b, c, r0, r1, n = 5) {
 }
 /** hair styles: f = shape, edge = metres to the nearest trimmed edge, fl = strand flow, tip = [fraying, waviness],
     line = hairline lift, paint = scalp colour under it, box, sym */
-function hairOf(style, m) {
+function hairOf(style, m, over = 0) { // over: long hair ends inside a hood (1), or falls outside a jacket (2)
   const S0 = skullF(m), W = m.W, ear = (x, y, z) => Math.hypot(Math.abs(x) - .079 * W, y + .002, z + .01);
   const line = (x, y, z, lift) => { const ax = Math.abs(x); return Math.min(.0685 + lift + .0025 * sstep(.012, .04, ax) - 22 * Math.max(0, ax - .042) ** 2 - y, z - .033 + .011 * Math.exp(-(((y - .018) / .02) ** 2))); }, burn = (y, z) => Math.min(.007 - y, z + .006);
   /** a point o metres off the scalp, by angle round the head and up from level, in degrees */
@@ -283,10 +283,11 @@ function hairOf(style, m) {
   };
   /** hanging hair: a shell from the crown to a length; the opening is a curve that falls from the parting past the temples */
   const hang = ({ o, len, wide = 0, back = 0, open = .05, fall = -.03, amp = .004, fl, curl = 0, wave = 0, rag = .02, lift = 0, bang = null }) => {
+    if (over === 1) len = Math.max(len, -.125); const off = over === 2 ? .014 : 0;
     const px = fl[0], face = (x, y, z, s) => { const t = Math.abs(x - px) / (.073 * W + (x > px ? -px : px)); return Math.min(.0775 + lift - .07 * t * t - y + .0025 * (nz2(s * 60, 2) - .5), z - lerp(open, fall, sstep(-.03, -.135, y)) - .004 * (nz2(s * 40, 9) - .5)); };
     const low = (x, y, z) => len + .034 * sstep(.02, .11, Math.abs(x)) * (1 - sstep(-.14, -.1, len)) - y;
     const cut = (x, y, z) => { const s = flowS(fl, x, y, z), r = (nz2(s * 75, 5) - .5) * rag, fr = face(x, y, z, s); return Math.max(bang === null ? fr : Math.min(fr, bang + r * .7 - y), low(x, y, z) + r); };
-    const f = (x, y, z) => { const s = flowS(fl, x, y, z), dn = sstep(.02, len, y), wv = wave * Math.sin(y * 62) * sstep(.03, -.06, y); let d = S0(x, y, z) - o * (bang === null ? .4 + .6 * sstep(-.004, .03, -face(x, y, z, s)) : 1) - (bang === null ? .003 * sstep(.002, .02, Math.abs(x - px)) * sstep(.05, .09, y) : 0); const tw = .0775 * W + o + wide * sstep(.02, -.08, y) - curl * sstep(len + .05, len, y) + wv; d = smin(d, Math.max(sdE(x, 0, z + .012 + .03 * sstep(-.09, -.2, y), tw - .02 * sstep(0, .05, y), 1, .094 + back - .02 * sstep(0, .05, y)), y - .045, len - .01 - y), .014); return d - amp * (nz2(s * 70, y * 6) - .5) * 2 * (1 + dn); };
+    const f = (x, y, z) => { const s = flowS(fl, x, y, z), dn = sstep(.02, len, y), wv = wave * Math.sin(y * 62) * sstep(.03, -.06, y); let d = S0(x, y, z) - o * (bang === null ? .4 + .6 * sstep(-.004, .03, -face(x, y, z, s)) : 1) - (bang === null ? .003 * sstep(.002, .02, Math.abs(x - px)) * sstep(.05, .09, y) : 0); const tw = .0775 * W + o + wide * sstep(.02, -.08, y) - curl * sstep(len + .05, len, y) + wv; d = smin(d, Math.max(sdE(x, 0, z + .012 + .03 * sstep(-.09, -.2, y) + off * sstep(-.05, -.12, y), tw - .02 * sstep(0, .05, y), 1, .094 + back - .02 * sstep(0, .05, y)), y - .045, len - .01 - y), .014); return d - amp * (nz2(s * 70, y * 6) - .5) * 2 * (1 + dn); };
     return { cut, raw: f, hem: (x, y, z) => { const s = flowS(fl, x, y, z), e = -face(x, y, z, s) * 2 + .013; return Math.min(bang === null ? e : Math.max(e, y - bang + .003), -low(x, y, z) - (nz2(s * 75, 5) - .5) * rag + .008); }, f: (x, y, z) => smax(f(x, y, z), cut(x, y, z), .008) };
   };
   const out = (c, fl, o = {}) => { const add = o.add, bare = o.f || ((x, y, z) => { let d = c.f(x, y, z); if (add) for (const a of add) d = smin(d, a(x, y, z), o.k || .008); return d; }); return { f: bare, edge: o.edge || ((x, y, z) => { let e = c.hem ? c.hem(x, y, z) : -c.cut(x, y, z); if (add && e < .03) for (const a of add) if (a(x, y, z) < .0075) return Math.max(e, .03); return e; }), fl, tip: o.tip || [.42, 0], line: o.line || 0, paint: o.paint ?? .92, e0: o.e0 || .001, lo: o.lo || [-.13, -.1, -.14], hi: o.hi || [.13, .17, .13], sym: o.sym || 0, h: o.h || .0061 }; };
@@ -325,8 +326,8 @@ function beardOf(k, m, nr) {
 const headKey = (l, age, g) => ['h', age === 'teen' || age === 'adult' ? 1 : age, PROP[age][3], g === 'f' ? 1 : 0, ...['fw', 'cheek', 'jaw', 'chin', 'nose', 'noseW', 'lips', 'eyeS'].map(k => l[k].toFixed(2)), l.eyeT.toFixed(1)].join();
 /** fine near the face, and only half worked out */
 const headGeo = (l, age, g, m, nr) => shape(headKey(l, age, g) + nr.toFixed(3), () => meshSDF(headF(m, nr), [-.1, -.165, -.125], [.1, .135, .115], .0047, null, 1));
-function hairGeo(style, m, d) {
-  return shape('hair' + style + m.W.toFixed(2) + m.b, () => { const S0 = skullF(m), g = meshSDF(d.f, d.lo, d.hi, d.h, (x, y, z) => S0(x, y, z) < -.006, d.sym), p = g.attributes.position, e = new Float32Array(p.count); for (let i = 0; i < p.count; i++) e[i] = clamp((d.edge(p.getX(i), p.getY(i), p.getZ(i)) - d.e0) / .021, 0, 1); g.setAttribute('aE', new THREE.BufferAttribute(e, 1)); return g; });
+function hairGeo(style, m, d, over) {
+  return shape('hair' + style + (over || '') + m.W.toFixed(2) + m.b, () => { const S0 = skullF(m), g = meshSDF(d.f, over === 2 ? [d.lo[0], d.lo[1], d.lo[2] - .02] : d.lo, d.hi, d.h, (x, y, z) => S0(x, y, z) < -.006, d.sym), p = g.attributes.position, e = new Float32Array(p.count); for (let i = 0; i < p.count; i++) e[i] = clamp((d.edge(p.getX(i), p.getY(i), p.getZ(i)) - d.e0) / .021, 0, 1); g.setAttribute('aE', new THREE.BufferAttribute(e, 1)); return g; });
 }
 const eyeMats = {};
 function eyeMat(ci) {
@@ -409,12 +410,12 @@ function buildRig(l0, age, g) {
   const shc = CLOTH[l.shoe ?? 11]; add(feet('shoe', shoeGeo(sk0, low)), sk0 === 3 ? smk : wearMat(P, shc, 40, sk0, '#efe9dc', 0, 0, [.094 * P.w, P.ank])); if (sk0 < 3) add(feet('sole', soleGeo(sk0)), softMat(sk0 ? '#2a211c' : '#efe9dc', sk0 ? .5 : .75));
 
   // head
-  const m = faceOf(l, age, g), H = new THREE.Group(), nr = P.nr * P.t / P.hs, hs = l.hair === 'bald' ? null : l.hair, thin = age === 'baby', style = thin && hs ? 'buzz' : hs, d = style && hairOf(style, m); H.position.set(0, .082 * P.hs, .022 * P.hs); H.scale.setScalar(P.hs); b.head.add(H);
+  const m = faceOf(l, age, g), H = new THREE.Group(), nr = P.nr * P.t / P.hs, hs = l.hair === 'bald' ? null : l.hair, thin = age === 'baby', style = thin && hs ? 'buzz' : hs, over = ['long', 'waves', 'fringe'].includes(style) ? { hoodie: 1, jacket: 2 }[T.top] || 0 : 0, d = style && hairOf(style, m, over); H.position.set(0, .082 * P.hs, .022 * P.hs); H.scale.setScalar(P.hs); b.head.add(H);
   const grown2 = P.big && age !== 'teen', mk = P.big ? l.make : 0, bd = grown2 ? l.beard : 0, hc = HAIRC[l.hairc], brc = new THREE.Color(l.hairc === 7 && age !== 'elder' ? '#5b5350' : l.hairc > 7 ? '#3a2a22' : hc).multiplyScalar(l.hairc === 7 ? .8 : l.hairc === 5 || l.hairc === 4 ? .5 : .62), hcol = new THREE.Color(hc).multiplyScalar(.82);
   const ex = V4(.3, 0, 0, 1), fu = { uF1: V4(m.ex, m.ey, m.ew, m.eu), uF2: V4(m.el, m.tilt, g === 'f' ? (mk > 1 ? 1.35 : P.big ? 1 : .75) : .35, .34 + .1 * m.old), uF3: V4(m.my, m.mw, m.lu, m.ll), uF4: V4(m.by, m.bt, m.arch, m.bx), uF5: V4((mk === 2 ? .55 : mk ? .28 : 0) + .2 * m.b, l.freck, m.old, [0, .34, 0, 0, .8][bd]), uF6: V4(d ? d.line : 0, style === 'buzz' ? (thin ? .4 : .88) : d ? d.paint : 0, m.W, .0042 * m.nose - .0085 * m.b), uEx: ex, uHC: { value: hcol }, uBC: { value: brc }, uLC: COL(LIPS[mk]), uSC: COL(SHADOW[mk]), uMk: { value: new THREE.Vector4([0, .4, .6, .92, .55][mk], [0, .22, .4, .2, .72][mk], m.noseW * (1 - .12 * m.b), m.ny) } };
   const put = (g1, m1, sh = true) => { const o = new THREE.Mesh(g1, m1); o.castShadow = sh; o.receiveShadow = true; H.add(o); return o; };
   put(headGeo(l, age, g, m, nr), stdMat({ color: sc }, { kind: 'face', face: true, snow: false, uniforms: fu }));
-  if (d) put(hairGeo(style, m, d), hairMat(hc, d));
+  if (d) put(hairGeo(style, m, d, over), hairMat(hc, d));
   if (bd > 1) { const bf = beardOf(bd, m, nr), fl = { fl: [0, -.02, .02, 0], tip: [.4, -1] }; put(shape('beard' + bd + headKey(l, age, g), () => { const g1 = meshSDF(bf.f, [-.085, -.135, -.03], [.085, .02, .12], .0046, null, 1), p = g1.attributes.position, e = new Float32Array(p.count); for (let i = 0; i < p.count; i++) e[i] = clamp(-bf.cut(p.getX(i), p.getY(i), p.getZ(i)) / .0045, 0, 1); g1.setAttribute('aE', new THREE.BufferAttribute(e, 1)); return g1; }), hairMat(l.hairc > 7 ? '#3a2a22' : hc, fl, fu), false); }
   const eg = geo('eyeball', () => { const g1 = new THREE.SphereGeometry(1, 28, 20), p = g1.attributes.position, u = g1.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getZ(i) > 0 ? clamp(.5 + p.getX(i) * .78, 0, 1) : 0, p.getZ(i) > 0 ? clamp(.5 + p.getY(i) * .78, 0, 1) : 0); return g1; });
   const eyes = [1, -1].map(s => { const e = put(eg, eyeMat(l.eyes), false); e.position.set(s * m.ex, m.ey, eyeZ(m)); e.scale.setScalar(eyeR(m)); return e; });
