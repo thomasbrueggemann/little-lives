@@ -61,7 +61,7 @@ const Lang = (() => {
 
   /* ---------- translating one text ---------- */
   const ART = { der: ['der', 'die', 'das'], den: ['den', 'die', 'das'], dem: ['dem', 'der', 'dem'], ein: ['ein', 'eine', 'ein'], einen: ['einen', 'eine', 'ein'], in: ['in den', 'in die', 'ins'], im: ['im', 'in der', 'im'], zum: ['zum', 'zur', 'zum'] };
-  const figures = s => s.replace(/([+−-]?)\$(-?)(\d+(?:,\d{3})*)/g, (m, a, b, n) => (b ? '−' : a) + n + '\u00a0$').replace(/\d{1,3}(?:,\d{3})+(?!\d)/g, n => n.replace(/,/g, '.'));
+  const figures = s => s.replace(/([+−-]?)\$(-?)(\d+(?:,\d{3})*)/g, (m, a, b, n) => (b ? '−' : a) + n + '\u00a0$').replace(/(?<![\d.,])\d+\.\d(?![\d.])|\d{1,3}(?:,\d{3})+(?!\d)/g, n => n.includes('.') ? n.replace('.', ',') : n.replace(/,/g, '.'));
   const two = (v, g) => { const i = v.indexOf('|'); return i < 0 || /\{[^}]*$/.test(v.slice(0, i)) ? v : (uses = 1, g === 'f' ? v.slice(v.lastIndexOf('|') + 1) : v.slice(0, i)); }; // "Koch|Köchin"
   let uses = 0, gaps = [], lost = new Set(); // did the answer depend on the person · parts without a translation · what was already looked for in vain
   const noun = (o, form) => { if (!form) return o.n; const a = ART[low(form)]['mfn'.indexOf(o.g)]; return (form[0] === up(form[0]) ? up(a) : a) + ' ' + o.n; };
@@ -91,7 +91,7 @@ const Lang = (() => {
   function look(s, g) { gaps = []; uses = 0; lost.clear(); let v = find(s, g); if (v == null && !person(s.replace(/[\s\uFE0F\p{Extended_Pictographic}]+$/u, ''))) { v = tryAll(D.pats, s, g, 1) ?? tryAll(D.vague, s, g, 1); if (v == null) gaps = [s]; } return { v: v == null ? s : figures(v), uses, gaps }; }
   /** what node shall show instead of the English text s */
   function say(s, node) {
-    if (!/[\p{L}$]|\d,\d/u.test(s)) return s; if (id === 'en') return s.replace(/\b([Cc])lick\b(?! from)/g, (m, c) => c === 'C' ? 'Tap' : 'tap'); const c = s.trim(), e = node.nodeType === 3 ? node.parentElement : node, now = (G ? names(G.people) : '') + '/' + names(drafts()); if (now !== folkOf || done.size > 5000) { done.clear(); folk = null; folkOf = now; }
+    if (!/[\p{L}$]|\d[.,]\d/u.test(s)) return s; if (id === 'en') return s.replace(/\b([Cc])lick\b(?! from)/g, (m, c) => c === 'C' ? 'Tap' : 'tap'); const c = s.trim(), e = node.nodeType === 3 ? node.parentElement : node, now = (G ? names(G.people) : '') + '/' + names(drafts()); if (now !== folkOf || done.size > 5000) { done.clear(); folk = null; folkOf = now; }
     if (e?.closest('[translate=no]') || e?.matches(NAME_AT) && !(node === e && e.matches('button'))) return s;
     if (e?.matches('.ptitle') && e.parentElement?.querySelector('.hub img') || e?.matches('.pitem') && e.firstElementChild?.textContent === '👤') { if (person(c)) return s; } // a person's own menu, or a list of people
     let r; const put = v => s.replace(c, () => v); if (e?.matches('.act span')) { const i = c.indexOf(' · '); if (i > 0) return s.replace(c.slice(0, i), say(c.slice(0, i), document.body)); }

@@ -9,7 +9,7 @@
    ============================================================ */
 Object.assign(HF, { pets: [], petgone: [], petq: 0, petkit: 0, petstray: null });
 const petT = { terrier: [6, 8, 5, 3], sausage: [5, 5, 4, 2], shepherd: [9, 6, 5, 7], retriever: [7, 5, 9, 6], poodle: [9, 6, 6, 9], mop: [7, 5, 8, 5], greyhound: [4, 4, 5, 8], mongrel: [7, 6, 7, 4], spotted: [5, 9, 7, 5], pug: [3, 3, 9, 6], short: [8, 7, 6, 6], bear: [5, 2, 8, 4], cat: [6, 5, 5, 6], long: [5, 2, 6, 8], slim: [8, 8, 6, 7], tub: [4, 1, 7, 7] };
-const petNames = /Biscuit|Pepper|Juno|Moss|Waffle|Otto|Pickle|Luna|Mabel|Bruno|Toffee|Olive|Hector|Nutmeg|Rufus|Clementine|Pogo|Mocha|Winnie|Barnaby|Figaro|Truffle|Hugo|Pebble|Socks|Marmalade|Gustav|Dumpling|Bella|Captain|Noodle|Edgar|Trixie|Schnitzel|Momo|Greta|Turnip|Karl|Minnow|Sultan/.source.split('|');
+const petNames = /Biscuit|Pepper|Juno|Moss|Waffle|Otto|Pickle|Luna|Mabel|Bruno|Toffee|Olive|Hector|Nutmeg|Rufus|Clementine|Pogo|Mocha|Winnie|Barnaby|Figaro|Truffle|Hugo|Pebble|Socks|Marmalade|Gustav|Dumpling|Bonnie|Captain|Noodle|Edgar|Trixie|Schnitzel|Momo|Greta|Turnip|Karl|Minnow|Sultan/.source.split('|');
 const petKind = q => petB[q.b].n, petYoung = q => q.d < 6, petOld = q => q.d >= 26, petStage = q => petYoung(q) ? q.k === 'dog' ? 'puppy' : 'kitten' : petOld(q) ? 'old' : 'grown';
 const petScale = q => petYoung(q) ? .45 + .55 * clamp(q.d + (G.t % 1440) / 1440, 0, 6) / 6 : 1, petBig = q => petB[q.b].H * petScale(q);
 const petRooms = () => 4 - G.pets.filter(q => !petYoung(q)).length, petHere = q => !q.away && (!G.out || q.trip || q.vis);

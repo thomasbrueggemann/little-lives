@@ -204,7 +204,7 @@ Ivy on brick = Efeu auf Ziegel
 Fair-faced concrete = Sichtbeton
 
 # ---------- ground, stairs, moving walls ----------
-Ground = Boden
+Ground = Gelände
 Drag over the garden: paths, beds, a meadow. = Zieh über den Garten: Wege, Beete, eine Wiese.
 Stepping stones = Trittsteine
 Gravel = Kies
