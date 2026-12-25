@@ -10,7 +10,7 @@ const allPeople = () => G ? G.people : [];
 const byId = id => G.people.find(p => p.id === id);
 const fam = () => G.people.filter(p => p.hh);
 const present = () => G.people.filter(p => !p.away);
-const isWinter = () => G ? (G.opts.season === 'winter' || (G.opts.season === 'auto' && [11, 0, 1].includes(new Date().getMonth()))) : [11, 0, 1].includes(new Date().getMonth());
+const isWinter = () => seasonNow() === 'winter';
 const full = p => p.first + ' ' + p.last;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const they = p => p.g === 'f' ? 'she' : 'he', them = p => p.g === 'f' ? 'her' : 'him', their = p => p.g === 'f' ? 'her' : 'his';

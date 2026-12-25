@@ -241,7 +241,7 @@ function fx(m, o = {}) {
           reflectedLight.indirectDiffuse+=kSkin*(li*vec3(.05,.0,-.02)+li*rim*vec3(.22,.07,.04));
           if(kHair>.1){ vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); vec3 hh=normalize(up*1.1+geometry.viewDir); float tt=dot(kT,hh)+(kHair-.7)*.30,sp=pow(max(1.-tt*tt,0.),26.)*smoothstep(-.1,.5,dot(normal,hh)); vec3 ht=diffuseColor.rgb; reflectedLight.directSpecular*=ht*1.7+.10; reflectedLight.indirectSpecular*=ht*1.5+.18; reflectedLight.indirectSpecular+=(ht*2.4+.022)*(li*.55+.02)*sp; } }`)
       .replace('#include <output_fragment>', `#include <output_fragment>\n${leaf ? 'gl_FragColor.a=cA;' : ''}${o.out || ''}`)
-      .replace('#include <fog_fragment>', '#ifdef USE_FOG\n gl_FragColor.rgb=mix(gl_FragColor.rgb,skyCol(normalize(vWP-cameraPosition)),smoothstep(fogNear,fogFar,vFogDepth));\n#endif');
+      .replace('#include <fog_fragment>', '#ifdef USE_FOG\n gl_FragColor.rgb=mix(gl_FragColor.rgb,skyCol(normalize(vWP-cameraPosition)),smoothstep(fogNear,fogFar,vFogDepth));\n#endif'); wxShade(s, o, kind, m);
   };
   m.customProgramCacheKey = () => JSON.stringify([kind, o.color, o.out, !!o.seed, !!o.face]);
   return m;
@@ -310,7 +310,7 @@ function setSky(h, winter, force) {
   sun.color.copy(skyU.uSunC.value); sun.intensity = pw * (winter ? .82 : 1);
   U.uSunCol.value.copy(sun.color).multiplyScalar(sun.intensity * .5);
   sun.target.position.set(LW / 2, 0, LD / 2); sun.position.copy(sun.target.position).addScaledVector(skyU.uDir.value, 48);
-  scene.fog.color.copy(skyU.uHor.value).lerp(skyU.uTop.value, .15);
+  scene.fog.color.copy(skyU.uHor.value).lerp(skyU.uTop.value, .15); wxSky(h, winter);
   if (force || Math.abs(h - lastEnv) > .3) {
     lastEnv = h; skyU.uCloud.value = 0;
     const rt = pmrem.fromScene(envScene, .02, .1, 100); if (envRT) envRT.dispose(); envRT = rt; scene.environment = rt.texture; skyU.uCloud.value = 1;
