@@ -1,16 +1,16 @@
-/* ============================================================
+/*
    Food, garden, weather and feasts: windows and sounds.
      openCookbook(p, o, key)   every dish: what one can do, what is missing
      openPartyPlan(p, kind)    kind of party, guests, food, place, extras
      TOWN.year                 season, forecast, the next feast, garden and larder
-   ============================================================ */
+*/
 Object.assign(FX,{
   thunder:(t,o)=>emit(few('thunder',3,()=>{const d=D.puff(3.4,130,.5,.03,1.5);D.mix(d,D.puff(.5,700,.6,.002,.2),0,.5);for(let i=0;i<7;i++)D.mix(d,D.puff(.9,rnd(70,190),.7,.05,.4),rnd(.1,1.9)*SR,rnd(.4,1));return D.ends(d);}),{t:t+rnd(.1,.6),v:.5,out:o}),
   rain:(t,o,k,x=1)=>emit(few('rain',2,()=>{const d=D.filt(D.noise(4.6),'bp',2100,.35);for(let i=0;i<90;i++)D.mix(d,D.puff(.03,rnd(900,3200),3,.001,.012),rnd(.1,4.3)*SR,rnd(.1,.5));return D.env(d,t=>Math.min(1,t / .8,(4.6-t) / .8));}),{t,v:.07*x,out:o}),
   mince:(t,o,k)=>{for(let i=0;i<3;i++)emit(few('mince',3,()=>D.ends(D.mix(knock(rnd(520,640),.05),D.puff(.02,2600,1.2,.001,.01),0,.5))),{t:t+i*.17,v:.13*k,out:o});},
   rocket:(t,o)=>emit(few('rocket',3,()=>{const d=D.puff(1.1,240,.7,.002,.18);for(let i=0;i<40;i++)D.mix(d,D.puff(.03,rnd(1800,5200),2,.001,.012),rnd(.12,.95)*SR,rnd(.1,.4));return D.ends(d);}),{t,v:.2,out:o}),
   timer:(t,o)=>tune('glock',[[96,0,.1],[96,.12,.1],[96,.24,.3]],t,.12,o),
-  kettle:(t,o,k)=>emit(wave('kettle',()=>D.ends(D.env(D.sweep(1.5,1500,2350,.4),t=>Math.sin(Math.min(1,t / 1.5)*Math.PI)))),{t,v:.03*k,out:o}),
+  kettle:(t,o,k)=>emit(wave('kettle',()=>D.ends(D.env(D.sweep(1.5,1500,2350,.4),t=>sin(Math.min(1,t / 1.5)*Math.PI)))),{t,v:.03*k,out:o}),
 });
 const dishPics={},dishImg=i=>{const m=el('img','dishp');m.alt='';homeEye(m,()=>dishPics[i]||=snap(foodModel(i,1).clone(),[.44,.62,.7],[0,.06,0]));return m;};
 const BOOKPARTS=[['b','Breakfast'],['ld','Lunch and dinner'],['st','Small and sweet'],['k','Baking']];

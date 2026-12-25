@@ -1,4 +1,4 @@
-/* ============================================================
+/*
    Seasons and weather.
 
    Four seasons follow each other, WXD days each (G.opts.season 'cycle'); the
@@ -8,7 +8,7 @@
    d snow lying (0 to 1.6) · w wet ground (0 to 1) · l leaves on the lawn (0 to 1).
    WX is what one sees right now. Everything is drawn by a few numbers in the
    shaders that all surfaces share, so a dry day costs nothing.
-   ============================================================ */
+*/
 const WXD=5,SEASONS=['spring','summer','autumn','winter'],SEASN={spring:['Spring','🌱'],summer:['Summer','☀️'],autumn:['Autumn','🍂'],winter:['Winter','❄️']};
 /* n name · c clouds 0 to 1 · r falls from the sky · f fog · w wind · t warmth, added to the season */
 const WXK={
@@ -35,7 +35,7 @@ function wxOf(d=day()){
 }
 /** makes the weather of today, for a story or a film: wxForce('storm', 19, 21) */
 const wxForce=(k,a=hour(),b=a+2)=>{wxG().f=[day(),k,a,b];};
-const wxTemp=()=>{const D=wxOf(),S=seasonNow();return Math.round(WXT[S]+(WXK[D.k].t||0)+(S==='winter'?3:6)*Math.sin((hour()- 9) / 24*Math.PI*2)+(S==='spring'?seasonPart()*6-3:S==='autumn'?4-seasonPart()*8:0));};
+const wxTemp=()=>{const D=wxOf(),S=seasonNow();return Math.round(WXT[S]+(WXK[D.k].t||0)+(S==='winter'?3:6)*sin((hour()- 9) / 24*Math.PI*2)+(S==='spring'?seasonPart()*6-3:S==='autumn'?4-seasonPart()*8:0));};
 const WX={rain:0,snow:0,cloud:0,fog:0,wind:.2,wet:0,deep:0,aut:0,spr:0,thin:0,bow:0,hot:0,dry:0,flash:0,t:-1,bolt:0};
 /** is it raining, snowing? Only out of doors that matters: wxOut(p) is true when p stands in it */
 const raining=()=>WX.rain>.15,snowing=()=>WX.snow>.15,wxOut=p=>!p.away&&!(p._on?.o.type?roomAt(...center(p._on.o).map(Math.floor)):roomAt(Math.floor(p.x),Math.floor(p.z)));
@@ -44,7 +44,7 @@ const mildOut=()=>!raining()&&!snowing()&&wxTemp()>11&&WX.fog<.5;
 
 Object.assign(U,{uWx:{value:new THREE.Vector4()},uWy:{value:new THREE.Vector4()},uWind:{value:.2},uGreen:{value:0}}); // uWx: wet, autumn, spring, thin crowns · uWy: leaves lying, rain now, deep snow, dry grass
 
-/* ---------- what the surfaces do ---------- */
+/* what the surfaces do */
 const WX_LEAF=`if(uFall>.5){ float a=vn(vec3(vWP.xz*.23,3.)),b=vn(vWP*.9),lm=dot(diffuseColor.rgb,vec3(.3,.6,.1));
  if(uGreen>.01) diffuseColor.rgb=mix(diffuseColor.rgb,lm*vec3(.95,1.5,.5),uGreen*smoothstep(0.,.12,diffuseColor.r-diffuseColor.g));
  if(uWx.y>.003){ float k=clamp(uWx.y*2.1-a*1.1-b*.2,0.,1.); diffuseColor.rgb=mix(diffuseColor.rgb,lm*mix(vec3(2.1,1.22,.14),vec3(2.,.46,.12),smoothstep(.35,.62,a*.6+b*.4)),k); }
@@ -62,7 +62,7 @@ function wxShade(s,o,kind,m){
   s.vertexShader=par+s.vertexShader.replace('float sc=aI.w','float sc=aI.w*(1.-.8*uWy.z)*(1.+.25*uWx.z)').replace(/sin\(uTime\*1\.3\+w\.x\*\.7/,'(1.+2.2*uWind)*sin(uTime*(1.3)+w.x*.7');
 }
 
-/* ---------- the light ---------- */
+/* the light */
 let wxOut0=1;const _wg=new THREE.Color();
 /** called by setSky() once the colours of the hour are known */
 function wxSky(h,winter){
@@ -75,7 +75,7 @@ function wxSky(h,winter){
 }
 skyU.uOver={value:0};skyMat.fragmentShader='uniform float uOver;\n' + skyMat.fragmentShader.replace('smoothstep(.5,.78,n)','smoothstep(.5-.5*uOver,.78-.4*uOver,n)');
 
-/* ---------- what falls: rain as short lines, leaves and petals as little sprites ---------- */
+/* what falls: rain as short lines, leaves and petals as little sprites */
 let wxRain,wxDrift,wxBow,wxBolt;
 const WX_OVER=`bool in_=p.x>0.&&p.z>0.&&p.x<${LW}.&&p.z<${LD}.; vec2 q=(p.xz+1.)/vec2(${LW + 2}.,${(LD + 2) * NLV}.); float up=1./${NLV}.; float hid=(in_&&texture2D(uRoom,q).r+texture2D(uRoom,q+vec2(0.,up)).r+texture2D(uRoom,q+vec2(0.,up*2.)).r>.001)?0.:1.;`;
 function wxThings(){
@@ -93,7 +93,7 @@ function wxStrike(){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));wxBolt=new THREE.Mesh(g,wxStrike.m=wxStrike.m||new THREE.MeshBasicMaterial({color:new THREE.Color(6,6.4,8),side:THREE.DoubleSide,fog:false}));scene.add(wxBolt);WX.flash=1;WX.bolt=G.t;G._thunder=performance.now()+ rnd(500,2200);
 }
 
-/* ---------- from one frame to the next ---------- */
+/* from one frame to the next */
 /** what the weather wants to be right now, and how fast it gets there. n: minutes that have passed */
 function wxRun(n){
   const S=seasonNow(),D=wxOf(),K=WXK[D.k],h=hour(),W=wxG(),P=seasonPart(),c=G.opts.season==='cycle',on=K.r&&h>D.a&&h<D.b,k=n>60?1:1-Math.exp(-n / 9),to=(q,v)=>{WX[q]+=(v-WX[q])*k;};
@@ -106,7 +106,7 @@ function wxRun(n){
 /** before the light of a frame is worked out */
 function wxFrame(dt){
   if(!G){const S=seasonNow();WX.aut=S==='autumn'?.8:0;WX.spr=S==='spring'?.8:0;WX.thin=WX.wet=WX.deep=WX.rain=WX.snow=WX.fog=WX.cloud=WX.bow=0;}
-  else{const n=G.t-WX.t;if(n<0||n>60||WX.g!==G.wx){WX.t=G.t;wxRun(999);WX.g=G.wx;lastSky=lastEnv=-99;}else if(n>.4){WX.t=G.t;const a=WX.cloud+WX.fog+WX.rain;wxRun(n);if(Math.abs(a-WX.cloud-WX.fog-WX.rain)>.004)lastSky=-99;if(Math.abs(WX.cloud+WX.rain -(WX.env??0))>.22){WX.env=WX.cloud+WX.rain;lastEnv=-99;}}}
+  else{const n=G.t-WX.t;if(n<0||n>60||WX.g!==G.wx){WX.t=G.t;wxRun(999);WX.g=G.wx;lastSky=lastEnv=-99;}else if(n>.4){WX.t=G.t;const a=WX.cloud+WX.fog+WX.rain;wxRun(n);if(abs(a-WX.cloud-WX.fog-WX.rain)>.004)lastSky=-99;if(abs(WX.cloud+WX.rain -(WX.env??0))>.22){WX.env=WX.cloud+WX.rain;lastEnv=-99;}}}
   U.uWx.value.set(WX.wet,WX.aut,WX.spr,WX.thin);U.uWy.value.set(G?G.wx.l:WX.aut*.4,WX.rain,WX.deep,WX.dry||0);U.uWind.value=WX.wind;U.uGreen.value=G?.opts.season==='cycle'?1-clamp(WX.aut*2,0,1):0;skyU.uOver.value=WX.cloud*.9;
 }
 /** after the light: snow on the ground, what falls, fog, thunder */

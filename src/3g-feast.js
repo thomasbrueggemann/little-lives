@@ -1,9 +1,9 @@
-/* ============================================================
+/*
    What one cooks, grows and hangs up for a feast: data and models.
    All pictures and shapes are made when they are first needed.
-   ============================================================ */
+*/
 
-/* ---------- dishes ----------
+/* dishes
    name | icon | cooking level | minutes | how filling | when: b breakfast, l lunch, d dinner, t dessert, k from the oven, s snack |
    v no meat or fish, o in the oven, r nothing on the stove, h over the fire; p u a w the season it belongs to; crop:key it is better with that from the garden; $n portions for all |
    how it looks on a plate, and after "/" on the table. First letter the crockery: P plate B bowl T board G glass, on the table also D baking dish N pot C cake stand.
@@ -95,7 +95,7 @@ const ringL=(r,w,c,x,y,z)=>Lt([[r-w,0],[r,w],[r+w,0],[r,-w],[r-w,0]],c,x,y,z,16)
 /** heaps the parts of a dish onto a circle of radius R at height y; k: how much more than on a plate */
 function foodParts(spec,R1,y,k=1){
   const out=[];let s=11,lift=0;const r=()=>(s=s*16807%2147483647) / 2147483647,U1=R1*(k>1?.62:1);
-  const at=(i,n,f=.74)=>{if(n<2)return[0,0];const a=i*2.4+.6,q=R1*f*Math.sqrt((i+.6) / n);return[Math.cos(a)*q,Math.sin(a)*q];},h=(x,z)=>lift*Math.max(0,1 -(x*x+z*z) / (R1*R1*.5));
+  const at=(i,n,f=.74)=>{if(n<2)return[0,0];const a=i*2.4+.6,q=R1*f*Math.sqrt((i+.6) / n);return[cos(a)*q,sin(a)*q];},h=(x,z)=>lift*Math.max(0,1 -(x*x+z*z) / (R1*R1*.5));
   for(const t of spec.split(' ')){
     const T=t[0],c=FCOL[t[1]],n=t.length>2?+t.slice(2):1,st='stone:' + bare(c),wet='cer:' + bare(c);
     if(T==='f'){if(n)out.push(C(R1*.86,.008,wet,0,y,0));lift=Math.max(lift,.008);}
@@ -103,7 +103,7 @@ function foodParts(spec,R1,y,k=1){
     if(T==='z'){const q=R1*(n>1?.66-.2*(n-1):.72);out.push(C(q,R1*.42,st,0,y+lift,0,q*.97),C(q*1.02,.01,'cer:' +(t[1]==='k'||t[1]==='n'?c:FCOL.w),0,y+lift+R1*.42-.006,0));lift +=R1*.42;y +=0;}
     if(T==='q')out.push(ringL(R1*.7,R1*.07,st,0,y+lift+.004,0));
     if(T==='a')for(let i=0;i<n;i++,lift +=R1*.1)out.push(C(R1*.62,R1*.095,st,(r()- .5)*.008,y+lift,(r()- .5)*.008));
-    if(T==='x')for(let i=0;i<n;i++){const a=i / n*6.283;out.push(C(R1*.03,R1*.3,'plas:#fffaf0',Math.cos(a)*R1*.5,y+lift,Math.sin(a)*R1*.5),S(R1*.05,glow('#ffc45a',2.4),Math.cos(a)*R1*.5,y+lift+R1*.36,Math.sin(a)*R1*.5,1,1.6,1));}
+    if(T==='x')for(let i=0;i<n;i++){const a=i / n*6.283;out.push(C(R1*.03,R1*.3,'plas:#fffaf0',cos(a)*R1*.5,y+lift,sin(a)*R1*.5),S(R1*.05,glow('#ffc45a',2.4),cos(a)*R1*.5,y+lift+R1*.36,sin(a)*R1*.5,1,1.6,1));}
     if(T==='u')out.push(Lt([[0,0],[R1*.2,0],[R1*.24,R1*.2],[R1*.2,R1*.2],[0,R1*.16]],'cer:#f4efe4',R1*.5,y,-R1*.4,14),C(R1*.19,.003,wet,R1*.5,y+R1*.17,-R1*.4,R1*.19,14));
     if(T==='s')for(let i=0;i<n;i++){const q=U1*(.22+.36*r());out.push(rot(ringL(q,R1*.03,st,(r()- .5)*R1*.5,y+lift*.8+i*.0016+.004,(r()- .5)*R1*.5),(r()- .5)*.5,0,(r()- .5)*.5));}
     if(!'bcltmwieodzgjpy'.includes(T)||T==='z')continue;
@@ -115,7 +115,7 @@ function foodParts(spec,R1,y,k=1){
       if(T==='t')out.push(rot(C(U1*.24,U1*.06,wet,x,Y+.002,z,U1*.24,14),(r()- .5)*.5,0,(r()- .5)*.5));
       if(T==='m')out.push(rot(R(R1*(big1?1.15:n>2?.42:.86),R1*(big1?.42:.2),R1*(big1?.6:n>2?.36:.5),st,x,Y +(n<3?i*R1*.16:0),z,R1*.08),0,n<3?i*.5+.25:a,0));
       if(T==='w')out.push(rot(put(cakeSlice(),st,0,Y,0),0,.5,0),rot(put(cakeSlice(),'cer:' +(t[1]==='y'?FCOL.k:t[1]==='c'?'#5b3524':t[1]==='r'?FCOL.n:FCOL.w),0,Y+R1*(t[1]==='y'?0:.36),0),0,.5,0)),out.slice(-2).forEach((m,j)=>m.scale.set(R1*1.25,R1*(j?.06:t[1]==='y'?.08:.36),R1*1.25));
-      if(T==='g'){const q=R1*(n<2?.5:.32);out.push(C(q,q*.3,st,x,Y,z,q*.96,16),rot(C(q*1.12,q*.06,'leaf:' + FCOL.l,x,Y+q*.3,z),.08),C(q*1.02,q*.26,'stone:' + FCOL.B,x,Y+q*.35,z,q,16),rot(R(q*1.5,q*.05,q*1.5,'cer:' + FCOL.y,x,Y+q*.6,z,.002),0,.5),S(q,'cer:' + bare(c),x,Y+q*.64,z,1,.62,1),Array.from({length:6},(_,j)=>S(q*.06,'cer:' + FCOL.w,x+Math.cos(j*2.4)*q*.5,Y+q*1.17,z+Math.sin(j*2.4)*q*.5)));}
+      if(T==='g'){const q=R1*(n<2?.5:.32);out.push(C(q,q*.3,st,x,Y,z,q*.96,16),rot(C(q*1.12,q*.06,'leaf:' + FCOL.l,x,Y+q*.3,z),.08),C(q*1.02,q*.26,'stone:' + FCOL.B,x,Y+q*.35,z,q,16),rot(R(q*1.5,q*.05,q*1.5,'cer:' + FCOL.y,x,Y+q*.6,z,.002),0,.5),S(q,'cer:' + bare(c),x,Y+q*.64,z,1,.62,1),Array.from({length:6},(_,j)=>S(q*.06,'cer:' + FCOL.w,x+cos(j*2.4)*q*.5,Y+q*1.17,z+sin(j*2.4)*q*.5)));}
       if(T==='j'){const q=R1*(n<3?1:.62),Yj=Y +(n<3?i*q*.2:0);out.push(rot(G3(R(q,q*.1,q,st,0,0,0,.004),[-.36,-.12,.12,.36].flatMap(d=>[B(q*.96,q*.06,q*.06,st,0,q*.1,d*q),B(q*.06,q*.06,q*.96,st,d*q,q*.1,0)])),0,a,0));out[out.length-1].position.set(x,Yj,z);}
       if(T==='p'){const q=R1*(k>1?.5:.34);out.push(S(q,wet,x,Y+q*.6,z,1.25,.72,.85),S(q*.7,wet,x-q*.5,Y+q*.72,z,1,.8,.95),[-1,1].map(e=>[rot(S(q*.34,wet,x+q*.75,Y+q*.6,z+e*q*.62,1.5,.85,.8),0,0,.5),rot(C(q*.09,q*.6,'cer:' + FCOL.w,x+q*1.05,Y+q*.72,z+e*q*.6),0,0,-1.05),rot(S(q*.28,wet,x-q*.35,Y+q*.55,z+e*q*.8,1.6,.5,.6),0,e*.3,0)]));}
       if(T==='y'){const q=R1*(k>1?.8:.7),Z=n<2?z:(i -(n-1) / 2)*R1*.5;out.push(S(q,wet,0,Y+q*.14,Z,1,.17,.27),rot(cone(q*.24,q*.4,wet,q*1.05,Y-q*.06,Z,4),0,.785,1.5708),S(q*.05,INK,-q*.74,Y+q*.24,Z+q*.1),B(q*.9,q*.02,q*.02,'cer:' + FCOL.b,0,Y+q*.3,Z));}
@@ -144,7 +144,7 @@ function foodModel(i,big1){
 /** what is in the pan while it is on the fire */
 const panModel=i=>geoObj('pan' + i,()=>{const f=FOOD[i],s=(f?.look[1]||f?.look[0]||'x hn').slice(2).split(' ').map(t=>'mowzpyjgq'.includes(t[0])?'c' + t[1]+ 7:t[0]==='a'?'a' + t[1]+ 1:t[0]==='e'?'ey3':t).filter(t=>'fhsbctilae'.includes(t[0])).slice(0,3).join(' '),pot='BN'.includes(f?.look[0][0]);return pot?[Lt([[0,0],[.095,0],[.1,.09],[.094,.09],[.088,.01],[0,.01]],'metal:#8b9298',0,0,.16),B(.02,.015,.16,INK,0,.06,.02),G3(foodParts(s||'fr',.09,.06)).children.map(m=>(m.position.z +=.16,m))]:[C(.1,.03,INK,0,0,.16),B(.02,.015,.16,INK,0,.01,.02),foodParts(s||'hn',.09,.03).flat(9).map(m=>(m.position.z +=.16,m))];});
 
-/* ---------- things from the garden ----------
+/* things from the garden
    name, several, icon, sown in, days until ripe, how many, price of one, then how the plant looks: number in a row, shape (t tuft b blades s on a stick r rosette v along the ground c tall), height, leaf, fruit colour, size, how many */
 const CROPS={
   radish:['radish','radishes','🔴','pua',2,10,3,6,'t',.13,'#5f9a45','#d6365a',.028,1],lettuce:['lettuce','lettuces','🥬','pua',3,6,6,4,'r',.16,'#9ccb58',0,0,0],spinach:['spinach','bunches of spinach','🌿','pa',3,8,5,5,'r',.13,'#3f7f43',0,0,0],
@@ -161,17 +161,17 @@ const cropBed=(k,n,sz=1)=>geoObj(['crop',k,n,sz].join(),()=>{
   const[,,,,,,,m,f,H,lc,fc,fr,fn]=CROPS[k],q=[.22,.5,.85,1][n],h=H*q,c='leaf:' + lc,out=[];
   for(let r=0;r<(f==='v'&&m<3?1:3);r++)for(let i=0;i<m;i++){const x=-.78 +(i+.5)*1.56 / m,z=f==='v'&&m<3?0:-.25+r*.25,y=.2,a=i*2.1+r,cnt=Math.round(({t:16,r:14,s:34,v:16}[f]||0)*(.4+.6*q));
     if(f==='t')out.push(leaves(cnt,[[x,y+h*.5,z,h*.42+.02,h*.5,h*.42+.02]],h*.5+.03,c,{w:k==='carrot'?.2:.5,droop:-.8}));
-    if(f==='r')for(let j=0;j<9;j++)out.push(rot(S(h*(.55+.1*(j%3)),'stone:' + lc,x+Math.cos(j*2.4)*h*.06*j*.5,y+h*.3,z+Math.sin(j*2.4)*h*.06*j*.5,.9,.75,.3),.5,j*2.4,0));if(f==='r'&&n>1)out.push(S(h*.5,'stone:' + lc,x,y+h*.45,z,1,.9,1));
+    if(f==='r')for(let j=0;j<9;j++)out.push(rot(S(h*(.55+.1*(j%3)),'stone:' + lc,x+cos(j*2.4)*h*.06*j*.5,y+h*.3,z+sin(j*2.4)*h*.06*j*.5,.9,.75,.3),.5,j*2.4,0));if(f==='r'&&n>1)out.push(S(h*.5,'stone:' + lc,x,y+h*.45,z,1,.9,1));
     if(f==='b')for(let j=0;j<5;j++)out.push(blade(h*(1+.1*j),.02+.012*(k==='leek'),.5+.1*j,c,x,y,z,a+j*1.26,.1));
     if(f==='c'){out.push(C(.016,h,c,x,y,z,.01,8));for(let j=0;j<7;j++)out.push(blade(h*.55,.055,1.5,c,x,y+h*(.15+j*.11),z,a+j*2.5,.35));}
     if(f==='s'){out.push(C(.008,H*1.08,'wood:#a9825a',x,.15,z,.006,6));out.push(leaves(cnt,[[x,y+h*.52,z,.085,h*.52,.085]],.1,c,{w:.6}));}
     if(f==='v')out.push(leaves(Math.round(cnt*(m<3?2.6:1)),[[x,y+h*.5,z,m<3?.42:.17,h*.5,m<3?.36:.12]],(m<3?.2:k==='courgette'?.2:.12)*(.5+.5*q),c,{w:.85}));
-    if(n===3&&fc||n===2&&f==='s'){const col=n<3?'cer:#9dbb58':'cer:' + fc,F=fr*(n<3?.7:1);for(let j=0;j<fn;j++){const b=a+j*2.4;if(f==='s')out.push(S(F,col,x+Math.cos(b)*.085,y+h*(.18+j*.75 / fn),z+Math.sin(b)*.085,fn>6||k==='pea'?.55:1,fn>6||k==='pea'?2.1:.95,fn>6?.55:1));else if(f==='c')out.push(rot(S(F,col,x+Math.cos(b)*.04,y+h*(.4+j*.15),z+Math.sin(b)*.04,.8,2.1,.8),0,0,.25));else if(k==='pumpkin'){const P1=F*sz;for(let g=0;g<7;g++)out.push(S(P1*.62,col,x+.1+Math.cos(g*.9)*P1*.5,y+P1*.68,z+.08+Math.sin(g*.9)*P1*.5,1,1.12,1));out.push(C(.018,.06,'wood:#6f7a3a',x+.1,y+P1*1.25,z+.08,.012,6));}else if(f==='v')out.push(rot(S(F*(fn>2?1:1),col,x+Math.cos(b)*.13,y+F*.8 +(fn>2?h*.5:0),z+Math.sin(b)*.1,fn>2?.85:2.3,1,1),0,b,0));else out.push(S(F,col,x +(fn>1?Math.cos(b)*.08:0),y +(fn>1?h:F*.35),z +(fn>1?Math.sin(b)*.08:0),1,.8,1));}}}
+    if(n===3&&fc||n===2&&f==='s'){const col=n<3?'cer:#9dbb58':'cer:' + fc,F=fr*(n<3?.7:1);for(let j=0;j<fn;j++){const b=a+j*2.4;if(f==='s')out.push(S(F,col,x+cos(b)*.085,y+h*(.18+j*.75 / fn),z+sin(b)*.085,fn>6||k==='pea'?.55:1,fn>6||k==='pea'?2.1:.95,fn>6?.55:1));else if(f==='c')out.push(rot(S(F,col,x+cos(b)*.04,y+h*(.4+j*.15),z+sin(b)*.04,.8,2.1,.8),0,0,.25));else if(k==='pumpkin'){const P1=F*sz;for(let g=0;g<7;g++)out.push(S(P1*.62,col,x+.1+cos(g*.9)*P1*.5,y+P1*.68,z+.08+sin(g*.9)*P1*.5,1,1.12,1));out.push(C(.018,.06,'wood:#6f7a3a',x+.1,y+P1*1.25,z+.08,.012,6));}else if(f==='v')out.push(rot(S(F*(fn>2?1:1),col,x+cos(b)*.13,y+F*.8 +(fn>2?h*.5:0),z+sin(b)*.1,fn>2?.85:2.3,1,1),0,b,0));else out.push(S(F,col,x +(fn>1?cos(b)*.08:0),y +(fn>1?h:F*.35),z +(fn>1?sin(b)*.08:0),1,.8,1));}}}
   return out;
 });
 const weedModel=n=>geoObj('weeds' + n,()=>Array.from({length:n*5},(_,i)=>{const x=-.82 +(i*.618%1)*1.64,z=-.36 +(i*.381%1)*.72;return[0,1,2,3].map(j=>blade(.15+.03*(i%3),.02,.9,'leaf:' +(i%3?'#7d9a3a':'#8f8f3f'),x,.18,z,i+j*1.6,.35));}));
 /** blossom, unripe and ripe on trees (0, 1, 2) and bushes: dots over the crown */
-const fruitDots=(k,n)=>geoObj(['fruit',k,n].join(),()=>{const T=FTREES[k],F=T||BUSH[k],N=n?T?k==='cherry'?70:38:34:T?110:26,col=n<1?(k==='cherry'||k==='apple'?'#ffd3de':'#fffaf2'):n<2?'#8fb053':F[5],out=[];for(let i=0;i<N;i++){const y=1-2*(i+.5) / N,r=Math.sqrt(1-y*y),a=i*2.4,s=n<1?(T?.05:.022):F[6]*(n<2?.62:1);if(n&&T&&y>.5)continue;const x=Math.cos(a)*r,z=Math.sin(a)*r;out.push(T?S(s,(n<1?'fab:':'cer:')+ col,x*.78,1.62+y*.6,z*.78,1,n<1?.5:1,1):S(s,(n<1?'fab:':'cer:')+ col,x*.42,.44+y*.33,z*.42));if(!T&&n>1)for(const d of[.03,-.03])out.push(S(s,'cer:' + col,x*.43+d,.4+y*.33,z*.43-d));}return out;});
+const fruitDots=(k,n)=>geoObj(['fruit',k,n].join(),()=>{const T=FTREES[k],F=T||BUSH[k],N=n?T?k==='cherry'?70:38:34:T?110:26,col=n<1?(k==='cherry'||k==='apple'?'#ffd3de':'#fffaf2'):n<2?'#8fb053':F[5],out=[];for(let i=0;i<N;i++){const y=1-2*(i+.5) / N,r=Math.sqrt(1-y*y),a=i*2.4,s=n<1?(T?.05:.022):F[6]*(n<2?.62:1);if(n&&T&&y>.5)continue;const x=cos(a)*r,z=sin(a)*r;out.push(T?S(s,(n<1?'fab:':'cer:')+ col,x*.78,1.62+y*.6,z*.78,1,n<1?.5:1,1):S(s,(n<1?'fab:':'cer:')+ col,x*.42,.44+y*.33,z*.42));if(!T&&n>1)for(const d of[.03,-.03])out.push(S(s,'cer:' + col,x*.43+d,.4+y*.33,z*.43-d));}return out;});
 /** the part of a bed, tree or bush that changes; called by vegShow() */
 function cropModel(o){
   const n=clamp(Math.floor((o.g-1)*.75),0,3),g=new THREE.Group();if(o.type==='veg'||o.type==='greenhouse'){const b=o.k&&CROPS[o.k]?cropBed(o.k,n,o.k==='pumpkin'?[.7,.85,1,1.25,1.5][clamp(o.sz||2,0,4)]:1):vegModel(n);for(const z of o.type==='veg'?[0]:[-.5,.5]){const c=b.clone();c.position.z=z;g.add(c);}if(o.w>0&&o.type==='veg')g.add(weedModel(Math.min(3,Math.ceil(o.w))));return g;}
@@ -179,7 +179,7 @@ function cropModel(o){
 }
 const fruitKind=o=>o.type==='fruittree'?Object.keys(FTREES)[o.c||0]:o.type==='berrybush'?Object.keys(BUSH)[o.c||0]:null;
 
-/* ---------- what one can buy ---------- */
+/* what one can buy */
 Object.assign(OBJ,{
   platter:{n:'Dish on the table',w:1,d:1,env:1,p:0,cols:FOOD.map((_,i)=>i),layer:'item',acts:['helpself','putaway'],sys:1},
   fruittree:{n:'Fruit tree',cat:'garden',p:190,w:1,d:1,env:3,cols:Object.values(FTREES).map(t=>t[5]),slots:[{at:[0,1]}],acts:['pickfruit','water','admire'],d1:'Red for apples, dark red for cherries, blue for plums, yellow for pears.'},
@@ -202,21 +202,21 @@ Object.assign(OBJ,{
   nestegg:{n:'Painted bird',w:1,d:1,env:0,p:0,cols:['#e8604c','#4aa3d8','#f2b84b','#8661b0','#6bbf73'],layer:'item',acts:['findbird'],sys:1},
 });
 Object.assign(OBJKIND,{herbs:'cer'});
-const jarBunch=(c,n,y,r)=>Array.from({length:n},(_,i)=>{const a=i*2.4,q=r*Math.sqrt(i / n),X=Math.cos(a)*q,Z=Math.sin(a)*q,h=y+.05-q*.35;return[C(.004,h-.06,'leaf:#5f8a4a',X*.6,.06,Z*.6),Array.from({length:5},(_,k)=>S(.022,'fab:' +(i%3?c:'#fff8ec'),X+Math.cos(k*1.257)*.02,h,Z+Math.sin(k*1.257)*.02,1,.5,1)),S(.013,'fab:#f2c14e',X,h+.01,Z)];});
+const jarBunch=(c,n,y,r)=>Array.from({length:n},(_,i)=>{const a=i*2.4,q=r*Math.sqrt(i / n),X=cos(a)*q,Z=sin(a)*q,h=y+.05-q*.35;return[C(.004,h-.06,'leaf:#5f8a4a',X*.6,.06,Z*.6),Array.from({length:5},(_,k)=>S(.022,'fab:' +(i%3?c:'#fff8ec'),X+cos(k*1.257)*.02,h,Z+sin(k*1.257)*.02,1,.5,1)),S(.013,'fab:#f2c14e',X,h+.01,Z)];});
 const swag1=(f,y0,sag)=>Array.from({length:9},(_,i)=>{const t=i / 8,x=-1.3+t*2.6,y=y0-sag*(1 -(2*t-1)**2);return f(x,y,i);});
 Object.assign(MODEL,{
   fruittree:c=>[Lt([[.13,0],[.08,.15],[.065,.8],[.05,1.4],[0,1.6]],'wood:#7a5a40',0,0,0,10),limbs('wood:#7a5a40',1.5,[5,2,2]),crown(190,[[0,1.7,0,.7,.52,.7],[.38,1.5,.2,.42,.34,.42],[-.4,1.55,-.15,.42,.34,.42],[.05,1.5,-.42,.38,.3,.36]],.34,'leaf:#6aa555',{fall:1})],
-  berrybush:c=>[crown(100,[[0,.42,0,.44,.36,.42]],.26,'leaf:#558f48',{fall:1,pic:3}),[0,1,2,3].map(i=>C(.012,.5,'wood:#6f4d35',Math.cos(i*1.6)*.08,0,Math.sin(i*1.6)*.08,.006,6))],
+  berrybush:c=>[crown(100,[[0,.42,0,.44,.36,.42]],.26,'leaf:#558f48',{fall:1,pic:3}),[0,1,2,3].map(i=>C(.012,.5,'wood:#6f4d35',cos(i*1.6)*.08,0,sin(i*1.6)*.08,.006,6))],
   herbs:c=>[R(.86,.3,.42,c,0,0,0,.03),B(.78,.02,.34,'stone:#4d3728',0,.285,0),[-.27,0,.27].map((x,i)=>leaves([40,26,46][i],[[x,.42,0,.12,.13,.13]],[.05,.16,.07][i],'leaf:' +['#7fa88a','#6fae58','#4c8a4a'][i],{w:[.5,.14,.7][i],droop:-.6})),B(.05,.07,.01,WOOD,-.14,.3,.17)],
-  flowerbed:c=>[[-.44,.44].map(z=>B(1.9,.12,.05,'stone:#9a9488',0,0,z)),[-.93,.93].map(x=>B(.05,.12,.9,'stone:#9a9488',x,0,0)),B(1.82,.09,.84,'stone:#5a4030',0,0,0),leaves(120,[[-.45,.22,0,.46,.15,.36],[.45,.22,0,.46,.15,.36]],.14,'leaf:#5a9a4a',{droop:-.8}),Array.from({length:34},(_,i)=>{const x=-.85 +(i*.618%1)*1.7,z=-.34 +(i*.381%1)*.68,y=.32 +(i%4)*.055,f='fab:' +[bare(c),'#fff8ec',bare(shade(c,.8))][i%3];return[C(.005,y-.08,'leaf:#5f8a4a',x,.08,z),Array.from({length:6},(_,k)=>S(.026,f,x+Math.cos(k*1.047)*.026,y,z+Math.sin(k*1.047)*.026,1,.5,1)),S(.017,'fab:#f2c14e',x,y+.01,z)];})],
+  flowerbed:c=>[[-.44,.44].map(z=>B(1.9,.12,.05,'stone:#9a9488',0,0,z)),[-.93,.93].map(x=>B(.05,.12,.9,'stone:#9a9488',x,0,0)),B(1.82,.09,.84,'stone:#5a4030',0,0,0),leaves(120,[[-.45,.22,0,.46,.15,.36],[.45,.22,0,.46,.15,.36]],.14,'leaf:#5a9a4a',{droop:-.8}),Array.from({length:34},(_,i)=>{const x=-.85 +(i*.618%1)*1.7,z=-.34 +(i*.381%1)*.68,y=.32 +(i%4)*.055,f='fab:' +[bare(c),'#fff8ec',bare(shade(c,.8))][i%3];return[C(.005,y-.08,'leaf:#5f8a4a',x,.08,z),Array.from({length:6},(_,k)=>S(.026,f,x+cos(k*1.047)*.026,y,z+sin(k*1.047)*.026,1,.5,1)),S(.017,'fab:#f2c14e',x,y+.01,z)];})],
   greenhouse:c=>{const f='paint:' + bare(c),gl=glass('#dff3ee',.2);return[[-1.42,1.42].flatMap(x=>[-1.42,0,1.42].map(z=>B(.06,1.7,.06,f,x,0,z))),[-1.42,1.42].map(z=>[B(2.9,.06,.06,f,0,1.68,z),B(2.9,.3,.05,'brick:#b06a50',0,0,z),[-.7,.7].map(x=>B(.05,1.7,.05,f,x,0,z))]),[-1.42,1.42].map(x=>[B(.06,.06,2.9,f,x,1.68,0),B(.05,.3,2.9,'brick:#b06a50',x,0,0)]),B(2.94,.06,.06,f,0,2.4,0),[-1.42,-.7,0,.7,1.42].map(x=>[1,-1].map(q=>{const m=B(.045,.045,1.62,f,x,0,0);m.position.set(x,2.05,q*.72);m.rotation.x=q*.46;return m;})),[1,-1].map(q=>{const m=B(2.86,.012,1.6,gl,0,0,0);m.position.set(0,2.07,q*.72);m.rotation.x=q*.46;return m;}),[-1.4,1.4].map(z=>B(2.8,1.38,.012,gl,0,.3,z)),[-1.4,1.4].map(x=>B(.012,1.38,2.8,gl,x,.3,0)),[-.5,.5].map(z=>[B(1.9,.2,.8,'wood:#9a6a40',0,0,z),B(1.8,.02,.7,'stone:#4f3829',0,.19,z)])];},
   compost:c=>[[-.4,.4].flatMap(x=>[-.36,.36].map(z=>B(.07,.78,.07,c,x,0,z))),[0,1,2,3,4].map(i=>[[-.4,.4].map(x=>B(.03,.11,.7,c,x,.05+i*.15,0)),[-.36,i>2?null:.36].map(z=>z&&B(.78,.11,.03,c,0,.05+i*.15,z))]),S(.36,'stone:#4a3525',0,.5,0,1,.5,.9),leaves(26,[[0,.62,0,.28,.08,.26]],.1,'leaf:#8a9a4a'),S(.05,'plas:#e98328',.1,.68,.1),rot(S(.05,'plas:#f3c33c',-.12,.68,.05,1.8,.5,.6),0,.6,0)],
   scarecrow:c=>[C(.03,1.7,'wood:#8a6a44',0,0,0),rot(C(.025,1.3,'wood:#8a6a44',0,.53,0),0,0,1.5708),Q(.42,.52,.24,'fab:' + bare(c),0,.82,0,.3),[-.4,.4].map(x=>Q(.42,.15,.16,'fab:' + bare(c),x,1.1,0,.4)),Q(.38,.36,.22,'fab:#4d5a78',0,.52,0,.3),[-.62,.62].map(x=>leaves(14,[[x,1.17,0,.08,.05,.05]],.15,'leaf:#d9b45a',{w:.1})),leaves(20,[[0,.5,0,.16,.05,.1]],.18,'leaf:#d9b45a',{w:.1,droop:1}),S(.15,'fab:#e2c79a',0,1.5,0,1,1.1,1),S(.015,INK,-.05,1.53,.14),S(.015,INK,.055,1.53,.14),rot(cone(.025,.12,'plas:#e98328',0,1.44,.2,8),1.57,0,0),C(.27,.02,'fab:#c9a45a',0,1.6,0),C(.15,.16,'fab:#c9a45a',0,1.61,0,.12),B(.1,.1,.01,'fab:#8661b0',.08,.95,.13)],
   hive:c=>[legs(.2,.16,.16,'wood:#7a5436',.025),[0,1,2].map(i=>[B(.54,.2,.46,i%2?'#f3efe6':c,0,.16+i*.205,0),B(.16,.03,.02,'wood:#7a5436',0,.26+i*.205,.235)]),B(.62,.05,.54,'metal:#9aa3a8',0,.78,0),B(.24,.025,.06,INK,0,.175,.225),B(.3,.015,.1,'wood:#9a6a40',0,.16,.28)],
-  firebowl:c=>[Lt([[0,0],[.2,0],[.16,.06],[.1,.12],[.3,.22],[.42,.36],[.4,.37],[.28,.26],[0,.22]],'metal:' + bare(c)),[0,1,2,3].map(i=>rot(C(.045,.5,'wood:#5b3a26',Math.cos(i*1.57)*.16,.26,Math.sin(i*1.57)*.16),Math.sin(i*1.57)*-.6,0,Math.cos(i*1.57)*.6)),S(.15,glow('#ff7a2a',1.4),0,.3,0,1,.4,1),[0,1,2].map(i=>rot(cone(.07,.28,glow(i%2?'#ffb04a':'#ff8a30',1.6),Math.cos(i*2.1)*.07,.34,Math.sin(i*2.1)*.07,7),.1*i,0,.1))],
+  firebowl:c=>[Lt([[0,0],[.2,0],[.16,.06],[.1,.12],[.3,.22],[.42,.36],[.4,.37],[.28,.26],[0,.22]],'metal:' + bare(c)),[0,1,2,3].map(i=>rot(C(.045,.5,'wood:#5b3a26',cos(i*1.57)*.16,.26,sin(i*1.57)*.16),sin(i*1.57)*-.6,0,cos(i*1.57)*.6)),S(.15,glow('#ff7a2a',1.4),0,.3,0,1,.4,1),[0,1,2].map(i=>rot(cone(.07,.28,glow(i%2?'#ffb04a':'#ff8a30',1.6),cos(i*2.1)*.07,.34,sin(i*2.1)*.07,7),.1*i,0,.1))],
   bunting:c=>[[-1.35,1.35].map(x=>[C(.025,2.3,'wood:#b98a5a',x,0,0),S(.04,'paint:' + bare(c),x,2.32,0)]),swag1((x,y,i)=>[rot(C(.005,.335,'#f3efe6',x+.165,y -(i<4?.02:-.02),0),0,0,1.57 +(i-3.5)*.06),i<8?rot(C(.13,.006,'fab:' +[bare(c),'#f7f3ea',bare(shade(c,.75)),'#6bbf73'][i%4],x+.16,y-.1,0,.13,3),1.57,0,0):null],2.2,.22)],
   lampions:c=>[[-1.35,1.35].map(x=>C(.025,2.3,'wood:#6f4d35',x,0,0)),swag1((x,y,i)=>[rot(C(.004,.335,INK,x+.165,y,0),0,0,1.57 +(i-3.5)*.06),i%2?[S(.12,'LAMP#' +(i%4>1?'ffe2a0':bare(c).slice(1)),x,y-.16,0,1,.85,1),C(.035,.015,INK,x,y-.07,0),C(.035,.015,INK,x,y-.27,0)]:null],2.2,.22)],
-  vowarch:c=>{const o=[];for(let i=0;i<=26;i++){const t=i / 26,a=Math.PI*t,x=-.78*Math.cos(a),y=i<7?i / 7*1.5:i>19?(26-i) / 7*1.5:1.5+Math.sin((i-6.5) / 13*Math.PI)*.72,X=i<7?-.78:i>19?.78:-.78*Math.cos((i-6.5) / 13*Math.PI);o.push(S(.075,'fab:' +(i%3?bare(c):'#fffaf0'),X,y+.05,.1 +(i%2)*.06),S(.05,'fab:' + bare(shade(bare(c),.85)),X+.04,y+.12,-.12),[X,y]);}const l=o.filter(e=>Array.isArray(e));return[[-.78,.78].flatMap(x=>[-.18,.18].map(z=>B(.05,1.6,.05,'paint:#fffaf0',x,0,z))),o.filter(e=>!Array.isArray(e)),leaves(260,l.map(([x,y])=>[x,y+.04,0,.11,.13,.2]),.12,'leaf:#4f8a4a')];},
+  vowarch:c=>{const o=[];for(let i=0;i<=26;i++){const t=i / 26,a=Math.PI*t,x=-.78*cos(a),y=i<7?i / 7*1.5:i>19?(26-i) / 7*1.5:1.5+sin((i-6.5) / 13*Math.PI)*.72,X=i<7?-.78:i>19?.78:-.78*cos((i-6.5) / 13*Math.PI);o.push(S(.075,'fab:' +(i%3?bare(c):'#fffaf0'),X,y+.05,.1 +(i%2)*.06),S(.05,'fab:' + bare(shade(bare(c),.85)),X+.04,y+.12,-.12),[X,y]);}const l=o.filter(e=>Array.isArray(e));return[[-.78,.78].flatMap(x=>[-.18,.18].map(z=>B(.05,1.6,.05,'paint:#fffaf0',x,0,z))),o.filter(e=>!Array.isArray(e)),leaves(260,l.map(([x,y])=>[x,y+.04,0,.11,.13,.2]),.12,'leaf:#4f8a4a')];},
   posy:c=>[Lt([[0,0],[.045,0],[.05,.06],[.035,.1],[.042,.12],[.036,.12],[.03,.1],[0,.09]],glass('#cfe9f2',.5)),jarBunch(c,11,.24,.1),leaves(16,[[0,.15,0,.08,.05,.08]],.07,'leaf:#4f8f55')],
   leafheap:()=>[S(.4,'stone:#a8621f',0,0,0,1,.5,1),['#c9772a','#b8471d','#d9a53a','#8f5a22'].map((c,i)=>leaves(70,[[0,.08,0,.5,.26,.5]],.12+i*.004,'leaf:' + bare(c),{w:.7}))],
   snowman:c=>[S(.34,'paint:#eef3f8',0,.28,0,1,.92,1),S(.25,'paint:#eef3f8',0,.75,0,1,.95,1),S(.18,'paint:#eef3f8',0,1.1,0),S(.018,INK,-.06,1.14,.165),S(.018,INK,.06,1.14,.165),rot(cone(.024,.18,'plas:#e98328',0,1.02,.24,8),1.57,0,0),[0,1,2].map(i=>S(.018,INK,0,.68+i*.08,.245 -(i%2)*.004)),Lt([[.16,0],[.21,.02],[.2,.07],[.15,.06]],'fab:' + bare(c),0,.93,0,18),rot(B(.08,.24,.03,'fab:' + bare(c),.1,.74,.22),-.12,0,-.2),C(.2,.015,INK,0,1.24,-.01),C(.125,.16,INK,0,1.25,-.01),[-1,1].map(q=>rot(C(.012,.42,'wood:#5b3a26',q*.22,.8,0,.007,6),0,0,-q*1.1))],
@@ -226,21 +226,21 @@ Object.assign(MODEL,{
 });
 {const f=objModel;objModel=function(type,ci){if(type==='platter')objCache['platter' +(ci||0)]||=foodModel(ci||0,1);return f(type,ci);};}
 
-/* ---------- things in the hand, on the head, and movements ---------- */
-const brolly=c=>()=>[G3(C(.006,.72,STEEL,0,-.05,0),rot(ringL(.03,.007,WOOD,0,-.07,0),1.57),Array.from({length:8},(_,i)=>{const g=new THREE.BufferGeometry(),a=i*.7854,b=a+.7854,m=a+.3927,P=(t,r,y)=>[Math.cos(t)*r,y,Math.sin(t)*r],T1=[0,.72,0],p=[],tri=(...q)=>q.forEach(v=>p.push(...v));for(const[A,B1]of[[a,m],[m,b]]){const e=A===a?.56:.5,f=A===a?.5:.56;tri(T1,P(B1,f*.55,.66),P(A,e*.55,.66),P(A,e*.55,.66),P(B1,f*.55,.66),P(B1,f,.5),P(A,e*.55,.66),P(B1,f,.5),P(A,e,.5));}const q=p.length / 3,tri2=[];for(let j=0;j<q;j +=3)tri2.push(j,j+1,j+2,j,j+2,j+1);g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(tri2);g.computeVertexNormals();const nn=g.attributes.normal;for(let j=0;j<nn.count;j++)nn.setXYZ(j,p[j*3]*1.2,.8,p[j*3+2]*1.2);return put(g,'fab:' + bare(i%2?c:shade(c,1.12)),0,0,0);})),'R',[0,-.1,0],[Math.PI,0,0]];
+/* things in the hand, on the head, and movements */
+const brolly=c=>()=>[G3(C(.006,.72,STEEL,0,-.05,0),rot(ringL(.03,.007,WOOD,0,-.07,0),1.57),Array.from({length:8},(_,i)=>{const g=new THREE.BufferGeometry(),a=i*.7854,b=a+.7854,m=a+.3927,P=(t,r,y)=>[cos(t)*r,y,sin(t)*r],T1=[0,.72,0],p=[],tri=(...q)=>q.forEach(v=>p.push(...v));for(const[A,B1]of[[a,m],[m,b]]){const e=A===a?.56:.5,f=A===a?.5:.56;tri(T1,P(B1,f*.55,.66),P(A,e*.55,.66),P(A,e*.55,.66),P(B1,f*.55,.66),P(B1,f,.5),P(A,e*.55,.66),P(B1,f,.5),P(A,e,.5));}const q=p.length / 3,tri2=[];for(let j=0;j<q;j +=3)tri2.push(j,j+1,j+2,j,j+2,j+1);g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(tri2);g.computeVertexNormals();const nn=g.attributes.normal;for(let j=0;j<nn.count;j++)nn.setXYZ(j,p[j*3]*1.2,.8,p[j*3+2]*1.2);return put(g,'fab:' + bare(i%2?c:shade(c,1.12)),0,0,0);})),'R',[0,-.1,0],[Math.PI,0,0]];
 const FEASTPROPS={
   knife:()=>[G3(B(.012,.13,.03,STEEL,0,0,0),C(.011,.09,INK,0,-.09,0)),'R',[.01,-.09,.02],[1.9,0,0]],
   rake:()=>[G3(C(.011,1.2,WOOD,0,-.75,0),B(.4,.02,.03,'metal:#6a7a5a',0,-.78,0),Array.from({length:9},(_,i)=>rot(C(.005,.12,'metal:#6a7a5a',-.18+i*.045,-.88,.02,.004,5),.3,0,0))),'R',[0,-.08,0]],
   snowball:()=>[S(.045,'paint:#f4f8fc',0,0,0),'R',[0,-.1,.03]],stick:()=>[G3(C(.006,.7,'wood:#7a5436',0,0,0,.004,6),S(.02,'cer:#a8502c',0,.7,0,1,2.6,1)),'R',[0,-.1,.02],[1.2,0,0]],
   sparkler:()=>[G3(C(.003,.24,STEEL,0,0,0),S(.028,glow('#ffe9a8',5),0,.25,0)),'R',[0,-.1,.02],[1.2,0,0]],bouquet:()=>[G3(jarBunch('#f3a6b4',11,.16,.09),leaves(14,[[0,.13,0,.09,.04,.09]],.07,'leaf:#4f8a4a'),cone(.03,.14,'fab:#fffaf0',0,-.06,0,10)),'R',[0,-.1,.04],[.7,0,0]],
   flute:()=>[G3(C(.003,.07,glass('#dff1f6',.5),0,.02,0),C(.024,.004,glass('#dff1f6',.5),0,.015,0),C(.013,.09,'cer:#f2d98a',0,.09,0,.019)),'R',[.03,-.1,-.03],[Math.PI / 2,0,0]],
-  basket:()=>[G3(Lt([[0,0],[.09,0],[.13,.1],[.125,.1],[.085,.012],[0,.012]],'wood:#b98a4a',0,-.24,0,16),rot(ringL(.11,.008,'wood:#9a6f38',0,-.14,0),1.57),['#cf3a26','#5f9e45','#e98328','#a3c656','#f3c33c'].map((c,i)=>S(.035,'cer:' + bare(c),Math.cos(i*1.26)*.06,-.13,Math.sin(i*1.26)*.06))),'L',[0,-.09,.02]],
+  basket:()=>[G3(Lt([[0,0],[.09,0],[.13,.1],[.125,.1],[.085,.012],[0,.012]],'wood:#b98a4a',0,-.24,0,16),rot(ringL(.11,.008,'wood:#9a6f38',0,-.14,0),1.57),['#cf3a26','#5f9e45','#e98328','#a3c656','#f3c33c'].map((c,i)=>S(.035,'cer:' + bare(c),cos(i*1.26)*.06,-.13,sin(i*1.26)*.06))),'L',[0,-.09,.02]],
   umbrella:brolly('#d9486b'),umbrella2:brolly('#3f7fb0'),umbrella3:brolly('#e0a83a'),umbrella4:brolly('#4d5560'),
 };
 /** hats that belong to a day and not to a wardrobe: made for a head of radius .1 around 0,0,0 */
 const FHATS={
-  party:()=>[cone(.062,.17,'paint:#f2b84b',0,.08,0,16),[0,1,2,3,4].map(i=>S(.011,'plas:' +['#e8604c','#4aa3d8','#6bbf73'][i%3],Math.cos(i*2.4)*(.05-i*.008),.1+i*.026,Math.sin(i*2.4)*(.05-i*.008))),S(.02,'fab:#e8604c',0,.255,0)],
+  party:()=>[cone(.062,.17,'paint:#f2b84b',0,.08,0,16),[0,1,2,3,4].map(i=>S(.011,'plas:' +['#e8604c','#4aa3d8','#6bbf73'][i%3],cos(i*2.4)*(.05-i*.008),.1+i*.026,sin(i*2.4)*(.05-i*.008))),S(.02,'fab:#e8604c',0,.255,0)],
   witch:()=>[C(.21,.01,'fab:#2c2540',0,.055,0),rot(cone(.1,.3,'fab:#2c2540',0,.06,0,18),-.12,0,.1),C(.102,.03,'fab:#e98328',0,.065,0)],pirate:()=>[S(.12,'fab:#23242a',0,.07,0,1.55,.62,.95),B(.2,.012,.02,'fab:#f3efe6',0,.1,.1),S(.022,'paint:#f3efe6',0,.095,.112)],
-  wreath:()=>[leaves(46,Array.from({length:12},(_,i)=>[Math.cos(i*.524)*.104,.06,Math.sin(i*.524)*.104,.022,.02,.022]),.05,'leaf:#5f9a45'),Array.from({length:12},(_,i)=>S(.02,'fab:' +['#f3a6b4','#fffaf0','#f2c14e','#8661b0'][i%4],Math.cos(i*.524)*.114,.068,Math.sin(i*.524)*.114,1,.7,1))],
+  wreath:()=>[leaves(46,Array.from({length:12},(_,i)=>[cos(i*.524)*.104,.06,sin(i*.524)*.104,.022,.02,.022]),.05,'leaf:#5f9a45'),Array.from({length:12},(_,i)=>S(.02,'fab:' +['#f3a6b4','#fffaf0','#f2c14e','#8661b0'][i%4],cos(i*.524)*.114,.068,sin(i*.524)*.114,1,.7,1))],
 };
 const hatModel=k=>geoObj('fhat' + k,FHATS[k]);
