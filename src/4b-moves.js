@@ -174,8 +174,9 @@ function pairHands(p, r, v, n, t, body, hd, L, R) {
 }
 const lotObjs = () => L.objs; // in grips L is the left hand
 /** finds out what the hands of p are doing in the pose that is shown, and puts them there */
+const HANDSOF = {}; // a movement laid over another one whose hands go on with what they do
 function grips(p, t, dt) {
-  const r = p._r, P = r.P, q = P.q, v = p._v, n = p._show, prop = r.propName, seated = SIT[n] && !v.path.length; let L = null, R = null, lean = 0; if (p.age === 'baby') return;
+  const r = p._r, P = r.P, q = P.q, v = p._v, n = HANDSOF[p._show] || p._show, prop = r.propName, seated = SIT[n] && !v.path.length; let L = null, R = null, lean = 0; if (p.age === 'baby') return;
   const g = r.g.position, cs = cos(p._f), sn = sin(p._f), hy = r.y + P.hip, body = (x, y, z) => new THREE.Vector3(g.x + x * cs + z * sn, y + g.y, g.z - x * sn + z * cs), wag = (h, i) => h[4] ? [sin(t * h[5] + i * 2) * h[4], cos(t * h[5] * 1.3 + i) * h[4] * .6] : [0, 0];
   r.b.head.updateWorldMatrix(true, false); const hd = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(r.H.matrixWorld), o = v.key && p._on?.o.type ? p._on.o : null, ob = (x, y, z) => { const [X, Z] = toWorld(o, x, z); return new THREE.Vector3(X, y, Z); }; r.H.updateMatrix(); r.H.matrixWorld.multiplyMatrices(r.b.head.matrixWorld, r.H.matrix);
   const sip = e => { const a = body(-.1, r.y + 1.12 * q, .27 * q), m = hd(-.012, -.085, .155); return [a.lerp(m, e), 'cup']; }, ch = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(r.b.chest.matrixWorld);

@@ -20,12 +20,14 @@ const COG = {
   lean: [(T, t) => { T.chest[0] += .2; T.head[0] = .24; T.head[1] = Math.sin(t * .9) * .12; }, (t, k, hi) => { const w = coW(0, t) * .03; return [[k.body(.1 * k.q + w, hi - .16 * k.q, .4 * k.q), 'in'], [k.body(-.1 * k.q - w, hi - .15 * k.q + Math.abs(w), .4 * k.q), 'in']]; }],
   wipe: [(T, t) => { T.chest[0] += .1; T.head[0] = .2; T.chest[1] = Math.sin(t * 4) * .09; }, (t, k, hi) => [[k.body(.14 * k.q, hi - .2 * k.q, .36 * k.q), 'in'], [k.body(-.1 * k.q + Math.cos(t * 7) * .1 * k.q, hi - .14 * k.q + Math.sin(t * 7) * .07 * k.q, .4 * k.q), 'down']]],
   show: [(T, t) => { T.head[0] = -.08; T.chest[0] = -.08; T.root[2] = Math.sin(t * 2) * .025; }, (t, k, hi) => [[k.body(.11 * k.q, hi - .03 * k.q, .46 * k.q), 'in'], [k.body(-.11 * k.q, hi - .03 * k.q, .46 * k.q), 'in']]],
-  scratch: [(T, t) => { T.head[2] = -.14; T.head[0] = .08; }, (t, k, hi) => [[k.body(.14 * k.q, hi - .34 * k.q, .2 * k.q), 'down'], [k.hd(-.07, .14 + Math.sin(t * 11) * .012, .02), 'face']]],
+  scratch: [(T, t) => { T.head[2] = -.14; T.head[0] = .08; }, (t, k, hi) => [[k.body(.14 * k.q, hi - .34 * k.q, .2 * k.q), 'down'], [k.hd(-.085 + Math.sin(t * 11) * .012, .105, -.03), 'crown']]],
   flourish: [(T, t) => { const s = Math.sin(t * 2.2); T.armL[0] = -.5; T.armL[2] = .9 + s * .35; T.foreL[0] = -.7; T.head[2] = s * .12; T.head[0] = -.08; T.chest[1] = s * .12; }, null],
   blow: [(T, t) => { T.head[0] = .1; T.chest[0] += .1 + Math.max(0, Math.sin(t * 3)) * .08; }, (t, k, hi) => [[k.body(.13 * k.q, hi - .3 * k.q, .26 * k.q), 'down'], [k.hd(-.02, -.1, .24), 'cup']]],
   shake: [(T, t) => { T.armR[0] = -.7; T.foreR[0] = -1.1 + Math.sin(t * 22) * .3; T.armR[2] = -.2; T.head[0] = .2; T.head[1] = -.2; }, null],
   nod: [(T, t) => { T.head[0] = .05 + Math.abs(Math.sin(t * 4.2)) * .2; T.root[2] = Math.sin(t * 2.1) * .06; T.chest[1] = Math.sin(t * 2.1) * .09; }, null],
 };
+/** a book lies open before the chest: a hand at its edge, as when reading */
+const coBook = (p, s) => [new THREE.Vector3(s * .125, -.045, .262 * (.35 + .65 * p._r.P.q)).applyMatrix4(p._r.b.chest.matrixWorld), 'up'];
 /** the movement "this gesture while doing that", made when it is first wanted */
 function coPose(base, g) {
   const n = 'co:' + g + ':' + base; if (POSE[n]) return n;
@@ -33,20 +35,20 @@ function coPose(base, g) {
   POSE[n] = (T, t, r) => { B(T, t, r); turn(T, t, r); };
   for (const F of [SIT, REST, STEPS, LIE]) if (F[base]) F[n] = F[base];
   if (STOOL[base] !== undefined) STOOL[n] = STOOL[base];
-  if (palms) HANDS[n] = (p, t, k) => palms(t, k, SIT[base] ? k.hip + .42 * k.q : k.y + (base === 'crouch' ? .8 : 1.18) * k.q);
-  else if (g === 'nod' && HANDS[base]) HANDS[n] = HANDS[base];
+  if (palms) HANDS[n] = (p, t, k) => { const h = palms(t, k, SIT[base] ? k.hip + .42 * k.q : k.y + (base === 'crouch' ? .8 : 1.18) * k.q); if (p._r.propName === 'book') { h[0] = coBook(p, 1); if (g === 'look' || g === 'show') h[1] = coBook(p, -1); } return h; };
+  else if (g === 'nod') HANDSOF[n] = base; else HANDS[n] = (p, t, k) => [g === 'shake' ? k.L : null, g === 'flourish' ? k.R : null]; // the arm that moves is not held on the lap or at the thing
   return n;
 }
 /* things in the hand that a course needs */
 Object.assign(PROPS, {
-  coSheet: () => [G3(B(.15, .2, .004, '#fffaf0', 0, 0, 0), ...[0, 1, 2, 3].map(i => B(.11, .006, .001, '#7a7466', 0, .045 - i * .032, .004))), 'R', [.05, -.1, .05], [0, -.3, 0]],
+  coSheet: () => [G3(B(.15, .2, .004, '#fffaf0', 0, 0, 0), ...[0, 1, 2, 3].map(i => B(.11, .006, .001, '#7a7466', 0, .045 - i * .032, .004))), 'R', [.08, -.1, .06], [-Math.PI / 2, 0, Math.PI - .35]],
   coPot: () => [Lt([[0, 0], [.045, 0], [.075, .05], [.055, .11], [.035, .125], [.045, .15], [.036, .15], [.028, .125]], 'cer:#c2694a'), 'R', [.07, -.13, .02]],
   coJar: () => [G3(Lt([[0, 0], [.05, 0], [.06, .03], [.06, .1], [.022, .13], [.022, .17]], 'glass:#cfe8f0'), B(.07, .016, .022, 'wood:#8a5a32', 0, .05, 0), C(.003, .07, 'wood:#5b3a26', 0, .09, 0), B(.002, .045, .034, '#fffaf0', 0, .09, .014)), 'R', [.07, -.12, .02]],
   coFlask: () => [G3(Lt([[0, 0], [.055, 0], [.016, .09], [.016, .13]], 'glass:#cfe8f0'), Lt([[0, .005], [.045, .005], [.026, .045], [0, .045]], 'paint:#6bdf8a')), 'R', [.05, -.11, .01]],
-  coTray: () => [G3(B(.24, .016, .17, 'metal:#c9ced2', 0, 0, 0), ...[-.07, 0, .07].flatMap(x => [-.04, .04].map(z => C(.028, .016, 'stone:#c98f4a', x, .008, z)))), 'R', [.09, -.09, .02]],
+  coTray: () => [G3(B(.24, .016, .17, 'metal:#c9ced2', 0, 0, 0), ...[-.07, 0, .07].flatMap(x => [-.04, .04].map(z => C(.028, .016, 'stone:#c98f4a', x, .008, z)))), 'R', [.08, -.13, .0], [Math.PI / 2, 0, 0]],
   coVeg: () => [G3(C(.026, .12, 'leaf:#e8862c', 0, 0, 0, .004), S(.03, 'leaf:#5a9a44', 0, .14, 0, 1, 1.4, 1), S(.035, 'paint:#d9433a', .06, .05, 0)), 'R', [.02, -.12, .03]],
   coFish: () => [G3(S(.05, 'metal:#8fb6c9', 0, 0, 0, .7, 1.9, .5), Q(.07, .06, .012, 'metal:#6f96a9', 0, -.11, 0)), 'R', [.02, -.14, .03]],
-  coCard: () => [G3(B(.13, .17, .006, '#fffaf0', 0, 0, 0), B(.1, .1, .002, '#4aa3d8', 0, .02, .005), S(.02, '#f2c230', .02, .045, .008, 1, 1, .2), B(.1, .03, .002, '#6bbf73', 0, -.015, .007)), 'R', [.05, -.09, .05], [0, -.2, 0]],
+  coCard: () => [G3(B(.13, .17, .006, '#fffaf0', 0, 0, 0), B(.1, .1, .002, '#4aa3d8', 0, .02, .005), S(.02, '#f2c230', .02, .045, .008, 1, 1, .2), B(.1, .03, .002, '#6bbf73', 0, -.015, .007)), 'R', [.08, -.1, .05], [Math.PI / 2, 0, 0]],
   coCloth: () => [G3(B(.2, .24, .012, 'fab:#e8604c', 0, 0, 0), B(.07, .07, .014, 'fab:#f2c230', -.09, .08, 0), B(.07, .07, .014, 'fab:#f2c230', .09, .08, 0)), 'R', [.09, -.11, .05]],
   coPiece: () => [G3(C(.018, .03, 'wood:#f3efe0', 0, 0, 0, .014), S(.016, 'wood:#f3efe0', 0, .045, 0)), 'R', [.015, -.11, .03]],
   coGadget: () => [G3(B(.1, .05, .06, 'metal:#8a9096', 0, 0, 0), C(.025, .014, 'metal:#d9a52e', .03, .035, 0), C(.004, .07, 'metal:#d9433a', -.03, .05, 0)), 'R', [.04, -.11, .03]],
