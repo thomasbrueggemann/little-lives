@@ -7,11 +7,12 @@ const d = new URL('.', import.meta.url), read = f => r(new URL(f, d), 'utf8');
 /* Files whose blanks and comments stay out of the page: about a fifth smaller. Strings, templates and regular expressions are left as they are. */
 const TIGHT = /-pets\.js$/;
 function tight(s) {
-  let o = '', i = 0; const n = s.length, W = /[\w$]/, last = () => o[o.length - 1] || '';
+  let o = '', i = 0, K = [0], P = 0; const n = s.length, W = /[\w$]/, last = () => o[o.length - 1] || '';
   const str = q => { let j = i + 1; while (s[j] !== q) { if (s[j] === '\\') j++; j++; } const r = s.slice(i, j + 1); i = j + 1; return r; };
   const tpl = () => { let r = '`'; i++; while (s[i] !== '`') { if (s[i] === '\\') { r += s[i] + s[i + 1]; i += 2; } else if (s[i] === '$' && s[i + 1] === '{') { i += 2; let d = 1, a = i; while (d) { const c = s[i]; if (c === "'" || c === '"') str(c); else if (c === '`') tpl(); else { if (c === '{') d++; if (c === '}') d--; i++; } } r += '${' + tight(s.slice(a, i - 1)) + '}'; } else r += s[i++]; } i++; return r + '`'; };
   while (i < n) {
-    const c = s[i]; if (c === "'" || c === '"') { o += str(c); continue; } if (c === '`') { o += tpl(); continue; }
+    if (s.startsWith('const ', i) && /[;{}\n]|^$/.test(last())) { if (last() === ';' && P) { o = o.slice(0, -1) + ','; i += 6; } else { o += 'const '; i += 6; } K[0] = 1; P = 0; continue; } // const a = 1; const b = 2 becomes const a = 1, b = 2
+    const c = s[i]; if (!/\s/.test(c)) P = 0; if (c === ';') { P = K[0]; K[0] = 0; } if ('({['.includes(c)) K.unshift(0); if (')}]'.includes(c)) { K.shift(); } if (c === "'" || c === '"') { o += str(c); continue; } if (c === '`') { o += tpl(); continue; }
     if (c === '/' && s[i + 1] === '*') { i = s.indexOf('*/', i) + 2; continue; } if (c === '/' && s[i + 1] === '/') { i = s.indexOf('\n', i); if (i < 0) i = n; continue; }
     if (c === '/' && /[=(,:;!&|?{}\[>\n]|^$/.test(last())) { let j = i + 1, k = 0; while (s[j] !== '/' || k) { if (s[j] === '\\') j++; else if (s[j] === '[') k = 1; else if (s[j] === ']') k = 0; j++; } j++; while (/[a-z]/.test(s[j])) j++; o += s.slice(i, j); i = j; continue; }
     if (/\s/.test(c)) { let j = i, nl = 0; while (j < n && /\s/.test(s[j])) { if (s[j] === '\n') nl = 1; j++; } if (s[j] === '/' && (s[j + 1] === '*' || s[j + 1] === '/')) { if (nl && last() !== '\n' && last() !== ' ') o += '\n'; i = j; continue; } const a = last(), b = s[j] || ''; i = j; if (!a || a === '\n') continue; if (a === ' ') { continue; } if (nl) { if (!/[;,{(\[\n]/.test(a)) o += '\n'; continue; } if (W.test(a) && W.test(b) || (a === b && /[+\-]/.test(a)) || (W.test(a) && b === '\\')) o += ' '; else if (b === '.' && /\d/.test(s[j + 1] || '') && W.test(a)) o += ' '; continue; }
