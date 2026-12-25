@@ -136,8 +136,8 @@ function bodyTo(p, dt) {
 /* ---------- hands that touch what they use ---------- */
 const _im = new THREE.Matrix4(), _bm = new THREE.Matrix4(), _qa = new THREE.Quaternion(), _qf = new THREE.Quaternion(), _qh = new THREE.Quaternion(), _qi = new THREE.Quaternion(), _qp = new THREE.Quaternion(), XAX = new THREE.Vector3(1, 0, 0), [_w, _d, _k, _u, _fw, _x, _y, _z, _fd, _pn, _g] = Array.from({ length: 11 }, () => new THREE.Vector3());
 /** how a hand is held: where the fingers point and where the palm looks; [towards the middle, up, forward] */
-const HOLD = { down: [[.12, -.12, 1], [0, -1, .05]], in: [[.25, .05, 1], [1, 0, -.2]], up: [[.35, .05, 1], [0, 1, 0]], fwd: [[0, 1, .15], [0, -.15, 1]], face: [[.45, .8, -.1], [.5, 0, -.9]], cup: [[.75, .05, .65], [.65, 0, -.75]], back: [[.85, .3, .3], [.2, 0, -1]], rail: [[.2, .8, .5], [.6, -.3, .7]], ear: [[.05, .85, .5], [1, 0, 0]], fret: [[-.2, .75, .3], [.3, .2, -.9]], hip: [[.25, -.55, .75], [1, 0, .1]], cross: [[1, .1, -.3], [.2, 0, -1]], pocket: [[.12, -1, .06], [1, 0, -.25]], clasp: [[.8, -.6, .05], [.1, -.1, -1]] };
-const ELBOW = { hip: [1, .15, -.45], cross: [1, -.55, .1], pocket: [.45, -.1, -1], clasp: [1, -.25, -.35], in: [.5, -.8, -.45], back: [1, -.15, 0], fwd: [.8, -.7, -.1], ear: [.45, -.6, .7], cup: [.7, -.8, .15], face: [.5, -.8, .3] }; // which way it points
+const HOLD = { down: [[.12, -.12, 1], [0, -1, .05]], in: [[.25, .05, 1], [1, 0, -.2]], up: [[.35, .05, 1], [0, 1, 0]], fwd: [[0, 1, .15], [0, -.15, 1]], face: [[.45, .8, -.1], [.5, 0, -.9]], cup: [[.75, .05, .65], [.65, 0, -.75]], back: [[.85, .3, .3], [.2, 0, -1]], rail: [[.2, .8, .5], [.6, -.3, .7]], ear: [[.05, .85, .5], [1, 0, 0]], fret: [[-.2, .75, .3], [.3, .2, -.9]], akimbo: [[.25, -.55, .75], [1, 0, .1]], cross: [[1, .1, -.3], [.2, 0, -1]], pocket: [[.12, -1, .06], [1, 0, -.25]], clasp: [[.8, -.6, .05], [.1, -.1, -1]] };
+const ELBOW = { akimbo: [1, .15, -.45], cross: [1, -.55, .1], pocket: [.45, -.1, -1], clasp: [1, -.25, -.35], in: [.5, -.8, -.45], back: [1, -.15, 0], fwd: [.8, -.7, -.1], ear: [.45, -.6, .7], cup: [.7, -.8, .15], face: [.5, -.8, .3] }; // which way it points
 /** bends one arm so that its palm lies at `to` (world), facing as `how` says */
 function armTo(p, k, to, how, dt, on) {
   const r = p._r, P = r.P, s = k === 'L' ? 1 : -1, I = r.ik || (r.ik = { L: { w: 0, p: new THREE.Vector3() }, R: { w: 0, p: new THREE.Vector3() } }), m = I[k]; m.w += ((on ? 1 : 0) - m.w) * (1 - Math.exp(-dt * 9)); if (m.w < .02) { if (!on) m.w = 0; if (!on) return; }
@@ -152,7 +152,7 @@ function armTo(p, k, to, how, dt, on) {
 /** what the hands of somebody do who stands about: 1 loosely clasped, 2 on the hip, 3 arms crossed, 4 in the pockets, 5 at the chin */
 function idleHands(r, p, body, hd) {
   const P = r.P, q = P.q, t = P.t, h = r.stand, y = v => r.y + v * q, fat = 1 + .1 * Math.max(0, P.bu), bust = P.f ? .025 : 0, pants = !/skirt|kilt/.test(p.look.bottom) && !isDress(p.look), mine = r.side > 0;
-  if (h === 2) { const a = [body(r.side * .162 * t * fat, y(1.03), .012), 'hip']; return mine ? [a, null] : [null, a]; }
+  if (h === 2) { const a = [body(r.side * .162 * t * fat, y(1.03), .012), 'akimbo']; return mine ? [a, null] : [null, a]; }
   if (h === 3) return [[body(-.1 * t, y(1.19), (.158 + bust) * t * fat), 'cross'], [body(.105 * t, y(1.165), (.19 + bust) * t * fat), 'cross']];
   if (h === 4 && pants) return [[body(.108 * t * fat, y(.875), .05 * t), 'pocket'], mine ? [body(-.108 * t * fat, y(.875), .05 * t), 'pocket'] : null];
   if (h === 5) { const a = [hd(-.012 * r.side, -.122, .1), 'face'], b = [body(-r.side * .06 * t, y(1.09), (.15 + bust) * t * fat), 'cross']; return mine ? [b, a] : [a, b]; }
