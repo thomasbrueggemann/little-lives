@@ -145,7 +145,7 @@ const FRAG_WEAR = `{ vec3 p=vG,C=diffuseColor.rgb; float q=uD.x,t=uD.y,g=uG.x,ds
   float al=(ax-uS.x)*.5312+(uS.y-p.y)*.8473,xm=(uS.x+(uS.y-p.y)*.6269+.08*t)*.5+.012*t,arm=g<20.?smoothstep(xm-.012,xm+.012,ax)*smoothstep(-.02,.035,al):0.,full=uS.z+uS.w; float an=atan(p.x,p.z),au=mix(an*.13,p.x*1.1,smoothstep(1.05,1.28,y)*smoothstep(-.01,.03,abs(p.z))); float seam=0.,rib=0.,H=0.,rg=.88; vec3 K=C;
   // folds
   float ff=vn(vec3(p.x*9.+p.y*5.,p.y*8.-p.x*6.,p.z*9.+g))+.5*vn(vec3(p.x*20.,p.y*17.+p.x*9.,p.z*20.)); H=ff*.013;
-  if(g<20.){ float el=exp(-sq((al-uS.z)/(.055*q))); H+=arm*(vn(vec3(al*62./q,p.z*16.+p.x*4.,3.))*(.0035+.0085*el)); float ws=(1.-arm)*smoothstep(1.17,1.04,y)*smoothstep(.88,.96,y); H+=ws*vn(vec3(p.x*7.,p.y*46.+p.x*9.,p.z*7.))*.0055; float pit=(1.-arm)*exp(-sq((ax-uS.x*.9)/.045)-sq((y-1.24)/.06)); H+=pit*vn(vec3((ax*.8+p.y)*60.,p.z*10.,1.))*.007; }
+  if(g<20.){ float el=exp(-sq((al-uS.z)/(.055*q))); H+=arm*(vn(vec3(al*44./q,p.z*16.+p.x*4.,3.))*(.0016+.0036*el)); float ws=(1.-arm)*smoothstep(1.17,1.04,y)*smoothstep(.88,.96,y); H+=ws*vn(vec3(p.x*7.,p.y*46.+p.x*9.,p.z*7.))*.0055; float pit=(1.-arm)*exp(-sq((ax-uS.x*.9)/.045)-sq((y-1.24)/.06)); H+=pit*vn(vec3((ax*.8+p.y)*60.,p.z*10.,1.))*.007; }
   else if(g<30.&&g!=23.&&g!=27.){ float kn=exp(-sq((y-.49)/.055)),an2=smoothstep(.24,.12,y),cr=exp(-sq((y-.87)/.04)); H+=(g==26.?.35:1.)*vn(vec3(p.y*52./q,(ax*3.+p.z)*14.,sx*3.))*(.0014+.0034*kn+.0060*an2)+cr*vn(vec3((ax*1.4+p.y*.6)*62.,p.z*12.,2.))*.007*(g==26.?.3:1.); }
   else if(g==23.||g==27.) H+=vn(vec3(an*(g==23.?6.:2.5),p.y*5.,1.))*.006;
   if(g==5.||g==11.) H+=smoothstep(1.02,.8,y)*vn(vec3(an*7.,p.y*3.,2.))*.010;
