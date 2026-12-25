@@ -386,7 +386,7 @@ function askFeast(k) {
 }
 { const f = askAgain; askAgain = function (a) { if (a[0] === 'feast') askFeast(a[1]); else f(a); }; }
 function feastHour(H) {
-  const F = FG(); if (!G.event) tidyParty(); if (H === 17 && !G.out && !modal) { const k = feastOn(day() + 1); if (k && F.askd !== day() + 1) { F.askd = day() + 1; askFeast(k); } }
+  const F = FG(); if (!G.event) tidyParty(); if (H > 16 && H < 22 && !G.out && !modal) { const k = feastOn(day() + 1); if (k && F.askd !== day() + 1) { F.askd = day() + 1; askFeast(k); } }
   if (H === 8 && F.mor?.d === day()) { const l = F.mor.l; F.mor = null; F.left.push({ i: FOODN['Wedding cake'], n: 5, q: 7, d: day() }); note(l > 2 ? 'The morning after: there is wedding cake for breakfast, and a shoe in the hedge that belongs to nobody' : 'The morning after: five pieces of cake are left, and nobody talks about the speech', '💒'); }
   const P = F.pln; if (P && P.m && P.d === day() && !G.event && !G.out && !G.trip && H >= Math.floor(FEASTHOUR[P.k]) && H < 21) { const p = fam().find(q => grown(q) && !q.away) || fam().find(q => big(q) && !q.away); if (p) { F.pln = null; const pl = newPlan(p, P.k); if (P.m === 1) { pl.g = []; pl.f = 1; pl.d = 1; } giveParty(p, pl, P.m === 1); } }
   if (H === 18 && day() % 20 === 19 && !G.event && sayOnce('ny', 15)) note('It is the last evening of the year. A party can be arranged by phone', '🎆');
