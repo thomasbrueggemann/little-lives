@@ -36,8 +36,8 @@ buildHook('newGame',(g,f,k)=>{g(f,k);if(READYHOMES[k]){G.money=READYHOMES[k][2];
 /** choosing where to live: every house with its picture; those with too few beds are left out */
 const houseShot=k=>{const was=L,l=L=newLot();let l2;try{HOUSES[k]([]);l2=L}finally{L=was}const m=miniLot(l2||l,1,1),g=new THREE.Group();m.scale.setScalar(.1);m.position.set(-1.3,0,-1.2);g.add(m);return g};
 buildHook('chooseHouse',g=>{
-  let shut;const d=window.dialog,big=cas.m.length;window.dialog=o=>{const b=o.body,last=b.lastChild;for(const k in READYHOMES){const[n,t,left,beds]=READYHOMES[k];if(big>beds+2&&beds<3||beds<2&&big>2)continue;const e=btn(`<i>🏠</i><b>${n}</b><small>${t}. ${money(left)} left over.</small>`,()=>{shut();begin(k)},'card');e.dataset.k=k;last.before(e)}
-    b.classList.add('homes');[...b.querySelectorAll('.card')].forEach((e,i)=>{const k=e.dataset.k||['cottage','tall'][i];if(!k||i>1&&!e.dataset.k)return;setTimeout(()=>{if(!e.isConnected&&i)return;const p=el('img');p.alt='';p.src=thumbs['house'+k]||(thumbs['house'+k]=snap(houseShot(k),[2.1,2.2,5.4],[0,.12,0]));e.firstChild.replaceWith(p);bedWarn(e,k)},60+30*i)});return shut=d(o)};try{g()}finally{window.dialog=d}
+  let shut;const d=window.dialog,big=cas.m.length,mem=[...cas.m];window.dialog=o=>{const b=o.body,last=b.lastChild;for(const k in READYHOMES){const[n,t,left,beds]=READYHOMES[k];if(big>beds+2&&beds<3||beds<2&&big>2)continue;const e=btn(`<i>🏠</i><b>${n}</b><small>${t}. ${money(left)} left over.</small>`,()=>{shut();begin(k)},'card');e.dataset.k=k;last.before(e)}
+    b.classList.add('homes');[...b.querySelectorAll('.card')].forEach((e,i)=>{const k=e.dataset.k||['cottage','tall'][i];if(!k||i>1&&!e.dataset.k)return;setTimeout(()=>{if(!e.isConnected&&i)return;const p=el('img');p.alt='';p.src=thumbs['house'+k]||(thumbs['house'+k]=snap(houseShot(k),[2.1,2.2,5.4],[0,.12,0]));e.firstChild.replaceWith(p);bedWarn(e,k,mem)},60+30*i)});return shut=d(o)};try{g()}finally{window.dialog=d}
 });
 Object.assign(HOUSES,{
   hut:housePlan('frlog0','8,7,17,14 honey sage;8,7,11,9 slate bath','1 h13,14 h9,9;2 h9,14 h11,14 h15,14 v17,9 h12,7 h15,7 v8,8','wash 8,7;sconce 10,8,3;kit 11,7;phone 16,7;ch 12,9,1;table 13,9;ch 15,9,3;ns 16,10,3;b2 15,11,3;la 16,13;fire 8,11;bc 8,10,1;tvs 8,13,1;dr 10,13,2;painting 16,8,3;be 19,10;pergola 18,9;veg 19,4;veg 19,6;telescope 4,4;tr 2,3;pi 5,2;pi 23,2;tr 3,17;tr 22,16,0,2;grill 18,13,3;ro 15,14;ro 11,14;catbed 11,13,2',
@@ -65,4 +65,4 @@ Object.assign(HOUSES,{
 });
 /** says on the card when a house sleeps fewer than are coming */
 const houseBeds={};
-function bedWarn(e,k){const small=e.querySelector('small');if(!small||e.dataset.beds)return;const n=houseBeds[k]??=HOUSES[k](cas.m).objs.reduce((s,o)=>s+(OBJ[o.type].cat==='bed'?OBJ[o.type].slots?.length||1:0),0),big=cas.m.filter(m=>m.age!=='baby').length;if(n<big){e.dataset.beds=n;small.append(el('b','bedless',` Not enough beds: ${n} for ${big}.`))}}
+function bedWarn(e,k,mem){const small=e.querySelector('small');if(!small||e.dataset.beds)return;const n=houseBeds[k]??=HOUSES[k](mem).objs.reduce((s,o)=>s+(OBJ[o.type].cat==='bed'?OBJ[o.type].slots?.length||1:0),0),big=mem.filter(m=>m.age!=='baby').length;if(n<big){e.dataset.beds=n;small.append(el('b','bedless',` Not enough beds: ${n} for ${big}.`))}}
