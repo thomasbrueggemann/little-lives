@@ -268,7 +268,7 @@ const WEAR_CUT = `if(uNk.z>.5||g>40.5){ float x=uNk.z,hy=uCt.x,sl=uCt.y,ex=uCt.z
   if(g>10.5&&g<16.&&sl>.0&&x!=22.) cuff=ln(al-sl+.026*q,.001,px)*arm;
   if(g>10.5&&g<16.&&hy>0.&&x<30.) hem=ln((y-hy-.022)*q,.001,px)*(1.-arm);
   if(x<2.5&&x>.5){ float kx=mix(an*.13,aw,arm),ky=mix(p.y,al,arm);
-    if(x>1.5||ex<.5){ float kf=det(.009,px),k2=mix(.64,abs(sin(kx*349.)),kf); C*=.965+.055*k2; H+=k2*.0004*kf; }
+    if(x>1.5||ex<.5){ float kf=det(.009,px),k2=mix(.64,abs(sin(kx*349.)),kf); C*=.965+.055*k2; }
     else { float c1=fract(kx*13.+.5)-.5,on=smoothstep(.27,.23,abs(c1)); float w1=sin(ky*150.),tw1=smoothstep(.1,.02,abs(c1-.1*w1)),tw2=smoothstep(.1,.02,abs(c1+.1*w1)); float cb=max(tw1,tw2)*on; H+=cb*.0042-ln(abs(c1)-.25,.012,px*13.)*.002; C*=.86+.17*cb*on+.08*(1.-on)*mix(.64,abs(sin(kx*640.)),det(.0049,px)); }
     if(x>1.5){ rib=max(step(y,hy+.045),step(full-.05*q,al)*arm); if(fr){ float eg=ax-.012*t-max(0.,y-1.2)*q*.34; rib=max(rib,smoothstep(.022*t,.02*t,eg)*(1.-arm)); float by=mod((y-.93)*q,.062*q)-.031*q; float bt=length(vec2(p.x-.022*t,by)); C=mix(C,vec3(.4,.25,.14),smoothstep(.0062*t+px,.0062*t-px,bt)*step(y,1.2)); H+=smoothstep(.0075*t,.004*t,bt)*.002*step(y,1.2); } } }
   else if(x<4.5&&x>3.5){ if(fr){ float lp=ax-(.012+(y-1.13)*.44)*t-.012*t; float on=smoothstep(px,-px,lp-.012*t)*step(1.09,y)*step(y,1.41)*(1.-arm); C=mix(C,C*.55+.004,on); rg=mix(rg,.22,on); } }
@@ -307,7 +307,7 @@ const WEAR_CUT = `if(uNk.z>.5||g>40.5){ float x=uNk.z,hy=uCt.x,sl=uCt.y,ex=uCt.z
     if(x<40.5){ float ed=smoothstep(.012*t+px,.012*t-px,nd); C=mix(C,uC2,ed); C=mix(C,uC2,step(y,hy+.045)); }
     else if(x<41.5){ if(fr){ float pl=ax-.013*t; seam=max(seam,ln(pl,.0009,px)*step(y,1.43)); float cb=length(vec2(p.x,mod((y-1.4)*q,.07*q)-.035*q)); C=mix(C,uC2,smoothstep(.0058*t+px,.0058*t-px,cb)*step(y,1.42)); vec2 pk=vec2(ax-.075*t,(y-1.265)*q); seam=max(seam,ln(max(abs(pk.x)-.03*t,abs(pk.y)-.033*t),.001,px)); } bw=1.; }
     else if(x<42.5){ if(fr){ float dl=p.x-.075*t+(1.055-y)*.1*q; seam=max(seam,ln(dl-.02*sin(y*9.)*t,.0014,px)*step(y,1.05)); float e2=ln((p.x+(y-1.1)*.46*q),.0014,px)*step(1.05,y)*step(y,1.18); seam=max(seam,e2); } bw=1.; }
-    else if(x<43.5){ float kf=det(.009,px),k2=mix(.64,abs(sin(mix(an*.13,aw,arm)*349.)),kf); C*=.955+.07*k2; H+=k2*.0005*kf; rib=max(max(step(1.415,y)*(1.-arm),step(y,hy+.045)),step(full-.05*q,al)*arm); }
+    else if(x<43.5){ float kf=det(.009,px),k2=mix(.64,abs(sin(mix(an*.13,aw,arm)*349.)),kf); C*=.955+.07*k2; rib=max(max(step(1.415,y)*(1.-arm),step(y,hy+.045)),step(full-.05*q,al)*arm); }
     else if(x<44.5){ float pn=ax-.078*t-max(0.,1.12-y)*q*.9; float bib=max((y-(fr?1.27:1.24))*q,y>1.09?pn:-1.); float str=max(abs(ax-.056*t)-.012*t,1.1-y); float dr=1.-smoothstep(-px,px,min(bib,str)); if(y<1.06) dr=1.; dr*=1.-arm; vec3 sh=uC2*(.95+.07*ff); C=mix(sh,C,dr); H+=dr*.003; seam=max(seam*dr,ln(min(bib,str),.0013,px)*step(1.06,y)*(1.-arm)); rib=max(rib,(1.-dr)*step(sl-.035*q,al)*arm); if(fr){ float bt=length(vec2(ax-.056*t,(y-1.25)*q)); C=mix(C,vec3(.93,.9,.82),smoothstep(.0085*t+px,.0085*t-px,bt)); vec2 pk=vec2(ax-.11*t,(y-.86)*q); seam=max(seam,ln(max(abs(pk.x)-.036*t,abs(pk.y)-.036*t),.0011,px)); } }
     else if(x<45.5){ bw=2.; rib=max(rib,step(sl-.022*q,al)*arm); float nt=vn(vec3(an*34.,p.y*3.,1.)); C=mix(C,mix(C,vec3(1.),.35),smoothstep(1.04,.9,y)*(.35+.3*nt)); C=mix(C,uC2,step(y,hy+.03)*.9); }
     else if(x<46.5){ rg=.5; float gl=step(.93,vn(p*520.)); C+=gl*fine*.35*(uC2*.5+.3); H+=vn(p*260.)*.0006; }
