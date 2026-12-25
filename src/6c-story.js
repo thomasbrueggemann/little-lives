@@ -164,7 +164,7 @@ listen('ev', (_, p, k, a) => {
 /** two people talk about the past: a memory changes hands, and sometimes a clue */
 function oldTimes(p, q, k) {
   const a = p.hh ? p : q.hh ? q : null, b = a === p ? q : p; if (!a) return; const n = laneName(b), h = HOLDS[n]; if (h && !b.hh && rel(b, a).d > (k === 'soc:gossip' ? 12 : 22) && chance(k === 'soc:secret' ? .45 : .22)) clue(h, b);
-  if (k !== 'soc:old') return; const l = q.mem.filter(m => !m.k || G.myst.c[m.k]), m = pick(l.slice(0, 14)); if (!m) return; if (m.good) { lift1(q, 3); lift1(p, 2); } else if (!m.said) { m.said = 1; q.needs.social = clamp(q.needs.social + 15); feel(p, q, 3, 4); if (chance(.25) && q.hh !== p.hh) deed('told', [q.id, p.id]); }
+  if (k !== 'soc:old') return; const l = q.mem.filter(m => (!m.k || G.myst.c[m.k]) && !m.tx.includes(p.first)), m = pick(l.slice(0, 14)); if (!m) return; if (m.good) { lift1(q, 3); lift1(p, 2); } else if (!m.said) { m.said = 1; q.needs.social = clamp(q.needs.social + 15); feel(p, q, 3, 4); if (chance(.25) && q.hh !== p.hh) deed('told', [q.id, p.id]); }
   const R = rel(p, q); if (!(R.old > G.t - 1440)) { R.old = G.t; note(m.good ? `${q.first} tells ${p.first} with some pride: ${m.tx}` : `${q.first} tells ${p.first} what still hurts: ${m.tx}`, m.ic, q); } bubble(q, m.ic);
 }
 SOCIAL.old = { n: 'Talk about old times', ic: '📜', cat: 'Friendly', base: 22, up: [6, 4], down: [-4, 0], dur: 16, min: 15, b: ['📜', '🕰️', '💭'] };
