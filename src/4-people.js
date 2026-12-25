@@ -272,24 +272,24 @@ function sitShape(g, P, over) { // over: it lies on trousers
   const turn = (x, y, rx, rz = 0) => new THREE.Matrix4().makeTranslation(x, y, 0).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, 0, rz))).multiply(new THREE.Matrix4().makeTranslation(-x, -y, 0));
   const kn = .09 * P.w, M = {}; for (const s of [1, -1]) { const side = s > 0 ? 'L' : 'R'; M[BI['leg' + side]] = turn(s * P.hx, P.hip, -1.48, s * .1); M[BI['shin' + side]] = M[BI['leg' + side]].clone().multiply(turn(s * kn, P.knee, 1.42)); M[BI['foot' + side]] = M[BI['shin' + side]]; }
   const K = new THREE.Vector3(kn, P.knee, 0).applyMatrix4(M[BI.legL]), L = P.hip - P.knee, ty = (K.y - P.hip) / L, tz = K.z / L, spread = K.x - kn;
-  const to = new Float32Array(A.length), v = new THREE.Vector3(), B = new THREE.Matrix4(), E = B.elements, big = .01 * Math.max(0, P.bu) + (over ? .028 : 0);
+  const to = new Float32Array(A.length), at = new Float32Array(A), back = [], ease = new Float32Array(n), v = new THREE.Vector3(), B = new THREE.Matrix4(), E = B.elements, big = .01 * Math.max(0, P.bu) + (over ? .028 : 0); let low0 = 9; for (let i = 1; i < A.length; i += 3) low0 = Math.min(low0, A[i]); const span = low0 < P.knee - .12 * q ? .3 : .6; // cloth sags a little between the thighs, a long skirt lies taut from knee to knee
   for (let i = 0; i < n; i++) {
     const x = A[i * 3], y = A[i * 3 + 1], z = A[i * 3 + 2], d = P.hip - y, w = sstep(.02 * q, .17 * q, d);
-    to[i * 3] = x; to[i * 3 + 1] = y; to[i * 3 + 2] = z; if (!w && !(over && z < 0 && d > -.06 * q)) continue;
+    to[i * 3] = x; to[i * 3 + 1] = y; to[i * 3 + 2] = z; if (d < -.1 * q) continue;
     E.fill(0); E[15] = 1; for (let c = 0; c < 4; c++) { const wt = sw[i * 4 + c], m = M[si[i * 4 + c]]; if (!wt) continue; for (let k = 0; k < 15; k++) E[k] += wt * (m ? m.elements[k] : k % 5 ? 0 : 1); }
-    v.set(x, y, z).applyMatrix4(B);
+    v.set(x, y, z).applyMatrix4(B); const moves = w || over && z < 0 && d > -.06 * q; if (moves) {
     // along the thigh, round the knee, then straight down
     const a = sstep(L - .07 * q, L + .07 * q, d), dy = ty * (1 - a) - a, dz = tz * (1 - a), U = 1 / Math.hypot(dy, dz), far = Math.max(0, d - L);
     const cy = d < L ? P.hip + ty * d : K.y - far, cz = d < L ? tz * d : K.z, ny = dz * U, nz = -dy * U;
     // the cloth keeps its ruffles but no longer stands away from the leg
-    const h = clamp(d / L, 0, 1), up = (lerp(.098, .074, h) + big) * t, low = (lerp(.088, .066, h) + big + (over ? .024 + .02 * Math.max(0, P.bu) + .035 * (1 - sstep(.03, .09, Math.abs(x))) : 0)) * t, zr = z + .012 * t, dip = 1 - (1 - sstep(.01 * t, .085 * t, Math.abs(x))) * sstep(.25, .8, h) * (over ? 0 : 1), off = (zr > up ? up + (zr - up) * .1 : zr < -low ? -low + (zr + low) * .1 : zr) * lerp(.12, 1, dip); // and sags between them
-    const side = sstep(-.09 * P.w, .09 * P.w, x) * 2 - 1, out = Math.max(0, Math.abs(x) - P.hx - (over ? .095 + .02 * Math.max(0, P.bu) : .07) * t), nx = x * (over ? 1.05 + .05 * Math.max(0, P.bu) : 1) - Math.sign(x) * out * (over ? .2 : .6) + side * spread * Math.min(1, d / L);
+    const h = clamp(d / L, 0, 1), up = (lerp(.098, .074, h) + big) * t, low = (lerp(.088, .066, h) + big + (over ? .024 + .02 * Math.max(0, P.bu) + .035 * (1 - sstep(.03, .09, Math.abs(x))) : 0)) * t, zr = z + .012 * t, dip = 1 - (1 - sstep(.01 * t, .085 * t, Math.abs(x))) * sstep(.25, .8, h) * (over ? 0 : zr > 0 ? span : 1), off = (zr > up ? up + (zr - up) * .1 : zr < -low ? -low + (zr + low) * .1 : zr) * lerp(.12, 1, dip); // and sags between them
+    const side = sstep(-.09 * P.w, .09 * P.w, x) * 2 - 1, out = Math.max(0, Math.abs(x) - P.hx - (over ? .095 + .02 * Math.max(0, P.bu) : .07 + .03 * Math.max(0, P.bu)) * t), nx = x * (over ? 1.05 + .05 * Math.max(0, P.bu) : 1) - Math.sign(x) * out * (over ? .2 : .6) + side * spread * Math.min(1, d / L);
     v.x += (nx - v.x) * w; v.y += (cy + ny * off - out * 1.1 * (1 - a) - v.y) * w; v.z += (cz + nz * off - v.z) * w; if (over && zr < 0) v.z += (Math.min(v.z, z + .002 * t) - v.z) * (1 - sstep(.14 * q, .3 * q, d)) * sstep(0, .07 * t, -z); // the back stays behind the seat of the trousers
-    v.applyMatrix4(B.invert()); to[i * 3] = v.x; to[i * 3 + 1] = v.y; to[i * 3 + 2] = v.z;
+    } at[i * 3] = v.x; at[i * 3 + 1] = v.y; at[i * 3 + 2] = v.z; ease[i] = sstep(-.1 * q, -.02 * q, d); back[i] = B.invert().clone(); if (moves) { v.applyMatrix4(B); to[i * 3] = v.x; to[i * 3 + 1] = v.y; to[i * 3 + 2] = v.z; }
   }
-  const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.BufferAttribute(to, 3)); h.setIndex(g.index); h.computeVertexNormals();
+  const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.BufferAttribute(at, 3)); h.setIndex(g.index); h.computeVertexNormals(); // the light falls on the cloth as it lies on the lap; the bones turn it there
   const N = h.attributes.normal.array, N0 = g.attributes.normal.array, dp = new Float32Array(A.length), dn = new Float32Array(A.length);
-  for (let i = 0; i < A.length; i++) { dp[i] = to[i] - A[i]; const moved = dp[i - i % 3] || dp[i - i % 3 + 1] || dp[i - i % 3 + 2]; dn[i] = moved ? N[i] - N0[i] : 0; }
+  for (let i = 0; i < n; i++) { const o = i * 3, m = back[i]; for (let k = 0; k < 3; k++) dp[o + k] = to[o + k] - A[o + k]; if (!m) continue; const e = m.elements, a = N[o], b = N[o + 1], c = N[o + 2]; v.set(e[0] * a + e[4] * b + e[8] * c, e[1] * a + e[5] * b + e[9] * c, e[2] * a + e[6] * b + e[10] * c).normalize(); dn[o] = (v.x - N0[o]) * ease[i]; dn[o + 1] = (v.y - N0[o + 1]) * ease[i]; dn[o + 2] = (v.z - N0[o + 2]) * ease[i]; }
   g.userData.sit = { position: dp, normal: dn }; return g;
 }
 /** gives one figure's garment that shape, v = 0 standing to 1 sitting; its own copy of the geometry is made the first time */
@@ -632,8 +632,8 @@ function buildRig(l0, age, g) {
   const sk = new THREE.Skeleton(BONES.map(n => b[n]));
   const add = (g, m) => { if (!g) return; const s = new THREE.SkinnedMesh(g, m); s.bind(sk, G0); s.castShadow = s.receiveShadow = true; s.frustumCulled = false; bodyG.add(s); return s; };
   const sc = SKINS[l.skin], tc = CLOTH[l.topc], c2 = CLOTH[l.topc2], smk = skinMat(sc);
-  const seats = [], sits = (m, on) => { if (m && on) seats.push(m); }, hang = (g1, on) => g1 && on ? sitShape(g1, P, K.top && K.bottom) : g1;
-  add(body, smk); sits(add(hang(top, K.dress || K.skin), wearMat(P, tc, K.id ?? GID[T.top], l.topd, c2, K.nk, K.nd, null, K.ct, K.dress || K.skin)), K.dress || K.skin); sits(add(hang(bot, K.skirt), wearMat(P, CLOTH[l.botc], K.bid ?? GID[T.bottom], swim ? 1 : l.botd || 0, CLOTH[l.botc2] || '#f7f3ea', 0, 0, null, K.bct, K.skirt)), K.skirt);
+  const seats = [], sits = (m, on) => { if (m && on) seats.push(m); }, hang = (g1, on, over) => g1 && on ? sitShape(g1, P, over) : g1;
+  add(body, smk); sits(add(hang(top, K.dress || K.skin, K.top && K.bottom), wearMat(P, tc, K.id ?? GID[T.top], l.topd, c2, K.nk, K.nd, null, K.ct, K.dress || K.skin)), K.dress || K.skin); sits(add(hang(bot, K.skirt), wearMat(P, CLOTH[l.botc], K.bid ?? GID[T.bottom], swim ? 1 : l.botd || 0, CLOTH[l.botc2] || '#f7f3ea', 0, 0, null, K.bct, K.skirt)), K.skirt);
   add(shirt, K.under ? wearMat(P, c2, K.under, 0, c2, .074, 0) : wearMat(P, '#f4f1ea', 30, 0, l.topc2 === 9 ? '#8c2f39' : c2)); add(collar, wearMat(P, K.colc ? CLOTH[l[K.colc]] : T.top === 'suit' ? '#f4f1ea' : T.top === 'polo' && l.topd ? c2 : tc, 50));
   const shc = CLOTH[l.shoe ?? 11]; if (SHOE2[sk0]) SHOE2[sk0]({ feet, add, P, smk, shc, l }); else add(feet('shoe', shoeGeo(sk0, low)), sk0 === 3 ? smk : wearMat(P, shc, 40, sk0, '#efe9dc', 0, 0, [.094 * P.w, P.ank])); if (sk0 < 3) add(feet('sole', soleGeo(sk0)), softMat(sk0 ? '#2a211c' : '#efe9dc', sk0 ? .5 : .75));
 
@@ -651,7 +651,7 @@ function buildRig(l0, age, g) {
   if (l.glasses && l.glasses < 5 && !tiny) { const gg = shape('specs' + l.glasses + m.ex.toFixed(4) + m.W.toFixed(2), () => glassesGeo(l.glasses, m)); put(gg[0], softMat(l.glasses === 1 ? '#8c7443' : '#231c1a', .28)); const ln2 = put(gg[1], l.glasses === 4 ? softMat('#0d0f12', .08) : charMats.lens || (charMats.lens = stdMat({ color: '#cfdbe2', roughness: .05, transparent: true, opacity: .055, depthWrite: false }, { snow: false })), false); ln2.receiveShadow = false; }
   const more = trimmings({ l, l0, age, g, P, F, K, T, q, m, H, b, sk, d, hs, key, tiny, nr, fu, hc, sc, tc, c2, add, put, rigidTo, body, lo, hi, G0 });
   const cur = {}; BONES.forEach(n => cur[n] = [0, 0, n === 'armL' ? .1 : n === 'armR' ? -.1 : 0]);
-  return { g: root, body: bodyG, b, P, H, eyes, ex: ex.value, cur, y: 0, lay: 0, props: {}, blink: rnd(4), look: [0, 0], glance: rnd(1, 6), seed: rnd(9), mouth: mi, face: { s: .3, o: 0, b: 0 }, fNow: { s: .3, o: 0, b: 0 }, seats: seats.length ? seats : null, hipW: widthAt(P, 1.02 * P.q, [top, bot]), clear: Math.min(.34, Math.asin(clamp((widthAt(P, P.shy - (P.a + P.fo + .02), [top, bot]) + .026 * P.hand - P.shx) / (P.a + P.fo + .03), 0, 1))), ...more };
+  return { g: root, body: bodyG, b, P, skirt: !!(K.skirt || K.dress), H, eyes, ex: ex.value, cur, y: 0, lay: 0, props: {}, blink: rnd(4), look: [0, 0], glance: rnd(1, 6), seed: rnd(9), mouth: mi, face: { s: .3, o: 0, b: 0 }, fNow: { s: .3, o: 0, b: 0 }, seats: seats.length ? seats : null, hipW: widthAt(P, 1.02 * P.q, [top, bot]), clear: Math.min(.34, Math.asin(clamp((widthAt(P, P.shy - (P.a + P.fo + .02), [top, bot]) + .026 * P.hand - P.shx) / (P.a + P.fo + .03), 0, 1))), ...more };
 }
 
 /* ---------- held things ---------- */
@@ -719,7 +719,7 @@ const POSE = {
   idle(T, t, r) { standing(T, t, r); },
   walk(T, t, r) { const p = r.phase, c = cos(p); stride(T, r, p, 1.461, .52, .865 - .02 * cos(p * 2), .33, .075, .75); T.armL[0] = c * .42 - .04; T.armR[0] = -c * .42 - .04; T.foreL[0] = -.3 - Math.max(0, -c) * .3; T.foreR[0] = -.3 - Math.max(0, c) * .3; T.root[1] = -c * .06; T.legL[1] = T.legR[1] = c * .06; T.chest[1] = c * .13; T.head[1] = -c * .06; T.chest[0] = .04; const h = sin(p) * (r.P.f ? .055 : .035); T.root[2] = h; T.chest[2] = -h * 1.3; T.head[2] = h * .3; T.legL[2] -= h; T.legR[2] -= h; T.footL[2] = -T.legL[2] - h; T.footR[2] = -T.legR[2] - h; },
   run(T, t, r) { const p = r.moving ? r.phase * .6 : t * 10, c = cos(p); stride(T, r, p, 2.435, .34, .85 + .03 * cos(p * 2 - 5.28), .36, .2, 1.05); T.armL[0] = c * .75; T.armR[0] = -c * .75; T.foreL[0] = T.foreR[0] = -1.5; T.root[1] = -c * .08; T.legL[1] = T.legR[1] = c * .08; T.chest[1] = c * .18; T.head[1] = -c * .08; T.chest[0] = .13; },
-  sit(T, t, r) { sitLegs(T); T.chest[0] = .02 + sin(t * .9) * .01; T.armL[0] = T.armR[0] = -.15; T.foreL[0] = T.foreR[0] = -.95; T.armL[2] = .08; T.armR[2] = -.08; T.head[1] = sin(t * .3 + r.seed) * .1; },
+  sit(T, t, r) { sitLegs(T); T.chest[0] = .02 + sin(t * .9) * .01; T.armL[0] = T.armR[0] = -.15; T.foreL[0] = T.foreR[0] = -.95; T.armL[2] = .08; T.armR[2] = -.08; T.head[1] = sin(t * .3 + r.seed) * .1; if (r.skirt) { T.legL[2] = .02; T.legR[2] = -.02; } },
   sittalk(T, t, r) { POSE.sit(T, t, r); T.armR[0] = -.7 + sin(t * 3) * .15; T.foreR[0] = -1.2 + sin(t * 4.3) * .3; T.head[0] = sin(t * 2.3) * .06; },
   type(T, t, r) { POSE.sit(T, t, r); T.armL[0] = T.armR[0] = -.62; T.foreL[0] = -1.02 + sin(t * 17) * .04; T.foreR[0] = -1.02 + sin(t * 15 + 1) * .04; T.head[1] = sin(t * .5) * .06; T.head[0] = .05; },
   piano(T, t, r) { POSE.sit(T, t, r); T.armL[0] = T.armR[0] = -.7; T.foreL[0] = -.95 + sin(t * 9) * .06; T.foreR[0] = -.95 + sin(t * 11) * .06; T.armL[2] = .14 + sin(t * 1.3) * .1; T.armR[2] = -.14 + sin(t * 1.1) * .1; T.chest[2] = sin(t * 1.2) * .05; T.head[0] = .12 + sin(t * 2.4) * .06; },

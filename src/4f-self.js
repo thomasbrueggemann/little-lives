@@ -124,6 +124,8 @@ const SELFWALK = {
 const SELFSIT = {
   crossed(T, t, r) { const L = r.seed > 3; const a = L ? 'legL' : 'legR', b = L ? 'shinL' : 'shinR', c = L ? 'footL' : 'footR', s = L ? -1 : 1; T[a][0] = -1.72; T[a][2] = s * .3; T[b][0] = 1.36 + sin(t * .9) * .04; T[c][0] = .3 + sin(t * 1.7) * .12; T.chest[0] = -.03; }, upright(T) { T.legL[2] = .03; T.legR[2] = -.03; T.chest[0] = -.04; T.spine[0] = -.02; },
   slouch(T, t) { T.legL[0] = T.legR[0] = -1.4; T.shinL[0] = T.shinR[0] = .95; T.footL[0] = T.footR[0] = .1; T.legL[2] = .17; T.legR[2] = -.17; T.spine[0] = -.1; T.chest[0] = -.05; T.head[0] = .1; }, knee(T, t) { const s = Math.max(0, sin(t * 11)); T.footR[0] = -s * .16; T.legR[0] -= s * .035; T.shinR[0] += s * .02; T.chest[0] = .1; },
+  /** in a skirt: knees together, one ankle in front of the other */
+  ankles(T, t, r) { const L = r.seed > 3; T.legL[2] = -.02; T.legR[2] = .02; T[L ? 'shinL' : 'shinR'][0] = 1.28; T[L ? 'shinR' : 'shinL'][0] = 1.5; T.shinL[2] = -.25; T.shinR[2] = .25; T.footL[0] = T.footR[0] = .08; T.chest[0] = -.03; },
   tailor(T, t, r) { T.legL[0] = T.legR[0] = -1.72; T.legL[2] = .82; T.legR[2] = -.82; T.shinL[0] = T.shinR[0] = 2.15; T.footL[0] = T.footR[0] = .3; T.chest[0] = -.03; },
 };
 const SELFMOOD = {
@@ -139,7 +141,7 @@ const SELFGEST = {
   sway: { d: 5, sit: 1, k(T, u) { const s = sin(u * 25) * selfBell(u); T.chest[2] += s * .08; T.head[2] -= s * .16; T.root[2] += s * .02; T.footR[0] -= Math.max(0, s) * .15; } }, hop: { d: .8, k(T, u, r) { const s = abs(sin(u * 6.28)); r.bob += s * .07; T.legL[0] -= s * .1; T.legR[0] -= s * .1; T.shinL[0] += s * .2; T.shinR[0] += s * .2; } }, nose: { d: 1.1, sit: 1, k(T, u) { T.head[0] -= selfBell(u) * .1; } },
   twirl: { d: 2.8, sit: 1, k(T, u) { T.head[2] -= selfBell(u) * .14; T.head[1] += sin(u * 3) * .15; } }, arms: { d: 2.6, k(T, u) { const b = selfBell(u); T.armL[2] = .1 + b * 2.7; T.armR[2] = -.1 - b * 2.7; T.chest[0] -= b * .14; T.head[0] -= b * .12; } },
 };
-{ const own = (n, tab, key) => { const f = POSE[n]; POSE[n] = function (T, t, r) { f(T, t, r); const M = r.me; if (!M || M.at !== n) return; const h = M[key]; if (h && tab[h]) tab[h](T, t, r); if (M.m && SELFMOOD[M.m]) SELFMOOD[M.m](T, t, r); const g = M.g, D = g && SELFGEST[g.k]; if (D && n !== 'walk' && (n === 'idle' || D.sit)) D.k(T, g.u, r); }; }; own('idle', SELFSTAND, 'st'); own('walk', SELFWALK, 'wk'); own('sit', SELFSIT, 'si');
+{ const own = (n, tab, key) => { const f = POSE[n]; POSE[n] = function (T, t, r) { f(T, t, r); const M = r.me; if (!M || M.at !== n) return; let h = M[key]; if (n === 'sit' && r.skirt && (h === 'crossed' || h === 'slouch' || h === 'tailor')) h = 'ankles'; if (h && tab[h]) tab[h](T, t, r); if (M.m && SELFMOOD[M.m]) SELFMOOD[M.m](T, t, r); const g = M.g, D = g && SELFGEST[g.k]; if (D && n !== 'walk' && (n === 'idle' || D.sit)) D.k(T, g.u, r); }; }; own('idle', SELFSTAND, 'st'); own('walk', SELFWALK, 'wk'); own('sit', SELFSIT, 'si');
   const f = POSE.cook; POSE.cook = function (T, t, r) { f(T, t, r); if (!r.me?.dc) return; const s = sin(t * 3.2); T.root[2] = s * .07; T.legL[2] = -s * .07; T.legR[2] = -s * .07; T.chest[2] = -s * .09; T.head[2] = s * .1; T.legL[0] = Math.max(0, s) * -.22; T.shinL[0] = Math.max(0, s) * .42; T.legR[0] = Math.max(0, -s) * -.22; T.shinR[0] = Math.max(0, -s) * .42; }; } // who dances at the stove
 /** what p's body is up to: called for everybody in view, every frame. selfHabits and selfMoment are in 6n-self.js */
 { const f = bodyTo; bodyTo = function (p, dt) {
