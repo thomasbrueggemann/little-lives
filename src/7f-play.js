@@ -12,8 +12,8 @@
   const hill=(f,l)=>l.reduce((s,[c,w,v])=>s+v*Math.exp(-(((f-c) / w)**2)),0);
   Object.assign(INS,{
     violin:{v:.34,z:.1,f:f=>reed(f,2.4,(k,h)=>(1 / k)*(.35+hill(h,[[480,260,.8],[1100,500,.7],[2700,900,1.1]])),{air:.05,a:.09,dep:.008})},
-    accord:{v:.3,z:.07,f:f=>reed(f,2.4,k=>(k % 2?1:.45) / Math.pow(k,.8),{two:1.007,dep:0,air:.01,a:.03})},
-    voice:{v:.42,z:.12,f:f=>reed(f,2.4,(k,h)=>Math.pow(k,-.6)*(.06+hill(h,[[720,230,1],[1180,240,.55],[2700,420,.2]])),{air:.04,a:.07,dep:.011,rate:5.6})},
+    accord:{v:.3,z:.07,f:f=>reed(f*.9965,2.4,k=>(k % 2?1:.45) / Math.pow(k,.8),{two:1.007,dep:0,air:.01,a:.03})},
+    voice:{v:.34,z:.12,f:f=>reed(f,2.4,(k,h)=>Math.pow(k,-.6)*(.06+hill(h,[[720,230,1],[1180,240,.55],[2700,420,.2]])),{air:.04,a:.07,dep:.011,rate:5.6})},
   });
 
   /* ---------- short sounds ---------- */
