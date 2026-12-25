@@ -136,18 +136,27 @@ function bodyTo(p, dt) {
 /* ---------- hands that touch what they use ---------- */
 const _im = new THREE.Matrix4(), _bm = new THREE.Matrix4(), _qa = new THREE.Quaternion(), _qf = new THREE.Quaternion(), _qh = new THREE.Quaternion(), _qi = new THREE.Quaternion(), _qp = new THREE.Quaternion(), XAX = new THREE.Vector3(1, 0, 0), [_w, _d, _k, _u, _fw, _x, _y, _z, _fd, _pn, _g] = Array.from({ length: 11 }, () => new THREE.Vector3());
 /** how a hand is held: where the fingers point and where the palm looks; [towards the middle, up, forward] */
-const HOLD = { down: [[.12, -.12, 1], [0, -1, .05]], in: [[.25, .05, 1], [1, 0, -.2]], up: [[.35, .05, 1], [0, 1, 0]], fwd: [[0, 1, .15], [0, -.15, 1]], face: [[.45, .8, -.1], [.5, 0, -.9]], cup: [[.75, .05, .65], [.65, 0, -.75]], back: [[.85, .3, .3], [.2, 0, -1]], rail: [[.2, .8, .5], [.6, -.3, .7]], ear: [[.05, .85, .5], [1, 0, 0]], fret: [[-.2, .75, .3], [.3, .2, -.9]] };
-const ELBOW = { in: [.5, -.8, -.45], back: [1, -.15, 0], fwd: [.8, -.7, -.1], ear: [.45, -.6, .7], cup: [.7, -.8, .15], face: [.5, -.8, .3] }; // which way it points
+const HOLD = { down: [[.12, -.12, 1], [0, -1, .05]], in: [[.25, .05, 1], [1, 0, -.2]], up: [[.35, .05, 1], [0, 1, 0]], fwd: [[0, 1, .15], [0, -.15, 1]], face: [[.45, .8, -.1], [.5, 0, -.9]], cup: [[.75, .05, .65], [.65, 0, -.75]], back: [[.85, .3, .3], [.2, 0, -1]], rail: [[.2, .8, .5], [.6, -.3, .7]], ear: [[.05, .85, .5], [1, 0, 0]], fret: [[-.2, .75, .3], [.3, .2, -.9]], hip: [[.25, -.55, .75], [1, 0, .1]], cross: [[1, .1, -.3], [.2, 0, -1]], pocket: [[.12, -1, .06], [1, 0, -.25]], clasp: [[.8, -.6, .05], [.1, -.1, -1]] };
+const ELBOW = { hip: [1, .15, -.45], cross: [1, -.55, .1], pocket: [.45, -.1, -1], clasp: [1, -.25, -.35], in: [.5, -.8, -.45], back: [1, -.15, 0], fwd: [.8, -.7, -.1], ear: [.45, -.6, .7], cup: [.7, -.8, .15], face: [.5, -.8, .3] }; // which way it points
 /** bends one arm so that its palm lies at `to` (world), facing as `how` says */
 function armTo(p, k, to, how, dt, on) {
   const r = p._r, P = r.P, s = k === 'L' ? 1 : -1, I = r.ik || (r.ik = { L: { w: 0, p: new THREE.Vector3() }, R: { w: 0, p: new THREE.Vector3() } }), m = I[k]; m.w += ((on ? 1 : 0) - m.w) * (1 - Math.exp(-dt * 9)); if (m.w < .02) { if (!on) m.w = 0; if (!on) return; }
   const A = r.b['arm' + k], F = r.b['fore' + k], H = r.b['hand' + k], C = r.b.chest, a = P.a, b = P.fo; _im.copy(C.matrixWorld).invert();
-  if (on) { m.how = how; const cs = cos(p._f), sn = sin(p._f), dir = (o, v) => { const x = -s * v[0], y = v[1], z = v[2]; return o.set(x * cs + z * sn, y, -x * sn + z * cs).transformDirection(_im); }; dir(_fd, HOLD[how][0]); dir(_pn, HOLD[how][1]); (m.fd = m.fd || new THREE.Vector3()).copy(_fd); (m.pn = m.pn || new THREE.Vector3()).copy(_pn); _w.copy(to).applyMatrix4(_im).addScaledVector(_fd, -.075 * P.t); if (m.w < .06) m.p.copy(_w); else m.p.lerp(_w, 1 - Math.exp(-dt * 18)); }
+  if (on) { m.how = how; const cs = cos(p._f), sn = sin(p._f), dir = (o, v) => { const x = -s * v[0], y = v[1], z = v[2]; return o.set(x * cs + z * sn, y, -x * sn + z * cs).transformDirection(_im); }; dir(_fd, HOLD[how][0]); dir(_pn, HOLD[how][1]); const kh = m.w < .06 || !m.fd ? 1 : 1 - Math.exp(-dt * 14); (m.fd = m.fd || new THREE.Vector3()).lerp(_fd, kh).normalize(); (m.pn = m.pn || new THREE.Vector3()).lerp(_pn, kh).normalize(); _w.copy(to).applyMatrix4(_im).addScaledVector(_fd, -.075 * P.t); if (m.w < .06) m.p.copy(_w); else m.p.lerp(_w, 1 - Math.exp(-dt * 18)); }
   _d.copy(m.p).sub(A.position); const D0 = _d.length(), D = clamp(D0, Math.abs(a - b) + .04, (a + b) * .992); _d.divideScalar(D0 || 1); const pole = ELBOW[how || m.how] || ELBOW.in; _k.set(s * pole[0], pole[1], pole[2]).addScaledVector(_d, -_k.dot(_d)).normalize();
   const ca = clamp((a * a + D * D - b * b) / (2 * a * D), -1, 1), sa = Math.sqrt(1 - ca * ca); _u.copy(_d).multiplyScalar(ca).addScaledVector(_k, sa); _fw.copy(_d).multiplyScalar(D).addScaledVector(_u, -a).normalize();
   const c = clamp(_u.dot(_fw), -1, 1); _z.copy(_fw).addScaledVector(_u, -c); if (_z.lengthSq() < 1e-6) _z.copy(_k).negate(); _z.normalize(); _y.copy(_u).negate(); _x.crossVectors(_y, _z); _qa.setFromRotationMatrix(_bm.makeBasis(_x, _y, _z)); _qf.setFromAxisAngle(XAX, -Math.acos(c));
   _y.copy(m.fd).negate(); _x.copy(m.pn).multiplyScalar(-s); _x.addScaledVector(_y, -_x.dot(_y)).normalize(); _z.crossVectors(_x, _y); _qh.setFromRotationMatrix(_bm.makeBasis(_x, _y, _z)); _qi.copy(_qa).multiply(_qf).invert().multiply(_qh); _qh.identity(); const an = _qh.angleTo(_qi); if (an > 1.45) _qi.slerp(_qh, 1 - 1.45 / an); // a wrist only turns so far
   const e = m.w * m.w * (3 - 2 * m.w); A.quaternion.slerp(_qa, e); F.quaternion.slerp(_qf, e); H.quaternion.slerp(_qi, e);
+}
+/** what the hands of somebody do who stands about: 1 loosely clasped, 2 on the hip, 3 arms crossed, 4 in the pockets, 5 at the chin */
+function idleHands(r, p, body, hd) {
+  const P = r.P, q = P.q, t = P.t, h = r.stand, y = v => r.y + v * q, fat = 1 + .1 * Math.max(0, P.bu), bust = P.f ? .025 : 0, pants = !/skirt|kilt/.test(p.look.bottom) && !isDress(p.look), mine = r.side > 0;
+  if (h === 2) { const a = [body(r.side * .162 * t * fat, y(1.03), .012), 'hip']; return mine ? [a, null] : [null, a]; }
+  if (h === 3) return [[body(-.1 * t, y(1.19), (.158 + bust) * t * fat), 'cross'], [body(.105 * t, y(1.165), (.19 + bust) * t * fat), 'cross']];
+  if (h === 4 && pants) return [[body(.108 * t * fat, y(.875), .05 * t), 'pocket'], mine ? [body(-.108 * t * fat, y(.875), .05 * t), 'pocket'] : null];
+  if (h === 5) { const a = [hd(-.012 * r.side, -.122, .1), 'face'], b = [body(-r.side * .06 * t, y(1.09), (.15 + bust) * t * fat), 'cross']; return mine ? [b, a] : [a, b]; }
+  return [[body(.028, y(.91), .165 * t * fat), 'clasp'], [body(-.022, y(.895), .18 * t * fat), 'clasp']];
 }
 /** the hands of somebody who tickles, feeds, washes or plays with a small child */
 function pairHands(p, r, v, n, t, body, hd, L, R) {
@@ -196,11 +205,12 @@ function grips(p, t, dt) {
     const to = h => { const [a, b] = wag(h, h === u.R.L ? 0 : 1); return [new THREE.Vector3(u.x + u.n[1] * (h[0] + a) + u.n[0] * (h[2] + b), h[1] + (h[3] === 'fwd' ? b : 0), u.z - u.n[0] * (h[0] + a) + u.n[1] * (h[2] + b)), h[3]]; };
     if (u.R.L) L = to(u.R.L); if (u.R.R) R = to(u.R.R); if (prop === 'pan' && u.R.R) R[0].y += .01;
   }
+  if (n === 'idle' && r.stand && !prop && !L && !R && !v.path.length && !u && !v.pr) [L, R] = idleHands(r, p, body, hd);
   if (HANDS[n] && (STEPS[n] || !v.path.length)) [L, R] = HANDS[n](p, t, { ...playEye(p, body), L, R });
   for (const h of [L, R]) if (h) { const X = Math.hypot(h[0].x - g.x, h[0].z - g.z), Y = h[0].y - g.y - hy, l = (P.a + P.fo) * .96 + .06 * P.t, S = P.shy - P.hip; for (let f = 0; f < 1.15; f += .06) { lean = Math.max(lean, f); if (Math.hypot(X - S * sin(f), Y - S * cos(f)) < l) break; } }
   if (u?.o.type === 'telescope' && n === 'star') lean = Math.acos(clamp((1.44 - P.hip) / (.72 * q), .6, 1));
   r.lean = LIE[n] || n === 'crouch' ? 0 : lean > .05 ? lean : 0;
-  r.b.chest.updateWorldMatrix(false, false); armTo(p, 'L', L?.[0], L?.[1], dt, L); armTo(p, 'R', R?.[0], R?.[1], dt, R);
+  r.b.chest.updateWorldMatrix(false, false); const slow = n === 'idle' ? .3 : 1; armTo(p, 'L', L?.[0], L?.[1], dt * slow, L); armTo(p, 'R', R?.[0], R?.[1], dt * slow, R);
   if (r.prop && prop === 'plate') { if (v.pl) { r.b.handL.updateWorldMatrix(true, false); r.prop.position.copy(v.pl).applyMatrix4(_im.copy(r.b.handL.matrixWorld).invert()); } else r.prop.position.set(-.035, -.08, .01); }
   if (br) { _y.copy(br[0]).sub(br[1]).normalize(); _x.set(cs, 0, -sn).addScaledVector(_y, sn * _y.z - cs * _y.x).normalize(); _z.crossVectors(_x, _y); _bm.makeBasis(_x, _y, _z).setPosition(br[1].addScaledVector(_y, .86 * q)); r.b.handR.updateWorldMatrix(true, false); _bm.premultiply(_im.copy(r.b.handR.matrixWorld).invert()).decompose(r.prop.position, r.prop.quaternion, _w); r.prop.scale.setScalar(q); }
 }
