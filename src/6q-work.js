@@ -86,14 +86,18 @@ function workHire(t, boss) {
 }
 /** makes sure that somebody is there: one boss and two others */
 function workStaff(t) { let l = workMates(t); if (!l.some(q => q.boss || q.job?.level >= 8)) workHire(t, 1); for (let n = l.filter(q => !q.boss).length; n < 2; n++) workHire(t); return workMates(t); }
+/** feelings that changed somewhere else: no face is drawn for somebody whom nobody has seen yet */
+function workShift(p, q, v, w) { if (q._pic) return shift(p, q, v, w); const f = float; float = NIL; try { shift(p, q, v, w); } finally { float = f; } }
+/** strangers and colleagues whom nobody knows live too far away for a walk along the lane */
+function workFar() { const F = fam(); for (const q of G.people) { if (q.hh || !q.far && !q.mate || !/^(off|far)$/.test(q.away?.k)) continue; if (q.far && F.some(p => p.rel[q.id]?.d > 14)) delete q.far; q.away.k = q.far || !F.some(p => p.rel[q.id]?.met || p.job?.t === q.mate) ? 'far' : 'off'; } }
 /** the evening line: a day at work, told in one sentence that has consequences */
 function workTold(p, t) {
   const J = p.job; if (!J) return t; if (/^Promoted/.test(t)) return t; const S = workStaff(J.t), b = workBoss(J.t), l = S.filter(q => q !== b), so = J.pace === 'social' ? .2 : 0, happy = chance(.5 + p._mood * .005), x = Math.random(); let s = '';
   if (x < .42 + so && l.length) {
     const kn = l.filter(q => p.rel[q.id]?.met), q = kn.length && chance(.72) ? pick(kn) : pick(l), R = rel(p, q), ok = chance(clamp(.6 + (p.pers.nice + q.pers.nice - 10) * .03 + R.d * .004 + so + p._mood * .001, .12, .93)), sweet = ok && R.d > 14 && canRomance(p, q) && !partnerOf(p) && !partnerOf(q) && chemistry(p, q) > 0 && chance(.45);
-    s = workLine(sweet ? 'crush' : ok ? 'mate +' : R.d < -14 ? 'rival' : 'mate -', { q: q.first }); shift(p, q, ok ? [9, sweet ? 9 : 4] : [-9, -4], ok ? [8, sweet ? 8 : 3] : [-6, -3]); p.needs[ok ? 'social' : 'fun'] = clamp(p.needs[ok ? 'social' : 'fun'] + (ok ? 12 : -9));
+    s = workLine(sweet ? 'crush' : ok ? 'mate +' : R.d < -14 ? 'rival' : 'mate -', { q: q.first }); workShift(p, q, ok ? [9, sweet ? 9 : 4] : [-9, -4], ok ? [8, sweet ? 8 : 3] : [-6, -3]); p.needs[ok ? 'social' : 'fun'] = clamp(p.needs[ok ? 'social' : 'fun'] + (ok ? 12 : -9));
     if (!ok && R.d < -14) { J.perf = clamp(J.perf - 6, -99, 120); if (J.rival !== q.id) { J.rival = q.id; remember(p, '🗡️', `Has a rival at work: ${q.first}`, 0); ev(p, 'rival', q.id); } } else if (ok && J.rival === q.id && R.d > 5) { J.rival = 0; remember(p, '🕊️', `Made peace with ${q.first} at work`, 1); }
-  } else if (x < .56 + so && b) { s = workLine('boss ' + (happy ? '+' : '-'), { q: b.first }); shift(p, b, happy ? [6, 3] : [-5, -2], happy ? [6, 3] : [-5, -2]); J.perf = clamp(J.perf + (happy ? 8 : -6), -99, 120); }
+  } else if (x < .56 + so && b) { s = workLine('boss ' + (happy ? '+' : '-'), { q: b.first }); workShift(p, b, happy ? [6, 3] : [-5, -2], happy ? [6, 3] : [-5, -2]); J.perf = clamp(J.perf + (happy ? 8 : -6), -99, 120); }
   else { s = workLine(`day ${J.t} ${happy ? '+' : '-'}`); p.needs.fun = clamp(p.needs.fun + (happy ? 12 : -8)); if (!happy) p.needs.comfort = clamp(p.needs.comfort - 8); else J.perf = clamp(J.perf + 4, -100, 120); }
   return s ? `${t}. ${s}` : t;
 }
@@ -120,7 +124,7 @@ function workEffect(p, code, C) {
     const [a, x] = s.includes(':') ? s.split(':') : [s[0], s.slice(1)], n = parseFloat(x);
     if (a === 'p' && J) J.perf = clamp(J.perf + n, -99, 120); else if (a === '$') { const v = Math.round((J ? jobPay(p) : 45) * n / 5) * 5; pay(v); out.push(`${v > 0 ? '+' : '−'}${money(Math.abs(v))}`); }
     else if (a === 's') { const sk = x && SKILLS[x] ? x : J ? JOBS[J.t].sk[x === '2' ? 1 : 0] : 'logic'; if (p.skills[sk] < 10) { p.skills[sk] = Math.min(10, p.skills[sk] + 1); out.push(`+1 ${SKILLS[sk]}`); ev(p, 'skill', sk); } }
-    else if (a === 'q' && q) shift(p, q, [n, n / 2], [n, n / 2]); else if (a === 'f' && f) shift(p, f, [n * 1.6, n / 2], [n * 1.6, n / 2]); else if (a === 'b') { const b = J && workBoss(J.t); if (b) shift(p, b, [n, n / 2], [n, n / 2]); }
+    else if (a === 'q' && q) workShift(p, q, [n, n / 2], [n, n / 2]); else if (a === 'f' && f) workShift(p, f, [n * 1.6, n / 2], [n * 1.6, n / 2]); else if (a === 'b') { const b = J && workBoss(J.t); if (b) workShift(p, b, [n, n / 2], [n, n / 2]); }
     else if (a === 'g') p.grade = clamp(p.grade + n, 0, 100); else if (a === 'n') { const [, k, v] = /^([a-z]+)(-?\d+)$/.exec(x); p.needs[k] = clamp(p.needs[k] + +v); }
     else if (a === 'L' && J) { if (J.level < topLevel(p)) up = promote(p); else { pay(jobPay(p) * 2); out.push(`+${money(jobPay(p) * 2)}`); } } else if (a === 'l' && J && J.level > 0) { J.level--; J.perf = 0; out.push(`Back to ${JOBS[J.t].t[J.level]}`); ev(p, 'demoted'); }
     else if (a === 'r' && J) { J.rise = Math.min(.3, (J.rise || 0) + .05); p.aspS = clamp(p.aspS + 12); out.push('5% more pay from now on'); remember(p, JOBS[J.t].ic, 'Was talked about at work for weeks', 1); } else if (a === 'x' && J) up = 'x';
@@ -199,9 +203,9 @@ function schOf(p) {
 function schTold(p, t) {
   if (!isPupil(p)) return t; const S = schOf(p), pal = byId(S.pal), foe = byId(S.foe), W = weekday(), wk = Math.floor(day() / 7), fav = SUBJECTS[S.fav], hate = SUBJECTS[S.hate], add = (n, v) => p.needs[n] = clamp(p.needs[n] + v); let s = '';
   if (W === 4) { const x = p.skills[fav[2]] * 4 + p.grade * .3 + (p._hwd === day() ? 12 : 0) + p.pers.neat * 2 + p._mood * .2 + rnd(0, 45) - 20, g = x > 48 ? 0 : x > 26 ? 1 : 2; s = [`Top marks in the test: ${fav[0]}`, `A decent test: ${fav[0]}`, `The test was about ${hate[0]}, and that is how it went`][g]; p.grade = clamp(p.grade + [9, 2, -9][g], 0, 100); if (!g) { add('fun', 15); S.top = (S.top || 0) + 1; ev(p, 'topmark'); } }
-  else if (W === 2) { const k = ['trip', 'play', 'sports', 'fair'][(wk + p.id) % 4], ok = chance({ trip: .8, play: .3 + p.skills.creativity * .07 + p.pers.playful * .03, sports: .25 + p.skills.body * .08 + p.pers.active * .03, fair: .3 + p.skills.mechanical * .07 + p.skills.logic * .04 }[k]); s = workLine(`sch ${k} ${ok ? '+' : '-'}`, { q: pal?.first || 'somebody', r: foe?.first || 'somebody' }); add('fun', ok ? 25 : -5); if (pal) shift(p, pal, [6, 3], [6, 3]); if (ok) { p.grade = clamp(p.grade + 3, 0, 100); if (k !== 'trip') { remember(p, { play: '🎭', sports: '🏅', fair: '🏆' }[k], { play: 'Was applauded in the school play', sports: 'Won something on sports day', fair: 'Won a prize for an invention at school' }[k], 1); p.aspS = clamp(p.aspS + 10); if (k === 'fair') pay(50); } } }
-  else if (pal && chance(.4)) { s = workLine('sch pal', { q: pal.first }); shift(p, pal, [7, 4], [7, 4]); add('social', 10); }
-  else if (foe && (p.rel[foe.id]?.d || 0) < 12 && chance(.45)) { const ok = chance(.25 + p.skills.charisma * .05 + p.skills.body * .04); s = workLine('sch foe ' + (ok ? '+' : '-'), { r: foe.first }); shift(p, foe, ok ? [8, 2] : [-8, -3], ok ? [9, 3] : [-3, -1]); add(ok ? 'fun' : 'comfort', ok ? 10 : -14); if (!ok) S.hurt = (S.hurt || 0) + 1; else if (rel(p, foe).d > 10) { S.hurt = 0; remember(p, '🤝', `${foe.first} is not a bully any more`, 1); s = `${foe.first} has said sorry, very quietly, to a wall`; } }
+  else if (W === 2) { const k = ['trip', 'play', 'sports', 'fair'][(wk + p.id) % 4], ok = chance({ trip: .8, play: .3 + p.skills.creativity * .07 + p.pers.playful * .03, sports: .25 + p.skills.body * .08 + p.pers.active * .03, fair: .3 + p.skills.mechanical * .07 + p.skills.logic * .04 }[k]); s = workLine(`sch ${k} ${ok ? '+' : '-'}`, { q: pal?.first || 'somebody', r: foe?.first || 'somebody' }); add('fun', ok ? 25 : -5); if (pal) workShift(p, pal, [6, 3], [6, 3]); if (ok) { p.grade = clamp(p.grade + 3, 0, 100); if (k !== 'trip') { remember(p, { play: '🎭', sports: '🏅', fair: '🏆' }[k], { play: 'Was applauded in the school play', sports: 'Won something on sports day', fair: 'Won a prize for an invention at school' }[k], 1); p.aspS = clamp(p.aspS + 10); if (k === 'fair') pay(50); } } }
+  else if (pal && chance(.4)) { s = workLine('sch pal', { q: pal.first }); workShift(p, pal, [7, 4], [7, 4]); add('social', 10); }
+  else if (foe && (p.rel[foe.id]?.d || 0) < 12 && chance(.45)) { const ok = chance(.25 + p.skills.charisma * .05 + p.skills.body * .04); s = workLine('sch foe ' + (ok ? '+' : '-'), { r: foe.first }); workShift(p, foe, ok ? [8, 2] : [-8, -3], ok ? [9, 3] : [-3, -1]); add(ok ? 'fun' : 'comfort', ok ? 10 : -14); if (!ok) S.hurt = (S.hurt || 0) + 1; else if (rel(p, foe).d > 10) { S.hurt = 0; remember(p, '🤝', `${foe.first} is not a bully any more`, 1); s = `${foe.first} has said sorry, very quietly, to a wall`; } }
   else { const f = chance(.55), x = f ? fav : hate; s = f ? `${x[0]} today, and it could have gone on` : `A double lesson: ${x[0]}`; learn(p, x[2], f ? 40 : 15); add('fun', f ? 10 : -8); }
   return s ? `${t}. ${s}` : t;
 }
@@ -226,8 +230,10 @@ function schoolWhim() { if (G.opts.will === false || G.out) return; for (const p
 const CLASSFEE = 240, CLASSES = 6, classOk = p => p.age === 'adult' && !p.study && !p.deg;
 PHONE.study = { n: `Enrol at the evening school ($${CLASSFEE})`, ic: '🎓', ok: p => classOk(p) && (G.money >= CLASSFEE || p.grant), f: p => classChoose(p) };
 const classDay = p => p.study && weekday() < 4 && p.study.d !== day() && !(p.job && !p.job.pt && workday(p) && jobH(p)[1] > 17.8);
+/** somebody leaves the lot for a while; survives a save on the way to the kerb */
+const workLeave = (k, until, n, ic) => ({ n, ic, auto: false, key: k, save: ['leave', k, until, n, ic], gen: a => leaveFor(a, k, until, n) }); RESUME.leave = (p, ...a) => a[1] > G.t && workLeave(...a);
 carHook('dailyRoutine', (g, p) => {
-  g(p); if (p.study && !p.away && !p.brk && !G.out && classDay(p) && hour() >= 18 && hour() < 19 && !p.ill) { p.study.d = day(); if (p._hold) p._hold = null; stopAll(p); if (p._on) release(p); note(`${p.first} is off to evening school, with a satchel`, '🎓', p); const u = day() * 1440 + 21.4 * 60; enqueue(p, { n: 'Go to evening school', ic: '🎓', auto: false, key: 'class', gen: a => leaveFor(a, 'class', u, 'Go to evening school') }); }
+  g(p); if (p.study && !p.away && !p.brk && !G.out && classDay(p) && hour() >= 18 && hour() < 19 && !p.ill) { p.study.d = day(); if (p._hold) p._hold = null; stopAll(p); if (p._on) release(p); note(`${p.first} is off to evening school, with a satchel`, '🎓', p); const u = day() * 1440 + 21.4 * 60; enqueue(p, workLeave('class', u, 'Go to evening school', '🎓')); }
 });
 function classOut(p) {
   const S = p.study; if (!S) return; const J = JOBS[S.t]; S.n++; for (const s of J.sk) learn(p, s, 60); p.needs.fun = clamp(p.needs.fun - 8); p.needs.social = clamp(p.needs.social + 18); p.needs.energy = clamp(p.needs.energy - 12);
@@ -285,22 +291,23 @@ function shopLeave(q, why) { const c = q._cust; q._cust = null; if (c && why) { 
 function shopTarget(q) { const l = shopThings().filter(o => SHOP[o.type].chair ? !o._w && !(o._u || []).some(Boolean) : SHOP[o.type].brings ? (o.st || 0) < shopCap(o) : shopFull(o) > 0); return l.length ? pick(l) : null; }
 /** somebody from far away, never the same twice: at most four of them are kept, and they change their faces */
 function shopStranger() {
-  let q = G.people.find(q => q.far && q.away?.k === 'off' && !fam().some(p => p.rel[q.id]?.d > 14)); if (!q) { if (G.people.filter(q => q.far).length > 4) return null; q = mkPerson({ age: 'adult' }); q.far = 1; q.away = { k: 'off' }; initRun(q); G.people.push(q); return q; }
-  const g = pick(['f', 'm']), n = mkPerson({ g, age: chance(.2) ? 'elder' : 'adult' }); for (const k of ['g', 'age', 'first', 'last', 'look', 'pers', 'likes', 'dislike', 'asp', 'int', 'ugh']) q[k] = n[k]; q.hairWas = null; q.rel = {}; for (const p of G.people) delete p.rel[q.id]; if (q._r) { dropRig(q._r); q._r = null; } q._pic = null; return q;
+  let q = G.people.find(q => q.far && q.away?.k === 'far' && !fam().some(p => p.rel[q.id]?.d > 14)); if (!q) { if (G.people.filter(q => q.far).length > 4) return null; q = mkPerson({ age: 'adult' }); q.far = 1; q.away = { k: 'far' }; initRun(q); G.people.push(q); return q; }
+  if (chance(.45)) return q; const g = pick(['f', 'm']), n = mkPerson({ g, age: chance(.2) ? 'elder' : 'adult' }); for (const k of ['g', 'age', 'first', 'last', 'look', 'pers', 'likes', 'dislike', 'asp', 'int', 'ugh']) q[k] = n[k]; q.hairWas = null; q.rel = {}; for (const p of G.people) delete p.rel[q.id]; if (q._r) { dropRig(q._r); q._r = null; } q._pic = null; return q;
 }
 function shopRules() {
   const B = G.biz; if (!B || G.out) return; const h = hour(), st = B.staff.map(byId).filter(p => p?.hh && !p.away && !asleep(p));
   if (!B.open) { if (B.auto && h >= 9 && h < 17 && !(B.shut === day()) && G.opts.will !== false && st.length && shopThings().length && L.objs.some(o => o.type === 'shopsign') && !G.event) shopOpen(1, st[0]); return; }
   if (h >= 19 || h < 7 || B.auto && !st.length || !L.objs.some(o => o.type === 'shopsign') || G.event && isParty(G.event)) { shopOpen(0, st[0]); return; }
   const inn = present().filter(q => q._cust); if (inn.length >= 2 + (shopRank(B) >> 1) + (shopThings().length > 2 ? 1 : 0)) return; const rate = .016 * (.45 + B.stars / 3.4) * (1 + shopRank(B) * .22) * [1.2, 1, .75][B.price + 1] * (G.opts.season === 3 ? .85 : 1) * (h < 9 || h > 18 ? .4 : 1) * Math.min(1.35, .8 + shopThings().length * .15); if (!chance(rate)) return;
-  const regs = Object.entries(B.regs).filter(([, n]) => n > 2).map(([id]) => byId(+id)).filter(q => q && atHome(q) && !q.hh), t = towns().filter(q => atHome(q) && big(q) && !q.far && !q.head); let q = regs.length && chance(.35) ? pick(regs) : t.length && chance(.6 - shopRank(B) * .08) ? pick(t) : shopStranger(); if (!q || !atHome(q)) return;
+  const regs = Object.entries(B.regs).filter(([, n]) => n > 2).map(([id]) => byId(+id)).filter(q => q && atHome(q) && !q.hh), t = towns().filter(q => atHome(q) && big(q) && !q.far && !q.head); let q = regs.length && chance(.35) ? pick(regs) : t.length && chance(.6 - shopRank(B) * .08) ? pick(t) : shopStranger(); if (!q || !/^(off|far)$/.test(q.away?.k)) return;
   const o = shopTarget(q); if (!o) { if (chance(.2)) shopNow(B)[3]++; return; } bring(q, chance(.5) ? -8 : LW + 8); q.visit = G.t + 150; q._cust = { o, st: 'come', t: G.t, d: B.vis++ }; if (SHOP[o.type].chair) o._w = q.id; if (B.bad === 'inspector' && B.vis % 2) { B.bad = ''; q._cust.insp = 1; } else if ((B.bad === 'thief' || q.far && chance(.03)) && !SHOP[o.type].chair && !SHOP[o.type].brings) { B.bad = ''; q._cust.thief = 1; } else if (B.bad === 'press') { B.bad = ''; q._cust.press = 1; }
 }
 /** one visit from the kerb to the kerb; whoever was interrupted goes on where the visit stood */
 function shopAct(q) {
   const c = q._cust, o = c.o, S = SHOP[o.type], B = G.biz; if (!B || !L.objs.includes(o) || (!B.open && !c.paid)) { shopLeave(q); return null; }
-  return { n: 'Shop', ic: '🛍️', key: 'cust', auto: false, gen: function* (p) { try { yield* shopVisit(p, c, o, S, B); } finally { if (o._w === p.id) o._w = 0; if (p._cust === c && c.st === 'out') p._cust = null; } } };
+  return { n: 'Shop', ic: '🛍️', key: 'cust', auto: false, save: ['cust', o.id, c.paid], gen: function* (p) { try { yield* shopVisit(p, c, o, S, B); } finally { if (o._w === p.id) o._w = 0; if (p._cust === c && c.st === 'out') p._cust = null; } } };
 }
+RESUME.cust = (q, id, paid) => { const o = objById(id); if (!o || paid || !G.biz?.open) { goHome(q); return null; } q._cust = { o, st: 'come', t: G.t }; if (SHOP[o.type].chair) o._w = q.id; return shopAct(q); };
 const shopSay = (q, k, v) => { const t = workLine(k, v); if (t && !(G.biz.said > G.t - 200)) { G.biz.said = G.t; note(t, '🏪', q); } };
 function* shopVisit(q, c, o, S, B) {
   const what = S.own ? o.goods?.[Math.floor(rnd(0, o.goods.length))] : null, item = what ? GOODS[what[0]][0] : S.one, near = cellsAround(o); if (!(yield* goto(q, near, 0, 1))) { c.st = 'out'; shopLeave(q); return; } const [ox, oz] = center(o); q.face = angTo(q, ox, oz);
@@ -373,14 +380,14 @@ function insured(o, why) { const B = G.bank, v = B?.ins ? Math.round(OBJ[o.type]
 { const f = SVC.burglar.done; SVC.burglar.done = c => { f(c); if (G.bank?.ins && c.d.loot?.length && !c.d.got) { const v = Math.round(c.d.loot.reduce((s, o) => s + OBJ[o.type].p, 0) * .4); pay(v); note(`The policy doubles that: ${money(v)} more`, '☂️'); } }; }
 carHook('burnt', (g, o, p) => { const had = L.objs.includes(o); g(o, p); if (had && !L.objs.includes(o)) insured(o); });
 PHONE.bank = { n: 'Bank and insurance', ic: '🏦', ok: p => grown(p), f: () => openBank() };
-PHONE.oddjob = { n: 'Ask for odd jobs today', ic: '🧺', ok: p => big(p) && p.age !== 'child' && p.age !== 'elder' && !G.out && p.oddD !== day() && hour() > 6 && hour() < 16 && !(p.job && workday(p)) && !(isPupil(p) && isSchoolDay() && hour() < 15), f: p => { p.oddD = day(); const u = G.t + 240; enqueue(p, { n: 'Do odd jobs', ic: '🧺', auto: false, key: 'odd', gen: a => leaveFor(a, 'odd', u, 'Do odd jobs') }); } };
+PHONE.oddjob = { n: 'Ask for odd jobs today', ic: '🧺', ok: p => big(p) && p.age !== 'child' && p.age !== 'elder' && !G.out && p.oddD !== day() && hour() > 6 && hour() < 16 && !(p.job && workday(p)) && !(isPupil(p) && isSchoolDay() && hour() < 15), f: p => { p.oddD = day(); const u = G.t + 240; enqueue(p, workLeave('odd', u, 'Do odd jobs', '🧺')); } };
 function oddJobOut(p) { const v = irnd(9, 15) * 5 + p.skills.body * 4, n = p.needs; n.energy = clamp(n.energy - 28); n.hygiene = clamp(n.hygiene - 25); n.hunger = clamp(n.hunger - 25); n.fun = clamp(n.fun - 10); pay(v); bump(p, 'earned', v); p.own = (p.own || 0) + v; note(`${workLine('odd')} ${p.first} brings home ${money(v)}`, '🧺', p); }
 /** a pot of soup from somebody who has noticed that the light is off */
 function poorHelp() { if (G.money > 60 || G.out || G.help > day() - 6 || fam().some(p => p.job && !p.job.pt) || (G.bank?.save || 0) > 100) return; const p = fam().find(grown), q = p && friendsOf(p).filter(q => !q.hh && grown(q) && atHome(q)).sort((a, b) => p.rel[b.id].d - p.rel[a.id].d)[0]; G.help = day(); if (!p) return; if (q) { pay(120); G.stock = Math.min(foodCap(), G.stock + 6); note(`${q.first} left soup and an envelope with ${money(120)} at the door, and ran away`, '🥣', p); remember(p, '🥣', `${q.first} helped when the money was gone`, 1); shift(p, q, [8, 6], [2, 2]); } else note('The money is gone. The telephone knows ways out: odd jobs, the bank, a job', '💸', p, 1); }
 
 /* ---------- the clock ---------- */
 carHook('hourly', (g, H) => {
-  g(H); const W = G.work; for (const k in W.glut) W.glut[k] = Math.max(0, W.glut[k] - .055); if (H === 9 || H === 15) workSeek(); if (H === 8) schoolWhim(); if (H === 10) { bankDay(); poorHelp(); }
+  g(H); const W = G.work; for (const k in W.glut) W.glut[k] = Math.max(0, W.glut[k] - .055); if (H === 9 || H === 15) workSeek(); if (H === 8) schoolWhim(); if (H === 10) { bankDay(); poorHelp(); } workFar();
   if (H === 5) { for (const o of L.objs) { const S = SHOP[o.type]; if (S?.fade && o.st) { const n = Math.floor(o.st * S.fade); if (n) { o.st -= n; shopShow(o); } } } for (const q of G.people) if (q.hairWas && day() >= q.hairWas[2]) { [q.look.hair, q.look.hairc] = q.hairWas; q.hairWas = null; if (q._r) freshRig(q); q._pic = null; } }
 });
 listen('everyMinute', () => { bossRules(); shopRules(); });
