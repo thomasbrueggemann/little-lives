@@ -38,7 +38,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { keys.delete(e.key.toLowerCase()); if (e.key === 'Shift') { shiftOn = false; if (tool?.k === 'floor' && !modal) hoverAgain(); } });
 /** a mouse without a sideways wheel can still get to the end of a row */
 addEventListener('wheel', e => { const s = e.target.closest?.('#cats,#goods,#family,.fam'); if (!s || s.scrollWidth <= s.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); s.scrollLeft += e.deltaY * (e.deltaMode ? 20 : 1); }, { passive: false }); addEventListener('blur', () => keys.clear());
-addEventListener('resize', () => { setupTargets(); measureHud(); }); document.addEventListener('visibilitychange', () => { lastT = 0; });
+addEventListener('resize', () => { setupTargets(); measureHud(); closePie(); }); document.addEventListener('visibilitychange', () => { lastT = 0; });
 
 /** swap clothes and pull up the duvet when an activity calls for it */
 function dressFor(p) {
