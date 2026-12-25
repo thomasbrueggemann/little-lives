@@ -185,8 +185,9 @@ const GID = { tee: 1, 'long sleeve': 2, hoodie: 3, suit: 4, dress: 5, shirt: 6, 
 function clothFns(P, F, top, bottom) {
   const { q, t, w, f } = P, full = P.a + P.fo, sA = Math.sin(APOSE), cA = Math.cos(APOSE), along = (x, y) => (Math.abs(x) - P.shx) * sA + (P.shy - y) * cA;
   const neckCut = (x, y, z, r, dy) => sdE(x, y - (1.47 * q + dy * q), z - .02, r * t, .075 * t, r * 1.05 * t);
-  /** o = how far the cloth stands off, sl = sleeve length, so = extra sleeve width */
-  const cuffKeep = (sl, room) => (x, y, z) => { const al = along(x, y); return al > sl - .05 && F.arm(x, y, z) < room * t ? sl - al : 1; };
+  /** o = how far the cloth stands off, sl = sleeve length, so = extra sleeve width.
+      The cut takes the arm only: the side of the chest next to it stays, or a hole opens there when the arm is raised */
+  const cuffKeep = (sl, room) => (x, y, z) => { const al = along(x, y); if (al <= sl - .05) return 1; const d = F.arm(x, y, z); return d < room * t && d < F.torso(x, y, z) - .002 ? sl - al : 1; };
   const mk = ({ o, loose, sl, so = 0, hem, nk, nd = 0, k = .03, nape = 0 }) => { const T1 = F.torsoOf(f ? loose * .6 : loose), cuff = sl && cuffKeep(sl, o + so + .02), drape = drapeOf(P); return cutCloth((x, y, z) => {
     let d = drape(T1(x, y, z), x, y, z, loose) - (o + nape * sstep(1.3 * q, 1.37 * q, y)) * t; if (y < 1.0 * q) d = smin(d, F.leg(x, y, z) - (o + .002) * t, .05 * t);
     if (hem < .89) d = fallOf(P, o, hem)(d, x, y, z);
