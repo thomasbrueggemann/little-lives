@@ -244,11 +244,11 @@ carHook('growUp', (g, p, s) => { const was = p.age; g(p, s); if (p.age === 'adul
    ============================================================ */
 const SHOP = {
   cakecase: { n: 'Bakery', ic: '🥐', do: 'Bake for the counter', sk: 'cooking', cost: 4, val: 13, cap: 12, per: 6, mins: 50, pose: 'cook', fade: .5, one: 'a cake', at: 'stove', b: ['🥐', '🧁', '🍞'] },
-  flowerstand: { n: 'Flower shop', ic: '💐', do: 'Tie bouquets', sk: 'creativity', cost: 7, val: 20, cap: 10, per: 5, mins: 40, pose: 'plant', fade: .3, one: 'a bouquet', b: ['🌷', '🌻', '💐'] },
+  flowerstand: { n: 'Flower shop', ic: '💐', do: 'Tie bouquets', sk: 'creativity', cost: 7, val: 20, cap: 10, per: 5, mins: 40, pose: 'cook', fade: .3, one: 'a bouquet', b: ['🌷', '🌻', '💐'] },
   bookbarrow: { n: 'Second-hand books', ic: '📚', do: 'Sort and price books', sk: 'logic', cost: 8, val: 23, cap: 12, per: 6, mins: 45, pose: 'read', prop: 'book', fade: 0, one: 'a book', b: ['📚', '📖', '🤓'] },
-  mendbench: { n: 'Repair shop', ic: '🔧', do: 'Repair what was brought', sk: 'mechanical', cost: 5, val: 46, cap: 6, per: 1, mins: 34, pose: 'tinker', fade: 0, brings: 1, b: ['🔧', '📻', '⏰'] },
+  mendbench: { n: 'Repair shop', ic: '🔧', do: 'Repair what was brought', sk: 'mechanical', cost: 5, val: 46, cap: 6, per: 1, mins: 34, pose: 'cook', prop: 'wrench', fade: 0, brings: 1, b: ['🔧', '📻', '⏰'] },
   barberchair: { n: 'Hair salon', ic: '💈', do: 'Cut hair', sk: 'creativity', cost: 0, val: 44, cap: 0, mins: 26, chair: 1, b: ['💇', '💈', '✂️'] },
-  markettable: { n: 'Own goods', ic: '🧺', do: 'Make something to sell', sk: 'creativity', cost: 6, val: 24, cap: 8, per: 2, mins: 55, pose: 'tinker', fade: 0, own: 1, b: ['🧺', '🖼️', '🧸'] },
+  markettable: { n: 'Own goods', ic: '🧺', do: 'Make something to sell', sk: 'creativity', cost: 6, val: 24, cap: 8, per: 2, mins: 55, pose: 'cook', fade: 0, own: 1, b: ['🧺', '🖼️', '🧸'] },
 };
 const GOODS = { painting: ['a painting', '🖼️'], novel: ['a novel', '📕'], machine: ['a machine', '⚙️'], veg: ['a basket of vegetables', '🥕'], jam: ['a jar of jam', '🍯'], pot: ['a crooked pot', '🏺'], toy: ['a wooden duck', '🦆'], sock: ['a pair of socks', '🧦'], honey: ['a jar of honey', '🍯'] };
 const shopThings = () => L.objs.filter(o => SHOP[o.type]), shopTill = () => L.objs.find(o => o.type === 'shoptill'), shopRank = B => B.tot >= 160 ? 4 : B.tot >= 80 ? 3 : B.tot >= 35 ? 2 : B.tot >= 10 ? 1 : 0;
@@ -299,10 +299,10 @@ function shopAct(q) {
 const shopSay = (q, k, v) => { const t = workLine(k, v); if (t && !(G.biz.said > G.t - 200)) { G.biz.said = G.t; note(t, '🏪', q); } };
 function* shopVisit(q, c, o, S, B) {
   const what = S.own ? o.goods?.[Math.floor(rnd(0, o.goods.length))] : null, item = what ? GOODS[what[0]][0] : S.one, near = cellsAround(o); if (!(yield* goto(q, near, 0, 1))) { c.st = 'out'; shopLeave(q); return; } const [ox, oz] = center(o); q.face = angTo(q, ox, oz);
-  if (c.insp) { yield* wait(q, 10, { pose: 'think', tick: dt => { if (chance(dt * .3)) bubble(q, '🔍'); } }); const r = roomAt(q.x, q.z), mess = L.objs.filter(x => roomAt(x.x + .5, x.z + .5) === r && (x.type === 'dish' || x.type === 'puddle' || (x.dirt || 0) > 50 || x.broken)).length; shopStars(mess ? -.7 : .8); note(mess ? `An inspector was in the shop and counted ${mess} thing${mess === 1 ? '' : 's'} that should not lie there` : 'An inspector was in the shop, looked for dust and found a compliment', '📋', q, mess > 0); c.st = 'out'; shopLeave(q); return; }
+  if (c.insp) { yield* wait(q, 10, { pose: 'ponder', tick: dt => { if (chance(dt * .3)) bubble(q, '🔍'); } }); const r = roomAt(q.x, q.z), mess = L.objs.filter(x => roomAt(x.x + .5, x.z + .5) === r && (x.type === 'dish' || x.type === 'puddle' || (x.dirt || 0) > 50 || x.broken)).length; shopStars(mess ? -.7 : .8); note(mess ? `An inspector was in the shop and counted ${mess} thing${mess === 1 ? '' : 's'} that should not lie there` : 'An inspector was in the shop, looked for dust and found a compliment', '📋', q, mess > 0); c.st = 'out'; shopLeave(q); return; }
   if (S.chair) { yield* shopChair(q, c, o, S, B); return; }
-  if (S.brings) { yield* wait(q, 3, { pose: 'carry', prop: 'box' }); if ((o.st || 0) >= shopCap(o)) { bubble(q, '📦'); c.st = 'out'; shopLeave(q, 1); return; } o.st = (o.st || 0) + 1; shopShow(o); bubble(q, pick(S.b)); snd('place', q); const cl = shopClerk(); yield* wait(q, 4, { pose: 'talk' }); if (cl) shift(cl, q, [3, 1], [3, 1]); if (chance(.3)) shopSay(q, 'shop bring', { q: q.first }); (o.own = o.own || []).push(q.far ? 0 : q.id); c.st = 'out'; shopLeave(q); return; }
-  yield* wait(q, rnd(5, 9) + (o.type === 'bookbarrow' ? 8 : 0), { pose: o.type === 'bookbarrow' ? 'read' : 'think', prop: o.type === 'bookbarrow' ? 'book' : null, tick: dt => { if (chance(dt * .18)) bubble(q, pick(S.b)); } });
+  if (S.brings) { yield* wait(q, 3, { pose: 'hold', prop: 'junk' }); if ((o.st || 0) >= shopCap(o)) { bubble(q, '📦'); c.st = 'out'; shopLeave(q, 1); return; } o.st = (o.st || 0) + 1; shopShow(o); bubble(q, pick(S.b)); snd('place', q); const cl = shopClerk(); yield* wait(q, 4, { pose: 'talk' }); if (cl) shift(cl, q, [3, 1], [3, 1]); if (chance(.3)) shopSay(q, 'shop bring', { q: q.first }); (o.own = o.own || []).push(q.far ? 0 : q.id); c.st = 'out'; shopLeave(q); return; }
+  yield* wait(q, rnd(5, 9) + (o.type === 'bookbarrow' ? 8 : 0), { pose: o.type === 'bookbarrow' ? 'read' : 'ponder', prop: o.type === 'bookbarrow' ? 'book' : null, tick: dt => { if (chance(dt * .18)) bubble(q, pick(S.b)); } });
   if (!L.objs.includes(o) || shopFull(o) < 1) { bubble(q, '🤷'); c.st = 'out'; shopLeave(q, 1); return; }
   const good = S.own ? 5 + ((what && byId(what[2])?.skills.creativity) || 3) * .4 : o.q || 3, clerk = shopClerk(); let k = [.82, 1, 1.32][B.price + 1], buy = chance(clamp(.5 + good * .045 + B.stars * .04 + [.16, 0, -.24][B.price + 1] + (clerk ? clerk.skills.charisma * .02 + .06 : 0) + (B.regs[q.id] > 2 ? .15 : 0), .1, .97));
   if (c.thief) { const see = clerk && chance(.35 + clerk.skills.logic * .06); if (!see) { shopGive(o, what); bubble(q, '🤫'); c.st = 'out'; shopNow(B)[3]++; note(`Something is missing from the shop: ${item}. So is a customer`, '🕵️', null, 1); q._rush = 1; shopLeave(q); return; } bubble(clerk, '👀'); note(`${clerk.first} has seen it. ${q.first} put ${item} back and looked at the ceiling`, '👀', clerk); shift(clerk, q, [-15, -5], [-8, -3]); c.st = 'out'; shopLeave(q); return; }
@@ -342,6 +342,17 @@ Object.assign(ACTS, {
   } },
 });
 
+/** the rewards of the new careers do something for others too, once a day */
+const WORKFUN = {
+  pigeons: p => { const l = towns().filter(q => p.rel[q.id]?.met && p.rel[q.id].d > 0), q = l.length && pick(l); if (!q) return; shift(p, q, [5, 3], [6, 4]); note(`A pigeon has come back with greetings from ${q.first}, and with a crumb`, '🕊️', p); },
+  broadcast: p => { for (const q of towns().filter(q => big(q)).sort(() => Math.random() - .5).slice(0, 4)) if (p.rel[q.id]?.met) shift(p, q, [2, 1], [5, 1]); if (chance(.4)) wag(`${p.first} was on the wireless and greeted the bin men by name`); bubble(p, '📻'); },
+  beehive: p => { if (chance(.14)) { p.needs.comfort = clamp(p.needs.comfort - 30); bubble(p, '🐝'); note(`${p.first} has been stung, by a bee with a point to make`, '🐝', p); return; } G.stock = Math.min(foodCap(), G.stock + 1); if (!workSell('honey', 28, p)) { pay(28); note(`${p.first} has filled a jar with honey and sold it for ${money(28)}`, '🍯', p); } },
+  caseboard: p => { const l = G.people.filter(q => q !== p && !q.svc && q.int && p.rel[q.id]?.met && q.int.some(k => !(p.rel[q.id].k || '').includes(k))), q = l.length && pick(l); if (!q) return; const R = rel(p, q), k = q.int.find(k => !(R.k || '').includes(k)); R.k = ((R.k || '') + ' ' + k).trim(); note(`All strings lead to ${q.first}: it was about ${TOPICS[k][0].toLowerCase()} all along`, '🧵', p); },
+  tightrope: p => { for (const q of present()) if (q !== p && !asleep(q) && dist(q, p) < 6 && big(q)) { bubble(q, '👏'); q.needs.fun = clamp(q.needs.fun + 12); } if (chance(.2 - p.skills.body * .02)) { p.needs.comfort = clamp(p.needs.comfort - 18); note(`${p.first} has fallen off the rope, with style`, '🎪', p); } },
+  trainset: p => { for (const q of present()) if (q !== p && !asleep(q) && dist(q, p) < 5) { q.needs.fun = clamp(q.needs.fun + 14); bubble(q, '🚂'); if (q.age === 'child' && q.hh) shift(q, p, [4, 2], [3, 2]); } },
+};
+{ const f = ACTS.train.gen; ACTS.train.gen = function* (p, o, x, A) { const t0 = G.t; yield* f(p, o, x, A); if (p.hh && WORKFUN[o.type] && G.t - t0 > 12 && o.fun !== day() && L.objs.includes(o)) { o.fun = day(); WORKFUN[o.type](p, o); } }; }
+
 /* ---------- money over a long life ----------
    G.bank { save, loan, inst: per day, ins: insured, n: shares, rent: per bill, sold: what the landlord paid } */
 const bankOf = () => G.bank || (G.bank = { save: 0, loan: 0, inst: 0, ins: 0, n: 0, rent: 0, sold: 0 }), sharePrice = () => G.work.sh || (G.work.sh = 100), INSURE = 14;
@@ -354,6 +365,7 @@ function bankDay() {
 }
 /** the insurance pays for what burns or is carried away */
 function insured(o, why) { const B = G.bank, v = B?.ins ? Math.round(OBJ[o.type].p * .8) : 0; if (v < 20) return; pay(v); note(`The insurance pays ${money(v)} for the ${thing(o.type)}, after eleven questions`, '☂️'); }
+{ const f = SVC.burglar.done; SVC.burglar.done = c => { f(c); if (G.bank?.ins && c.d.loot?.length && !c.d.got) { const v = Math.round(c.d.loot.reduce((s, o) => s + OBJ[o.type].p, 0) * .4); pay(v); note(`The policy doubles that: ${money(v)} more`, '☂️'); } }; }
 carHook('burnt', (g, o, p) => { const had = L.objs.includes(o); g(o, p); if (had && !L.objs.includes(o)) insured(o); });
 PHONE.bank = { n: 'Bank and insurance', ic: '🏦', ok: p => grown(p), f: () => openBank() };
 PHONE.oddjob = { n: 'Ask for odd jobs today', ic: '🧺', ok: p => big(p) && p.age !== 'child' && p.age !== 'elder' && !G.out && p.oddD !== day() && hour() > 6 && hour() < 16 && !(p.job && workday(p)) && !(isPupil(p) && isSchoolDay() && hour() < 15), f: p => { p.oddD = day(); const u = G.t + 240; enqueue(p, { n: 'Do odd jobs', ic: '🧺', auto: false, key: 'odd', gen: a => leaveFor(a, 'odd', u, 'Do odd jobs') }); } };

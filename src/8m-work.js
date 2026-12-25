@@ -9,7 +9,8 @@ POSE.wire = (T, t, r) => { const s = Math.sin(t * 1.7), w = Math.sin(t * .8) * .
 POSE.snip = (T, t, r) => { T.chest[0] = .12; T.armR[0] = -1.05 + Math.sin(t * 2.1) * .12; T.foreR[0] = -.85 + Math.sin(t * 9) * .06; T.armR[2] = .1; T.armL[0] = -.95 + Math.sin(t * 1.3) * .1; T.foreL[0] = -.9; T.armL[2] = -.08; T.head[0] = .16; T.head[2] = Math.sin(t * .9) * .12; };
 POSE.ponder = (T, t, r) => { POSE.idle(T, t, r); T.armR[0] = -.62; T.foreR[0] = -2.1; T.armR[2] = .22; T.armL[0] = -.42; T.foreL[0] = -1.35; T.armL[2] = -.3; T.head[0] = .1 + Math.sin(t * .7) * .06; T.head[1] = Math.sin(t * .45) * .2; };
 PROPS.scissors = () => [G3([-.12, .12].map(a => rot(B(.008, .11, .004, STEEL, 0, .0, 0), 0, 0, a)), [-.022, .022].map(x => Lt([[.012, -.003], [.018, -.003], [.018, .003], [.012, .003], [.012, -.003]], 'plas:#c9353f', x, -.02, 0).rotateX(1.57))), 'R', [0, -.09, .03], [1.2, 0, 0]];
-if (typeof HELD === 'object') HELD.scissors = 'R';
+PROPS.junk = () => [G3(R(.24, .16, .1, 'wood:#8a5a34', 0, 0, 0, .02), C(.045, .012, 'fab:#e9dcc0', -.05, .08, .052).rotateX(1.57), C(.006, .2, STEEL, .09, .14, 0)), 'both', [0, -.05, .3]];
+if (typeof HELD === 'object') { HELD.scissors = 'R'; HELD.junk = 'both'; }
 
 /* ---------- work clothes ---------- */
 carHook('dressFor', (g, p) => {
