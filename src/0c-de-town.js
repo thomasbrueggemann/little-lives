@@ -116,7 +116,7 @@ Ask {p} and {q} anything about the film. Go on. = Frag {p} und {q} mal nach der 
 #: tw perform-0
 Somebody had brought a tomato. {p} wonders how they knew. = Jemand hatte eine Tomate dabei. {p} fragt sich, woher die das wussten.
 #: tw perform-1
-Polite applause for {p}, ending exactly on time. = Höflicher Applaus für {p}, der genau rechtzeitig aufhört.
+Polite applause for {p}, ending exactly on time. = Höflicher Applaus für {p}. Er hört genau rechtzeitig auf.
 #: tw perform-2
 They clapped, and meant it. A hat with {$} went back to {p}. = Es wurde geklatscht, und zwar ernsthaft. Im Hut für {p}: {$}.
 #: tw perform-3
@@ -220,7 +220,7 @@ DING! {p} put the hammer down very slowly, so that all could watch. = DING! {p} 
 #: tw pumpfeed-1
 {n} kilos. The pumpkin is still practising. = {n} Kilo. Der Kürbis übt noch.
 #: tw pumpfeed-2
-{n} kilos. The bed has been made wider. = {n} Kilo. Das Beet ist verbreitert worden.
+{n} kilos. The bed has been made wider. = {n} Kilo. Das Beet wurde verbreitert.
 #: tw pumpfeed-3
 {n} kilos. The pumpkin has its own shadow, and guests in it. = {n} Kilo. Der Kürbis hat einen eigenen Schatten, und darin sitzen Gäste.
 #: tw pumpweigh-0
@@ -384,7 +384,7 @@ Three buttons, a frame, half a train. {p} put it all back. = Drei Knöpfe, ein R
 #: tw found
 {p} bought something old: {o}. It comes to the house tomorrow, with its story. = {p} hat etwas Altes gekauft: {o.einen}. Es kommt morgen ins Haus, samt Geschichte.
 #: tw found-0
-No room at home: {o}. The dealer took it back and paid a little. = Kein Platz im Haus: {o.ein}. Am Stand ist es zurückgenommen worden, für ein bisschen Geld.
+No room at home: {o}. The dealer took it back and paid a little. = Kein Platz im Haus: {o.ein}. Der Stand hat es zurückgenommen, für ein bisschen Geld.
 #: tw tale-1
 It stood in a lighthouse. The keeper talked to it for thirty years. = Es stand in einem Leuchtturm. Der Wärter hat dreißig Jahre lang damit geredet.
 #: tw tale-2
@@ -617,7 +617,7 @@ Low tide. The sea has gone out and left everything lying about. = Ebbe. Das Meer
 #: tw day-bay-2
 Pancakes with fish for breakfast. One gets used to it on the third day. = Zum Frühstück Pfannkuchen mit Fisch. Am dritten Tag gewöhnt man sich daran.
 #: tw day-bay-3
-Custom of the place: say good morning to the sea. It answers. = Sitte am Ort: dem Meer guten Morgen sagen. Es antwortet.
+Custom of the place: say good morning to the sea. It answers. = Ortssitte: dem Meer Guten Morgen sagen. Es antwortet.
 #: tw day-alp-0
 The mountains are gone. There is a cloud where they were. = Die Berge sind weg. Wo sie waren, ist eine Wolke.
 #: tw day-alp-1
@@ -625,7 +625,7 @@ Bells since five o’clock. The cow is an early riser. = Glocken seit fünf. Die
 #: tw day-alp-2
 For breakfast there is cheese, and cheese on top. = Zum Frühstück gibt es Käse, und Käse obendrauf.
 #: tw day-alp-3
-Custom of the place: whoever comes up greets, whoever goes down is out of breath anyway. = Sitte am Ort: Wer hochkommt, grüßt. Wer runtergeht, hat keine Puste.
+Custom of the place: whoever comes up greets, whoever goes down is out of breath anyway. = Ortssitte: Wer hochkommt, grüßt. Wer runtergeht, hat keine Puste.
 #: tw day-brell-0
 Drizzle. The city does it so elegantly that nobody minds. = Nieselregen. Die Stadt macht das so elegant, dass es keinen stört.
 #: tw day-brell-1
@@ -633,7 +633,7 @@ Bells, trams, a man with a tuba. Good morning, Brell. = Glocken, Straßenbahnen,
 #: tw day-brell-2
 Small round cakes for breakfast, eaten standing, with a serious face. = Kleine runde Kuchen zum Frühstück, im Stehen, mit ernstem Gesicht.
 #: tw day-brell-3
-Custom of the place: one walks slowly and looks busy. = Sitte am Ort: langsam gehen und beschäftigt aussehen.
+Custom of the place: one walks slowly and looks busy. = Ortssitte: langsam gehen und beschäftigt aussehen.
 #: tw home-0
 Home again. The garden has waited, and then it has stopped waiting. = Wieder daheim. Der Garten hat gewartet und dann damit aufgehört.
 #: tw home-1
