@@ -126,11 +126,10 @@ listen('ev', (_, p, k) => { if ((k === 'haunted' || k === 'burgled' || k === 'fi
 function fright(p) { if (p.ill?.k !== 'hic' || !p.ill.on) return; wellAgain(p); }
 /** once an hour: shared beds, beetles, the house itself */
 function illHour(H) {
-  if (!illOn()) return; const h = G.hlth, bugs = L.objs.filter(o => o.type === 'bugs');
+  const h = G.hlth, bugs = L.objs.filter(o => o.type === 'bugs'); if (H % 6 === 3 && !G.out) pestRules(bugs); if (!illOn()) return;
   for (const o of L.objs) if (o._u && OBJ[o.type].cat === 'bed') { const l = o._u.map(i => i != null && byId(i)).filter(q => q && asleep(q)), s = l.find(unwell); if (s) for (const q of l) if (q !== s) passOn(s, q, .06); }
   if (!G.out && bugs.length) for (const p of fam()) if (!p.away && !p.ill && big(p) && chance(.011 * Math.min(3, bugs.length) * Math.min(1.5, illOdds() + .2) * frailty(p) * grubby(p))) catchIll(p, 'flu');
   if (H === 7) for (const p of fam()) if (!p.ill && !p.away && chance(.016 * illOdds() * frailty(p) * wintry() / Math.max(1, fam().length / 3))) catchIll(p, big(p) && chance(.35) ? 'hic' : 'cold');
-  if (H % 6 === 3 && !G.out) pestRules(bugs);
 }
 listen('hourly', (_, H) => illHour(H));
 listen('everyMinute', () => {
@@ -159,7 +158,7 @@ ACTS.scraps = { n: 'Finish the leftovers', ic: '🍝', ad: { hunger: 20 }, auto:
 
 /* ---------- beetles ---------- */
 function pestRules(bugs) {
-  const D = L.objs, dirty = D.filter(o => (o.type === 'dish' || o.type === 'puddle') && (o.b ?? (o.b = G.t)) < G.t - 2.4 * 1440), wc = D.filter(o => (o.dirt || 0) > 95), filth = [...dirty, ...wc]; if (day() < 2) return;
+  const D = L.objs, dirty = D.filter(o => (o.type === 'dish' || o.type === 'puddle') && (o.b ?? (o.b = G.t)) < G.t - 2.4 * 1440), wc = D.filter(o => (o.dirt || 0) > 95), filth = illOn() ? [...dirty, ...wc] : []; if (day() < 2) return;
   for (const o of bugs) { o.q = (o.q || 3) + (filth.length ? 1.2 : -2.5); if (o.q <= 0) { removeObj(o); if (bugs.length === 1) note('The beetles have moved on. There was nothing left here', '🪲'); } else o.q = Math.min(9, o.q); }
   if (!filth.length || bugs.length > 3 || (!bugs.length && day() - G.hlth.pest < 4) || !chance(bugs.length ? .22 : .5)) return; const s = pick(filth), c = findNearCell({ x: s.x, z: s.z }, new Set(bugs.map(b => pi(b.x, b.z)))); if (!inLot(...c) || !roomAt(...c)) return;
   addObj('bugs', c[0], c[1], irnd(0, 3), 0, { q: 3 }); if (!bugs.length) { note(s.type === 'dish' ? 'Something small with many legs has moved in next to an old plate. Stamp on it or clean up' : 'Something small with many legs has moved in near the toilet. Stamp on it, and then have a word with the toilet brush', '🪲', null, 1); G.hlth.pest = day(); for (const p of fam()) if (big(p) && p.pers.neat > 6) bubble(p, '🪲'); }
