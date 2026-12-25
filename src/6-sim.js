@@ -761,7 +761,7 @@ function* arrest(p, b, c, ch) {
 /** is anybody looking? then the house wakes up */
 function tickBurglar() {
   const c = G.calls.find(c => c.k === 'burglar' && c.st === 1), b = c && byId(c.id); if (!b || b.away || c.d.seen) return; const ins = roomAt(b.x, b.z) > 0, al = ins && L.objs.some(o => o.type === 'alarm'), w = present().find(p => p.hh && big(p) && !asleep(p) && (dist(p, b) < 4 || (ins && roomAt(p.x, p.z) === roomAt(b.x, b.z)))); if (!al && !w) return;
-  c.d.seen = 1; bubble(b, '😱'); note(al ? 'The burglar alarm! The police are on their way' : `${w.first} saw a burglar! Chase them off, or call the police`, '🎭', w, 1); if (al) { snd('alarm'); call('police', 7); for (const p of fam()) if (!p.away && big(p) && asleep(p)) stopAll(p); }
+  c.d.seen = 1; bubble(b, '😱'); note(al ? 'The burglar alarm! The police are on their way' : `${w.first} saw a burglar! Chase them off, or call the police`, '🎭', b, 1); if (al) { snd('alarm'); call('police', 7); for (const p of fam()) if (!p.away && big(p) && asleep(p)) stopAll(p); }
   else if (G.opts.will && grown(w) && w.id !== G.sel) { const o = nearest(w, 'phone'); stopAll(w); if (w.skills.body >= 4) enqueue(w, chaseAct(b)); else if (o) enqueue(w, phoneAct('police', o)); }
 }
 const chaseAct = b => ({ n: 'Chase the burglar', ic: '🥊', auto: false, save: ['chase'], gen: p => { const c = G.calls.find(c => c.k === 'burglar' && c.st); return c ? arrest(p, b, c, .25 + p.skills.body * .07) : wait(p, 1); } });
