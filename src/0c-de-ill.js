@@ -143,6 +143,7 @@ Order medicine ({$}) = Medizin bestellen ({$})
 A messenger is bringing medicine: two doses = Ein Bote bringt Medizin: zwei Portionen
 The bathroom cabinet is full = Das Badschränkchen ist voll
 Two doses for the bathroom cabinet. There are {n} at home = Zwei Portionen fürs Badschränkchen. Zu Hause sind noch {n}
+Two doses for the bathroom cabinet. There is {n} at home = Zwei Portionen fürs Badschränkchen. Zu Hause ist noch eine
 Two doses of medicine for home. The label has more words than the bottle has drops = Zwei Portionen Medizin für zu Hause. Auf dem Etikett stehen mehr Wörter, als Tropfen in der Flasche sind
 Stay at home today = Heute zu Hause bleiben
 Call in sick = Krankmelden

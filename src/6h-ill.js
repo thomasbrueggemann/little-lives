@@ -126,11 +126,10 @@ listen('ev', (_, p, k) => { if ((k === 'haunted' || k === 'burgled' || k === 'fi
 function fright(p) { if (p.ill?.k !== 'hic' || !p.ill.on) return; wellAgain(p); }
 /** once an hour: shared beds, beetles, the house itself */
 function illHour(H) {
-  if (!illOn()) return; const h = G.hlth, bugs = L.objs.filter(o => o.type === 'bugs');
+  const h = G.hlth, bugs = L.objs.filter(o => o.type === 'bugs'); if (H % 6 === 3 && !G.out) pestRules(bugs); if (!illOn()) return;
   for (const o of L.objs) if (o._u && OBJ[o.type].cat === 'bed') { const l = o._u.map(i => i != null && byId(i)).filter(q => q && asleep(q)), s = l.find(unwell); if (s) for (const q of l) if (q !== s) passOn(s, q, .06); }
   if (!G.out && bugs.length) for (const p of fam()) if (!p.away && !p.ill && big(p) && chance(.011 * Math.min(3, bugs.length) * Math.min(1.5, illOdds() + .2) * frailty(p) * grubby(p))) catchIll(p, 'flu');
   if (H === 7) for (const p of fam()) if (!p.ill && !p.away && chance(.016 * illOdds() * frailty(p) * wintry() / Math.max(1, fam().length / 3))) catchIll(p, big(p) && chance(.35) ? 'hic' : 'cold');
-  if (H % 6 === 3 && !G.out) pestRules(bugs);
 }
 listen('hourly', (_, H) => illHour(H));
 listen('everyMinute', () => {
@@ -159,7 +158,7 @@ ACTS.scraps = { n: 'Finish the leftovers', ic: '🍝', ad: { hunger: 20 }, auto:
 
 /* ---------- beetles ---------- */
 function pestRules(bugs) {
-  const D = L.objs, dirty = D.filter(o => (o.type === 'dish' || o.type === 'puddle') && (o.b ?? (o.b = G.t)) < G.t - 2.4 * 1440), wc = D.filter(o => (o.dirt || 0) > 95), filth = [...dirty, ...wc]; if (day() < 2) return;
+  const D = L.objs, dirty = D.filter(o => (o.type === 'dish' || o.type === 'puddle') && (o.b ?? (o.b = G.t)) < G.t - 2.4 * 1440), wc = D.filter(o => (o.dirt || 0) > 95), filth = illOn() ? [...dirty, ...wc] : []; if (day() < 2) return;
   for (const o of bugs) { o.q = (o.q || 3) + (filth.length ? 1.2 : -2.5); if (o.q <= 0) { removeObj(o); if (bugs.length === 1) note('The beetles have moved on. There was nothing left here', '🪲'); } else o.q = Math.min(9, o.q); }
   if (!filth.length || bugs.length > 3 || (!bugs.length && day() - G.hlth.pest < 4) || !chance(bugs.length ? .22 : .5)) return; const s = pick(filth), c = findNearCell({ x: s.x, z: s.z }, new Set(bugs.map(b => pi(b.x, b.z)))); if (!inLot(...c) || !roomAt(...c)) return;
   addObj('bugs', c[0], c[1], irnd(0, 3), 0, { q: 3 }); if (!bugs.length) { note(s.type === 'dish' ? 'Something small with many legs has moved in next to an old plate. Stamp on it or clean up' : 'Something small with many legs has moved in near the toilet. Stamp on it, and then have a word with the toilet brush', '🪲', null, 1); G.hlth.pest = day(); for (const p of fam()) if (big(p) && p.pers.neat > 6) bubble(p, '🪲'); }
@@ -194,6 +193,11 @@ ACTS.rest = { n: 'Stay in bed', ic: '🛌', nm: (p, o) => OBJ[o.type].cat === 'b
   while (!up()) { const n = p.needs.energy < 45 || (bedtime(p) && p.needs.energy < 88); yield* wait(p, n ? 240 : 45, { pose: n ? 'sleep' : 'abed', r: { energy: n ? .36 * Qo(o) - NEEDS.energy.dec : .02, comfort: .6 * Qo(o), fun: n ? 0 : .12 }, tick: n ? zzz(p) : dt => { if (chance(dt * .05)) bubble(p, pick(['🛌', '🫖', '📖', '🧦'])); }, until: () => up() || (n && p.needs.energy > (bedtime(p) ? 99 : 90)) }); }
   if (!p.ill) bubble(p, '🌤️');
 } }; for (const t in OBJ) if (OBJ[t].cat === 'bed' && OBJ[t].acts.includes('sleep') || OBJ[t].as === 'sofa' || t === 'sofa') OBJ[t].acts.push('rest');
+/** a baby that cries also gets somebody out of the sickbed, whoever is best on their feet, when all the others are in bed as well */
+{ const f = nightCall; nightCall = function (b) {
+  const l = present().filter(q => q.hh && (grown(q) || q.age === 'teen')); if (b._hold || !l.some(atRest) || !l.every(q => atRest(q) || asleep(q) && q._cur?.a.auto)) return f(b);
+  const w = l.sort((x, y) => sev(x) - sev(y))[0], k = [['feed', 'hunger'], ['change', 'hygiene'], ['cuddle', 'social']].sort((x, y) => b.needs[x[1]] - b.needs[y[1]])[0][0]; stopAll(w); enqueue(w, careAct(k, b, true));
+}; }
 /** the best place for p to lie down: their own bed first */
 const sickbed = p => L.objs.filter(o => OBJ[o.type].acts.includes('rest') && !(p._bad[o.id] > G.t - 60) && (p._on?.o === o || freeSlot(p, o) >= 0)).sort((a, b) => bedRank(p, b) - bedRank(p, a))[0], bedRank = (p, o) => (p.bed === o.id ? 9 : 0) + (OBJ[o.type].cat === 'bed' ? 5 : 0) - (wideBed(o) && !partnerOf(p) ? 2 : 0) - (fam().some(q => q !== p && q !== partnerOf(p) && q.bed === o.id) ? 4 : 0) - dist(p, o) * .05;
 /** nobody trains, dances or gives a concert with a fever, unless told to */
@@ -205,11 +209,17 @@ function* toBedside(p, q) {
   const o = LIE[q._pose] && q._on?.o; if (!o?.type || OBJ[o.type].cat !== 'bed') return yield* approach(p, q); const x = q.x - Math.sin(q.face) * 1.3, z = q.z - Math.cos(q.face) * 1.3, far = c => Math.hypot(c[0] + .5 - x, c[1] + .5 - z), g = cellsAround(o), l = g.filter(c => far(c) < Math.min(1.5, Math.min(...g.map(far)) + .3));
   if (p._on || !l.length || l.some(c => c[0] === Math.floor(p.x) && c[1] === Math.floor(p.z)) || !(yield* goto(p, l))) return yield* approach(p, q); return !q.away && dist(p, q) < 2.6;
 }
+/** in the shower, in the bath or on the toilet: everybody else waits */
+const washing = q => OBJ[q._on?.o?.type]?.cat === 'bath';
 /** like withPerson, but also for people who lie in bed or sleep */
 function* byBed(p, q, f) {
-  if (q !== p) { if (p._on && dist(p, q) > 1.6) release(p); if (!(yield* toBedside(p, q))) { bubble(p, '🤷'); return false; } yield* ownSpot(p); let w = 0; while ((q._hold || q._busySoc) && w < 14) { w += yield; pose(p, 'idle', p._carry); } if (q._hold || q.away || p._hold) return false; }
+  if (q !== p) {
+    if (p._on && dist(p, q) > 1.6) release(p); for (let w = 0, at = 0; !at;) { if (!(yield* toBedside(p, q))) { bubble(p, '🤷'); return false; } yield* ownSpot(p); at = 1; while (q._hold || q._busySoc || washing(q)) { if (w > (washing(q) ? 45 : 14)) { bubble(p, '🤷'); return false; } at = 0; w += yield; pose(p, 'idle', p._carry); } }
+    if (q.away || p._hold) return false;
+  }
   if (q === p) { yield* f(); return true; } q._hold = p; p._busySoc = 1; const old = q._pose, op = q._r?.propName; const lie = q._on && LIE[q._pose] ? 1 : 0; p.face = angTo(p, q.x - Math.sin(q.face) * lie, q.z - Math.cos(q.face) * lie); if (!q._on && q.age !== 'baby') q.face = angTo(q, p.x, p.z);
-  try { yield* f(); } finally { q._hold = null; p._busySoc = 0; if (!q.away) { q._pose = q._on || q._cur ? old : 'idle'; if (q._r) setProp(q._r, q._cur ? op : null); } } return true;
+  const g = f(); try { for (let r = g.next(); !r.done; r = g.next(yield r.value)) if (q._hold !== p) return false; } // the bus or a car may take q away in the middle of it
+  finally { g.return(); p._busySoc = 0; if (q._hold === p) { q._hold = null; if (!q.away) { q._pose = q._on || q._cur ? old : 'idle'; if (q._r) setProp(q._r, q._cur ? op : null); } } } return true;
 }
 const inBed = q => LIE[q._pose] || (q._on?.o.type && OBJ[q._on.o.type].cat === 'bed'), mealPose = q => inBed(q) ? 'bedeat' : q._on?.o.type ? 'siteat' : 'eat';
 /** p has done something for q: hours of recovery, thanks, and the memory of it */
@@ -238,7 +248,7 @@ const NURSE = {
   } },
   temp: { n: 'Take the temperature', ic: '🌡️', min: 5, ok: (p, q) => p !== q && big(p) && p.age !== 'child' && q.ill.k !== 'hic', do: function* (p, q) {
     const ok = yield* byBed(p, q, function* () { pose(p, 'care', 'thermo'); if (!inBed(q)) reactPose(q, 'listen'); yield* wait(p, 6, { tick: dt => { if (chance(dt * .25)) bubble(chance(.5) ? p : q, '🌡️'); } }); }); if (!ok || !q.ill) return;
-    const c = (36.7 + sev(q) * { cold: 1.6, flu: 2.9, belly: 1.2, lungs: 2.9 }[q.ill.k] + rnd(0, .2)).toFixed(1), h = +c; nursedBy(p, q, 'temp', 1, 4, 2); note(h < 37.4 ? `${c} degrees. ${q.first} is nearly well, and slightly disappointed` : h < 38.6 ? `${c} degrees. ${q.first} stays at home today` : `${c} degrees. ${q.first} has to go to bed at once`, '🌡️', q, h > 39);
+    const c = (36.7 + sev(q) * { cold: 1.6, flu: 2.9, belly: 1.2, lungs: 2.9 }[q.ill.k] + rnd(0, .2)).toFixed(1), h = +c; nursedBy(p, q, 'temp', 1, 4, 2); note(h < 37.4 && q.ill.pts < ILLS[q.ill.k].need * .4 ? `${c} degrees. ${q.first} is nearly well, and slightly disappointed` : h < 38.6 ? `${c} degrees. ${q.first} stays at home today` : `${c} degrees. ${q.first} has to go to bed at once`, '🌡️', q, h > 39);
   } },
   tuck: { n: 'Tuck in', ic: '🛏️', min: 4, ok: (p, q) => p !== q && !little(q) && inBed(q) && big(p), do: function* (p, q) {
     const ok = yield* byBed(p, q, function* () { pose(p, 'care'); yield* wait(p, 5, { tick: dt => { if (chance(dt * .3)) bubble(p, pick(['🧸', '🌙', '💛'])); } }); }); if (!ok || !q.ill) return; q.needs.comfort = clamp(q.needs.comfort + 35); q.needs.social = clamp(q.needs.social + 10); nursedBy(p, q, 'tuck', 1, 6, 3); bubble(q, '😌'); if (under(q)) remember(q, '🧸', `${p.first} sat by the bed until the fever fell asleep`, 1);
@@ -266,7 +276,8 @@ for (const t in OBJ) if (OBJ[t].as === 'stove' || t === 'stove' || OBJ[t].acts?.
 /* ---------- the doctor, and medicine at the door ---------- */
 SVC.doctor = {
   n: 'the doctor', names: ['Dr. Philippa', 'Dr. Anselm'], look: { top: 'jacket', topc: 9, bottom: 'trousers', botc: 6, glasses: 1 }, car: '#e9e4d6', max: 170, start: q => note(`${q.first} is here, with a bag from which it clinks`, '🩺', q),
-  task: (q, c) => { const s = c.d.seen || (c.d.seen = []), p = fam().filter(p => unwell(p) && !p.away && !s.includes(p.id)).sort((a, b) => (b.id === c.d.p) - (a.id === c.d.p) || sev(b) - sev(a))[0]; if (!p) return; s.push(p.id); return { n: 'Examine', ic: '🩺', key: 'ill:look', gen: h => visitSick(h, p, c) }; },
+  /** seen: whom the doctor has set out for, up to three times. Only I.doc says that somebody was examined: the game may be saved and loaded in between */
+  task: (q, c) => { const s = c.d.seen || (c.d.seen = []), p = fam().filter(p => unwell(p) && !p.away && !(G.t - (p.ill.doc ?? -9999) < 240) && s.filter(i => i === p.id).length < 3).sort((a, b) => (b.id === c.d.p) - (a.id === c.d.p) || sev(b) - sev(a))[0]; if (!p) return; s.push(p.id); return { n: 'Examine', ic: '🩺', key: 'ill:look', gen: h => visitSick(h, p, c) }; },
   bye: (q, c) => { if (!c.d.done) note(`${q.first} found nobody to examine and had a look at the cat`, '🩺', q); },
 };
 function* visitSick(h, p, c) {
@@ -297,7 +308,7 @@ const mayGo = p => unwell(p) && !p.away && (p.sick || []).includes(day()) && (p.
 function goAnyway(p) { const D = day(); p.ill.dec = p.ill.go = D; if (!mayGo(p)) return; p.sick = p.sick.filter(d => d !== D); if (p.offD === D) p.offD = -1; if (schoolAge(p) && isSchoolDay() && hour() < 8.8) { p.wDay = D - 1; p.back = D - 1; } note(`${p.first} is going after all, with a handkerchief in every pocket`, ILLS[p.ill.k].ic, p); ui('all'); }
 /** with free will people decide for themselves in the morning; the player may change it until the car comes */
 function sickMorning(p) {
-  const I = p.ill, D = day(); if (I.dec === D || !I.on || I.go === D) return; const k = dueOut(p), h = hour(); if (!k || h < (k === 'work' ? jobH(p)[0] - 1.6 : 6.3) || (k === 'work' && h < 5)) return; I.dec = D; if (!G.opts.will || I.k === 'hic') return;
+  const I = p.ill, D = day(); if (I.dec === D || !I.on || I.go === D) return; const k = dueOut(p), h = hour(); if (!k || h < (k === 'work' ? jobH(p)[0] - 1.8 : 6.3) || (k === 'work' && h < 5)) return; I.dec = D; if (!G.opts.will || I.k === 'hic') return;
   const s = sev(p); if (k === 'school' ? s > .24 : s > (p.asp === 'fortune' ? .6 : p.pers.active > 7 || (p.sick || []).filter(d => D - d < 14).length > 2 ? .5 : .32) || I.k === 'lungs') { I.dec = 0; callSick(p); } else if (k === 'work' && s > .2) note(`${p.first} is going to work, cough or no cough. Click ${p.first} to change that`, ILLS[I.k].ic, p);
 }
 { const f = dailyRoutine; dailyRoutine = function (p) { if (p.ill && p.hh && !p.away) sickMorning(p); f(p); }; }
@@ -317,7 +328,7 @@ function kindness(p, q) {
   if (grown(p) || p.age === 'teen') { const w = [p, ...sick].find(q => unwell(q) && q.ill.k === 'lungs' && q.ill.st < 78 && G.t - (q.ill.doc ?? -9999) > 1200), ph = w && nearest(p, 'phone'); if (ph && PHONE.doctor.ok(p) && h > 6.5 && h < 22 && G.money > 400) return phoneAct('doctor', ph); }
   if (!sick.length || own && sev(p) > .4) return null; for (const q of sick) if (p.pers.neat > 6 && ILLS[q.ill.k].c && rel(p, q).l < 55 && !under(q)) p._bad['who:' + q.first] = G.t; // keeps away, politely
   if (h < 6.8 || h > 22.5 || p._nurse > G.t - 70 || Math.min(n.hunger, n.bladder, n.energy) < -30 || dueSoon(p) || present().some(q => q !== p && String(q._cur?.a.key).startsWith('ill:'))) return null; p._nurse = G.t;
-  for (const q of sick.sort((a, b) => sev(b) - sev(a))) { if (little(q) || q._hold || q._busySoc) continue; const a = kindness(p, q); if (a) return a; } return null;
+  for (const q of sick.sort((a, b) => sev(b) - sev(a))) { if (little(q) || q._hold || q._busySoc || q._rush || washing(q)) continue; const a = kindness(p, q); if (a) return a; } return null;
 }; }
 
 /* ---------- wants, fears, small stories ---------- */
