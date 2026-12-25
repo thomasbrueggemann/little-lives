@@ -41,4 +41,6 @@ Everybody may now spend up to {$} a day on small joys = Alle dürfen jetzt bis {
 No more small joys. The purse is shut = Schluss mit kleinen Freuden. Der Beutel bleibt zu
 Buy something really good = Etwas richtig Gutes kaufen
 Go on a holiday = In den Urlaub fahren
+{p} hands back the thermometer = {p} gibt das Fieberthermometer zurück
+{p} is up, against all advice = {p} steht auf, gegen jeden Rat
 `);
