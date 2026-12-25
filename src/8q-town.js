@@ -53,6 +53,10 @@ function openHoliday(p){
   draw();dialog({ic:'🧳',title:'A holiday',body:b,wide:1,buttons:[['Off we go',()=>twHolStart({k,ids:[...who],d,pack:[...pack],wat}),'',()=>ok()&&!small()],['Not now',NIL]]});
 }
 
+/** the kitchen of The Patient Oyster belongs to the cook */
+for(const k of new Set([...OBJ.stove.acts,...OBJ.fridge.acts].filter(k=>ACTS[k]&&k!=='repair'))){const f=ACTS[k].ok;ACTS[k].ok=(p,o,...a)=>!(G.out?.pl==='oyster'&&o&&(isA(o,'stove')||isA(o,'fridge')))&&f(p,o,...a);}
+buildHook('goOut',(g,...a)=>{if(!twHolStop())return g(...a);});
+
 /* ---------- the places as a list ---------- */
 const twAgo=k=>{const t=G.tw?.last?.[k];if(t==null)return G.been?.[k]?'':'Never been there';const d=day()- Math.floor(t / 1440);return d<1?'You were there today':d<2?'Last visit yesterday':`Last visit ${d} days ago`;},twProg=k=>{const D=twDay(k);return D?twSay(`day-${k}-${D.k}`):'';},twSign=k=>{const t=twProg(k);return t&&`<small class="twprog">${twDay(k).ic} <span>${t}</span></small>`;};
 const twHours=k=>{const P=PLACES[k];return isOpen(k)?P.h[1]- P.h[0]>23?'Always open':`Open until ${clockT(P.h[1])}`:`Opens at ${clockT(P.h[0])}`;},twThere=k=>(G.out?.pl===k?present().filter(q=>q.visit&&!q.svc):twTown()[k]?.map(byId)||[]).filter(Boolean);
