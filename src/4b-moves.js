@@ -152,7 +152,7 @@ function armTo(p, k, to, how, dt, on) {
 /** what the hands of somebody do who stands about: 1 loosely clasped, 2 on the hip, 3 arms crossed, 4 in the pockets, 5 at the chin */
 function idleHands(r, p, body, hd) {
   const P = r.P, q = P.q, t = P.t, h = r.stand, y = v => r.y + v * q, fat = 1 + .1 * Math.max(0, P.bu), bust = P.f ? .025 : 0, pants = !/skirt|kilt/.test(p.look.bottom) && !isDress(p.look), mine = r.side > 0;
-  if (h === 2) { const a = [body(r.side * .162 * t * fat, y(1.03), .012), 'akimbo']; return mine ? [a, null] : [null, a]; }
+  if (h === 2) { const a = [body(r.side * Math.max(.162 * t * fat, (r.hipW || 0) + .022), y(1.03), .012), 'akimbo']; return mine ? [a, null] : [null, a]; }
   if (h === 3) return [[body(-.1 * t, y(1.19), (.158 + bust) * t * fat), 'cross'], [body(.105 * t, y(1.165), (.19 + bust) * t * fat), 'cross']];
   if (h === 4 && pants) return [[body(.108 * t * fat, y(.875), .05 * t), 'pocket'], mine ? [body(-.108 * t * fat, y(.875), .05 * t), 'pocket'] : null];
   if (h === 5) { const a = [hd(-.012 * r.side, -.122, .1), 'face'], b = [body(-r.side * .06 * t, y(1.09), (.15 + bust) * t * fat), 'cross']; return mine ? [b, a] : [a, b]; }
