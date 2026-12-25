@@ -76,8 +76,8 @@ const HELD = { book: 'both', guitar: 'both', cup: 'R', pan: 'R', brush: 'R', pho
 }; }
 /** nobody smiles with a fever */
 { const f = animate; animate = function (r, ...a) { if (r.sev > .15) { const F = r.face; F.s = Math.min(F.s, .1 - .75 * r.sev); F.b = Math.max(F.b, .75); F.tired = Math.max(F.tired || 0, .28 * r.sev); } return f(r, ...a); }; }
-/** whoever rests in bed wears pyjamas and lies under the duvet, awake or not */
-{ const f = dressFor; dressFor = function (p) { const s = p._pose; if (s !== 'abed' && s !== 'bedeat') return f(p); p._pose = 'sleep'; f(p); p._pose = s; }; }
+/** whoever rests in bed wears pyjamas and lies under the duvet, awake or not. Ghosts do not change: a winter coat would hide that they are pale */
+{ const f = dressFor; dressFor = function (p) { if (p.ghost) return; const s = p._pose; if (s !== 'abed' && s !== 'bedeat') return f(p); p._pose = 'sleep'; f(p); p._pose = s; }; }
 
 /* ---------- small beetles ---------- */
 OBJ.bugs = { n: 'Beetles', w: 1, d: 1, env: -12, p: 0, cols: ['#2f2430'], layer: 'item', acts: ['stomp', 'spray'], sys: 1, d1: 'They like it here. That is the problem' };

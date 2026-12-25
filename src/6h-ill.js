@@ -54,21 +54,21 @@ const atRest = p => p._cur?.a.key === 'rest', outInCold = p => !p.away && isWint
 /** once a game minute for everybody who is ill, also for those at work and for visitors */
 function illRules(p) {
   const I = p.ill, K = ILLS[I.k]; if (!illOn()) { p.ill = null; ui('all'); return; } if (G.t < I.t0) { I.at = G.t; return; } if (!I.on) firstSigns(p);
-  if (I.plea && !p._dying) { I.plea = 0; Object.assign(I, { st: 55, said: 0, last: 0, pts: Math.min(I.pts, 45) }); } // somebody pleaded: the worst is over
+  if (I.plea && !p._dying) { I.plea = 0; Object.assign(I, { st: 55, said: 0, last: 0, t0: G.t, pts: Math.min(I.pts, 45) }); } // somebody pleaded: the worst is over
   const h = clamp(G.t - I.at, 0, 240) / 60, n = p.needs, sl = asleep(p), ab = p.away && p.away.k !== 'home', rests = atRest(p); I.at = G.t; if (!h || p._dying) return;
   if (!p.hh) { I.pts -= h * 1.7; if (I.pts <= 0) wellAgain(p); return; }
   const low = (n.hunger < -40 ? 1 : 0) + (n.energy < -45 ? 1 : 0), work = ab && (p.away.k === 'work' || p.away.k === 'school'), cold = outInCold(p);
-  let g = little(p) ? 1.7 : work ? .3 : sl ? 2.6 : rests ? 2.2 : p._pose === 'bath' ? 3 : 1.05; if (low) g -= .7 * low; if (cold) g -= .5; if (I.tuck > G.t - 300 && (sl || rests)) g += .4; I.pts -= g * h;
+  let g = little(p) ? 1.7 : work ? .3 : sl ? 2.6 : rests ? 2.2 : p._pose === 'bath' ? 3 : 1.05; if (low) g -= .7 * low; if (cold) g -= .5; if (I.tuck > G.t - 300 && (sl || rests)) g += .4; I.pts = Math.min(I.pts - g * h, K.need * 1.3);
   if (I.pts <= 0) { wellAgain(p); return; }
   // strain: work, snow, no sleep, nothing to eat
   let s = work ? 1 : 0; if (cold) s += .7; if (n.energy < -50) s += 1; if (n.hunger < -60) s += .8; if (['workout', 'train', 'climb', 'dance', 'drill'].includes(p._cur?.a.key)) s += 1;
   if (I.k === 'cold' || I.k === 'flu') {
-    I.str = Math.max(0, I.str + (s ? s : sl || rests ? -.9 : -.25) * h); if (little(p) || p.preg) I.str = 0;
+    I.str = clamp(I.str + (s ? s : sl || rests ? -.9 : -.25) * h, 0, 20); if (little(p) || p.preg) I.str = 0;
     if (I.str > 7 && !I.warn) { I.warn = 1; note(`${p.first} belongs in bed. This ${I.k === 'flu' ? 'flu' : 'cold'} is having a look at the lungs`, '🌡️', p, 1); }
     if (I.str > 11.5 && G.t - I.t0 > 1500 && chance(.075 * h)) { const by = I.by, help = I.help; p.ill = null; p.imm = null; catchIll(p, 'lungs', null, 1); if (p.ill) Object.assign(p.ill, { by, help, st: 100, t0: G.t }); return; }
   }
   if (I.k === 'lungs') {
-    if (I.st == null) I.st = 100; const was = I.st; I.st = clamp(I.st + (s ? -3.1 * s * (p.age === 'elder' ? 1.2 : 1) : sl || rests ? 1.6 : -.5) * h, 0, 100);
+    if (I.st == null) I.st = 100; const was = I.st; I.st = clamp(I.st + (s ? -1.8 * s * (p.age === 'elder' ? 1.2 : 1) : sl || rests ? 1.6 : -.5) * h, 0, 100);
     for (const [v, t] of [[66, `${p.first} is getting worse. Bed, medicine, a doctor: any order will do`], [33, `${p.first} can hardly stand up. Call the doctor`], [12, `${p.first} is very weak. Without help this will end badly`]]) if (was > v && I.st <= v && I.said !== v) { I.said = v; note(t, '🫁', p, 1); snd('bad'); if (v < 40 && speed > 1) setSpeed(1); }
     if (I.st <= 0 && G.t - I.t0 > 2.5 * 1440) {
       if (under(p) || G.out || p.away) { if (under(p)) emergency(p); else I.st = 1; return; }
@@ -79,7 +79,7 @@ function illRules(p) {
 }
 /** children do not die of this. It is expensive, and nobody in the house forgets it */
 function emergency(p) {
-  const I = p.ill, v = 420; I.st = 70; I.said = 0; I.pts *= .3; for (const n of ['hunger', 'energy', 'hygiene']) p.needs[n] = Math.max(p.needs[n], 30); pay(-v); snd('siren'); note(`In the middle of the night the emergency doctor came for ${p.first}. That was ${money(v)}, and a few clear words`, '🚑', p, 1);
+  const I = p.ill, v = 420; I.st = 70; I.said = I.last = 0; I.t0 = G.t; I.pts *= .3; for (const n of ['hunger', 'energy', 'hygiene']) p.needs[n] = Math.max(p.needs[n], 30); pay(-v); snd('siren'); note(`The emergency doctor had to come for ${p.first}. That was ${money(v)}, and a few clear words`, '🚑', p, 1);
   for (const q of fam()) if (big(q)) { remember(q, '🚑', `The emergency doctor had to come for ${p.first}`, 0); if (grown(q)) q.aspS = clamp(q.aspS - 20); } p.negl = clamp((p.negl || 0) + 90, 0, 999);
 }
 

@@ -52,7 +52,7 @@ One after the other had it. The house sounded like a brass band = Es hat alle er
 {p} did not get over the pneumonia = {p} hat die Lungenentzündung nicht überstanden
 {p} did not get over the pneumonia. {h} will be missed = {p} hat die Lungenentzündung nicht überstanden. {h?Er|Sie} wird fehlen
 did not get over the pneumonia = hat die Lungenentzündung nicht überstanden
-In the middle of the night the emergency doctor came for {p}. That was {$}, and a few clear words = Für {p} musste der Notarzt kommen. Das macht {$} und ein paar deutliche Worte
+The emergency doctor had to come for {p}. That was {$}, and a few clear words = Für {p} musste der Notarzt kommen. Das macht {$} und ein paar deutliche Worte
 The emergency doctor had to come for {p} = Für {p} musste der Notarzt kommen
 Be sick = Sich übergeben
 {p} went to work ill. Tomorrow half the desks will be empty = {p} war krank bei der Arbeit. Morgen bleibt die Hälfte der Schreibtische leer
@@ -73,6 +73,7 @@ The beetles are gone. It smells of lemons and victory = Die Käfer sind weg. Es 
 Stamp on the beetles = Käfer zertreten
 Spray the beetles ({$}) = Käfer einsprühen ({$})
 the beetle catcher = der Käferfänger|die Käferfängerin
+The beetle catcher = Der Käferfänger|Die Käferfängerin
 Comes by as the beetle catcher. = Kommt, wenn es unter dem Herd raschelt.
 {p} from “Six Legs Less” is here and has brought a net = {p} von „Sechs Beine weniger“ ist da und hat ein Netz dabei
 Catch beetles = Käfer fangen
@@ -123,6 +124,7 @@ Take a hot bath = Heiß baden
 
 # ---------- the doctor, medicine, calling in sick ----------
 the doctor = der Arzt|die Ärztin
+The doctor = Der Arzt|Die Ärztin
 Comes by as the doctor. = Kommt mit einer Tasche, in der es klirrt.
 {p} is here, with a bag from which it clinks = {p} ist da, mit einer Tasche, in der es klirrt
 {p} found nobody to examine and had a look at the cat = {p} fand niemanden zum Untersuchen und hat sich dann die Katze angesehen
