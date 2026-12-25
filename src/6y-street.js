@@ -47,7 +47,7 @@ function streetBack(){
 buildHook('townDay',g=>{
   if(!G.plot)return g();const S=laneState(),teens=streetFolk().filter(p=>p.age==='teen'),homes0=new Set(G.homes.map(h=>h.id));streetAge();g();
   for(const p of teens)if(p.age==='adult'&&G.people.includes(p)&&streetFree(p)&&membersOf(homeOf(p)).some(q=>q!==p&&grown(q))&&streetMix().n>18&&chance(.45))streetOff(p,'stleave','stteen');
-  const M=streetMix();if(M.elders>.21&&M.n>17&&chance(M.elders>.25?1:.4)){const l=streetFolk().filter(p=>p.age==='elder'&&streetFree(p)),p=l.length&&pick(l);if(p){const q=partnerOf(p);if(streetOff(p,'stkinleave','stkin')&&q&&q.age==='elder'&&q.hid===p.hid&&streetFree(q))streetOff(q,'stkinleave','stkin');}}
+  const M=streetMix();if(M.elders>.21&&M.n>17&&chance(M.elders>.25?1:.4)){const left=b=>laneBook()[b].filter((_,i)=>streetRested(b+' '+i)).length,whole=p=>{const q=partnerOf(p);return!q||rel(p,q).s!=='married'||q.age==='elder'&&q.hid===p.hid&&streetFree(q)&&left('stkin')>1;},l=streetFolk().filter(p=>p.age==='elder'&&streetFree(p)&&whole(p)),p=l.length&&pick(l);if(p){const q=partnerOf(p),too=q&&q.age==='elder'&&q.hid===p.hid&&streetFree(q);if(streetOff(p,'stkinleave','stkin')&&too)streetOff(q,'stkinleave','stkin');}}
   streetBack();
   for(const h of G.homes)if(!homes0.has(h.id)){const m=membersOf(h);if(m.length===1&&m[0].parents.length&&!S.log.some(e=>e.a.includes(m[0].id)&&e.d===day()+1)){const w=streetWhy(['stown']);if(w)laneTell('stownmove',m,{t:w[1]});}}
 });
