@@ -103,7 +103,7 @@ RESUME.fdish=(p,i,q)=>({n:'Eat',ic:'🍽️',auto:false,save:['fdish',i,q],gen:a
 }
 /** portions that already stand on the tables: whoever sees them does not start to cook */
 const laid=()=>L.objs.reduce((n,o)=>n +(o.type==='platter'&&!o.bad&& /[ldbs]/.test(FOOD[o.c]?.at||'')?o.n:0),0);
-for(const k of['meal','dinner','snack']){const f=ACTS[k].auto;ACTS[k].auto=(p,o)=>p.needs.hunger>-30&&laid()>(k==='dinner'||G.event?5:1)?-99:f(p,o);}
+for(const k of['meal','dinner','snack','grill']){const f=ACTS[k].auto;ACTS[k].auto=(p,o)=>p.needs.hunger>-30&&laid()>(k==='dinner'||k==='grill'||G.event?5:1)||k==='grill'&&G.event?.bride===p.id?-99:f(p,o);}
 for(const k of['meal','dinner'])ACTS[k].to=(p,o)=>{ // the best for this time of day first, then the book
   const at=mealOf(),l=FOOD.map((f,i)=>i).filter(i=>FOOD[i].at.includes(at)&&canDish(p,i)&&dishCost(i,k==='dinner')<=G.stock).map(i=>[likesDish(p,i)+ FOOD[i].R[2]*.6 +(dishSeason(i)?1.5:0)+(cropFor(i)?2:0)+(tasteOf(p).c[i]?0:.5),i]).sort((a,b)=>b[0]- a[0]).slice(0,6).map(([,i])=>({n:dishName(i),ic:FOOD[i].R[1],f:()=>order(objAct(k,o,false,FOOD[i].R))}));
   return[...l,{n:'Cookbook',ic:'📖',f:()=>openCookbook(p,o,k)}];
