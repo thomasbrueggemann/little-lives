@@ -26,22 +26,22 @@ const petB = {
 /** coats of each build: name, three colours, pattern (petFur knows them), how much of it, colour of the eyes */
 const PT = { plain: 0, tabby: 1, tan: 2, saddle: 3, gold: 4, patch: 5, spots: 6, points: 7, bib: 8, brindle: 9, half: 10 };
 const petC = {
-  terrier: [['white with a brown head', '#f1ebdf', '#a5693a', '#2b2522', 5, .42], ['black and tan', '#2b2724', '#b87a44', '#e8dcc6', 2, .5], ['wheat', '#d8b483', '#efe0c4', '#c79a62', 4, .5]],
-  sausage: [['fox red', '#a4522b', '#c87a48', '#7d3a1e', 4, .3], ['black with tan boots', '#231f1e', '#b56c36', '#cf9a63', 2, .6], ['chocolate', '#4a2c20', '#b07a4a', '#c79a6c', 2, .5]],
-  shepherd: [['black saddle', '#b88650', '#2a2421', '#d8b585', 3, .6], ['all black', '#25211f', '#3a322d', '#25211f', 0, 0], ['white', '#efe7d8', '#f7f2e8', '#e0d2ba', 4, .3]],
-  retriever: [['gold', '#c98f4e', '#ecca96', '#a86f36', 4, .6], ['cream', '#e6d0a8', '#f5ead2', '#cfae7c', 4, .5], ['black', '#262222', '#3a3330', '#262222', 0, 0]],
-  poodle: [['apricot', '#d39a66', '#e8bf90', '#b87c4a', 4, .4], ['black', '#2a2627', '#3b3536', '#2a2627', 0, 0], ['white', '#efeae0', '#faf7f0', '#dcd2c0', 0, 0], ['silver', '#8f9196', '#b4b6ba', '#6f7278', 4, .4]],
-  mop: [['grey and white', '#7d8791', '#f3efe6', '#5f6872', 10, .5], ['sand and white', '#b89a72', '#f5efe2', '#9a7c56', 10, .5]],
-  greyhound: [['blue-grey', '#6b717b', '#e9e6e0', '#555b64', 8, .25], ['brindle', '#9a6a40', '#33261d', '#e7dcc8', 9, .6], ['fawn', '#cba274', '#f0e4cf', '#8a6a4a', 8, .3]],
-  mongrel: [['whatever was left over', '#8a5f3c', '#efe6d6', '#3a2d26', 5, .55], ['grey and shaggy', '#77716a', '#d9cfbd', '#4c4642', 8, .5], ['sand', '#c59a62', '#f0e3c8', '#7a5432', 2, .5]],
-  spotted: [['black spots', '#f3f0ea', '#26221f', '#26221f', 6, .55], ['brown spots', '#f4efe6', '#6b3f26', '#6b3f26', 6, .5]],
-  pug: [['fawn with a black mask', '#d2ae7e', '#2b2422', '#c39a66', 7, .55], ['black', '#262221', '#3a3432', '#262221', 0, 0]],
-  short: [['red and white', '#b8743a', '#f6efe2', '#8d5224', 8, .75], ['three colours', '#2c2624', '#f3ece0', '#b5743e', 2, .9]],
-  bear: [['three colours', '#262120', '#f3ece0', '#a8602f', 8, .6], ['black', '#242021', '#332d2c', '#242021', 0, 0], ['brown', '#5a3a28', '#7a543a', '#452a1c', 4, .3]],
-  cat: [['ginger tabby', '#d98a3d', '#a85a22', '#f6e6cc', 1, .7, '#b7a03a'], ['black', '#262325', '#35302f', '#262325', 0, 0, '#a8b84a'], ['cream', '#e9e2d4', '#cdb898', '#f8f4ea', 1, .35, '#6fa3c4'], ['grey', '#8b8f96', '#6c7078', '#b3b6bb', 1, .4, '#c49a3a'], ['brown tabby', '#8c7355', '#3d3026', '#dccdb0', 1, .85, '#9aa848'], ['three colours', '#f3eee4', '#d0772f', '#2c2625', 5, .55, '#8fae54'], ['black with a white shirt', '#28252a', '#f5f1e8', '#28252a', 8, .8, '#b3b04a']],
-  long: [['smoke', '#7e828a', '#5d6068', '#e6e3dd', 1, .35, '#c8923a'], ['ginger and white', '#d28a48', '#f7efe0', '#a8602c', 8, .75, '#a8b04a'], ['white', '#f5f1e9', '#fffdf8', '#e6dccb', 0, 0, '#6ba6cf'], ['forest', '#7d6549', '#3a2d22', '#d9c6a4', 1, .8, '#93ab4c']],
-  slim: [['points', '#e8d9bf', '#4a372e', '#cdb591', 7, .8, '#4f94cf'], ['blue points', '#e4e0d8', '#6d7584', '#cfc8bd', 7, .75, '#5b9ad0'], ['tortoiseshell', '#33292a', '#b5662e', '#4a3a34', 5, .5, '#9fb04e']],
-  tub: [['blue-grey', '#767d8a', '#8d94a0', '#666d79', 0, 0, '#cf8a2c'], ['ginger tabby', '#dc9650', '#b26a30', '#f5dfbd', 1, .6, '#c49a3a']],
+  terrier: [[0, '#f1ebdf', '#a5693a', '#2b2522', 5, .42], [0, '#2b2724', '#b87a44', '#e8dcc6', 2, .5], [0, '#d8b483', '#efe0c4', '#c79a62', 4, .5]],
+  sausage: [[0, '#a4522b', '#c87a48', '#7d3a1e', 4, .3], [0, '#231f1e', '#b56c36', '#cf9a63', 2, .6], [0, '#4a2c20', '#b07a4a', '#c79a6c', 2, .5]],
+  shepherd: [[0, '#b88650', '#2a2421', '#d8b585', 3, .6], [0, '#25211f', '#3a322d', '#25211f', 0, 0], [0, '#efe7d8', '#f7f2e8', '#e0d2ba', 4, .3]],
+  retriever: [[0, '#c98f4e', '#ecca96', '#a86f36', 4, .6], [0, '#e6d0a8', '#f5ead2', '#cfae7c', 4, .5], [0, '#262222', '#3a3330', '#262222', 0, 0]],
+  poodle: [[0, '#d39a66', '#e8bf90', '#b87c4a', 4, .4], [0, '#2a2627', '#3b3536', '#2a2627', 0, 0], [0, '#efeae0', '#faf7f0', '#dcd2c0', 0, 0], [0, '#8f9196', '#b4b6ba', '#6f7278', 4, .4]],
+  mop: [[0, '#7d8791', '#f3efe6', '#5f6872', 10, .5], [0, '#b89a72', '#f5efe2', '#9a7c56', 10, .5]],
+  greyhound: [[0, '#6b717b', '#e9e6e0', '#555b64', 8, .25], [0, '#9a6a40', '#33261d', '#e7dcc8', 9, .6], [0, '#cba274', '#f0e4cf', '#8a6a4a', 8, .3]],
+  mongrel: [[0, '#8a5f3c', '#efe6d6', '#3a2d26', 5, .55], [0, '#77716a', '#d9cfbd', '#4c4642', 8, .5], [0, '#c59a62', '#f0e3c8', '#7a5432', 2, .5]],
+  spotted: [[0, '#f3f0ea', '#26221f', '#26221f', 6, .55], [0, '#f4efe6', '#6b3f26', '#6b3f26', 6, .5]],
+  pug: [[0, '#d2ae7e', '#2b2422', '#c39a66', 7, .55], [0, '#262221', '#3a3432', '#262221', 0, 0]],
+  short: [[0, '#b8743a', '#f6efe2', '#8d5224', 8, .75], [0, '#2c2624', '#f3ece0', '#b5743e', 2, .9]],
+  bear: [[0, '#262120', '#f3ece0', '#a8602f', 8, .6], [0, '#242021', '#332d2c', '#242021', 0, 0], [0, '#5a3a28', '#7a543a', '#452a1c', 4, .3]],
+  cat: [[0, '#d98a3d', '#a85a22', '#f6e6cc', 1, .7, '#b7a03a'], [0, '#262325', '#35302f', '#262325', 0, 0, '#a8b84a'], [0, '#e9e2d4', '#cdb898', '#f8f4ea', 1, .35, '#6fa3c4'], [0, '#8b8f96', '#6c7078', '#b3b6bb', 1, .4, '#c49a3a'], [0, '#8c7355', '#3d3026', '#dccdb0', 1, .85, '#9aa848'], [0, '#f3eee4', '#d0772f', '#2c2625', 5, .55, '#8fae54'], [0, '#28252a', '#f5f1e8', '#28252a', 8, .8, '#b3b04a']],
+  long: [[0, '#7e828a', '#5d6068', '#e6e3dd', 1, .35, '#c8923a'], [0, '#d28a48', '#f7efe0', '#a8602c', 8, .75, '#a8b04a'], [0, '#f5f1e9', '#fffdf8', '#e6dccb', 0, 0, '#6ba6cf'], [0, '#7d6549', '#3a2d22', '#d9c6a4', 1, .8, '#93ab4c']],
+  slim: [[0, '#e8d9bf', '#4a372e', '#cdb591', 7, .8, '#4f94cf'], [0, '#e4e0d8', '#6d7584', '#cfc8bd', 7, .75, '#5b9ad0'], [0, '#33292a', '#b5662e', '#4a3a34', 5, .5, '#9fb04e']],
+  tub: [[0, '#767d8a', '#8d94a0', '#666d79', 0, 0, '#cf8a2c'], [0, '#dc9650', '#b26a30', '#f5dfbd', 1, .6, '#c49a3a']],
 };
 const petEye = { dog: '#4a2a16' };
 

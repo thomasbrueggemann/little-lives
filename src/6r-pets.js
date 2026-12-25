@@ -210,7 +210,7 @@ function petHour(H) {
 }
 /** a year in the life of an animal is a day */
 function petBirthdays() {
-  if (G.opts.aging) for (const q of [...G.pets]) { q.d++; if (q.d === 6) petSay(q, `${q.name} is grown up now. The basket has become smaller overnight`, '🎂', 1); if (q.d === 26) petSay(q, `${q.name} has a grey chin now and takes the stairs one at a time`, '🐾', 1); if (q.d === q.end - 1) petSay(q, `${q.name} is very old and likes to lie in the sun. A good day to sit down beside him`.replace('him', q.g === 'f' ? 'her' : 'him'), '🤍', 1); if (q.d >= q.end && petHere(q)) petBye(q); }
+  if (G.opts.aging) for (const q of [...G.pets]) { q.d++; if (q.d === 6) petSay(q, `${q.name} is grown up now. The basket has become smaller overnight`, '🎂', 1); if (q.d === 26) petSay(q, `${q.name} has a grey chin now and takes the stairs one at a time`, '🐾', 1); if (q.d === q.end - 1) petSay(q, `${q.name} is very old and likes to lie in the sun. A good day to sit down as well`, '🤍', 1); if (q.d >= q.end && petHere(q)) petBye(q); }
   for (const h of G.homes) if (h.id !== G.home && !h.played && h.st?.pets) { for (const q of [...h.st.pets]) if (!q.vis) { q.d++; if (q.d >= q.end) h.st.pets = h.st.pets.filter(w => w !== q); } if (!h.st.pets.length && chance(.02)) { const q = petMake(pick(['dog', 'cat']), { d: 0 }); h.st.pets.push(q); news(`${petKind(q)} ${q.name} has moved in with the ${h.n} family`, '🐾'); } }
 }
 /** goodbye: asleep in the evening sun, a place in the garden, and what one will tell of it */
@@ -261,7 +261,7 @@ function* petMeet(p, q) {
 /** puts the animal where hands reach it: side on, or face to face */
 function petSet(p, q, v, side) { q._h = p; p._ph = q; q._path = null; if (q.on) { q.a = { k: 'held', s: 1, t: 99, p: p.id, v: ['sit', 'stand'].includes(v) ? 'lie' : v }; return; } const S = petScale(q), B = petB[q.b], P = p._r?.P, d = .2 + .34 * (P ? P.q : 1) + (side ? B.C[0] * S : B.L * S * .6), f = p.face; q.a = { k: 'held', s: 1, t: 99, p: p.id, v, to: [p.x + Math.sin(f) * d, p.z + Math.cos(f) * d, side ? f + Math.PI / 2 * (q.id & 1 ? 1 : -1) : f + Math.PI] }; }
 function petLet(p, q) { if (q._h === p) q._h = null; if (p._ph === q) p._ph = null; if (['held', 'fetch', 'course'].includes(q.a?.k) && q.a.p === p.id) q.a = null; }
-const petHim = q => q.g === 'f' ? 'her' : 'him', petObey = (p, q) => clamp(.28 + q.tr.cl * .04 + (q.ob || 0) * .005 + (q.like[p.id] || 0) * .003 - q.tr.wi * .02 - (q.k === 'cat' ? .35 : 0) - (petYoung(q) ? .15 : 0), .04, .97);
+const petObey = (p, q) => clamp(.28 + q.tr.cl * .04 + (q.ob || 0) * .005 + (q.like[p.id] || 0) * .003 - q.tr.wi * .02 - (q.k === 'cat' ? .35 : 0) - (petYoung(q) ? .15 : 0), .04, .97);
 const petHearts = (q, dt) => { if (chance(dt * .5)) burst(q.x, (q.on?.y || 0) + petBig(q) + .15, q.z, 1, ['#ff8fa8'], { v: .2, up: .8, g: 0, size: .09 }); };
 const PETTRICK = { sit: ['Sit', '🪑', 'sit'], paw: ['Shake hands', '🤝', 'paw'], roll: ['Roll over', '🔄', 'roll'], dead: ['Play dead', '💀', 'dead'], speak: ['Speak', '💬', 'bark'], fetch: ['Fetch', '🎾', 'greet'] };
 /** the longest free run from a cell: [cells, dx, dz] */
@@ -274,7 +274,7 @@ function* petThrow(p, q) {
     let gone = 0; a.g = [p.x + dx * n * rnd(.7, 1), p.z + dz * n * rnd(.7, 1)]; p.face = f; if (p._r) p._r.th = 0; pose(p, 'petthrow', stick ? 'petstick' : 'petball'); yield* wait(p, 1.5, { r: { fun: 2 }, tick: (dt, t) => { if (p._r) p._r.th = t / 1.5; if (t > .95 && !gone) { gone = 1; a.st = 1; a.u = 0; a.w = 0; pose(p, 'petthrow'); snd('petthrow', p); } } });
     yield* wait(p, 16, { pose: 'petcall', r: { fun: 1.8 }, until: () => a.st === 3 || q.a !== a }); if (q.a !== a) return; if (a.lost) { a.lost = 0; bubble(p, '🙄'); } else back++; petNeed(q, 'fun', 14); petNeed(q, 'rest', -4); a.b = null; a.st = 0; q.tk.fetch = Math.min(100, (q.tk.fetch || 0) + 2 + q.tr.cl * .2);
   }
-  petLike(q, p, 6); if (back < 2) petSay(q, `${p.first} threw four times. ${q.name} thinks that ${p.first} should look after ${p.g === 'f' ? 'her' : 'his'} things`, stick ? '🪵' : '🎾'); else if (back === 4) petLog(q, `Brought everything back to ${p.first}`);
+  petLike(q, p, 6); if (back < 2) petSay(q, `${p.first} threw four times. ${q.name} thinks people should look after their things`, stick ? '🪵' : '🎾'); else if (back === 4) petLog(q, `Brought everything back to ${p.first}`);
 }
 function* petTrain(p, q, t) {
   if (!(yield* petMeet(p, q))) return; const T = PETTRICK[t]; let ok = 0; try {
@@ -289,7 +289,7 @@ function* petTrain(p, q, t) {
 function* petShow(p, q) {
   if (!(yield* petMeet(p, q))) return; const l = Object.keys(q.tk).filter(t => q.tk[t] >= 100 && t !== 'fetch'), see = present().filter(w => w !== p && !asleep(w) && !w._hold && !w._busySoc && !little(w) && petDist(q, w) < 8 && w._cur?.a.auto !== false).slice(0, 4);
   for (const w of see) enqueue(w, { n: 'Watch the show', ic: '👏', auto: true, gen: function* (x) { if (!(yield* goto(x, beside([cellOf(p)], taken(x))))) return; x.face = angTo(x, q.x, q.z); yield* wait(x, 12, { pose: 'cheer', r: { fun: 1.6 }, until: () => q._h !== p }); } }, 1);
-  try { petSet(p, q, 'stand'); for (const t of l) { yield* wait(p, 1.4, { pose: 'petpoint' }); q.a.v = PETTRICK[t][2]; if (t === 'speak') petHeard(q); yield* wait(p, 3.4, { pose: 'petpoint', r: { fun: 1.5, social: see.length ? 2 : .5 } }); q.a.v = 'stand'; } yield* wait(p, 2.5, { pose: 'cheer' }); for (const w of see) { const R = rel(w, p); R.d = clamp(R.d + 4); petLike(q, w, 4); } petSay(q, `${q.name} showed everything ${q.g === 'f' ? 'she' : 'he'} can do. ${see.length ? 'The applause went to the head' : 'Nobody was watching, but it was very good'}`, '👏'); } finally { petLet(p, q); }
+  try { petSet(p, q, 'stand'); for (const t of l) { yield* wait(p, 1.4, { pose: 'petpoint' }); q.a.v = PETTRICK[t][2]; if (t === 'speak') petHeard(q); yield* wait(p, 3.4, { pose: 'petpoint', r: { fun: 1.5, social: see.length ? 2 : .5 } }); q.a.v = 'stand'; } yield* wait(p, 2.5, { pose: 'cheer' }); for (const w of see) { const R = rel(w, p); R.d = clamp(R.d + 4); petLike(q, w, 4); } petSay(q, `${q.name} went through the whole programme. ${see.length ? 'The applause went to the head' : 'Nobody was watching, but it was very good'}`, '👏'); } finally { petLet(p, q); }
 }
 function* petCourse(p, q) {
   const l = L.objs.filter(o => ['petjump', 'pettunnel', 'petpoles'].includes(o.type)), s = [], at = { x: p.x, z: p.z }; if (!l.length) return; while (l.length) { l.sort((a, b) => dist(at, { x: a.x, z: a.z }) - dist(at, { x: b.x, z: b.z })); const o = l.shift(); s.push(o); at.x = o.x; at.z = o.z; }
@@ -435,5 +435,5 @@ function petBoxes(test) { for (const q of petAll()) if (petHere(q) && q._r) { co
 const petDoor = d => petAll().some(q => petHere(q) && !q.on && Math.hypot(q.x - d.x, q.z - d.z) < .85);
 /* plain functions for others */
 /** the animals of a person's household; a sentence about one of them for stories */
-const petsOf = p => (p.hh ? G.pets : homeOf(p)?.st?.pets || []).filter(q => !q.away), petTell = q => `${q.name}, ${petWords(q).join(' and ')}, ${petKind(q).toLowerCase()}`;
+const petsOf = p => (p.hh ? G.pets : homeOf(p)?.st?.pets || []).filter(q => !q.away), petTell = q => `${q.name}: ${petKind(q)}`;
 buildHook('resettle', (g, ...a) => { g(...a); petSettle(); });
