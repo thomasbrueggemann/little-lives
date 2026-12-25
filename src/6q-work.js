@@ -156,7 +156,7 @@ ACTS.worktask = {
     if (J && p.job === J) { J.task = day(); J.perf = clamp(J.perf + 12, -99, 120); bubble(p, WORKTASK[J.t][1]); float(p, '+', '#2f8f83'); ev(p, 'do:worktask'); } else if (S && p.study === S) { S.cw = day(); S.w = (S.w || 0) + 1; bubble(p, '📐'); }
   },
 };
-for (const t of ['table', 'computer', 'bookcase']) OBJ[t].acts.push('worktask');
+for (const t in OBJ) if (t === 'computer' || ['table', 'bookcase'].includes(OBJ[t].as || t) && OBJ[t].acts.includes('homework')) OBJ[t].acts = [...OBJ[t].acts, 'worktask'];
 
 /* ---------- looking for work without being told ---------- */
 function workSeek() {

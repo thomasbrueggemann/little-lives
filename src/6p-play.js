@@ -56,7 +56,7 @@ const PLAYG={
 };
 const playSlot=(p,o)=>OBJ[o.type].slots.findIndex(s=>s.at&&String(slotCell(o,s))===String(cellOf(p)));
 const playHost=(o,k)=>k==='board'?L.objs.find(t=>t._g?.k===k&&t._g.box===o.id):o;
-const playTables=()=>{const by=new Map();for(const o of L.objs)if(o.type==='chair'&&!o.broken){const f=dirOf(o.r),t=L.objs.find(t=>t.type==='table'&&o.x+f[0]>=t.x&&o.x+f[0]<t.x+foot(t)[0]&&o.z+f[1]>=t.z&&o.z+f[1]<t.z+foot(t)[1]);if(t)by.set(t,[...(by.get(t)||[]),o]);}return[...by].filter(([t,l])=>l.length>1&&!(G.food?.n&&G.t<G.food.until));};
+const playTables=()=>{const by=new Map();for(const o of L.objs)if(isA(o,'chair')&&!o.broken){const f=dirOf(o.r),t=L.objs.find(t=>isA(t,'table')&&o.x+f[0]>=t.x&&o.x+f[0]<t.x+foot(t)[0]&&o.z+f[1]>=t.z&&o.z+f[1]<t.z+foot(t)[1]);if(t)by.set(t,[...(by.get(t)||[]),o]);}return[...by].filter(([t,l])=>l.length>1&&!(G.food?.n&&G.t<G.food.until));};
 const playOk=(k,D)=>(p,o)=>playFits(D.a,p)&&!o.broken&&(!D.out||!hourDark()||p._cur?.a.o===o)&&(k!=='board'||playTables().length>0)&&(k!=='project'||schoolAge(p)||o._g||fam().some(schoolAge));
 /** asks others to join in, those who like it and each other first */
 function playCall(p,o,k,D,only){
@@ -354,7 +354,7 @@ const PLAYX={
   jigsaw:{on:o=>1+Math.floor((o.pr||0) / 8.4),mk:(o,n)=>playGrp('jg'+n,()=>Array.from({length:24},(_,i)=>{const on=(i*5)% 24<(n-1)*2,x=i % 6,z=Math.floor(i / 6),c=z<2?'#8fc9e8':z<3?(x===3?'#fffdf6':'#6bbf73'):'#4c8a4a';return on?B(.082,.008,.082,c,-.21+x*.084,.365,-.13+z*.084):rot(B(.05,.008,.05,c,-.44+((i*11)% 9)*.11,.365,(i % 2?1:-1)*(.24+(i % 3)*.05)),0,i);}))},
   photowall:{on:()=>1+(G.phN||0),mk:()=>playPart(...(G.photos||[]).slice(0,6).map((f,i)=>{const l=f.i.map(info).filter(q=>q?.look&&byId(q.id)).slice(0,4),m=playPic('ph'+G.t+i,.36,.42,(x,w,h)=>{x.fillStyle=['#b9cfd8','#d8c9a8','#a9c49a'][i % 3];x.fillRect(0,0,w,h);},-.56+(i % 3)*.56,i<3?1.87:1.27,-.425),T=m.material.map,x=T.image.getContext('2d');l.forEach((q,j)=>{const g=new Image();g.onload=()=>{const n=l.length,s=128 / Math.min(2,n)*1.05;x.drawImage(g,n>1?(j % 2)*60:0,n>2?Math.floor(j / 2)*60:24,s,s);T.needsUpdate=true;};g.src=portrait(q);});return m;}))},
   fridge:{on:o=>o.dr?.n||0,mk:(o,n)=>{const b=new THREE.Box3().setFromObject(objModel(o.type,0));return playPart(playPic('dr'+n,.26,.2,(x,w,h)=>playScribble(x,w,h,n),.06,b.max.y*.72,b.max.z+.004));}},
-  table:{on:o=>o._g?.k==='board'?1:0,mk:()=>playGrp('gbd',()=>[B(.42,.015,.42,'#f3e3b0',-.42,.775,0),B(.36,.004,.36,'#4f8f6a',-.42,.79,0),...Array.from({length:10},(_,i)=>C(.012,.03,['#e8604c','#4aa3d8','#f2b84b'][i % 3],Math.sin(i*2.1)*.14-.42,.794,Math.cos(i*1.7)*.14)),B(.02,.02,.02,'#fffdf6',-.15,.775,.1)])},
+  table:{on:o=>o._g?.k==='board'?1:0,mk:o=>{const[x,z]=toWorld(o,-.5,0),g=playGrp('gbd',()=>[B(.42,.015,.42,'#f3e3b0',-.42,.775,0),B(.36,.004,.36,'#4f8f6a',-.42,.79,0),...Array.from({length:10},(_,i)=>C(.012,.03,['#e8604c','#4aa3d8','#f2b84b'][i % 3],Math.sin(i*2.1)*.14-.42,.794,Math.cos(i*1.7)*.14)),B(.02,.02,.02,'#fffdf6',-.15,.775,.1)]);g.position.y=(homeTop(Math.floor(x),Math.floor(z))||.775)-.775;return g;}},
   capsule:{on:o=>o.bur?1:0,mk:()=>playGrp('mound',()=>[S(.34,'dirt:#6b4a32',0,0,0,1.1,.3,.9),C(.012,.5,WOOD,.2,0,0),B(.16,.1,.01,'wood:#e2c9a4',.2,.42,0)])},console:{on:()=>0},
 };PLAYX.fridge2=PLAYX.fridge;
 
@@ -362,7 +362,7 @@ const playKite0={};
 const playFires=[]; // the light of campfires that burn
 playHook('syncView',(f,dt,t)=>{
   f(dt,t);for(const q of playFires.splice(0))lampSpots.splice(lampSpots.indexOf(q),1);if(!L)return;const d=dt*(speed?Math.min(3,speed===1?1:2.4):0);
-  for(const o of L.objs){const X=PLAYX[o.type],hide=!!o._hid||!!o.bur;if(X){const k=X.on(o);if(o._xk!==k||o._xm!==o._m){o._x?.removeFromParent();o._x=null;o._xk=k;o._xm=o._m;if(k&&X.mk)o._m.add(o._x=X.mk(o,k));}if(o._x&&X.go)X.go(o,o._x,d);}if(hide||o._was){for(const c of o._m.children)c.visible=c===o._x||!hide;o._was=hide;}
+  for(const o of L.objs){const X=PLAYX[o.type]||PLAYX[OBJ[o.type].as],hide=!!o._hid||!!o.bur;if(X){const k=X.on(o);if(o._xk!==k||o._xm!==o._m){o._x?.removeFromParent();o._x=null;o._xk=k;o._xm=o._m;if(k&&X.mk)o._m.add(o._x=X.mk(o,k));}if(o._x&&X.go)X.go(o,o._x,d);}if(hide||o._was){for(const c of o._m.children)c.visible=c===o._x||!hide;o._was=hide;}
     if(o.type==='campfire'&&(o.lit>G.t||o._g)){const[x,z]=center(o),q=[x,wyOf(o.z)+.7,wzOf(z),0];playFires.push(q);lampSpots.push(q);}
     if(o.type==='playhorse')o._m.rotation.x=byId(o._u?.[0])?._r?.sway*.55||0;else if(o.type==='washer')o._m.rotation.z=o.run>G.t&&speed?Math.sin(t*40)*.006:0;}
   for(let i=playFlies.length;i--;){const F=playFlies[i],u=(G.t-F.t) / F.d;if(u>=1||u<0){F.m.removeFromParent();playFlies.splice(i,1);continue;}const z=lerp(F.a[2],F.b[2],u);F.m.position.set(lerp(F.a[0],F.b[0],u),lerp(F.a[1],F.b[1],u)+F.arc*4*u*(1-u)+wyOf(z),wzOf(z));F.m.rotation.x=u*5;F.m.visible=lvl(z)<=topSeen();}
