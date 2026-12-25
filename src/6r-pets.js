@@ -12,7 +12,8 @@ const petT = { terrier: [6, 8, 5, 3], sausage: [5, 5, 4, 2], shepherd: [9, 6, 5,
 const petNames = /Biscuit|Pepper|Juno|Moss|Waffle|Otto|Pickle|Luna|Mabel|Bruno|Toffee|Olive|Hector|Nutmeg|Rufus|Clementine|Pogo|Mocha|Winnie|Barnaby|Figaro|Truffle|Hugo|Pebble|Socks|Marmalade|Gustav|Dumpling|Bella|Captain|Noodle|Edgar|Trixie|Schnitzel|Momo|Greta|Turnip|Karl|Minnow|Sultan/.source.split('|');
 const petKind = q => petB[q.b].n, petYoung = q => q.d < 6, petOld = q => q.d >= 26, petStage = q => petYoung(q) ? q.k === 'dog' ? 'puppy' : 'kitten' : petOld(q) ? 'old' : 'grown';
 const petScale = q => petYoung(q) ? .45 + .55 * clamp(q.d + (G.t % 1440) / 1440, 0, 6) / 6 : 1, petBig = q => petB[q.b].H * petScale(q);
-const petRooms = () => 4 - G.pets.filter(q => !petYoung(q)).length, petHere = q => !q.away && (!G.out || q.trip || q.vis);
+/** room for more: four live here at most; little ones born here count when it is decided that they stay */
+const petRooms = () => 4 - G.pets.filter(q => !petYoung(q) || !q.mum || q.kept).length, petHere = q => !q.away && (!G.out || q.trip || q.vis);
 let petVis = []; const petAll = () => petVis.length ? [...G.pets, ...petVis] : G.pets, petById = id => petAll().find(q => q.id === id), petMine = q => G.pets.includes(q), petHomeOf = q => G.homes.find(h => h.id !== G.home && h.st?.pets?.includes(q));
 /** makes an animal; o fixes whatever should not be left to chance */
 function petMake(k, o = {}) {
