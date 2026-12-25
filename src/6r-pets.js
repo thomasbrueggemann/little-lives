@@ -361,7 +361,7 @@ const petAct = (k, q, auto) => ({ n: petTx(k, q), ic: PETDO[k].ic, key: 'pet:' +
 RESUME.pet = (p, k, id) => { const q = petById(id); return q && petMay(p, q, k) ? petAct(k, q) : null; };
 function* petDeal(p, q, k) {
   const D = PETDO[k]; if (!petMay(p, q, k)) { bubble(p, '🤷'); return; } p._petT = G.t; if (D.g === 'train') q.trT = G.t;
-  if (D.run) { if (D.meet) { if (!(yield* petMeet(p, q))) { petLet(p, q); return; } } try { yield* D.run(p, q); } finally { if (D.meet) petLet(p, q); } if (D.ev) ev(p, D.ev); return; }
+  if (D.run) { if (D.meet) { if (!(yield* petMeet(p, q))) { petLet(p, q); return; } } try { yield* D.run(p, q); } finally { petLet(p, q); } if (D.ev) ev(p, D.ev); return; }
   try {
     if (!(yield* petMeet(p, q))) { bubble(p, '🤷'); return; } if (q.tr.fr < 4 && (q.like[p.id] || 0) < 6 && D.like > 0 && k !== 'treat' && chance(.45)) { petLet(p, q); petDo(q, 'flee'); bubble(p, '🥺'); petLike(q, p, 3); return; }
     const v = typeof D.v === 'function' ? D.v(p, q) : D.v, B = D.bath && petBath(q), up = q.on && D.ps !== 'petscold'; petSet(p, q, v, D.side); if (up && !D.side) petOff(q), petSet(p, q, v, D.side); yield* wait(p, .5, { pose: 'idle' });
