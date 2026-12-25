@@ -5,3 +5,4 @@
 @media(min-width:681px) and (min-height:561px){#panel:has(.illrow){height:312px}}
 @media(max-width:680px){#pbody:has(.illrow){height:190px;max-height:190px}}
 @media(max-height:560px){.illrow{padding:3px 8px}.illrow .meter{display:none}.illrow small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:680px) and (min-height:700px){#pbody:has(.illrow){height:212px;max-height:212px}}
