@@ -190,7 +190,7 @@ function petGive(t, fd) {
   if (o) lotVer++; return o;
 }
 /** the cat that came with its basket, in old saves, old houses and old stories */
-function petCat(o) { const w = G.pets.find(q => q.k === 'cat' && !q.bed); if (w) { w.bed = o.id; return w; } const q = petMake('cat', { b: 'cat', c: o.c || 0, bed: o.id, x: o.x + .5, z: o.z + .5 }); G.pets.push(q); petLog(q, 'Came with the basket'); for (const p of fam()) q.like[p.id] = irnd(20, 45); return q; }
+function petCat(o) { const w = G.pets.find(q => q.k === 'cat' && !q.bed); if (w) { w.bed = o.id; return w; } const q = petMake('cat', { b: 'cat', c: o.c || 0, bed: o.id, x: o.x + .5, z: o.z + .5 }); G.pets.push(q); { const c = cellsAround(o)[0]; if (c) { q.x = c[0] + .5; q.z = c[1] + .5; petLieOn(q, o); } } petLog(q, 'Came with the basket'); for (const p of fam()) q.like[p.id] = irnd(20, 45); return q; }
 /** sensible places for everybody after loading, moving and travelling */
 function petLand() {
   if (blockDirty) refreshBlock(); for (const q of G.pets) { q._r = q._path = q._st = q._v = null; if (!petHere(q)) continue; if (q.on) { const o = objById(q.on.o); if (!o) q.on = null; } const c = petCell(q); if (!q.on && !walkable(...c) && !(c[0] < 0 || c[0] >= LW || c[1] >= LD) || !isFinite(q.x)) { const n = findNearCell({ x: clamp(q.x || 13, 0, LW - 1), z: q.z || LD - 4 }); q.x = n[0] + .5; q.z = n[1] + .5; } if (q.a?.k === 'held') q.a = null; }
