@@ -72,7 +72,7 @@ const FRAG_KIND = `
 }`;
 /* a card cut into leaves by a painted twig: red is light and shade, green is the outline */
 const FRAG_LEAF = `{ diffuseColor.rgb*=mix(.42,1.32,cT.r)*(.9+.2*vn(vWP*1.3)); diffuseColor.r*=.94+.16*vn(vWP*2.3+7.); kLeaf=1.; kSnow=.2+.8*smoothstep(.42,.62,cT.r+.3*(vn(vWP*2.7)-.5)); }`;
-const FRAG_SKIN = `{ float n=vn(vG*30.); diffuseColor.rgb*=.965+.07*n; roughnessFactor=.5+.12*n; kSkin=1.; }`;
+const FRAG_SKIN = `{ float n=vn(vG*30.); diffuseColor.rgb*=.985+.03*n; roughnessFactor=.7+.06*n; kSkin=1.; }`;
 /* faces: brows, lashes, lips, blush and hairline are painted by the shader in rest-pose head space,
    the eye and mouth openings are cut out per pixel, and expressions push the vertices */
 let PARS_FACE = `uniform vec4 uF1,uF2,uF3,uF4,uF5,uF6,uEx; uniform vec3 uHC,uBC,uLC,uSC; uniform vec4 uMk; varying vec3 vLid;`;
@@ -107,17 +107,18 @@ let FRAG_FACE = `{ vec3 p=vG; float ax=abs(p.x),px=length(fwidth(p))*.6+1e-6,fz=
    if(abs(vLid.y)>.5){ float r=abs(vLid.y); if(vLid.y>0.){ float dk=smoothstep(1.5,2.7,r)*(.5+.5*smoothstep(-1.,.1,u)); C=mix(C,vec3(.034,.02,.016),dk*.92); roughnessFactor=.7; }
      else { float wet=smoothstep(1.7,3.,r); C=mix(C,C*vec3(1.1,.8,.78)+vec3(.025,.01,.01),wet); roughnessFactor=mix(roughnessFactor,.34,wet); } kH=0.; }
    // brows: soft hair, denser at the inner end, feathered at the edges
-   float bu=clamp((ax-uF4.w)/.041,0.,1.),by=uF4.x+.0014*sq(1.-bu)+uF4.z*(bu*(1.24-bu)*2.6)+(uEx.z-.3)*(.0016-.004*bu)+uEx.z*(.0035-.0052*bu); float bh=uF4.y*mix(1.,.34,smoothstep(.3,1.,bu))*smoothstep(-.06,.16,bu);
-   float bd=(p.y-by),bs=vn(vec3((ax*(.55+.4*bu)-bd*(.83-1.2*bu))*1250.,(bd*(.55+.4*bu)+ax*(.83-1.2*bu))*170.,2.)),bn=vn(p*260.);
-   float bm=smoothstep(bh*1.5+px,bh*.1,abs(bd)+(bn-.5)*.0022+(bs-.5)*.0012)*smoothstep(uF4.w-.004,uF4.w+.005,ax+(bs-.5)*.003)*smoothstep(uF4.w+.045,uF4.w+.032,ax);
-   float fine=smoothstep(.0009,.0003,px); bm*=mix(.8,smoothstep(.12,.72,bs)*.75+.38,fine); vec3 bc=dot(uBC,vec3(.33))<dot(C,vec3(.33))*1.2?min(uBC,C*.42):uBC; C=mix(C,bc,clamp(bm,0.,1.)*(.86-.14*bu));
+   float bu=clamp((ax-uF4.w)/.041,0.,1.),by=uF4.x+.0014*sq(1.-bu)+uF4.z*(bu*(1.24-bu)*2.6)+(uEx.z-.3)*(.0016-.004*bu)+uEx.z*(.0035-.0052*bu); float bh=uF4.y*1.14*mix(1.,.36,smoothstep(.3,1.,bu))*smoothstep(-.06,.16,bu);
+   float bd=(p.y-by),bs=vn(vec3((ax*(.55+.4*bu)-bd*(.83-1.2*bu))*1900.,(bd*(.55+.4*bu)+ax*(.83-1.2*bu))*240.,2.)),bn=vn(p*260.);
+   float bm=smoothstep(bh*1.5+px,bh*.1,abs(bd)+(bn-.5)*.0012+(bs-.5)*.0007)*smoothstep(uF4.w-.005,uF4.w+.007,ax+(bs-.5)*.0015)*smoothstep(uF4.w+.045,uF4.w+.032,ax);
+   float fine=smoothstep(.0009,.0003,px); bm*=mix(.84,smoothstep(.2,.8,bs)*.36+.68,fine)*(.86+.14*smoothstep(0.,.2,bu)); vec3 bc=dot(uBC,vec3(.33))<dot(C,vec3(.33))*1.2?min(uBC,C*.42):uBC; C=mix(C,bc,clamp(bm,0.,1.)*(.93-.14*bu));
    // nose
-   C*=1.-.4*smoothstep(.0048+px,.0008,length((q-vec3(.0056*uMk.z,-.0368+uMk.w,.0915+uF6.w))*vec3(1.,1.15,.55))); 
+   float un=smoothstep(.019,.004,length((q-vec3(0.,-.036+uMk.w,.089+uF6.w))*vec3(.7,1.5,.8))); C*=mix(vec3(1.),vec3(1.34,1.2,1.13),un);   // light from below through the skin
+   C*=mix(vec3(1.),vec3(.78,.66,.63),smoothstep(.0042+px,.001,length((q-vec3(.0056*uMk.z,-.0366+uMk.w,.0915+uF6.w))*vec3(1.,1.2,.55)))); 
    float wg=abs(length(q.xy-vec2(.0102*uMk.z,-.0292+uMk.w))-.0074); float al=smoothstep(.0017,.0,wg)*smoothstep(.013,.0165,ax/uMk.z+.35*(p.y+.03))*smoothstep(-.036,-.030,p.y)*step(p.y,-.0205); C*=1.-.08*al; kH-=.0004*al;
    // mouth
-   float my=p.y-uF3.x,um=ax/uF3.y,k=clamp(1.-um*um,0.,1.),ys=-.0008+.0015*smoothstep(0.,.38,um)+.0006*um*um; float ou=uEx.y*.0032*sqrt(k),od=uEx.y*.0056*sqrt(k); float m=my-ys;
+   float my=p.y-uF3.x,um=ax/uF3.y,k=clamp(1.-um*um,0.,1.),ys=-.0003+.0009*smoothstep(0.,.36,um)-.0009*um*um; float ou=uEx.y*.0032*sqrt(k),od=uEx.y*.0056*sqrt(k); float m=my-ys;
    if(uEx.y>.03&&um<1.&&m<ou&&m>-od) discard;
-   float hU=uF3.z*pow(k,.62)*(1.-.24*exp(-um*um*60.)+.12*exp(-sq((um-.24)*6.))),hL=uF3.w*pow(k,.55);
+   float hU=uF3.z*pow(k,.62)*(1.-.34*exp(-um*um*55.)+.2*exp(-sq((um-.27)*5.5))),hL=uF3.w*pow(k,.55);
    float vU=(m-ou)/max(hU,1e-5),vL=(-od-m)/max(hL,1e-5); float lu=m>=ou?smoothstep(hU+px+.0004,hU-px-.0004,m-ou):0.,ll=m<=-od?smoothstep(hL+px+.0005,hL-px-.0005,-od-m):0.; float lp=max(lu,ll)*smoothstep(1.03,.96,um);
    float vv=m>=ou?vU:vL,str=vn(vec3(p.x*900.,p.y*90.,1.)); vec3 lc=mix(C*mix(vec3(1.02,.66,.62),vec3(1.,.70,.68),pale),uLC,uMk.x); lc*=m>=ou?.80+.12*vU:1.05-.12*vL; lc*=.94+.1*str;
    C=mix(C,lc,lp); roughnessFactor=mix(roughnessFactor,.52-.14*uMk.x,lp); kH+=lp*(.0013*clamp(1.-sq(vv*1.35-.35),0.,1.)+.00006*str*smoothstep(.0008,.0003,px));
@@ -274,7 +275,7 @@ function fx(m, o = {}) {
           vec3 li=reflectedLight.indirectDiffuse+reflectedLight.directDiffuse;
           reflectedLight.indirectDiffuse+=li*rim*kSheen;
           reflectedLight.indirectDiffuse+=kLeaf*diffuseColor.rgb*uSunCol*.10;
-          reflectedLight.indirectDiffuse+=kSkin*(li*vec3(.05,.0,-.02)+li*rim*vec3(.22,.07,.04)+iblIrradiance*vec3(.012,.008,.006)*(.35+rim)*(1.-min(1.,diffuseColor.r*3.)));   // very dark skin keeps its form at night
+          reflectedLight.indirectDiffuse+=kSkin*(li*vec3(.05,.0,-.02)+li*rim*vec3(.22,.07,.04)+iblIrradiance*vec3(.012,.008,.006)*(.35+rim)*(1.-min(1.,diffuseColor.r*3.))+vec3(.016,.034,.075)*pow(1.-nv,1.7)*(1.-smoothstep(.15,.9,uSunCol.r))*(1.-min(1.,diffuseColor.r*3.)));   // very dark skin keeps its form at night, with a cool rim
           if(kHair>.1){ vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); vec3 hh=normalize(up*1.1+geometry.viewDir); float tt=dot(kT,hh)+(kHair-.7)*.30,sp=pow(max(1.-tt*tt,0.),15.)*smoothstep(-.1,.5,dot(normal,hh)); vec3 ht=diffuseColor.rgb; reflectedLight.directSpecular*=ht*1.7+.10; reflectedLight.indirectSpecular*=ht*1.5+.18; reflectedLight.indirectSpecular+=(min(ht,vec3(.22))*1.8+.016)*(li*.55+.02)*sp; } }`)
       .replace('#include <output_fragment>', `#include <output_fragment>\n${leaf ? 'gl_FragColor.a=cA;' : ''}${o.out || ''}`)
       .replace('#include <fog_fragment>', '#ifdef USE_FOG\n gl_FragColor.rgb=mix(gl_FragColor.rgb,skyCol(normalize(vWP-cameraPosition)),smoothstep(fogNear,fogFar,vFogDepth));\n#endif');
