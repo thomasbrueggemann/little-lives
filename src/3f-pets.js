@@ -106,7 +106,7 @@ function petBits(s) {
 }
 /** [body, hair] of a build. The hair is a few copies of the skin, each further out, with holes between the strands */
 const petGeo = k => geo('pet' + k, () => {
-  const s = petShape(k), { J, P } = s, { H, C, R, lg, fu, tl } = P, { sr, cat, mr } = J, h = cat ? .0084 : clamp(.0078 + H * .0135, .0105, .0162), hh = cat ? .0056 : clamp(sr * .102, .0058, .0092), h2 = Math.max(cat ? .0125 : .017, Math.sqrt(H * .00066)), puff = P.curl ? .55 : .62;
+  const s = petShape(k), { J, P } = s, { H, C, R, lg, fu, tl } = P, { sr, cat, mr } = J, wide = fu[0] > .04 ? 1.14 : 1, h = cat ? .0084 : clamp(.0078 + H * .0135, .0105, .0162) * wide, hh = cat ? .0056 : clamp(sr * .102, .0058, .0092), h2 = Math.max(cat ? .0125 : .017, Math.sqrt(H * .00066) * wide), puff = P.curl ? .55 : .62;
   const wave = P.curl ? (x, y, z) => .0055 * Math.sin(x * 150 + Math.sin(y * 90)) * Math.sin(y * 150 + 1) * Math.sin(z * 140 + 2) : (x, y, z) => .5 * (nz2(z * 9 + y * 6 + 40, Math.atan2(Math.abs(x), y - H * .55) * 9 + 9) - .5);
   const fatF = (x, y, z) => fu[0] ? lerp(fu[1], fu[0], sstep(H * .5, H * .85, y)) : 0, segs = [['pelvis', s.trunk], ['spine', s.trunk], ['chest', s.trunk], ['neck', s.neck], ['head', s.skull], ['ear', s.earD], ['tail', s.tail], ['Fa', s.upF], ['Fb', s.foF], ['Fc', s.meF], ['Fd', s.paF], ['Ha', s.th], ['Hb', s.shB], ['Hc', s.meB], ['Hd', s.paB]];
   const ruff = !cat ? 0 : fu[0] > .02 ? .024 : 0, front = J.neck[2] + .02;
