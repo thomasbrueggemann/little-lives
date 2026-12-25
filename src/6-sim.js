@@ -273,7 +273,7 @@ function* eat(p, amt, quality, key) {
   if (quality >= 5) bubble(p, '😋'); else if (quality < 1.5) bubble(p, '🤢'); if (key) ev(p, key); if (quality >= 9) { bump(p, 'feast'); ev(p, 'ate:feast'); p.needs.fun = clamp(p.needs.fun + 12); } p._carry = null; if (G.out) return;
   if (!p.hh && chance(.5)) return; const cell = ok && s.table ? [s.o.x + s.f[0], s.o.z + s.f[1]] : null;
   if (p.hh && (p.pers.neat >= 7 || (p.pers.neat >= 4 && chance(.45))) && L.objs.some(o => isA(o, 'ksink') || o.type === 'dishwasher') && !little(p)) { p._carry = 'plate'; yield* washUp(p); p._carry = null; }
-  else if (cell) addObj('dish', cell[0], cell[1], 0, 0, { y: isA(s.table, 'coffee') ? .43 : isA(s.table, 'counter') ? .9 : .77, ox: -s.f[0] * .24, oz: -s.f[1] * .24 }); else { const e = p._on?.exit || [Math.floor(p.x), Math.floor(p.z)]; if (inLot(...e)) addObj('dish', e[0], e[1], 0, 0, { ox: .28, oz: .28 }); }
+  else if (cell) addObj('dish', cell[0], cell[1], 0, 0, { y: isA(s.table, 'coffee') ? .43 : isA(s.table, 'counter') ? .9 : .77, ox: -s.f[0] * (isA(s.table, 'table') ? .29 : .24), oz: -s.f[1] * (isA(s.table, 'table') ? .29 : .24) }); else { const e = p._on?.exit || [Math.floor(p.x), Math.floor(p.z)]; if (inLot(...e)) addObj('dish', e[0], e[1], 0, 0, { ox: .28, oz: .28 }); }
 }
 function* washUp(p) { const m = nearest(p, 'dishwasher'); if (m && (yield* use(p, m))) { yield* wait(p, 1.5, { pose: 'cook' }); breakMaybe(p, m, .01); return; } const k = nearest(p, 'ksink') || nearest(p, 'basin'); if (k && (yield* use(p, k))) { snd('water', p); yield* wait(p, 6, { pose: 'scrub', skill: 'cleaning', rate: .7 }); } }
 const nearest = (p, t) => L.objs.filter(o => isA(o, t) && !o.broken && !o.fire).sort((a, b) => way(p, a) - way(p, b))[0];
@@ -1043,7 +1043,7 @@ function cottage() {
   fillFloor(6, 10, 13, 15, 'oak'); fillFloor(13, 10, 20, 15, 'cream'); fillFloor(6, 5, 11, 10, 'blue'); fillFloor(11, 5, 14, 10, 'mint'); fillFloor(14, 5, 20, 10, 'oak'); paintRect(6, 10, 13, 15, 'teal'); paintRect(13, 10, 20, 15, 'peach'); paintRect(6, 5, 11, 10, 'sky'); paintRect(11, 5, 14, 10, 'bath'); paintRect(14, 5, 20, 10, 'flora');
   for (const k of ['h10,15', 'h9,10', 'h12,10', 'h15,10']) L.walls[k].t = 1; for (const k of ['h7,15', 'h8,15', 'h12,15', 'h15,15', 'h16,15', 'h18,15', 'v6,11', 'v6,7', 'v20,12', 'v20,13', 'v20,7', 'h8,5', 'h12,5', 'h16,5', 'h18,5']) L.walls[k].t = 2;
   fillFloor(10, 15, 11, 19, 'stone'); fillFloor(10, 19, 15, 20, 'stone'); fillFloor(14, 20, 15, LD, 'stone'); fillFloor(20, 10, 24, 15, 'stone');
-  O('tv', 6, 12, 1); O('rug', 7, 12, 0, 0); O('coffee', 8, 12, 1); O('sofa', 10, 12, 3); O('phone', 6, 10, 0, 1); O('stereo', 7, 10); O('bookcase', 10, 10); O('lamp', 6, 14); O('xmas', 12, 14); O('painting', 8, 10, 0);
+  O('tv', 6, 12, 1); O('rug', 7, 12, 0, 0); O('coffee', 8, 12, 1); O('sofa', 10, 12, 3); O('phone', 6, 10, 0, 1); O('stereo', 7, 10); O('bookcase', 10, 10); O('lamp', 6, 14); O(seasonNow() === 'winter' ? 'xmas' : 'vase', 12, 14); O('painting', 8, 10, 0);
   O('fridge', 16, 10); O('counter', 17, 10); O('stove', 18, 10); O('ksink', 19, 10); O('table', 16, 13); O('chair', 16, 12, 0); O('chair', 17, 12, 0); O('chair', 16, 14, 2); O('chair', 17, 14, 2); O('plant', 19, 14); O('lamp', 13, 14, 0, 1);
   O('bed2', 7, 5, 0, 1); O('nightstand', 6, 5); O('nightstand', 9, 5); O('dresser', 6, 8, 1); O('mirror', 10, 6, 3); O('painting', 10, 8, 3);
   O('toilet', 11, 5); O('basin', 12, 5); O('shower', 13, 5); O('tub', 13, 7, 3); O('lamp', 11, 8, 0, 2);
