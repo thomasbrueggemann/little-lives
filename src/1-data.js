@@ -183,7 +183,7 @@ const OBJ = {
   coffee: { n: 'Coffee table', cat: 'table', p: 130, w: 2, d: 1, env: 2, cols: ['#c98f55', '#f3efe6', '#5b3a26'], acts: [], d1: 'Shin-height, as tradition demands.' },
   counter: { n: 'Kitchen counter', cat: 'table', p: 200, w: 1, d: 1, env: 1, cols: ['#f3efe6', '#7fb5a5', '#3d5a68', '#c98f55'], acts: [], d1: 'Cooks faster next to one. Collects keys, letters and one screw.' },
   nightstand: { n: 'Nightstand', cat: 'table', p: 90, w: 1, d: 1, env: 2, cols: ['#c98f55', '#f3efe6', '#5b3a26'], light: [0, .95, 0], acts: [], d1: 'With a small, sleepy lamp.' },
-  fridge: { n: 'Hum & Chill fridge', pn: 1, cat: 'kitchen', p: 600, w: 1, d: 1, env: 1, cols: ['#f4f4f0', '#8fc9bd', '#e8604c', '#b9bec4'], slots: [{ at: [0, 1] }], acts: ['snack', 'meal', 'dinner', 'groceries'], d1: 'Never empty. Do not ask how.' },
+  fridge: { n: 'Hum & Chill fridge', pn: 1, cat: 'kitchen', p: 600, w: 1, d: 1, env: 1, cols: ['#f4f4f0', '#8fc9bd', '#e8604c', '#b9bec4'], slots: [{ at: [0, 1] }], acts: ['snack', 'meal', 'dinner', 'groceries'], d1: 'Hums at night, but never in anger.' },
   stove: { n: 'Gas stove', cat: 'kitchen', p: 450, w: 1, d: 1, env: 1, cols: ['#f4f4f0', '#8fc9bd', '#b9bec4'], slots: [{ at: [0, 1] }], acts: ['dinner', 'repair'], d1: 'Occasionally dinner. Occasionally fire.' },
   ksink: { n: 'Kitchen sink', cat: 'kitchen', p: 300, w: 1, d: 1, env: 1, cols: ['#f3efe6', '#7fb5a5', '#3d5a68', '#c98f55'], slots: [{ at: [0, 1] }], acts: ['wash'], d1: 'Includes everything but.' },
   grill: { n: 'Backyard grill', cat: 'kitchen', p: 320, w: 1, d: 1, env: 1, cols: ['#2c2e35', '#e8604c'], slots: [{ at: [0, 1] }], acts: ['grill', 'repair'], d1: 'Smells like the summer holidays, and slightly like your eyebrows.' },
