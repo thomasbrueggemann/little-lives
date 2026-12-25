@@ -213,7 +213,7 @@ function faceOf(l, age, g) {
   const b = PROP[age][3], big = !little({ age }) && age !== 'child', f = g === 'f' ? 1 : 0, F1 = big ? f : .5, k = v => (v - .5) * 2, kd = 1 - .6 * b, old = age === 'elder' ? 1 : 0;
   const W = (.985 + .05 * k(l.fw)) * (1 - .03 * F1 * (1 - b)), eS = 1 + .085 * k(l.eyeS) + .24 * b + .085 * F1 * (1 - b);
   return { b, W, f: F1, old, jaw: l.jaw * (1 - .55 * F1) + .06 * (1 - F1), cheek: k(l.cheek), chin: k(l.chin) * kd, nose: k(l.nose) * kd, noseW: (1 + .17 * k(l.noseW)) * (1 - .15 * F1 + .02 * old) * (1 - .1 * b),
-    ex: .0315 * (.97 + .03 * W) + .001 * b, ey: .003 - .0115 * b, ny: -.0015 * b, ew: .0157 * eS, eu: .007 * eS * (1 + .1 * b - .12 * old), el: .0049 * eS * (1 + .15 * b), tilt: .036 + .13 * k(l.eyeT) + .045 * F1 * (1 - b),
+    ex: .0315 * (.97 + .03 * W) + .001 * b, ey: .003 - .0115 * b, ny: -.0015 * b, ew: .0146 * eS, eu: .0062 * eS * (1 + .1 * b - .14 * old) * (.93 + .14 * hash1(l.fw * 97 + l.jaw * 53 + l.nose * 31 + 7)), el: .0053 * eS * (1 + .1 * b - .08 * old), tilt: .036 + .13 * k(l.eyeT) + .045 * F1 * (1 - b),
     my: -.0615 + .002 * b, mw: (.0251 - .0012 * F1 + .0012 * k(l.lips)) * (1 - .3 * b), lu: (.0049 + .0019 * F1 + .0018 * k(l.lips)) * (1 - .1 * b) * (1 - .3 * old), ll: (.0073 + .0019 * F1 + .0021 * k(l.lips)) * (1 - .12 * b) * (1 - .2 * old),
     by: .0247 - .0085 * b + .0012 * F1, bt: (.0034 - .0013 * F1 + .0013 * k(l.brow)) * (1 - .4 * b), arch: .0042 + .0028 * F1 - .001 * b, bx: .0118 + .001 * F1 };
 }
@@ -326,20 +326,49 @@ function beardOf(k, m, nr) {
   return { f: (x, y, z) => smax(H1(x, y, z) - (k === 4 ? .0046 + .0025 * sstep(-.07, -.1, y) : .0036) - .0022 * (nz2(Math.abs(x) * 190, y * 60) - .5) * 2, cut(x, y, z), .004), cut };
 }
 let headKey = (l, age, g) => ['h', age === 'teen' || age === 'adult' ? 1 : age, PROP[age][3], g === 'f' ? 1 : 0, ...['fw', 'cheek', 'jaw', 'chin', 'nose', 'noseW', 'lips', 'eyeS'].map(k => l[k].toFixed(2)), l.eyeT.toFixed(1)].join();
+/** the edges of the lids: two narrow rolls of skin that give the eye opening its thickness. The formulas are those of the
+    opening in the face shader; aLid = [how far this vertex comes down in a blink, which rim and row, depth on the way down or lift in a smile] */
+function lidGeo(m, f) {
+  const P = [], N = [], A = [], I = [], ER = eyeR(m), ez = eyeZ(m), K = 20, surf = (x, y) => { let z = .125; for (let i = 0; i < 60; i++) { const v = f(x, y, z); if (v < .00025) break; z -= Math.max(v * .9, .00015); } return z; };
+  const grad = (x, y, z) => { const e = .0012, v = new THREE.Vector3(f(x + e, y, z) - f(x - e, y, z), f(x, y + e, z) - f(x, y - e, z), f(x, y, z + e) - f(x, y, z - e)); return v.normalize(); };
+  for (const s of [1, -1]) for (const g of [1, -1]) {
+    const o = P.length / 3;
+    for (let i = 0; i <= K; i++) {
+      const u = -Math.cos(i / K * Math.PI), uu = Math.max(0, 1 - u * u), top = m.eu * uu ** .6 * (1 - .13 * u), lo = -m.el * uu ** .72 * (1 + .2 * u), ex = u * m.ew, x = s * (m.ex + ex), at = d => m.ey + ex * m.tilt + (g > 0 ? top : lo) + g * d, th = .35 + .65 * Math.sqrt(uu);
+      const ball = (X, y) => ez + Math.sqrt(Math.max(0, ER * ER - (X - s * m.ex) ** 2 - (y - m.ey) ** 2)), dz = g > 0 ? surf(x, m.ey + ex * m.tilt + lo) - surf(x, at(0)) : 0;
+      [[.0016, 0], [.0006, .0006], [-.0001, .0004], [g > 0 ? -.0008 : -.0006, 0]].forEach(([d, lift], r) => {
+        const y = at(d * th), S = surf(x, y), z = r === 3 ? ball(x, y) + .0002 : r === 2 ? Math.max(S, ball(x, y) + .0004) + lift * .4 : S + lift; P.push(x, y, z);
+        const n = grad(x, y, S); if (r === 2) n.set(n.x * .5, -g * .25, 1).normalize(); if (r === 3) n.set(n.x * .5, -g * .8, .6).normalize(); N.push(n.x, n.y, n.z);
+        A.push(g > 0 ? top - lo : 0, g * (r + 1), g > 0 ? dz : uu);
+      });
+      if (i) for (let r = 0; r < 3; r++) { const a = o + (i - 1) * 4 + r, b = a + 1, c = a + 4, d = c + 1; (g > 0) === (s > 0) ? I.push(a, b, c, c, b, d) : I.push(a, c, b, c, d, b); }
+    }
+  }
+  return { P, N, A, I };
+}
+function withLids(g, m, f) {
+  const l = lidGeo(m, f), p = g.attributes.position.array, n = g.attributes.normal.array, k = p.length / 3, out = new THREE.BufferGeometry(), a = new Float32Array(p.length + l.A.length), pos = new Float32Array(p.length + l.P.length), nor = new Float32Array(pos.length);
+  pos.set(p); pos.set(l.P, p.length); nor.set(n); nor.set(l.N, n.length); a.set(l.A, p.length);
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); out.setAttribute('aLid', new THREE.BufferAttribute(a, 3)); out.setIndex([...g.index.array, ...l.I.map(i => i + k)]); g.dispose(); return out;
+}
 /** fine near the face, and only half worked out */
-const headGeo = (l, age, g, m, nr) => shape(headKey(l, age, g) + nr.toFixed(3), () => meshSDF(headF(m, nr), [-.1, -.165, -.125], [.1, .135, .115], .0047, null, 1));
+const headGeo = (l, age, g, m, nr) => shape(headKey(l, age, g) + nr.toFixed(3), () => { const f = headF(m, nr); return withLids(meshSDF(f, [-.1, -.165, -.125], [.1, .135, .115], .0047, null, 1), m, f); });
 function hairGeo(style, m, d, over) {
   return shape('hair' + style + (over || '') + m.W.toFixed(2) + m.b + (m.hat || ''), () => { const S0 = skullF(m), g = meshSDF(d.f, over === 2 ? [d.lo[0], d.lo[1], d.lo[2] - .02] : d.lo, d.hi, d.h, (x, y, z) => S0(x, y, z) < -.006, d.sym), p = g.attributes.position, e = new Float32Array(p.count); for (let i = 0; i < p.count; i++) e[i] = clamp((d.edge(p.getX(i), p.getY(i), p.getZ(i)) - d.e0) / .021, 0, 1); g.setAttribute('aE', new THREE.BufferAttribute(e, 1)); return g; });
 }
 const eyeMats = {};
 function eyeMat(ci) {
-  return eyeMats[ci] || (eyeMats[ci] = stdMat({ roughness: .07, map: canvasTex(256, 256, (x, w) => {
-    const c = [128, 128], R0 = 86, col = new THREE.Color(EYEC[ci]), css = k => '#' + col.clone().multiplyScalar(k).getHexString(); let g = x.createRadialGradient(...c, 60, ...c, 180); g.addColorStop(0, '#dfd7ce'); g.addColorStop(.6, '#d3c6bb'); g.addColorStop(1, '#bf9888'); x.fillStyle = g; x.fillRect(0, 0, w, w);
-    x.fillStyle = 'rgba(40,28,22,.35)'; x.beginPath(); x.arc(...c, R0 + 3, 0, 7); x.fill(); g = x.createRadialGradient(...c, 20, ...c, R0); g.addColorStop(0, css(.95)); g.addColorStop(.45, css(1.25)); g.addColorStop(.78, css(.8)); g.addColorStop(1, '#15100d'); x.fillStyle = g; x.beginPath(); x.arc(...c, R0, 0, 7); x.fill();
-    for (let i = 0; i < 110; i++) { const a = i / 110 * 6.283, r1 = 30 + 6 * hash1(i), r2 = 50 + 16 * hash1(i + 200); x.strokeStyle = i % 2 ? 'rgba(255,238,205,.26)' : 'rgba(0,0,0,.24)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(128 + Math.cos(a) * r1, 128 + Math.sin(a) * r1); x.lineTo(128 + Math.cos(a) * r2, 128 + Math.sin(a) * r2); x.stroke(); }
-    g = x.createLinearGradient(0, 54, 0, 202); g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(.45, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(255,240,215,.16)'); x.fillStyle = g; x.beginPath(); x.arc(...c, R0, 0, 7); x.fill();
-    x.fillStyle = '#060404'; x.beginPath(); x.arc(...c, 31, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.96)'; x.beginPath(); x.ellipse(152, 98, 12, 14, .5, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.3)'; x.beginPath(); x.arc(104, 156, 8, 0, 7); x.fill();
-  }) }, { snow: false, color: 'diffuseColor.rgb*=.97-.45*smoothstep(.08,.36,vG.y)-.3*smoothstep(.4,.85,abs(vG.x));' }));
+  return eyeMats[ci] || (eyeMats[ci] = stdMat({ roughness: .32, map: canvasTex(256, 256, (x, w) => {
+    const c = [128, 128], R0 = 77, col = new THREE.Color(EYEC[ci]), css = (k, a = 1) => `rgba(${[col.r, col.g, col.b].map(v => Math.round(255 * Math.min(1, Math.pow(v, 1 / 2.2) * k)))},${a})`, disc = (r, fill, px = 128, py = 128) => { x.fillStyle = fill; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); }, rad = (px, py, r0, r1, ...stops) => { const g = x.createRadialGradient(px, py, r0, px, py, r1); stops.forEach(([k, v]) => g.addColorStop(k, v)); return g; };
+    x.fillStyle = rad(128, 128, 60, 170, [0, '#d6ccc4'], [.55, '#c9bbb1'], [1, '#a98578']); x.fillRect(0, 0, w, w);
+    disc(R0 + 6, rad(128, 128, R0 - 6, R0 + 6, [0, 'rgba(62,44,36,.75)'], [1, 'rgba(62,44,36,0)']));                                  // soft outer edge
+    disc(R0, rad(128, 128, 22, R0, [0, css(.9)], [.4, css(1.05)], [.72, css(.82)], [.9, css(.5)], [1, css(.28)]));
+    for (let i = 0; i < 190; i++) { const a = i / 190 * 6.283 + .02 * hash1(i + 3), r1 = 29 + 8 * hash1(i), r2 = 44 + 24 * hash1(i + 200); x.strokeStyle = i % 3 ? css(1.7, .28) : 'rgba(12,8,6,.3)'; x.lineWidth = 1.2 + hash1(i + 50); x.beginPath(); x.moveTo(128 + Math.cos(a) * r1, 128 + Math.sin(a) * r1); x.quadraticCurveTo(128 + Math.cos(a + .06) * (r1 + r2) / 2, 128 + Math.sin(a + .06) * (r1 + r2) / 2, 128 + Math.cos(a) * r2, 128 + Math.sin(a) * r2); x.stroke(); }
+    disc(R0, rad(128, 184, 6, 74, [0, css(2.1, .55)], [1, css(2.1, 0)]));                                                            // light gathers low in the iris
+    const g = x.createLinearGradient(0, 128 - R0, 0, 140); g.addColorStop(0, 'rgba(8,4,2,.6)'); g.addColorStop(1, 'rgba(8,4,2,0)'); disc(R0, g);
+    disc(33, rad(128, 128, 24, 33, [0, '#070505'], [1, 'rgba(7,5,5,0)']));
+    disc(17, rad(151, 108, 4, 17, [0, 'rgba(255,255,255,.95)'], [.45, 'rgba(255,255,255,.8)'], [1, 'rgba(255,255,255,0)']), 151, 108);
+  }) }, { snow: false, color: 'diffuseColor.rgb*=(.98-.4*smoothstep(-.02,.36,vG.y))*mix(vec3(1.),vec3(.7,.6,.58),smoothstep(.34,.82,abs(vG.x)));' }));
 }
 const charMats = {};
 const skinMat = c => charMats['s' + c] || (charMats['s' + c] = stdMat({ color: c }, { kind: 'skin', snow: false }));
@@ -419,7 +448,7 @@ function buildRig(l0, age, g) {
   put(headGeo(l, age, g, m, nr), stdMat({ color: sc }, { kind: 'face', face: true, snow: false, uniforms: fu }));
   if (d) put(hairGeo(style, m, d, over), hairMat(hc, d));
   if (bd > 1) { const bf = beardOf(bd, m, nr), fl = { fl: [0, -.02, .02, 0], tip: [.4, -1] }; put(shape('beard' + bd + headKey(l, age, g), () => { const g1 = meshSDF(bf.f, [-.085, bf.lo || -.135, -.03], [.085, .02, .12], .0046, null, 1), p = g1.attributes.position, e = new Float32Array(p.count); for (let i = 0; i < p.count; i++) e[i] = clamp(-bf.cut(p.getX(i), p.getY(i), p.getZ(i)) / .0045, 0, 1); g1.setAttribute('aE', new THREE.BufferAttribute(e, 1)); return g1; }), hairMat(l.hairc > 7 ? '#3a2a22' : hc, fl, fu), false); }
-  const eg = geo('eyeball', () => { const g1 = new THREE.SphereGeometry(1, 28, 20), p = g1.attributes.position, u = g1.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getZ(i) > 0 ? clamp(.5 + p.getX(i) * .78, 0, 1) : 0, p.getZ(i) > 0 ? clamp(.5 + p.getY(i) * .78, 0, 1) : 0); return g1; });
+  const eg = geo('eyeball', () => { const g1 = new THREE.SphereGeometry(1, 22, 18, 0, Math.PI), p = g1.attributes.position, u = g1.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, clamp(.5 + p.getX(i) * .78, 0, 1), clamp(.5 + (p.getY(i) - .09) * .78, 0, 1)); return g1; });  // the iris sits a little high, under the upper lid
   const eyes = [1, -1].map(s => { const e = put(eg, eyeMat(l.eyes), false); e.position.set(s * m.ex, m.ey, eyeZ(m)); e.scale.setScalar(eyeR(m)); return e; });
   const hf = headF(m, nr); let mz = .13; for (let i = 0; i < 30; i++) { const v = hf(0, m.my, mz); if (v < .0004) break; mz -= v * .9; } const mi = put(mouthGeo(), lipMat(), false); mi.position.set(0, m.my, mz - .001); mi.scale.set(m.mw / .0225, 1, 1);
   if (l.glasses && l.glasses < 5 && !tiny) { const gg = shape('specs' + l.glasses + m.ex.toFixed(4) + m.W.toFixed(2), () => glassesGeo(l.glasses, m)); put(gg[0], softMat(l.glasses === 1 ? '#8c7443' : '#231c1a', .28)); const ln2 = put(gg[1], l.glasses === 4 ? softMat('#0d0f12', .08) : charMats.lens || (charMats.lens = stdMat({ color: '#cfdbe2', roughness: .05, transparent: true, opacity: .055, depthWrite: false }, { snow: false })), false); ln2.receiveShadow = false; }
