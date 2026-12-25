@@ -106,7 +106,7 @@ Somebody’s trousers are still in the tree = Irgendjemandes Hose hängt noch im
 # ---------- fences ----------
 Fences = Zäune
 Picket fence = Lattenzaun
-The classic. Keeps in the children and the neighbours’ opinion out, or was it the other way round. = Der Klassiker. Hält die Kinder drinnen und die Meinung der Nachbarn draußen, oder war es umgekehrt.
+The classic. Keeps in the children and the neighbours’ opinion out, or was it the other way round. = Der Klassiker. Hält die Kinder drinnen und die Meinung der Nachbarn draußen, oder war es umgekehrt?
 Ranch fence = Koppelzaun
 Three boards and a lot of horizon. = Drei Bretter und viel Horizont.
 Privacy fence = Sichtschutzzaun
