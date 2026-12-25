@@ -211,7 +211,9 @@ const FRAG_WEAR = `{ vec3 p=vG,C=diffuseColor.rgb; float q=uD.x,t=uD.y,g=uG.x,ds
   if(rib>.01){ float rx=mix(an*.12,p.z+p.x*.0,arm)*(g==10.&&y>1.41?760.:640.); float fr1=det(.01,px),r1=mix(.5,.5+.5*sin(rx),fr1); C*=1.-rib*(.05+.13*r1); H+=rib*r1*.0011*fr1; seam=max(seam,0.); }
   // baked shade under the arms, between the legs and below hems
   float ao=1.; if(g<20.) ao-=.24*exp(-sq((ax-xm)/.020))*step(y,1.30)*step(1.0,y)*(1.-.0*arm); if(g>20.&&g<30.&&g!=23.&&g!=27.) ao-=.30*smoothstep(.034*t,.0,ax)*smoothstep(.95,.80,y); C*=ao*(.93+.09*ff);
-  diffuseColor.rgb=C; roughnessFactor=rg; kH=H; kSheen=g==40.?0.:.30; }`;
+  // what it is made of shows in how it shines: silk and satin gleam, denim and cotton only a little, wool and knit are matt with a soft light round the edge
+  float sh=g==40.?0.:.22; if(rg>.75){ if(g==4.||g==12.){ rg=.99; sh=.62; } else if(g==2.||g==10.||g==13.||g==3.){ rg=.97; sh=.48; } else if(g==14.){ rg=.34; sh=.10; } else if(g==24.||g==9.){ rg=.78; sh=.14; } }
+  diffuseColor.rgb=C; roughnessFactor=rg; kH=H; kSheen=sh; }`;
 
 /* skin lets light wrap round a little, red furthest: soft shade with a warm edge. Cast shadows still count, they are in the light's colour */
 const SKIN_LIGHT = THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
