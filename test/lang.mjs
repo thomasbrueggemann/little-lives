@@ -86,8 +86,8 @@ const STEPS = [
       /** a pie menu with everything that opens from it */
       async pie(open) { const was = pie, all = []; pie = (x, y, t, items, back) => { all.push([t, items]); }; try { open(); } finally { pie = was; } const go = async (t, items) => { for (let i = 0; i < Math.max(1, items.length); i += 6) { pie(700, 400, t, items.slice(i, i + 6)); await X.nap(); closePie(); } for (const e of items) if (e.sub) await go({ n: e.n, ic: e.ic }, e.sub); }; for (const a of all) await go(...a); await X.nap(); },
       /** plays n hours in small steps and looks at the panel in between */
-      async play(n) { const TABS = ['needs', 'wants', 'people', 'skills', 'work', 'story']; for (let i = 0; i < n && G; i++) { T.run(1 / 24); if (!G) return; if (i % 3 === 0) { const f = fam(); G.sel = f[(i / 3 | 0) % f.length]?.id; tab = TABS[(i / 3 | 0) % 6]; ui('all'); uiT = 0; updateUI(.1); } await X.nap(); } },
-      async look() { for (const p of [...fam()]) { G.sel = p.id; for (const t of ['needs', 'wants', 'people', 'skills', 'work', 'story']) { tab = t; ui('all'); updateUI(.1); await X.nap(); } openTree(p.id); await X.nap(); X.shut(); } for (const t in TOWN) { openTown(t); await X.nap(); X.shut(); } },
+      async play(n) { const TABS = ['needs', 'wants', 'people', 'skills', 'work', 'story', 'me']; for (let i = 0; i < n && G; i++) { T.run(1 / 24); if (!G) return; if (i % 3 === 0) { const f = fam(); G.sel = f[(i / 3 | 0) % f.length]?.id; tab = TABS[(i / 3 | 0) % 7]; ui('all'); uiT = 0; updateUI(.1); } await X.nap(); } },
+      async look() { for (const p of [...fam()]) { G.sel = p.id; for (const t of ['needs', 'wants', 'me', 'people', 'skills', 'work', 'story']) { tab = t; ui('all'); updateUI(.1); await X.nap(); } openTree(p.id); await X.nap(); X.shut(); } for (const t in TOWN) { openTown(t); await X.nap(); X.shut(); } },
     };
   },
   async function titleAndMenus() { drawTitle(); help(true); help(); loadCode(); choosePlace('All three places are taken', 'Choose the family that makes room for a new one.', () => { }); await X.nap(); X.shut(); cannotOpen(new Error('This save is damaged')); await X.nap(); X.shut(); },
