@@ -79,9 +79,11 @@ function loose() {
 }
 /** tries a change of walls and floors on a copy: '' when everything upstairs still rests on something, otherwise the reason */
 function fallsDown(change) {
-  if (!topLvl() && !seen) return ''; const w = L.walls, f = L.floor; L.walls = {}; for (const k in w) L.walls[k] = { ...w[k] }; L.floor = [...f];
-  try { change(); computeRooms(); if (loose().length || upperWalls().length) return seen ? 'Nothing holds this up. It needs a room below, or right next to it' : 'The upper storey rests on this. Take that down first'; return L.objs.some(o => o.z >= STOREY && cellsOf(o).some(c => !decked(...c))) ? 'Furniture stands there' : L.objs.some(o => rooted(o.type, o.x, o.z)) ? 'A tree is in the way' : ''; } finally { L.walls = w; L.floor = f; computeRooms(); }
+  if (!topLvl() && !seen) return ''; const n0 = hangs(), w = L.walls, f = L.floor; L.walls = {}; for (const k in w) L.walls[k] = { ...w[k] }; L.floor = [...f];
+  try { change(); computeRooms(); if (hangs() > n0) return seen ? 'Nothing holds this up. It needs a room below, or right next to it' : 'The upper storey rests on this. Take that down first'; return L.objs.some(o => o.z >= STOREY && cellsOf(o).some(c => !decked(...c))) ? 'Furniture stands there' : L.objs.some(o => rooted(o.type, o.x, o.z)) ? 'A tree is in the way' : ''; } finally { L.walls = w; L.floor = f; computeRooms(); }
 }
+/** how much of the upper storeys rests on nothing. A deep balcony may do so from the start, so only more of it counts */
+const hangs = () => loose().length + upperWalls().length;
 /** walls upstairs that stand on nothing */
 const upperWalls = () => Object.keys(L.walls).filter(k => { const z = +k.slice(k.indexOf(',') + 1); return z >= STOREY && !sides(k).some(([x, y]) => { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (roomAt(x + a, y + b - STOREY)) return true; return false; }); });
 /** writes one tile of flooring; the list grows when somebody builds upwards */

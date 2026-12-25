@@ -21,7 +21,7 @@ function poolSync(){
   const own=L.objs.filter(o=>o.type==='pool');if(!l.length&&!own.length){pools=l;return}
   for(const P of l){
     P.o=own.find(o=>P.set.has(o.z*LW+o.x));if(P.o)own.splice(own.indexOf(P.o),1);else{const mx=P.cells.reduce((s,c)=>s+c[0],0)/P.cells.length,mz=P.cells.reduce((s,c)=>s+c[1],0)/P.cells.length,c=[...P.cells].sort((a,b)=>Math.hypot(a[0]-mx,a[1]-mz)-Math.hypot(b[0]-mx,b[1]-mz))[0];P.o=addObj('pool',c[0],c[1])}
-    if(P.o._m)P.o._m.visible=false;P.room=P.cells.filter(c=>roomAt(...c)).length*2>P.cells.length;P.ice=!P.room&&isWinter();
+    if(P.o._m)P.o._m.visible=false;P.room=P.cells.filter(c=>roomAt(...c)).length*2>P.cells.length;P.ice=!P.room&&isWinter()&&!poolHeated();
   }
   for(const o of own)removeObj(o);pools=l;const lost=L.objs.filter(o=>OBJ[o.type].pool&&poolStop(o.type,o.x,o.z,o.r));for(const o of lost){pay(Math.round(OBJ[o.type].p*.8));removeObj(o)}
 }
@@ -91,7 +91,7 @@ function buildMow(){
 buildHook('rebuildFloors',g=>{poolSync();g();poolDraw();buildMow()});
 buildHook('refreshBlock',g=>{g();for(const P of pools){const c=P.ice?1.6:WETCOST;for(const[x,z]of P.cells)if(cost[pi(x,z)]>0)cost[pi(x,z)]=c}});
 /** water freezes and thaws with the season; once a frame the lamps under water come on at dusk */
-function poolFrame(){if(!pools.length)return;if(blockDirty)refreshBlock();poolU.uPN.value=dark;for(const o of L.objs)if(OBJ[o.type].layer==='float'&&o._m&&!o._ride){o._m.position.y=poolFloat(o);o._m.rotation.y=o.r*Math.PI/2+Math.sin(U.uTime.value*.23+o.id*2)*.22}if(pools.some(P=>!P.room&&P.ice!==isWinter())){for(const P of pools)P.ice=!P.room&&isWinter();blockDirty=true;lotVer++;poolDraw();window.onPoolIce?.()}}
+function poolFrame(){if(!pools.length)return;if(blockDirty)refreshBlock();poolU.uPN.value=dark;for(const o of L.objs)if(OBJ[o.type].layer==='float'&&o._m&&!o._ride){o._m.position.y=poolFloat(o);o._m.rotation.y=o.r*Math.PI/2+Math.sin(U.uTime.value*.23+o.id*2)*.22}if(pools.some(P=>!P.room&&P.ice!==(isWinter()&&!poolHeated()))){for(const P of pools)P.ice=!P.room&&isWinter()&&!poolHeated();blockDirty=true;lotVer++;poolDraw();window.onPoolIce?.()}}
 
 /* ---------- pools: ladder, board, lamp and things that float ---------- */
 /** the thing somebody uses when he uses the pool; nobody sees it */
