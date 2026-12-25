@@ -263,7 +263,7 @@ const GUISES=[['long coat:11/trousers:11/boots:11///cape:13','witch'],['waistcoa
 const guiseOf=p=>{const l=GUISES.filter(g=>forAge(g[0].split(/[/:]/)[0],p.age));return l[(p.id+day())%l.length];};
 /** what the masks, the rain, the sun and the stove ask for; everything else is up to 8j-wardrobe.js */
 function feastFit(p){
-  const f=p.fit&&G.t<p.fit.t?p.fit:null,E=G.event,key=p._cur?.a.key;if(!big(p)||p.svc||p.ghost||f&&(f.by||!['guise','rain','sun','cook','out','formal'].includes(f.k)))return;let w,t=40;
+  const f=p.fit&&G.t<p.fit.t?p.fit:null,E=G.event,key=p._cur?.a.key;if(f?.k==='guise'&&E?.k!=='costume')f.t=Math.min(f.t,G.t+20);if(!big(p)||p.svc||p.ghost||f&&(f.by||!['guise','rain','sun','cook','out','formal'].includes(f.k)))return;let w,t=40;
   if(E?.k==='costume'&&partied(E,p)){w='guise';t=E.end-G.t+20;}else if(E?.pl?.e&&partied(E,p)){w='formal';t=E.end-G.t+20;}else if(f?.k==='out')return;else if(WX.rain>.3&&wxOut(p)&&(p._pose==='stamp'||!hasBrolly(p))){w='rain';t=25;}else if(p.hh&&['dinner','bake','makejam'].includes(key)&&p._pose==='cook'&&p.pers.neat>4){w='cook';t=12;}
   else if(p._pose!=='sunlie'&&wxOut(p)&&!hourDark()&&!WX.rain&&(WX.hot>.5||seasonNow()==='summer'&&p._pose==='crouch')&&quirkOf(p,7)<.55)w='sun';
   if(w&&(!f||f.k!==w||f.t<G.t+5))p.fit={k:w,t:G.t+t};
