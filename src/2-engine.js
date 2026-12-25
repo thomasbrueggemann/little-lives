@@ -107,10 +107,10 @@ let FRAG_FACE = `{ vec3 p=vG; float ax=abs(p.x),px=length(fwidth(p))*.6+1e-6,fz=
    if(abs(vLid.y)>.5){ float r=abs(vLid.y); if(vLid.y>0.){ float dk=smoothstep(1.5,2.7,r)*(.5+.5*smoothstep(-1.,.1,u)); C=mix(C,vec3(.034,.02,.016),dk*.92); roughnessFactor=.7; }
      else { float wet=smoothstep(1.7,3.,r); C=mix(C,C*vec3(1.1,.8,.78)+vec3(.025,.01,.01),wet); roughnessFactor=mix(roughnessFactor,.34,wet); } kH=0.; }
    // brows: soft hair, denser at the inner end, feathered at the edges
-   float bu=clamp((ax-uF4.w)/.041,0.,1.),by=uF4.x+.0014*sq(1.-bu)+uF4.z*(bu*(1.24-bu)*2.6)+(uEx.z-.3)*(.0016-.004*bu)+uEx.z*(.0035-.0052*bu); float bh=uF4.y*mix(1.,.34,smoothstep(.3,1.,bu))*smoothstep(-.06,.16,bu);
+   float bu=clamp((ax-uF4.w)/.041,0.,1.),by=uF4.x+.0014*sq(1.-bu)+uF4.z*(bu*(1.24-bu)*2.6)+(uEx.z-.3)*(.0016-.004*bu)+uEx.z*(.0035-.0052*bu); float bh=uF4.y*1.14*mix(1.,.36,smoothstep(.3,1.,bu))*smoothstep(-.06,.16,bu);
    float bd=(p.y-by),bs=vn(vec3((ax*(.55+.4*bu)-bd*(.83-1.2*bu))*1900.,(bd*(.55+.4*bu)+ax*(.83-1.2*bu))*240.,2.)),bn=vn(p*260.);
    float bm=smoothstep(bh*1.5+px,bh*.1,abs(bd)+(bn-.5)*.0012+(bs-.5)*.0007)*smoothstep(uF4.w-.005,uF4.w+.007,ax+(bs-.5)*.0015)*smoothstep(uF4.w+.045,uF4.w+.032,ax);
-   float fine=smoothstep(.0009,.0003,px); bm*=mix(.84,smoothstep(.2,.8,bs)*.36+.68,fine)*(.86+.14*smoothstep(0.,.2,bu)); vec3 bc=dot(uBC,vec3(.33))<dot(C,vec3(.33))*1.2?min(uBC,C*.42):uBC; C=mix(C,bc,clamp(bm,0.,1.)*(.86-.14*bu));
+   float fine=smoothstep(.0009,.0003,px); bm*=mix(.84,smoothstep(.2,.8,bs)*.36+.68,fine)*(.86+.14*smoothstep(0.,.2,bu)); vec3 bc=dot(uBC,vec3(.33))<dot(C,vec3(.33))*1.2?min(uBC,C*.42):uBC; C=mix(C,bc,clamp(bm,0.,1.)*(.93-.14*bu));
    // nose
    float un=smoothstep(.019,.004,length((q-vec3(0.,-.036+uMk.w,.089+uF6.w))*vec3(.7,1.5,.8))); C*=mix(vec3(1.),vec3(1.34,1.2,1.13),un);   // light from below through the skin
    C*=mix(vec3(1.),vec3(.78,.66,.63),smoothstep(.0042+px,.001,length((q-vec3(.0056*uMk.z,-.0366+uMk.w,.0915+uF6.w))*vec3(1.,1.2,.55)))); 
