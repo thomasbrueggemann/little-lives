@@ -32,7 +32,7 @@ const say2=(p,n)=>{if(!p.away&&p._r&&typeof Voice!=='undefined')Voice.act(p,n)};
 function mvStart(p,q,k,v){const on=(a,i)=>{if(!a)return;a._mv={k,i,m:i?p:q||null,t0:talkT,v};if(a._on){if(SIT[a._pose]&&['sit','sittalk','tks'].includes(a._pose))a._pose='tks'}else if(a.age!=='baby')a._pose='tk';const pr=MOVE[k]?.pr;if(a._r&&!(a._on&&a._pose!=='tks'))setProp(a._r,pr?.[i]||(a._pose==='tk'||a._pose==='tks'?null:a._r.propName))};on(p,0);on(q,1)}
 const mvFree=(...l)=>l.forEach(p=>{p._mv={k:'none',i:0,m:null,t0:talkT};if(p._r)setProp(p._r,null)}),mvStop=(...l)=>l.forEach(p=>{if(p._load)loadOff(p._load);if(p._mount)loadOff(p);p._mv=null});
 MOVE.none={free:1,solo:1};
-{const f=withPerson;withPerson=function*(p,q,g){try{yield*f(p,q,g)}finally{mvStop(p);if(q._mv&&(q._mv.m===p||!q._hold))mvStop(q)}}}
+{const f=withPerson;withPerson=function*(p,q,g){if(q._res>G.t&&p._res!==q._res)return;try{yield*f(p,q,g)}finally{mvStop(p);if(q._mv&&(q._mv.m===p||!q._hold))mvStop(q)}}}
 /** which movement a talk begins with, and which one answers it */
 function talkMv(p,q,key,ok,ph){
 const S=SOCIAL[key],g=S.grp||(S.rom?'love':S.mean?'quarrel':'talk');if(!ph){if(S.seq||S.play&&ok)return;const k=!ok&&S.touch?'reach':typeof S.act==='function'?S.act(p,q,ok):Array.isArray(S.act)?pick(S.act):S.act;if(MOVE[k])mvStart(p,q,k,S.v?.(p,q));return}
@@ -43,7 +43,7 @@ function talkLine(p,tx,ic,bad){if(!tx||!(p.hh||p._hold?.hh))return;const own=p._
 /** moods jump over: the cheerful one lifts the other, and pays a little for it */
 function infect(a,b){const d=(a._mood??30)-(b._mood??30);addN(b,'fun',clamp(d*.07,-3,6));addN(a,'fun',clamp(-d*.04,-2,4))}
 /** the end of a talk */
-function talkDone(p,q,S,ok){if(S.peace)(p._pc||(p._pc={}))[q.id]=G.t;S.after?.(p,q,ok);if(!S.mean)infect(p,q);if(ok&&!S.mean)kept(p,q);talkLine(p,S.line?S.line(p,q,ok):ok&&S.yes?.(p,q),S.ic,!ok)}
+function talkDone(p,q,S,ok){if(S.status)p._res=q._res=0;if(S.peace)(p._pc||(p._pc={}))[q.id]=G.t;S.after?.(p,q,ok);if(!S.mean)infect(p,q);if(ok&&!S.mean)kept(p,q);talkLine(p,S.line?S.line(p,q,ok):ok&&S.yes?.(p,q),S.ic,!ok)}
 function*bothRun(...l){let d=l.map(g=>g.next());try{while(d.some(x=>!x.done)){const dt=yield;d=d.map((x,i)=>x.done?x:l[i].next(dt))}}finally{l.forEach(g=>g.return())}return d.every(x=>x.value!==false)}
 /** both get up, and stand near each other */
 function*talkUp(p,q){if(q._on){if(q._cur)finish(q,true);release(q)}if(p._on)release(p);if(dist(p,q)>1.35)yield*approach(p,q);p.face=angTo(p,q.x,q.z);if(q.age!=='baby')q.face=angTo(q,p.x,p.z)}
@@ -411,7 +411,9 @@ const talkGroup=k=>{const S=SOCIAL[k],g=S.grp||(S.rom?'love':S.mean?'quarrel':'t
 const oddsHint=(p,q,k)=>{const S=SOCIAL[k];if(S.mean||S.base>40||!(S.rom||S.touch||S.daring||S.grp==='prank'||S.base<16))return'';const c=clamp((acceptChance(p,q,S,k)+18)/36,0,1);return c>.85?'':c>.5?'could work':c>.15?'risky':'a very bad idea'};
 /** all that is possible with q as menu entries, sorted; what is not possible says why */
 /** an order of the player goes first: who is chatting to p of his own accord steps back; for the big steps nobody bothers the two for an hour */
-function clearWay(p,q,k){const big=SOCIAL[k]?.status;for(const x of present())if(x!==p&&x!==q&&x._cur?.a.auto&&x._cur.a.key?.startsWith('soc:')&&(p._hold===x||big&&q._hold===x))finish(x,true);if(big){if(q._cur?.a.auto&&!q._hold)finish(q,true);p._res=q._res=G.t+60}}
+function clearWay(p,q,k){const big=SOCIAL[k]?.status;for(const x of present())if(x!==p&&x!==q&&x._cur?.a.auto&&x._cur.a.key?.startsWith('soc:')&&(p._hold===x||big&&(q._hold===x||[p.first,q.first].includes(x._cur.a.who))))finish(x,true);if(big){for(const x of[p,q])if(x._cur?.a.auto&&!x._hold)finish(x,true);p._res=q._res=G.t+45}}
+/** who is about to be asked the great question starts nothing new */
+{const f=decide;decide=function(p){return p._res>G.t&&Math.min(p.needs.bladder,p.needs.hunger)>-60?null:f(p)}}
 /** the yes, in the menu of the two as well */
 const vows=p=>present().filter(q=>q!==p&&p.rel[q.id]?.s==='engaged'&&canRomance(p,q)).slice(0,1).map(q=>{const no=rel(p,q).d<SOCIAL.marry.min;return{n:'Get married now',ic:'💒',no,h:no?'Not close enough yet':q.first,f:()=>{if(no)return snd('deny');clearWay(p,q,'marry');order(socialAct('marry',q))}}});
 listen('everyMinute',()=>{const E=G.event;if(E?.k!=='wedding'||!G.opts.will||G.t%5>1||!(E.end-G.t<150))return;const a=byId(E.host),q=a&&!a.away&&present().find(x=>a.rel[x.id]?.s==='engaged'&&canRomance(a,x));if(!q||a._res>G.t||rel(a,q).d<SOCIAL.marry.min)return;clearWay(a,q,'marry');enqueue(a,socialAct('marry',q),1)});
