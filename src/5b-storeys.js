@@ -37,7 +37,9 @@ Object.assign(OBJ, {
   stairs: { n: 'Straight stairs', cat: 'build', p: 600, w: 1, d: 4, env: 2, cols: ['#c98f55', '#f3efe6', '#5b3a26', '#7d8a96'], acts: [], stair: 'stairs', d1: 'Fourteen steps. Everybody counts them once.' },
   spiral: { n: 'Spiral stairs', cat: 'build', p: 950, w: 2, d: 2, env: 4, cols: ['#c98f55', '#f3efe6', '#5b3a26', '#7d8a96'], acts: [], stair: 'spiral', d1: 'Small, elegant, and the reason nobody ever moves the piano.' },
 });
-OBJKIND.stairs = OBJKIND.spiral = 'wood';
+OBJKIND.stairs = OBJKIND.spiral = 'wood'; for (const t of ['tree', 'pine', 'pond', 'mailbox']) OBJ[t].ground = 1; // what grows or is dug stays on the ground floor
+/** '' or why this cannot stand on that storey */
+const rooted = (t, x, z) => { const d = OBJ[t]; if (z >= STOREY && d.ground) return 'That has to stand on the ground'; return (t === 'tree' || t === 'pine') && decked(x, z + STOREY) ? 'It would grow through the floor above' : ''; };
 /** one tread of the spiral: a wedge, a little wider than its angle */
 const wedge = (a, b, r) => put(geo(`wdg${a.toFixed(3)},${b.toFixed(3)},${r}`, () => { const s = new THREE.Shape(); s.moveTo(.03, 0); for (let i = 0; i <= 5; i++) s.lineTo(Math.cos(lerp(a, b, i / 5)) * r, Math.sin(lerp(a, b, i / 5)) * r); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: .045, bevelEnabled: true, bevelThickness: .005, bevelSize: .005, bevelSegments: 1, steps: 1 }).rotateX(-Math.PI / 2); }), WOOD, 0, 0, 0);
 Object.assign(MODEL, {
@@ -70,10 +72,10 @@ function loose() {
   const l = []; for (let n = 1; n <= topLvl(); n++) for (let z = n * STOREY; z < n * STOREY + LD; z++) for (let x = 0; x < LW; x++) if (decked(x, z)) { let ok = false; for (let a = -1; a < 2 && !ok; a++) for (let b = -1; b < 2 && !ok; b++) ok = roomAt(x + a, z + b - STOREY) > 0; if (!ok) l.push([x, z]); }
   return l;
 }
-/** tries a change of walls and floors on a copy: does everything upstairs still rest on something? */
-function holdsUp(change) {
-  if (!topLvl() && !seen) return true; const w = L.walls, f = L.floor; L.walls = {}; for (const k in w) L.walls[k] = { ...w[k] }; L.floor = [...f];
-  try { change(); computeRooms(); return !loose().length && !(topLvl() && upperWalls().length); } finally { L.walls = w; L.floor = f; computeRooms(); }
+/** tries a change of walls and floors on a copy: '' when everything upstairs still rests on something, otherwise the reason */
+function fallsDown(change) {
+  if (!topLvl() && !seen) return ''; const w = L.walls, f = L.floor; L.walls = {}; for (const k in w) L.walls[k] = { ...w[k] }; L.floor = [...f];
+  try { change(); computeRooms(); if (loose().length || upperWalls().length) return seen ? 'Nothing holds this up. It needs a room below, or right next to it' : 'The upper storey rests on this. Take that down first'; return L.objs.some(o => o.z >= STOREY && cellsOf(o).some(c => !decked(...c))) ? 'Furniture stands there' : L.objs.some(o => rooted(o.type, o.x, o.z)) ? 'A tree is in the way' : ''; } finally { L.walls = w; L.floor = f; computeRooms(); }
 }
 /** walls upstairs that stand on nothing */
 const upperWalls = () => Object.keys(L.walls).filter(k => { const z = +k.slice(k.indexOf(',') + 1); return z >= STOREY && !sides(k).some(([x, y]) => { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (roomAt(x + a, y + b - STOREY)) return true; return false; }); });
@@ -128,7 +130,7 @@ const topSeen = () => wallMode === 'roof' ? NLV - 1 : seen;
 function showTiers() { const t = topSeen(); for (const g of [objG, wallG, floorG, peopleG]) g.tier.forEach((q, n) => q.visible = n <= t); }
 /** how far up one can look: one empty storey more while building */
 const topView = () => { const t = topLvl(); return mode === 'build' && t < NLV - 1 && rooms.length > 1 ? t + 1 : t; };
-function showStorey(n) { n = clamp(n, 0, NLV - 1); if (n === seen) return false; seen = n; showTiers(); if (L) { rebuildWalls(); rebuildRoof(); } return true; }
+function showStorey(n) { n = clamp(n, 0, NLV - 1); if (n === seen) return false; seen = n; showTiers(); tileG.position.set(0, n * FLOORH, -n * STOREY); if (L) { rebuildWalls(); rebuildRoof(); } return true; }
 
 /* ---------- walking up and down ---------- */
 /** the way somebody takes over a stair: a step in the path that ends on another storey */
@@ -190,6 +192,19 @@ const LVN = ['Ground floor', 'First floor', 'Second floor'];
 /** one storey up or down. Above the top one comes the roof, and below the roof the top storey */
 function stepStorey(d) {
   if (!G || film) return; const top = topView(); if (!top) return; snd('click'); closePie();
-  if (d < 0 && wallMode === 'roof') { G.opts.walls = 'cut'; seen = top; setWallMode('cut'); } else if (d > 0 && seen >= top) { if (mode !== 'live' || wallMode === 'roof') return; G.opts.walls = 'roof'; setWallMode('roof'); } else { follow = null; showStorey(clamp(seen + d, 0, top)); }
+  if (d < 0 && wallMode === 'roof') { G.opts.walls = 'cut'; showStorey(top); setWallMode('cut'); } else if (d > 0 && seen >= top) { if (mode !== 'live' || wallMode === 'roof') return; G.opts.walls = 'roof'; setWallMode('roof'); } else { follow = null; showStorey(clamp(seen + d, 0, top)); }
   drawStoreys(); if (tool) hoverAgain();
+}
+
+/* ---------- building ---------- */
+/** no wall crosses an opening above stairs, or shuts the way onto them */
+const stairEdge = k => { const [a, b] = sides(k); if (gates.has(k) || (inLot(...a) && inLot(...b) && holes.has(idx(...a)) && holes.has(idx(...b)))) return true; return L.objs.some(o => OBJ[o.type]?.stair && stairGates(o)[0] === k); };
+/** a new room upstairs gets boards, so that a terrace is left when its walls go */
+function layBoards() { for (let z = seen * STOREY; seen && z < seen * STOREY + LD; z++) for (let x = 0; x < LW; x++) if (roomAt(x, z) && !L.floor[idx(x, z)]) setFloor(idx(x, z), 'oak'); }
+/** when the last stairs to a storey are gone, whoever is up there comes down */
+function bringDown() {
+  if (!topLvl() && !holes.size) return; if (blockDirty) refreshBlock(); const way = new Set([...links.keys()].map(i => lvl(Math.floor(i / PW)))), up = [];
+  for (const p of present()) { if (p._carried || p._st) continue; const c = p._on?.o?.type ? p._on.exit || [p._on.o.x, p._on.o.z] : [Math.floor(p.x), Math.floor(p.z)], n = lvl(c[1]); if (!n || way.has(n)) continue; stopAll(p); release(p); const q = findNearCell({ x: c[0], z: wzOf(c[1]) }, taken(p)); p.x = q[0] + .5; p.z = q[1] + .5; if (p.age === 'baby') lieAt(p, p.x, p.z, 0, 0); up.push(p); }
+  const idle = L.objs.filter(o => OBJ[o.type].stair && ![...links.values()].some(l => l.some(k => k[2] === o))); if (idle.length) note('Nobody can use the stairs like this. They need a free tile at both ends', '🪜');
+  if (up.length) note(up.length > 1 ? `No stairs any more: ${up.map(p => p.first).join(', ')} had to climb down the drainpipe` : `No stairs any more: ${up[0].first} had to climb down the drainpipe`, '🪜', up[0]);
 }

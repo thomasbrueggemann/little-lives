@@ -140,7 +140,9 @@ function roofMesh(inside, W, D, slope, base, M, eave = .42, join) {
 }
 function rebuildRoof() {
   wipe(roofG); if (rooms.length < 2) return; if (!shingleMat) { shingleMat = shingles('#8a5a4a', '#6f4a42'); }
-  for (let n = 0; n <= topLvl(); n++) roofOver((x, z) => roomOf[idx(x, z)], (x, z) => decked(x, z), n, .62, WALLH + .045, wallMode === 'roof' || n < seen ? shingleMat : shadowOnly, roofG.tier[n]);
+  const flat = new Quads(), plan = mode === 'build' && wallMode !== 'roof'; // while building upstairs the rooms below get a flat lid, which shows where one can build
+  for (let n = 0; n <= topLvl() || n < seen; n++) if (plan && n < seen) { for (let z = n * STOREY; z < n * STOREY + LD; z++) for (let x = 0; x < LW; x++) if (roomAt(x, z) && !decked(x, z + STOREY)) boxQ(flat, slabMat, x, wyOf(z) + WALLH, wzOf(z), x + 1, wyOf(z) + WALLH + .1, wzOf(z) + 1); } else roofOver((x, z) => roomOf[idx(x, z)], (x, z) => decked(x, z), n, .62, WALLH + .045, wallMode === 'roof' || n < seen ? shingleMat : shadowOnly, roofG.tier[n]);
+  if (plan && seen) flat.build(roofG.tier[0]);
 }
 function rebuildLot() { computeRooms(); rebuildWalls(); rebuildFloors(); rebuildRoof(); blockDirty = true; if (seen > topView()) showStorey(topView()); showTiers(); window.onStoreys?.(); }
 function setWallMode(m) { wallMode = m; showTiers(); rebuildWalls(); rebuildRoof(); }
@@ -166,7 +168,8 @@ const isTall = t => tallType[t] ??= new THREE.Box3().setFromObject(objModel(t, 0
 const cellRim = (x, z) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => edgeTo(x, z, a, b));
 function canPlace(type, x, z, r, ignore) {
   const d = OBJ[type], [w, dd] = foot({ type, r });
-  for (let a = 0; a < w; a++) for (let b = 0; b < dd; b++) { if (!inLot(x + a, z + b)) return false; if (a && L.walls[wk('v', x + a, z + b)]) return false; if (b && L.walls[wk('h', x + a, z + b)]) return false; }
+  for (let a = 0; a < w; a++) for (let b = 0; b < dd; b++) { if (!solid(x + a, z + b)) return false; if (a && L.walls[wk('v', x + a, z + b)]) return false; if (b && L.walls[wk('h', x + a, z + b)]) return false; }
+  if (rooted(type, x, z) || (d.stair && stairStop(type, x, z, r, ignore))) return false;
   if (d.layer === 'wall') { const e = backEdge({ x, z, r }), w = L.walls[e]; if (!w || w.t) return false; if (d.cat === 'decor' && L.objs.some(o => { const [ow, od] = foot(o); return o !== ignore && !OBJ[o.type].layer && x >= o.x && x < o.x + ow && z >= o.z && z < o.z + od && isTall(o.type); })) return false; }
   if (!d.layer) for (let a = 0; a < w; a++) for (let b = 0; b < dd; b++) for (const e of cellRim(x + a, z + b)) { const t = L.walls[e]?.t; if (t === 1 || t === 3) return false; } // doors stay free
   if (!d.layer && isTall(type)) for (const o of L.objs) if (o !== ignore && OBJ[o.type].layer === 'wall' && OBJ[o.type].cat === 'decor' && o.x >= x && o.x < x + w && o.z >= z && o.z < z + dd) return false;
