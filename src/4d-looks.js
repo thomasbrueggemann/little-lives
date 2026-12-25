@@ -415,12 +415,12 @@ const MAKE2 = { 5: [.7,.35],6: [.85,.6],7: [.45,.75],8: [.6,.75],9: [.92,.9] };
     const f = h0(m,nr),X = m.X;if (!X) return f;const W = m.W,cy = -.0925 - .0045*m.chin + .0085*m.b,bump = (u,s) => Math.exp(-u*u/(s*s));
     return (x,y,z) => {
       let ax = AB(x),k = 0;if (z > .02) {
-        if (ax < .03 && y > -.045 && y < .035) { const n = bump(ax,.014)*sstep(.05,.08,z);z -= (.005*X.bridge*bump(y + .004,.012) + .0016*X.tip*bump(y + .026,.01))*n;y -= .0042*X.tip*bump(y + .026,.013)*n*sstep(.075,.092,z);}
-        if (y < -.058) { const c = bump(y - cy,.024)*sstep(-.058,-.082,y);x /= 1 + .32*X.chinW*c;ax = AB(x);}
+        if (ax < .036 && y > -.055 && y < .045) { const n = bump(ax,.014)*sstep(.05,.08,z);z -= (.005*X.bridge*bump(y + .004,.012) + .0016*X.tip*bump(y + .026,.01))*n;y -= .0042*X.tip*bump(y + .026,.013)*n*sstep(.075,.092,z);}
+        if (y < -.058) { const c = bump(y - cy,.024)*sstep(-.058,-.082,y)*sstep(.02,.045,z);x /= 1 + .32*X.chinW*c;ax = AB(x);}
         if (y > .035) z -= .0048*X.fore*bump(y - .062,.026)*bump(ax,.05)*sstep(.02,.06,z);
       }
       if (y < 0 && y > -.09 && z > -.02 && z < .08) k = .0056*X.full*bump(y + .046,.024)*bump(ax - .044,.022)*bump(z - .035,.035);
-      if (ax > .066*W && z < .03 && z > -.045 && y > -.05 && y < .045) { const s = 1 - .25*X.earS*sstep(.066*W,.08*W,ax);y = -.002 + (y + .002)*s;z = -.01 + (z + .01)*s;const o = sstep(.07*W,.092*W,ax)*sstep(.02,-.03,z);x -= Math.sign(x)*.011*X.earO*o;}
+      if (ax > .066*W && z < .036 && z > -.056 && y > -.064 && y < .058) { const w = sstep(.066*W,.08*W,ax)*sstep(-.064,-.04,y)*sstep(.058,.038,y)*sstep(.036,.016,z)*sstep(-.056,-.04,z),s = 1 - .25*X.earS*w;y = -.002 + (y + .002)*s;z = -.01 + (z + .01)*s;const o = sstep(.07*W,.092*W,ax)*sstep(.02,-.03,z)*sstep(-.064,-.04,y)*sstep(.058,.038,y)*sstep(-.056,-.044,z);x -= Math.sign(x)*.011*X.earO*o;}
       return f(x,y,z) - k;
     };
   };

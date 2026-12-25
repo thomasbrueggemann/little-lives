@@ -133,8 +133,8 @@ let FRAG_FACE = `{ vec3 p=vG; float ax=abs(p.x),px=length(fwidth(p))*.6+1e-6,fz=
     float lipz=smoothstep(.9,1.5,length(vec2(ax/(uF3.y*1.02),(p.y-uF3.x+.0008)/.0086))); float sb=max(lo2,mo)*(p.z>.05?lipz:1.); float grain=smoothstep(.0011,.0003,px);
     float dots=mix(.62,smoothstep(.42,.72,vn(p*1100.))*1.25+.16,grain); vec3 sc=mix(C*vec3(.5,.49,.52),uBC,.4); C=mix(C,sc,clamp(sb*min(uF5.w*1.5,.95)*dots,0.,1.)); }
   // scalp under the hair, with a soft hairline
-  if(uF6.y>.01){ float f1=.0735+uF6.x+.0025*smoothstep(.012,.04,ax)-22.*sq(max(0.,ax-.042))-p.y,f2=p.z-.031+.011*exp(-sq((p.y-.018)/.02)),fd=min(f1,f2); float ear=distance(q,vec3(.079*uF6.z,-.002,-.010))-.031; float nape=smoothstep(-.072,-.046,p.y+(vn(vec3(atan(p.x,p.z)*90.,p.y*20.,1.))-.5)*.02); float s1=vn(vec3(atan(p.x,p.z+.03)*60.,p.y*25.,4.));
-   float hm=smoothstep(.0045,-.0045,fd+(s1-.5)*.006)*nape*smoothstep(-.002,.007,ear+(s1-.5)*.006)*(uF6.y<.35?1.+2.*smoothstep(.066,.04,p.y+.3*max(p.z,0.)):1.); hm*=max(smoothstep(.002,.012,p.y),smoothstep(-.006,-.014,p.z)); C=mix(C,uHC*(.55+.5*s1),hm*uF6.y); roughnessFactor=mix(roughnessFactor,.8,hm*uF6.y); }
+  if(uF6.y>.01){ float f1=.0735+uF6.x+.0025*smoothstep(.012,.04,ax)-22.*sq(max(0.,ax-.042))-p.y,f2=p.z-.031+.011*exp(-sq((p.y-.018)/.02)),fd=min(f1,f2); float ear=distance(q,vec3(.079*uF6.z,-.002,-.010))-.035; float nape=smoothstep(-.072,-.046,p.y+(vn(vec3(atan(p.x,p.z)*90.,p.y*20.,1.))-.5)*.02); float s1=vn(vec3(atan(p.x,p.z+.03)*90.,p.y*80.,4.));
+   float hm=smoothstep(.0045,-.0045,fd+(s1-.5)*.006)*nape*smoothstep(-.002,.007,ear+(s1-.5)*.006)*(uF6.y<.35?1.+2.*smoothstep(.066,.04,p.y+.3*max(p.z,0.)):1.); hm*=max(smoothstep(.002,.012,p.y),smoothstep(-.006,-.014,p.z)); C=mix(C,uHC*(.68+.3*s1),hm*uF6.y); roughnessFactor=mix(roughnessFactor,.8,hm*uF6.y); }
   kH*=smoothstep(.0015,.0005,px); kLim=.5; diffuseColor.rgb=C; }`;
 const PARS_HAIR = `uniform vec4 uFl; uniform vec2 uTip;`;
 const FRAG_HAIR = `{ vec3 p=vG; float px=length(fwidth(p))+1e-6,dx=abs(p.x-uFl.x),s,lng=p.y;

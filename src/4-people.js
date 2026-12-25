@@ -234,12 +234,12 @@ function headF(m, nr) {
   return (x, y, z) => {
     const ax = Math.abs(x); let d = S0(x, y, z); if (y > .075 || z < -.075) return y > .075 ? d : smin(d, sdC(x, y, z, 0, -.03, -.03, 0, -.17, -.046, nr2, nr2 - .003), .03);
     d = smin(d, sdE(x, y + .03, z - .02, .0585 * W, .066, .0565), .03);                                               // middle of the face
-    d = smin(d, sdC(ax, y, z, jx, jy, .004, cw, cy, cz - .003, .0145 - .001 * f, .0135 - .0015 * f), .03);                                      // jaw line
+    d = smin(d, sdC(ax, y, z, jx - .003, jy + .002, .006, cw, cy, cz - .003, .013 - .001 * f, .0135 - .0015 * f), .042);                                      // jaw line
     d = smin(d, sdC(x, y, z, -cw * .6, cy + .0025, cz - .006, cw * .6, cy + .0025, cz - .006, .0125 - .0015 * f - .003 * b, .0125 - .0015 * f - .003 * b), .014);      // under the chin, or it parts in two
     d = smin(d, sdE(x, y - cy - .002 * f * k1 - .002 * b, z - cz, (.0175 + .006 * jaw * k1 - .003 * f * k1) * (1 - .15 * b), .0145 - .003 * b, .0148 - .002 * b), .026);                                    // chin
     d = smin(d, sdE(ax - (.045 + .0034 * cheek + .003 * m.bw) * W, y + .0215 - .002 * cheek, z - .0465, .0205 + .0025 * cheek + .004 * b, .0165 + .007 * b, .0205 + .0025 * cheek + .003 * b), .031); // cheekbones
-    d = smin(d, sdE(ax - .043 * W, y + .046, z - .02, .019, .028, .03), .03);
-    d = smin(d, sdC(ax, y, z, .054 * W, -.014, .036, .067 * W, -.004, .002, .009, .006), .02);
+    d = smin(d, sdE(ax - .041 * W, y + .042, z - .018, .019, .03, .032), .04);
+    d = smin(d, sdC(ax, y, z, .053 * W, -.015, .036, .062 * W, -.008, .01, .0085, .005), .032);
     d = smin(d, sdE(ax - (.0275 + .0065 * b) * W, y + .047 - .001 * b, z - .043 + .002 * b, .0215 + .0075 * b, .0225 + .005 * b, .0235 + .0055 * b), .03);                 // cheeks
     if (old) { d = smin(d, sdE(ax - .033, y + .072, z - .052, .013, .017, .016), .011); }   // age: jowls
     if (z > .02) {
@@ -260,7 +260,7 @@ function headF(m, nr) {
     }
     if (ax > .055) {                                                                                                  // ears
       const ez2 = z + .0135, ey2 = y + .003 - ez2 * .15, xx = ax - .0755 * W + ez2 * .36 - .0012, rr = Math.hypot(ey2 / 1.55, ez2); let e = sdE(xx, ey2, ez2, .0052, .0255, .0164);
-      e = smin(e, Math.hypot(rr - .0128, xx - .0016) - .0042, .006); e = smax(e, -sdE(xx - .0092, ey2 + .001, ez2 - .002, .0054, .011, .0075), .006); e = smin(e, sdE(xx - .001, ey2 + .0238, ez2 - .0065, .004, .0072, .006), .004); e = smin(e, sdE(xx - .001, ey2 + .003, ez2 - .0135, .0035, .0055, .0035), .004);
+      e = smin(e, Math.hypot(rr - .0128, xx - .0016) - .0042, .006); e = smax(e, -sdE(xx - .0092, ey2 + .001, ez2 - .002, .0054, .011, .0075), .006); e = smin(e, sdE(xx - .001, ey2 + .0228, ez2 - .0058, .0056, .0078, .0068), .006); e = smin(e, sdE(xx - .001, ey2 + .003, ez2 - .0128, .0045, .006, .0045), .006);
       d = smin(d, e, .0085);
     }
     return smin(d, sdC(x, y, z, 0, -.03, -.03, 0, -.17, -.046, nr2, nr2 - .003), .022);
