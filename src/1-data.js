@@ -94,7 +94,7 @@ const JOBS = {
     t: ['Towel Carrier', 'Ball Pumper', 'Bench Warmer', 'Squad Member', 'Team Captain', 'Goal Machine', 'National Player', 'Trainer', 'Club President', 'Monument of Sport'] },
   science: { n: 'Science', ic: '🔬', sk: ['logic', 'cleaning'], h: [9, 15], off: [5, 6], pay: [160, 240, 290, 340, 470, 560, 650, 910, 1180, 1450],
     t: ['Beaker Rinser', 'Button Presser', 'Data Collector', 'Researcher', 'Head of the Laboratory', 'Professor', 'Discoverer', 'Prize Winner', 'Genius on Duty', 'Namesake of a Theory'] },
-  order: { n: 'Law & Order', ic: '🚓', sk: ['body', 'logic'], h: [9, 16], off: [1, 2], pay: [150, 220, 270, 320, 450, 540, 640, 880, 1140, 1400],
+  order: { n: 'Policing', ic: '🚓', sk: ['body', 'logic'], h: [9, 16], off: [1, 2], pay: [150, 220, 270, 320, 450, 540, 640, 880, 1140, 1400],
     t: ['Ticket Writer', 'Lantern Patrol', 'Desk Officer', 'Beat Officer', 'Investigator', 'Case Cracker', 'Head of the Watch', 'Superintendent', 'Police President', 'Conscience of the City'] },
   politics: { n: 'Politics', ic: '🏛️', sk: ['charisma', 'creativity'], h: [9, 15], off: [4, 5], pay: [140, 210, 260, 320, 460, 560, 650, 930, 1220, 1500],
     t: ['Leaflet Folder', 'Door Knocker', 'Speech Carrier', 'Councillor', 'Deputy Mayor', 'Committee Chair', 'Mayor', 'Minister', 'Party Leader', 'Head of State'] },
@@ -221,8 +221,8 @@ const OBJ = {
   roses: { n: 'Rose bush', cat: 'garden', p: 60, w: 1, d: 1, env: 3, cols: ['#d9486b', '#f5d35e', '#f7f3ea'], acts: ['admire'], d1: 'Mind the thorns.' },
   hedge: { n: 'Hedge', cat: 'garden', p: 40, w: 1, d: 1, env: 1, cols: ['#4f8f4f'], acts: [], d1: 'Good hedges, good neighbours.' },
   hottub: { n: 'Hot tub', cat: 'garden', p: 2800, w: 2, d: 2, env: 6, cols: ['#a9713f', '#7d8a96'], slots: [{ on: [-.5, .12, -.5, 0, 'soak'] }, { on: [.5, .12, -.5, 0, 'soak'] }, { on: [-.5, .12, .5, 2, 'soak'] }, { on: [.5, .12, .5, 2, 'soak'] }], acts: ['soak'], d1: 'Seats four. Solves most problems.' },
-  moneytree: { n: 'Money tree', cat: 'reward', asp: 6000, p: 0, w: 1, d: 1, env: 6, cols: ['#6bbf73'], slots: [{ at: [0, 1] }], acts: ['harvest'], d1: 'Grows back every day. The bank would like a cutting.' },
-  elixir: { n: 'Elixir of youth', cat: 'reward', asp: 10000, p: 0, w: 1, d: 1, env: 6, cols: ['#4aa3d8'], slots: [{ at: [0, 1] }], acts: ['elixir'], d1: 'Three days younger per sip. Five sips. Tastes of pencil.' },
+  moneytree: { n: 'Penny tree', cat: 'reward', asp: 6000, p: 0, w: 1, d: 1, env: 6, cols: ['#6bbf73'], slots: [{ at: [0, 1] }], acts: ['harvest'], d1: 'Grows back every day. The bank would like a cutting.' },
+  elixir: { n: 'Youth in a bottle', cat: 'reward', asp: 10000, p: 0, w: 1, d: 1, env: 6, cols: ['#4aa3d8'], slots: [{ at: [0, 1] }], acts: ['elixir'], d1: 'Three days younger per sip. Five sips. Tastes of pencil.' },
   energizer: { n: 'The Recharger', cat: 'reward', asp: 8000, p: 0, w: 1, d: 1, env: 6, cols: ['#e8604c'], slots: [{ on: [0, .15, 0, 0, 'shower'] }], acts: ['recharge'], d1: 'Fills every need, once a day. Nobody has asked from where.' },
   trophy: { n: 'Golden snail', cat: 'reward', asp: 2500, p: 0, w: 1, d: 1, env: 20, cols: ['#e3b23c'], acts: ['admire'], d1: 'Nobody knows why. Everybody is impressed.' },
   // better, cheaper and stranger things
@@ -269,7 +269,7 @@ const OBJ = {
   jukebox: { n: 'Golden jukebox', as: 'stereo', hon: 14, cat: 'career', p: 0, w: 1, d: 1, q: 1.4, env: 14, cols: ['#d9a52e', '#c9525a'], slots: [], light: [0, 1, .3], acts: ['dance', 'musicoff', 'repair'], tech: 1, d1: 'Plays only songs you like.' },
   carousel: { n: 'Carousel horse', hon: 22, cat: 'career', p: 0, w: 1, d: 2, env: 18, cols: ['#f3efe6', '#8661b0'], slots: [{ on: [0, .92, 0, 0, 'sit'] }], acts: ['ride'], d1: 'Rescued from a fair that no longer exists.' },
   broom: { n: 'The tireless broom', cat: 'reward', asp: 12000, p: 0, w: 1, d: 1, env: 5, cols: ['#c98f55'], acts: ['admire'], d1: 'Tidies the whole house every night, unseen. Do not thank it.' },
-  cap: { n: 'Thinking cap', cat: 'reward', asp: 5000, p: 0, w: 1, d: 1, env: 5, cols: ['#4a86c5'], slots: [{ at: [0, 1] }], acts: ['think'], d1: 'Learn twice as fast for ten hours, once a day. It itches.' },
+  cap: { n: 'Clever cap', cat: 'reward', asp: 5000, p: 0, w: 1, d: 1, env: 5, cols: ['#4a86c5'], slots: [{ at: [0, 1] }], acts: ['think'], d1: 'Learn twice as fast for ten hours, once a day. It itches.' },
   // placed by the game, not for sale
   till: { n: 'Counter', w: 2, d: 1, env: 2, p: 0, cols: ['#c98f55', '#2f8f83', '#8661b0', '#c9525a'], slots: [{ at: [0, 1] }, { at: [.6, 1] }], acts: ['order', 'treat'], sys: 1 },
   stall: { n: 'Market stall', w: 2, d: 1, env: 4, p: 0, cols: ['#e8604c', '#4aa3d8', '#6bbf73', '#f2b84b'], slots: [{ at: [-.5, 1] }, { at: [.5, 1] }], acts: ['shop', 'browse'], sys: 1 },
