@@ -73,7 +73,7 @@ const labour = () => ({ n: 'Have the baby', ic: '👶', key: 'labour', lock: 1, 
 } });
 function deliver(p) {
   const B = p.preg; if (!B) return; p.preg = null; delete p.look.preg; if (p._r) reshape(p); const n = p.needs; n.energy = clamp(n.energy - 35); n.hunger = clamp(n.hunger - 25); n.bladder = Math.max(n.bladder, 30);
-  birth([p.id, B.by], 1); if (chance(.1) && famNext() < 8) birth([p.id, B.by], 2);
+  if (chance(.1) && famNext() < 7) birth([p.id, B.by], 2); birth([p.id, B.by], 1); // its question comes to lie on top, so the first one is named first
 }
 
 /* ---------- the same behind closed doors ---------- */

@@ -205,6 +205,8 @@ function updateCamera(dt) {
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), gPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), v3 = new THREE.Vector3(), bx3 = new THREE.Box3();
 function aim(px, py) { ndc.set(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2); camera.updateMatrixWorld(); ray.setFromCamera(ndc, camera); }
 function groundAt(px, py) { aim(px, py); return ray.ray.intersectPlane(gPlane, v3) ? [v3.x, v3.z] : null; }
+/** the wall the player sees under the pointer, and the floor right before it */
+function wallAt(px, py) { const g = groundAt(px, py), o = ray.ray.origin, t = WT / 2; let bd = g ? v3.distanceTo(o) : 1e9, best = null; for (const k in L.walls) { const h = k[0] === 'h', [x, z] = k.slice(1).split(',').map(Number); bx3.min.set(h ? x : x - t, 0, h ? z - t : z); bx3.max.set(h ? x + 1 : x + t, wallIsLow(k) ? LOWH : WALLH, h ? z + t : z + 1); if (ray.ray.intersectBox(bx3, v3) && v3.distanceTo(o) < bd) { bd = v3.distanceTo(o); best = { k, g: h ? [v3.x, z + Math.sign(o.z - z) * .3] : [x + Math.sign(o.x - x) * .3, v3.z] }; } } return best; }
 /** nearest person or object under the pointer */
 function pickAt(px, py, noPeople) {
   aim(px, py); let best = null, bd = 1e9; const test = (x0, y0, z0, x1, y1, z1, hit, bias = 0) => { bx3.min.set(x0, y0, z0); bx3.max.set(x1, y1, z1); const q = ray.ray.intersectBox(bx3, v3); if (q) { const d = q.distanceTo(ray.ray.origin) + bias; if (d < bd) { bd = d; best = hit; } } };

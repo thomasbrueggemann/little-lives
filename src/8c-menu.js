@@ -26,7 +26,7 @@ function openSlot(s) {
 }
 function cannotOpen(e) { unclaim(); dialog({ ic: '🛟', title: 'This family cannot be opened', text: (e instanceof SyntaxError || e instanceof TypeError ? 'The save is damaged' : e.message) + '. Nothing was changed or deleted.', buttons: [['Main menu', NIL]] }); }
 /** a question that was on the screen when the game was saved */
-function askAgain([k, id]) { const p = byId(id); if (!p) return; if (k === 'asp') chooseAspiration(p); if (k === 'card' && p.job) chanceCard(p); if (k === 'name') dialog({ ic: '🍼', title: p.g === 'f' ? 'It’s a girl!' : 'It’s a boy!', ask: [k, id], text: 'What is the baby called?', input: p.first, buttons: [['Welcome home', v => { if (v) p.first = v; ui('all'); }]] }); }
+function askAgain([k, id]) { const p = byId(id); if (!p) return; if (k === 'asp') chooseAspiration(p); if (k === 'card' && p.job) chanceCard(p); if (k === 'name') dialog({ ic: '🍼', title: p.g === 'f' ? 'It’s a girl!' : 'It’s a boy!', ask: [k, id], text: 'What is the baby called?', input: p.first, buttons: [['Welcome home', v => nameBaby(p, v)]] }); }
 function busy(t, f) { const b = $('#busy'); waitScreen(t); b.hidden = false; requestAnimationFrame(() => setTimeout(() => { try { f(); } finally { b.hidden = true; } }, 40)); }
 const READY = { name: 'Applewood', members: [
   { first: 'Clara', g: 'f', age: 'adult', asp: 'family', pers: { neat: 6, outgoing: 5, active: 3, playful: 5, nice: 6 }, look: { skin: 1, hair: 'long', hairc: 3, eyes: 1, top: 'long sleeve', topc: 1, bottom: 'trousers', botc: 6, shoe: 9, fw: .4, jaw: .3, nose: .3 }, likes: ['funny', 'artsy'], dislike: 'rich', skills: { cooking: 2 }, rel: { 1: 'partner', 2: 'parent' } },

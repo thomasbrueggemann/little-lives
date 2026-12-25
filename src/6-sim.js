@@ -215,8 +215,8 @@ const slotUsed = (o, i) => { const id = o._u?.[i]; if (id == null) return false;
 function slotCell(o, s) { const [x, z] = toWorld(o, s.at[0], s.at[1]); return [Math.floor(x + 1e-4), Math.floor(z + 1e-4)]; }
 /** can somebody stand at c and reach o from there? */
 function openCell(o, c) { const f = foot(o), ax = clamp(c[0], o.x, o.x + f[0] - 1), az = clamp(c[1], o.z, o.z + f[1] - 1); return walkable(...c) && !L.walls[edgeTo(ax, az, c[0] - ax, c[1] - az)]; }
-/** where to stand for slot s. When something blocks the front of o, its first place moves to another side */
-function standCell(o, s) { const c = slotCell(o, s), l = OBJ[o.type].slots.filter(q => q.at); return s !== l[0] || l.some(q => openCell(o, slotCell(o, q))) ? c : cellsAround(o)[0] || c; }
+/** where to stand for slot s. When something blocks the front of o, its first place moves to another side, not into a corner nobody gets to */
+function standCell(o, s) { const c = slotCell(o, s), l = OBJ[o.type].slots.filter(q => q.at); return s !== l[0] || l.some(q => openCell(o, slotCell(o, q))) ? c : cellsAround(o).find((q, i, l) => !l[1] || pocket(...q, 5).size > 4) || cellsAround(o)[0] || c; }
 /** which slot can p use right now? returns index or -1 */
 function freeSlot(p, o, only) {
   const d = OBJ[o.type]; if (!d.slots) return -1; if (blockDirty) refreshBlock();
@@ -229,11 +229,13 @@ function seatCells(p, o, s) {
   for (const g of [c.filter(q => fw(q) > .3 && fw(q) < 1.2 && sd(q) < .8), c.filter(q => Math.abs(fw(q)) < .7)]) if (g.length && findPath(...at, g)) return g; return c;
 }
 /** walk to an object and take a place at it */
+/** remembers that a thing cannot be reached, and says so when the player asked for it */
+function noWay(p, o) { p._bad[o.id] = G.t; if (p.hh && p._cur && !p._cur.a.auto && !p._abort && L.objs.includes(o)) note(`${p.first} cannot get there: ${OBJ[o.type].n}`, '🚧', p); return false; }
 function* use(p, o, only) {
   if (!L.objs.includes(o)) return false; let si = freeSlot(p, o, only); if (si < 0) { bubble(p, '⏳'); let w = 0; while (si < 0 && w < 15) { w += yield; pose(p, 'idle'); si = freeSlot(p, o, only); } if (si < 0) return false; }
   const s = OBJ[o.type].slots[si];
-  if (s.at) { if (!(yield* goto(p, [standCell(o, s)], p._rush))) { p._bad[o.id] = G.t; return false; } if (!L.objs.includes(o)) return false; if (freeSlot(p, o, si) < 0) { yield* goto(p, around(p)); return yield* use(p, o, only); } const [cx, cz] = center(o); p.face = angTo(p, cx, cz); p._use = o; return true; }
-  const c = SIT[s.on[4]] && o.type !== 'tub' && o.type !== 'hottub' || s.on[4] === 'shower' ? seatCells(p, o, s) : cellsAround(o); if (!(yield* goto(p, c, p._rush))) { p._bad[o.id] = G.t; return false; }
+  if (s.at) { if (!(yield* goto(p, [standCell(o, s)], p._rush))) return noWay(p, o); if (!L.objs.includes(o)) return false; if (freeSlot(p, o, si) < 0) { yield* goto(p, around(p)); return yield* use(p, o, only); } const [cx, cz] = center(o); p.face = angTo(p, cx, cz); p._use = o; return true; }
+  const c = SIT[s.on[4]] && o.type !== 'tub' && o.type !== 'hottub' || s.on[4] === 'shower' ? seatCells(p, o, s) : cellsAround(o); if (!(yield* goto(p, c, p._rush))) return noWay(p, o);
   if (!L.objs.includes(o) || (slotUsed(o, si) && (si = freeSlot(p, o, only)) < 0)) return false; sitOn(p, o, si); yield* wait(p, .3); return true;
 }
 function sitOn(p, o, si, ps) {
@@ -597,7 +599,7 @@ function growUp(p, silent) {
   if (fare > 0) ev(p, 'growwell'); for (const id of p.parents) { const q = byId(id); if (q && fare >= 0) ev(q, 'birthday', p.id); } if (p.age === 'child') { p.asp = 'growup'; p.wants = []; rollWants(p); } if (p.age === 'teen') { p.asp = 'fortune'; chooseAspiration(p); } ui('all');
   playFilm('birthday', [p], { age: p.age, key: p.id + p.age });
 }
-function findNearCell(p) { const x = Math.floor(p.x), z = Math.floor(p.z); for (let r = 0; r < 9; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) if (Math.max(Math.abs(a), Math.abs(b)) === r && walkable(x + a, z + b) && cost[pi(x + a, z + b)] < 4) return [x + a, z + b]; return [13, LD]; }
+function findNearCell(p, no) { const x = Math.floor(p.x), z = Math.floor(p.z); for (let r = 0; r < 9; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) if (Math.max(Math.abs(a), Math.abs(b)) === r && walkable(x + a, z + b) && cost[pi(x + a, z + b)] < 4 && !no?.has(pi(x + a, z + b))) return [x + a, z + b]; return [13, LD]; }
 function die(p, why, how = 'age') {
   playFilm('death', [p]);
   const finishIt = () => { for (const q of fam()) if (q !== p) { ev(q, 'died', p.id); remember(q, '🕯️', `${p.first} passed away`, 0); q.needs.social = clamp(q.needs.social - 40); stopAll(q); if (big(q)) enqueue(q, { n: 'Grieve', ic: '🕯️', auto: true, gen: function* (a) { yield* wait(a, 25, { pose: 'cry' }); } }); } burst(p.x, 1, p.z, 80, ['#ffffff', '#ffe9b0', '#cfe8ff'], { v: .7, up: 2.4, g: -.4, size: .09, glow: 1.6, life: 3 }); const c = findNearCell({ x: p.x, z: p.z }); if (p._cur) finish(p, true); release(p); const u = [[c[0], c[1]], [2, 2], [3, 2], [2, 4]].find(q => canPlace('urn', q[0], q[1], 0)); if (u) addObj('urn', u[0], u[1], 0, 0, { name: full(p), who: p.id, seen: day() }); news(`${full(p)} ${why}`, '🕯️'); bury(p, how); note(`${full(p)} ${why}. ${cap(they(p))} will be missed`, '🕯️', null, 1); snd('sad'); if (G.sel === p.id) G.sel = fam()[0]?.id; ui('all'); if (!fam().length) extinct(); };
@@ -607,15 +609,17 @@ function die(p, why, how = 'age') {
 /** colours come from the parents, and now and then from a grandparent */
 const gene = (a, b, f) => { const g = [a, b].flatMap(p => (p.parents || []).map(info)).filter(Boolean); return f((g.length && chance(.22) ? pick(g) : pick([a, b])).look); };
 function mixLook(a, b, g) { const r = randomLook(g, 'child'), A = a.look, B = b.look; return mixFace({ ...r, skin: clamp(Math.round(lerp(A.skin, B.skin, rnd())), 0, 6), hairc: gene(a, b, l => l.oldHair ?? l.hairc), eyes: gene(a, b, l => l.eyes), fw: clamp(lerp(A.fw, B.fw, rnd()) + rnd(-.15, .15), 0, 1), jaw: clamp(lerp(A.jaw, B.jaw, rnd()), 0, 1), nose: clamp(lerp(A.nose, B.nose, rnd()) + rnd(-.15, .15), 0, 1), glasses: false }, A, B); }
+/** the name the player chooses also goes into the memories and the chronicle, which were written at the birth */
+function nameBaby(k, v) { if (v && v !== k.first) { const o = `${k.first} was born`, n = `${v} was born`; k.first = v; for (const q of G.people) { const m = q.mem.find(m => m.tx === o); if (m) m.tx = n; } const c = G.chron.find(c => c.t === o); if (c) c.t = n; } ui('all'); }
 /** how: nothing = the stork, 1 = born at home, 2 = the second of twins */
 function birth(par = G.stork.par, how) {
   G.st.born = (G.st.born || 0) + 1; const [a, b] = par.map(byId); if (!how) G.stork = null; const M = a || b; if (!M) return; const g = pick(['f', 'm']), A = a || M, B2 = b || M; const pers = {}; for (const k in TRAITS) pers[k] = clamp(Math.round((A.pers[k] + B2.pers[k]) / 2 + rnd(-2.5, 2.5)), 0, 10);
   const k = mkPerson({ g, age: 'baby', hh: true, last: M.hh ? M.last : B2.last, look: mixLook(A, B2, g), pers, asp: 'growup', parents: how ? [...par] : [A.id, B2.id] }); initRun(k); G.people.push(k); freshRig(k);
   for (const q of G.people) if (q !== k && (q.hh || k.parents.includes(q.id))) { const par = k.parents.includes(q.id), sib = q.parents.some(i => k.parents.includes(i)); setKin(q, k, par ? 'child' : sib ? 'sibling' : 'family', par ? 'parent' : sib ? 'sibling' : 'family'); const R = rel(q, k), S = rel(k, q); R.d = S.d = par ? 60 : 30; R.l = S.l = par ? 45 : 20; R.met = S.met = 1; }
-  const cr = L.objs.find(o => o.type === 'crib' && freeSlot(k, o) >= 0); if (cr) { const c = cellsAround(cr)[0] || [cr.x, cr.z]; k.x = c[0] + .5; k.z = c[1] + .5; sitOn(k, cr, 0, 'baby'); } else { const c = findNearCell(M.away ? { x: 13, z: 13 } : M); lieAt(k, c[0] + .5, c[1] + .5, 0, 0); } pose(k, 'baby');
+  const cr = L.objs.find(o => o.type === 'crib' && freeSlot(k, o) >= 0); if (cr) { const c = cellsAround(cr)[0] || [cr.x, cr.z]; k.x = c[0] + .5; k.z = c[1] + .5; sitOn(k, cr, 0, 'baby'); } else { const c = findNearCell(M.away ? { x: 13, z: 13 } : M, taken(k)); lieAt(k, c[0] + .5, c[1] + .5, 0, 0); } pose(k, 'baby');
   burst(k.x, 1, k.z, 60, ['#ffd9e2', '#cfe8ff', '#ffffff'], { v: 1.2, up: 2 }); snd('baby'); for (const q of [A, B2]) { ev(q, 'baby'); remember(q, '👶', `${k.first} was born`, 1); } ui('all');
   playFilm('birth', [k]);
-  dialog({ ic: '👶', title: g === 'f' ? 'It’s a girl!' : 'It’s a boy!', ask: ['name', k.id], text: how > 1 ? 'And there is another one! What is the name?' : how ? 'A new face looks around and is not impressed yet. What is the name?' : cr ? 'The stork left a bundle in the crib. What is the name?' : 'The stork left a bundle on the floor, as there is no crib yet. What is the name?', input: k.first, buttons: [['Welcome home', v => { if (v) k.first = v; ui('all'); }]] });
+  dialog({ ic: '👶', title: g === 'f' ? 'It’s a girl!' : 'It’s a boy!', ask: ['name', k.id], text: how > 1 ? 'And there is another one! What is the name?' : how ? 'A new face looks around and is not impressed yet. What is the name?' : cr ? 'The stork left a bundle in the crib. What is the name?' : 'The stork left a bundle on the floor, as there is no crib yet. What is the name?', input: k.first, buttons: [['Welcome home', v => nameBaby(k, v)]] });
 }
 
 /* ---------- neighbours, visits ---------- */
@@ -685,7 +689,7 @@ function travelNow() {
   who.forEach((p, i) => { p.away = null; p.x = CURB[0] - 1 + (i % 4) + .5; p.z = LD + .5; p.face = Math.PI; }); if (home) for (const p of fam()) if (p.away?.k === 'home') { p.away = null; const c = insideCell(); p.x = c[0] + .5; p.z = c[1] + .5; if (p.age === 'baby') p.crib = L.objs.find(o => isA(o, 'crib') && !fam().some(q => q !== p && q.crib === o.id))?.id || null; } if (!home) for (const p of fam()) if (!p.away && !who.includes(p)) p.away = { k: 'home' };
   changeLot(); if (!home) { fillPlace(); const host = byId(T.ids.find(i => who.some(p => p.id === i))) || who[0]; T.guests.map(byId).forEach((q, i) => { if (!q || (!q.hh && !atHome(q))) return; if (!q.hh) { bring(q, CURB[0] + 2.5 + i); q.z = LD + .5; q.visit = G.t + 420; } });
     if (T.k && host) { const ids = T.guests.length ? T.guests : who.filter(p => p !== host).map(p => p.id); if (ids.length) startEvent(T.k, host, ids, T.k === 'date' ? 240 : 300); } for (const p of who) { ev(p, 'visit', T.to); G.been[T.to] = 1; bump(p, 'trips'); } if (host) G.sel = host.id; }
-  else if (G.event && !isParty(G.event)) endEvent(); if (byId(G.sel)?.away) G.sel = fam().find(p => !p.away)?.id ?? G.sel; follow = null; Object.assign(cam, { tx: 13, tz: 13 }); splash(home ? 'Home again' : PLACES[T.to].n, home ? '🏡' : PLACES[T.to].ic); ui('all'); autosave();
+  else if (G.event && !isParty(G.event)) endEvent(); if (byId(G.sel)?.away) G.sel = fam().find(p => !p.away)?.id ?? G.sel; follow = null; Object.assign(cam, { tx: 13, tz: 18 }); splash(home ? 'Home again' : PLACES[T.to].n, home ? '🏡' : PLACES[T.to].ic); ui('all'); autosave();
   if (!home) playFilm('trip', who, { pl: T.to, key: T.to });
 }
 /** neighbours who happen to be there, plus somebody behind the counter */

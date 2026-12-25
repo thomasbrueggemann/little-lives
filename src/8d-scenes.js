@@ -55,7 +55,7 @@ const handsFull = () => modal || mode !== 'live' || !!tool || !!down || ptr.size
 for (const e of ['pointerdown', 'pointerup', 'wheel', 'keydown']) addEventListener(e, () => handsFull.t = performance.now(), { capture: true, passive: true });
 /** called every frame before the clock moves on */
 function tickFilm(dt) {
-  if (film) { if (modal || mode !== 'live' || !speed || document.hidden) endFilm(); return; } const q = filmQ[0]; if (!q) return; const F = FILMS[q.k];
+  if (film) { if (modal || mode !== 'live' || !speed || document.hidden) endFilm(); return; } const q = filmQ[0]; if (!q || q.l[0]._dying && G?.people.includes(q.l[0])) return; const F = FILMS[q.k]; // or somebody is still pleading for them
   if (!G || mode === 'title' || G.t - q.t > F.wait || G.opts.film === false || F.ok && q.k !== 'kiss' && !F.ok(q.l[0], q.l[1], q.o) || q.k !== 'death' && q.l[0].away) { filmQ.shift(); return; } if (handsFull() || !speed) return; filmQ.shift(); startFilm(q);
 }
 const filmBox = el('div', '', '<div class="fbar"><button type="button">Skip</button></div><div class="fbar"><i></i><p aria-live="polite"></p><span></span></div>'); filmBox.id = 'film'; filmBox.hidden = true; $('#toasts').before(filmBox);

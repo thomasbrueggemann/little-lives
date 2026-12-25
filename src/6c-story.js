@@ -134,14 +134,16 @@ function tellPlot(x) {
   const q = K.s[x.s]?.(who, x); if (!q) { closePlot(x); return false; } G.plot.next = G.t + rnd(560, 900); const l = (q.who || who).filter(p => p && p.look), body = () => { const e = el('div', 'cast', faces(l.slice(0, 5))); return e; };
   dialog({ ic: q.ic, title: q.t, text: q.tx, body: body(), esc: false, buttons: q.o.map(([n, f, ok]) => [n, () => { x.nx = 0; const r = f ? f() : ''; if (!x.nx) closePlot(x); delete x.nx; ui('all'); if (r) dialog({ ic: q.ic, title: q.t, text: r, body: body(), buttons: [['Go on', NIL]] }); }, 'tell', ok]) }); snd('mail'); return true;
 }
+/** was the player told this one lately, in another house? */
+const elsewhere = k => G.homes.some(h => h.id !== G.home && (h.st?.plot?.done[k] > day() - 14 || h.st?.plot?.on.some(x => x.k === k)));
 /** a new plot that fits what is going on. The household's own story comes first */
 function newPlot() {
-  const P = G.plot, c = []; if (P.on.length > 3) return null; for (const k in PLOTS) { const K = PLOTS[k]; if (running(k) || P.done[k] != null && !(K.again && rested1(k, K.again)) || !K.own && G.t < P.fresh) continue; let who; try { who = K.if(); } catch (e) { console.error(k, e); } if (who) c.push([K.own ? 9 : rnd() ** (1 / K.w), k, who]); }
+  const P = G.plot, c = []; if (P.on.length > 3) return null; for (const k in PLOTS) { const K = PLOTS[k]; if (running(k) || P.done[k] != null && !(K.again && rested1(k, K.again)) || !K.own && (G.t < P.fresh || elsewhere(k))) continue; let who; try { who = K.if(); } catch (e) { console.error(k, e); } if (who) c.push([K.own ? 9 : rnd() ** (1 / K.w), k, who]); }
   c.sort((a, b) => b[0] - a[0]); if (!c.length) return null; const [, k, who] = c[0]; if (!PLOTS[k].own) P.fresh = G.t + rnd(1.3, 2.4) * 1440; return startPlot(k, who);
 }
 /** once an hour: is somebody at home and awake, and is it time? */
 function storyTime(H) {
-  const P = G.plot; if (G.out || G.trip || G.event || modal || H < 9 || H > 20 || G.t < P.next || P.next && H < 19 && chance(.6) || !fam().some(p => big(p) && !p.away && !asleep(p)) || fam().some(p => p._dying)) return;
+  const P = G.plot; if (G.out || G.trip || G.event || modal || $('#pie') || H < 9 || H > 20 || G.t < P.next || P.next && H < 19 && chance(.6) || !fam().some(p => big(p) && !p.away && !asleep(p)) || fam().some(p => p._dying)) return;
   if (!P.next) { P.next = G.t + (ownTale() ? 0 : 900); P.fresh = Math.max(P.fresh, G.t + 1000); if (P.next > G.t) return; }
   for (let i = 0; i < 4; i++) { const x = P.on.filter(x => G.t >= x.t).sort((a, b) => a.t - b.t)[0] || newPlot(); if (!x) return; if (tellPlot(x)) return; }
 }
