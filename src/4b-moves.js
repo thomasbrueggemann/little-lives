@@ -196,7 +196,7 @@ function grips(p, t, dt) {
     const to = h => { const [a, b] = wag(h, h === u.R.L ? 0 : 1); return [new THREE.Vector3(u.x + u.n[1] * (h[0] + a) + u.n[0] * (h[2] + b), h[1] + (h[3] === 'fwd' ? b : 0), u.z - u.n[0] * (h[0] + a) + u.n[1] * (h[2] + b)), h[3]]; };
     if (u.R.L) L = to(u.R.L); if (u.R.R) R = to(u.R.R); if (prop === 'pan' && u.R.R) R[0].y += .01;
   }
-  if (HANDS[n] && !v.path.length) [L, R] = HANDS[n](p, t, { ...playEye(p, body), L, R });
+  if (HANDS[n] && (STEPS[n] || !v.path.length)) [L, R] = HANDS[n](p, t, { ...playEye(p, body), L, R });
   for (const h of [L, R]) if (h) { const X = Math.hypot(h[0].x - g.x, h[0].z - g.z), Y = h[0].y - g.y - hy, l = (P.a + P.fo) * .96 + .06 * P.t, S = P.shy - P.hip; for (let f = 0; f < 1.15; f += .06) { lean = Math.max(lean, f); if (Math.hypot(X - S * sin(f), Y - S * cos(f)) < l) break; } }
   if (u?.o.type === 'telescope' && n === 'star') lean = Math.acos(clamp((1.44 - P.hip) / (.72 * q), .6, 1));
   r.lean = LIE[n] || n === 'crouch' ? 0 : lean > .05 ? lean : 0;
