@@ -260,7 +260,7 @@ const openSeat = (p, o) => (OBJ[o.type].slots || []).findIndex((s, i) => freeSlo
 function findSeat(p, tableOnly) {
   let best = null, bs = 1e9; for (const o of L.objs) {
     if (!['chair', 'armchair', 'sofa', 'bench', 'recliner'].includes(o.type)) continue; const si = openSeat(p, o); if (si < 0) continue; const f = dirOf(o.r), tb = o.type === 'chair' && L.objs.find(t => ['table', 'coffee', 'counter'].includes(t.type) && o.x + f[0] >= t.x && o.x + f[0] < t.x + foot(t)[0] && o.z + f[1] >= t.z && o.z + f[1] < t.z + foot(t)[1]);
-    if (tableOnly && !tb) continue; if (roomAt(p.x, p.z) && !roomAt(o.x, o.z) && (isWinter() || hourDark())) continue; const s = way(p, o) + (tb ? 0 : 9); if (s < bs && !(p._bad[o.id] > G.t - 60)) { bs = s; best = { o, si, table: tb, f }; } } return best;
+    if (tableOnly && !tb) continue; if (roomAt(p.x, p.z) && !roomAt(o.x, o.z) && (isWinter() || hourDark())) continue; const s = way(p, o) + (tb ? 0 : 9) - ownSeat(p, o); if (s < bs && !(p._bad[o.id] > G.t - 60)) { bs = s; best = { o, si, table: tb, f }; } } return best;
 }
 function* eat(p, amt, quality, key) {
   p._carry = 'plate'; let s = null, ok = false; if (p.age !== 'toddler') try { for (let n = 0; n < 3 && !ok && (s = findSeat(p)); n++) { p._seat = s; ok = yield* use(p, s.o, s.si); } } finally { p._seat = null; } if (!ok) { release(p); if (G.food && p.age !== 'toddler') yield* makeRoom(G.food.at).gen(p); yield* ownSpot(p); }
@@ -282,7 +282,7 @@ function* extinguish(p, o) { p._rush = 1; try { bubble(p, '🔥'); if (!(yield* 
 const stoveReady = () => L.objs.some(o => isA(o, 'stove') && !o.broken && !o.fire);
 const foodCap = () => FOODCAP * homeLot().objs.reduce((m, o) => isA(o, 'fridge') ? Math.max(m, Qo(o)) : m, 1);
 /** what somebody would cook when nobody chooses for them: one of the best three they know */
-const pickRecipe = p => pick(RECIPES.filter(R => R[2] <= p.skills.cooking).slice(-3));
+const pickRecipe = p => ownDish(p, RECIPES.filter(R => R[2] <= p.skills.cooking).slice(-3));
 const dishQ = (p, R, st) => 1 + R[2] * .55 + p.skills.cooking * .45 + (Qo(st) > 1 ? 1 : 0);
 const cooked = (p, R) => { const b = 1 << RECIPES.indexOf(R); if (!(p.rec & b)) { p.rec = (p.rec || 0) | b; ev(p, 'newdish'); } ev(p, 'cook'); bump(p, 'dishes'); };
 function* serveFood(p, at, amt, q, n, label, ic = '🍽️') {
@@ -402,7 +402,7 @@ function* doSocial(p, q, key) {
   const S = SOCIAL[key];
   yield* withPerson(p, q, function* () {
     if (S.close || S.pose === 'kneel') { if (q._on) { if (q._cur) finish(q, true); release(q); q.face = angTo(q, p.x, p.z); } if (dist(p, q) > .75 && S.close) { const d = dist(p, q), k = (d - (S.close ? .42 : .8)) / d; p.x += (q.x - p.x) * k; p.z += (q.z - p.z) * k; p._nudge = 1; } }
-    let topic = null; if (key === 'chat') { const rk = rel(p, q).k || '', kn = p.int.filter(k => rk.includes(k)); topic = pick(kn.length ? kn : p.int); } if (S.item && !(p[S.item] > 0)) { bubble(p, '🤷'); return; }
+    let topic = null; if (key === 'chat') topic = talkTopic(p, q); if (S.item && !(p[S.item] > 0)) { bubble(p, '🤷'); return; }
     const first = !rel(p, q).met; if (first) { rel(p, q).met = rel(q, p).met = 1; ev(p, 'meet'); ev(q, 'meet'); }
     const ok = S.mean ? true : acceptChance(p, q, S, key) + rnd(-18, 18) > 0, my = S.pose || (S.rom ? (key === 'serenade' ? 'sing' : 'flirt') : S.mean ? 'argue' : 'talk'); let n = 0, turn = 0;
     const lead = S.dur * .5;
@@ -417,7 +417,7 @@ function* doSocial(p, q, key) {
     yield* wait(p, S.dur * .5, { tick: dt => { n -= dt; if (n <= 0 && !S.close) { n = 3; const sp = turn++ % 2 ? p : q; bubble(sp, ok ? (topic ? TOPICS[topic][1] : pick(S.b)) : '💢'); babble(sp, ok ? '' : 'mad'); } p.needs.social = clamp(p.needs.social + (ok ? 1.8 : -.4) * dt); q.needs.social = clamp(q.needs.social + (ok && !S.mean ? 1.8 : -.5) * dt); } });
     if (S.fun && ok) { p.needs.fun = clamp(p.needs.fun + S.fun); if (!S.mean) q.needs.fun = clamp(q.needs.fun + S.fun); }
     const rp = rel(p, q), same = rp.last === key && G.t - rp.lt < 120 ? .45 : 1; rp.last = key; rp.lt = G.t; let [d, l] = ok ? S.up : S.down; const prevKiss = p.kissed.includes(q.id);
-    if (topic && ok) { if (q.int.includes(topic)) { d += 5; l += 1; learnTopic(p, q, topic); bubble(q, '🤩'); q.needs.fun = clamp(q.needs.fun + 6); p.needs.fun = clamp(p.needs.fun + 6); } else if (q.ugh === topic) { d -= 8; bubble(q, '🥱'); } }
+    if (topic) { const f = talkedAbout(p, q, topic, ok); d += f; if (f > 4) l += 1; }
     if (key === 'ask' && ok) { const u = q.int.filter(k => !(rp.k || '').includes(k)); if (u.length) { const k = pick(u); learnTopic(p, q, k); if (p.int.includes(k)) d += 4; } }
     if (S.item) p[S.item]--; if (key === 'advice' && ok) { q.aspS = clamp(q.aspS + 12); for (const n of ['fun', 'social']) q.needs[n] = clamp(q.needs[n] + 12); } changeRel(p, q, d * same, l * same); learn(p, 'charisma', 5, .5);
     if (ok) { ev(p, 'soc:' + key, q.id); ev(q, 'soc:' + key, p.id); } else if (S.rom) ev(p, 'reject');
@@ -484,8 +484,8 @@ const pull = v => Math.pow(clamp((100 - v) / 160, 0, 1.25), 2.4);
 const ALONE = { scrub: 1, clean: 1, repair: 1, bills: 1 };
 const mealtime = (h = hour()) => (h > 6.4 && h < 9) || (h > 12 && h < 14) || (h > 17.5 && h < 20.5);
 /** bedtime depends on age, and on work that ends late */
-const bedHour = p => Math.max(({ toddler: 19.5, child: 20.5, teen: 22.2, elder: 21.7 }[p.age] || 22.6) + p.id % 4 * .25, p.job ? jobH(p)[1] + 1 : 0);
-const bedtime = p => { const h = hour(), t = h < 12 ? h + 24 : h; return t >= bedHour(p) && t < 30.2 + p.id % 4 * .2; };
+const bedHour = p => Math.max(({ toddler: 19.5, child: 20.5, teen: 22.2, elder: 21.7 }[p.age] || 22.6) + p.id % 4 * .25 + rhythm(p) * .9, p.job ? jobH(p)[1] + 1 : 0);
+const bedtime = p => { const h = hour(), t = h < 12 ? h + 24 : h; return t >= bedHour(p) && t < 30.2 + p.id % 4 * .2 + rhythm(p) * .7; };
 /** free will stays in bed until the morning */
 const rested = (p, A) => p.needs.energy > 97 && !(A?.auto && bedtime(p));
 /** nobody visits the fridge or the bathroom for fun: above this line such a need keeps quiet */
@@ -517,17 +517,17 @@ function decide(p) {
     if (H && !H.away && !H._hold && !H._busySoc && !asleep(H) && chance(.6)) { const o = socialOptions(p, H).filter(([, k]) => { const S = SOCIAL[k]; return !S.status && !S.mean && (!S.rom || E.k === 'date') && acceptChance(p, H, S, k) > 0; }); if (o.length) return socialAct(pick(o)[1], H, true); } }
   for (const o of L.objs) {
     if (o.fire || p._bad[o.id] > G.t - 90) continue; const d = OBJ[o.type]; if (vis && roomAt(o.x + .5, o.z + .5) === 0 && !d.slots) continue;
-    for (const k of d.acts) { const A = ACTS[k]; if (!A || !A.ad || (vis && !A.v)) continue; if (!A.ok(p, o) || ((ALONE[k] || (d.slots?.length === 1 && d.slots[0].on)) && G.people.some(q => q !== p && (q._cur?.a || q._q?.[0])?.o === o))) continue; if (d.slots && d.slots.length && freeSlot(p, o) < 0 && k !== 'tv') continue; let s = 0; for (const n in A.ad) if (p.needs[n] < lineOf(p, n)) s += A.ad[n] * pull(p.needs[n]); if (A.auto) s += A.auto(p, o); if (k === 'sleep' || k === 'cribsleep' || k === 'nap') s = drowsy(p, o, k); if (com && k === 'nap' && p.needs.energy > -50) s = 0; if (TASTE[k]) { const i = (p._did || []).indexOf(k); s = (s + TASTE[k](p) * (p.needs.fun > 92 ? .8 : 1)) * (i < 0 ? 1 : .35 + i * .13); } if (s > 0) c.push([s * rnd(.75, 1.25) * (vis && o.z >= STOREY && !['pee', 'wash'].includes(k) ? .12 : 1) / (1 + way(p, o) * .035), objAct(k, o, true)]); }
+    for (const k of d.acts) { const A = ACTS[k]; if (!A || !A.ad || (vis && !A.v)) continue; if (!A.ok(p, o) || ((ALONE[k] || (d.slots?.length === 1 && d.slots[0].on)) && G.people.some(q => q !== p && (q._cur?.a || q._q?.[0])?.o === o))) continue; if (d.slots && d.slots.length && freeSlot(p, o) < 0 && k !== 'tv') continue; let s = 0; for (const n in A.ad) if (p.needs[n] < lineOf(p, n)) s += A.ad[n] * pull(p.needs[n]); if (A.auto) s += A.auto(p, o); if (k === 'sleep' || k === 'cribsleep' || k === 'nap') s = drowsy(p, o, k); if (com && k === 'nap' && p.needs.energy > -50) s = 0; if (TASTE[k]) { const i = (p._did || []).indexOf(k); s = (s + TASTE[k](p) * (p.needs.fun > 92 ? .8 : 1)) * (i < 0 ? 1 : .35 + i * .13); } if (s > 0) c.push([s * bent(p, k, o) * rnd(.75, 1.25) * (vis && o.z >= STOREY && !['pee', 'wash'].includes(k) ? .12 : 1) / (1 + way(p, o) * .035), objAct(k, o, true)]); }
   }
   if (!little(p)) for (const q of present()) {
     if (q === p || q.svc || q.ghost || asleep(q) && !little(q) || (!q.hh && !q.visit) || (!p.hh && !p.visit) || p._bad['who:' + q.first] > G.t - 20) continue; const near = 1 / (1 + way(p, q) * .05);
     if (little(q)) { if (!grown(p) && p.age !== 'teen' || !p.hh) continue; for (const [k, n] of [['feed', 'hunger'], ['change', 'bladder'], ['bathe', 'hygiene'], ['cuddle', 'social'], ['cuddle', 'comfort'], ['peek', 'fun']]) if (!(k === 'change' && q.potty)) { const s = pull(q.needs[n]) * 95; if (s > 7 && !q._hold && !present().some(w => w !== p && w._cur?.a.key?.startsWith('care:'))) c.push([s * near, careAct(k, q, true)]); } if (q.needs.comfort < -20 && !q._on && !q._hold && q.age === 'baby') c.push([has('crib').length && L.objs.some(o => o.type === 'crib' && freeSlot(q, o) >= 0) ? 16 : 0, careAct('tuck', q, true)]); if (q.needs.energy < (bedtime(q) ? 40 : -10) && !q._on && !q._cur?.a.key?.includes('sleep') && L.objs.some(o => o.type === 'crib' && freeSlot(q, o) >= 0)) c.push([40, careAct('tuck', q, true)]); continue; }
     if (q._hold || q._busySoc) continue; const o = socialOptions(p, q).filter(([, k]) => { const S = SOCIAL[k]; if (S.status || S.split || S.item || S.if && p.hh) return false; if (isMad(p, q)) return S.mean && !(p._spat > G.t - 180); if (S.mean) return p.pers.nice < 5 && (q._mad > G.t - 200 || rel(p, q).d < 0 || chance(.05 * (5 - p.pers.nice))); if (S.rom) return (partnerOf(p) === q) || (!partnerOf(p) && !partnerOf(q) && chance(p.asp === 'romance' ? .5 : .16)); return true; });
-    if (!o.length) continue; const [, k] = pick(o), S = SOCIAL[k]; let s = 42 * pull(p.needs.social) + 3.5 + (S.tr ? (p.pers[S.tr] - 5) : 0) + (partnerOf(p) === q && S.rom ? 3 : 0) + (S.fun || 0) * .4 * pull(p.needs.fun); if (com && !S.mean && (q.id === E.host || E.ids.includes(q.id))) s += 3; if (isMad(p, q)) { s = 12; } if (acceptChance(p, q, S, k) < -5 && !S.mean) s *= .15; if (!E && !vis && q.hh && p.needs.social > 0) s *= clamp((G.t - (p._soc ?? -99)) / 75, .1, 1); c.push([s * near * rnd(.7, 1.3), socialAct(k, q, true)]);
+    if (!o.length) continue; const [, k] = selfPick(p, q, o), S = SOCIAL[k]; let s = 42 * pull(p.needs.social) + 3.5 + (S.tr ? (p.pers[S.tr] - 5) : 0) + (partnerOf(p) === q && S.rom ? 3 : 0) + (S.fun || 0) * .4 * pull(p.needs.fun); if (com && !S.mean && (q.id === E.host || E.ids.includes(q.id))) s += 3; if (isMad(p, q)) { s = 12; } if (acceptChance(p, q, S, k) < -5 && !S.mean) s *= .15; if (!E && !vis && q.hh && p.needs.social > 0) s *= clamp((G.t - (p._soc ?? -99)) / 75, .1, 1); c.push([s * near * bentSoc(p, q) * rnd(.7, 1.3), socialAct(k, q, true)]);
   }
   if (G.food?.n > 0 && G.t < G.food.until && p.needs.hunger < (mealtime() ? 65 : 45) && !(p._bad.eatserved > G.t - 40)) c.push([40 + 80 * pull(p.needs.hunger), { n: 'Eat', ic: '🍽️', auto: true, key: 'eatserved', gen: grabFood }]);
   for (const o of L.objs) if (o._cat && !little(p)) c.push([5 * rnd() + 12 * pull(p.needs.fun), catAct(o, true)]);
-  c.sort((a, b) => b[0] - a[0]); const t = c[0]; if (!t || t[0] < 3) return null; const pool = c.filter(x => x[0] > t[0] * .72).slice(0, 3); const r = pick(pool)[1]; p._did = [r.key, ...(p._did || []).filter(k => k !== r.key)].slice(0, 5); return r;
+  ownWill(p, c); c.sort((a, b) => b[0] - a[0]); const t = c[0]; if (!t || t[0] < 3) return null; const pool = c.filter(x => x[0] > t[0] * .72).slice(0, 3); const r = pick(pool)[1]; p._did = [r.key, ...(p._did || []).filter(k => k !== r.key)].slice(0, 5); return r;
 }
 const catAct = (o, auto) => ({ n: 'Stroke the cat', ic: '🐈', key: 'cat', auto, gen: function* (p) { const c = o._cat; if (!c) return; for (let i = 0; i < 4 && Math.hypot(c.x - p.x, c.z - p.z) > 1.2; i++) { c.hold = G.t + 14; if (!(yield* goto(p, [[Math.floor(c.x), Math.floor(c.z)], ...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [Math.floor(c.x) + a, Math.floor(c.z) + b])]))) return; } p.face = angTo(p, c.x, c.z); c.hold = G.t + 12; snd('purr', p); yield* wait(p, 9, { pose: 'crouch', r: { fun: 1.6, social: 1.6 }, tick: dt => { if (chance(dt * .5)) burst(c.x, .5, c.z, 1, ['#ff8fa8'], { v: .2, up: .8, g: 0, size: .09 }); } }); bubble(p, '🐈'); ev(p, 'catpet'); } });
 
