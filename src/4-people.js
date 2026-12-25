@@ -221,15 +221,15 @@ function faceOf(l, age, g) {
   // what the sliders do not say comes out of them all the same, so that no two faces are alike
   const h = i => hash1(Math.round(l.fw * 100) * 7 + Math.round(l.jaw * 100) * 13 + Math.round(l.nose * 100) * 29 + i * 71) - .5;
   const W = (.985 + .068 * k(l.fw)) * (1 - .03 * F1 * (1 - b)), eS = 1 + .085 * k(l.eyeS) + .24 * b + .085 * F1 * (1 - b);
-  return { b, W, f: F1, old, jaw: Math.max(0, l.jaw * (1 - .55 * F1) + .06 * (1 - F1) + .85 * h(17) * (1 - b)), cheek: k(l.cheek) + 1.1 * h(13), chin: (k(l.chin) + .8 * h(14) * (1.2 - F1)) * kd, nose: (k(l.nose) + 1.1 * h(15)) * kd, noseW: (1 + .24 * k(l.noseW) + .26 * h(16)) * (1 - .15 * F1 + .02 * old) * (1 - .1 * b),
-    len: (1.3 * h(1) + .25 * k(l.chin)) * (1 - b), tipUp: h(2) * 2, bw: h(3), ex: .0315 * (.97 + .03 * W) + .001 * b + .0028 * h(4) * kd, ey: .003 - .0115 * b + .0018 * h(5) * kd, ny: -.0015 * b, ew: .0146 * eS, eu: .0062 * eS * (1 + .1 * b - .14 * old) * (.93 + .14 * hash1(l.fw * 97 + l.jaw * 53 + l.nose * 31 + 7)), el: .0053 * eS * (1 + .1 * b - .08 * old), tilt: .036 + .13 * k(l.eyeT) + .045 * F1 * (1 - b),
+  return { b, W, f: F1, old, jaw: Math.max(0, l.jaw * (1 - .55 * F1) + .06 * (1 - F1) + .7 * h(17) * (1 - b)), cheek: k(l.cheek) + 1.1 * h(13), chin: (k(l.chin) + .8 * h(14) * (1.2 - F1)) * kd, nose: (k(l.nose) + 1.1 * h(15)) * kd, noseW: (1 + .24 * k(l.noseW) + .26 * h(16)) * (1 - .15 * F1 + .02 * old) * (1 - .1 * b),
+    len: (h(1) + .12 * k(l.chin)) * (1 - b), tipUp: h(2) * 2, bw: h(3), ex: .0315 * (.97 + .03 * W) + .001 * b + .0028 * h(4) * kd, ey: .003 - .0115 * b + .0018 * h(5) * kd, ny: -.0015 * b, ew: .0146 * eS, eu: .0062 * eS * (1 + .1 * b - .14 * old) * (.93 + .14 * hash1(l.fw * 97 + l.jaw * 53 + l.nose * 31 + 7)), el: .0053 * eS * (1 + .1 * b - .08 * old), tilt: .036 + .13 * k(l.eyeT) + .045 * F1 * (1 - b),
     my: -.0615 + .002 * b + .0036 * h(6) * kd, mw: (.0251 - .0012 * F1 + .0012 * k(l.lips) + .0046 * h(7)) * (1 - .3 * b), lu: (.0049 + .0019 * F1 + .0025 * k(l.lips) + .0014 * h(8)) * (1 - .1 * b) * (1 - .3 * old), ll: (.0073 + .0019 * F1 + .0028 * k(l.lips) + .0014 * h(9)) * (1 - .12 * b) * (1 - .2 * old),
     by: .0247 - .0085 * b + .0012 * F1 + .0026 * h(10) * kd, bt: (.0034 - .0013 * F1 + .0013 * k(l.brow) + .0016 * h(18)) * (1 - .4 * b), arch: .0042 + .0028 * F1 - .001 * b + .0034 * h(11), bx: .0118 + .001 * F1 + .002 * h(12) };
 }
 const eyeR = m => .0178 * Math.max(1, m.ew / .0162), eyeZ = m => .0753 - eyeR(m) + .0005 * m.b;
 function skullF(m) { const { W, b } = m; return (x, y, z) => smin(sdE(x, y - .03, z + .016, .0765 * W, .089 + .002 * b, .096), sdE(x, y - .04, z - .02, .0635 * W, .062, .064), .03); }
 function headF(m, nr) {
-  const { W, b, f, jaw, cheek, chin, nose, old } = m, S0 = skullF(m), k1 = 1 - b, nw = m.noseW * (1 - .12 * b), ny = m.ny, ER = eyeR(m), ez = eyeZ(m), jx = (.0425 + .0125 * jaw) * W * (1 - .05 * b) * (1 - .1 * f * k1), jy = -.05 - .006 * jaw + .006 * b - .006 * m.len, cy = -.0925 - .0045 * chin + .0085 * b - .012 * m.len, cz = .0636 + .0025 * chin - .0105 * b, cw = .0115 + .008 * jaw * k1 - .0025 * f * k1;
+  const { W, b, f, jaw, cheek, chin, nose, old } = m, S0 = skullF(m), k1 = 1 - b, nw = m.noseW * (1 - .12 * b), ny = m.ny, ER = eyeR(m), ez = eyeZ(m), jx = (.0425 + .0125 * jaw) * W * (1 - .05 * b) * (1 - .1 * f * k1), jy = -.05 - .006 * jaw + .006 * b - .006 * m.len, cy = -.0925 - .0045 * chin + .0085 * b - .008 * m.len, cz = .0626 + .0022 * chin - .0105 * b, cw = .0115 + .008 * jaw * k1 - .0025 * f * k1;
   const tipZ = .0935 + .0052 * nose - .0085 * b, tipY = -.0245 + .001 * b - .002 * nose + .0022 * m.tipUp * k1 - .0022 * old, nr2 = nr;
   return (x, y, z) => {
     const ax = Math.abs(x); let d = S0(x, y, z); if (y > .075 || z < -.075) return y > .075 ? d : smin(d, sdC(x, y, z, 0, -.03, -.03, 0, -.17, -.046, nr2, nr2 - .003), .03);
@@ -338,9 +338,9 @@ let headKey = (l, age, g) => ['h', age === 'teen' || age === 'adult' ? 1 : age, 
 /** the edges of the lids: two narrow rolls of skin that give the eye opening its thickness. The formulas are those of the
     opening in the face shader; aLid = [how far this vertex comes down in a blink, which rim and row, depth on the way down or lift in a smile] */
 function lidGeo(m, f) {
-  const P = [], N = [], A = [], I = [], ER = eyeR(m), ez = eyeZ(m), K = 20, surf = (x, y) => { let z = .125; for (let i = 0; i < 60; i++) { const v = f(x, y, z); if (v < .00025) break; z -= Math.max(v * .9, .00015); } return z; };
+  const P = [], N = [], A = [], I = [], ER = eyeR(m), ez = eyeZ(m), K = 18, surf = (x, y) => { let z = .098; for (let i = 0; i < 40; i++) { const v = f(x, y, z); if (v < .0003) break; z -= Math.max(v * .9, .00015); } return z; };
   const grad = (x, y, z) => { const e = .0012, v = new THREE.Vector3(f(x + e, y, z) - f(x - e, y, z), f(x, y + e, z) - f(x, y - e, z), f(x, y, z + e) - f(x, y, z - e)); return v.normalize(); };
-  for (const s of [1, -1]) for (const g of [1, -1]) {
+  const s = 1; for (const g of [1, -1]) {   // one eye is worked out, the other mirrored
     const o = P.length / 3;
     for (let i = 0; i <= K; i++) {
       const u = -Math.cos(i / K * Math.PI), uu = Math.max(0, 1 - u * u), top = m.eu * uu ** .6 * (1 - .13 * u), lo = -m.el * uu ** .72 * (1 + .2 * u), ex = u * m.ew, x = s * (m.ex + ex), at = d => m.ey + ex * m.tilt + (g > 0 ? top : lo) + g * d, th = .35 + .65 * Math.sqrt(uu);
@@ -350,9 +350,11 @@ function lidGeo(m, f) {
         const n = grad(x, y, S); if (r === 2) n.set(n.x * .5, -g * .25, 1).normalize(); if (r === 3) n.set(n.x * .5, -g * .8, .6).normalize(); N.push(n.x, n.y, n.z);
         A.push(g > 0 ? top - lo : 0, g * (r + 1), g > 0 ? dz : uu);
       });
-      if (i) for (let r = 0; r < 3; r++) { const a = o + (i - 1) * 4 + r, b = a + 1, c = a + 4, d = c + 1; (g > 0) === (s > 0) ? I.push(a, b, c, c, b, d) : I.push(a, c, b, c, d, b); }
+      if (i) for (let r = 0; r < 3; r++) { const a = o + (i - 1) * 4 + r, b = a + 1, c = a + 4, d = c + 1; g > 0 ? I.push(a, b, c, c, b, d) : I.push(a, c, b, c, d, b); }
     }
   }
+  const k = P.length / 3; for (let i = 0; i < k * 3; i += 3) { P.push(-P[i], P[i + 1], P[i + 2]); N.push(-N[i], N[i + 1], N[i + 2]); A.push(A[i], A[i + 1], A[i + 2]); }
+  for (let i = 0, n = I.length; i < n; i += 3) I.push(I[i] + k, I[i + 2] + k, I[i + 1] + k);
   return { P, N, A, I };
 }
 function withLids(g, m, f) {
