@@ -218,7 +218,7 @@ function petBirthdays() {
 }
 /** goodbye: asleep in the evening sun, a place in the garden, and what one will tell of it */
 function petBye(q) {
-  const tr = Object.values(q.tk).filter(v => v >= 100).length, t = `${q.name} lay down in the evening sun, sighed once, and fell asleep for good. ${q.d} days, ${tr} tricks and a great many naps.`; petAwayGood(q); dialog({ ic: '🤍', title: `Goodbye, ${q.name}`, ask: ['petbye', 0, q.name, t], text: t, buttons: [['Find a place in the garden', () => { }]] });
+  const tr = Object.values(q.tk).filter(v => v >= 100).length, t = `${q.name} lay down in the evening sun, sighed once, and fell asleep for good. ${q.d} days, ${tr === 1 ? '1 trick' : tr + ' tricks'} and a great many naps.`; petAwayGood(q); dialog({ ic: '🤍', title: `Goodbye, ${q.name}`, ask: ['petbye', 0, q.name, t], text: t, buttons: [['Find a place in the garden', () => { }]] });
 }
 function petAwayGood(q) {
   G.pets = G.pets.filter(w => w !== q); petGoOff(q); G.petgone.unshift({ n: q.name, b: q.b, c: q.c, v: q.v, k: q.k, why: 'old', d: day() + 1 }); let o; for (let i = 0; i < 60 && !o; i++) { const c = petOutside(q); if (canPlace('petgrave', c[0], c[1], 0) && c[1] < LD - 1) o = addObj('petgrave', c[0], c[1], 0, 0, { nm: q.name, pk: q.k }); } lotVer++;
