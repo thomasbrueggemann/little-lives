@@ -128,7 +128,7 @@ function homecoming(how) {
 const running = k => G.plot.on.some(x => x.k === k), rested1 = (k, n) => !(G.plot.done[k] > day() - n);
 function startPlot(k, who, t = G.t, v = {}) { const x = { k, who: who.map(p => p.id ?? p), s: 0, t, v }; x.h = roofs(x); G.plot.on.push(x); return x; }
 /** who of them lives in this house (1), elsewhere (0) or no longer (2): a story ends when that changes, only a will waits for it */
-const roofs = x => x.who.map(i => byId(i) ? byId(i).hh ? 1 : 0 : 2).join(''), moved = x => PLOTS[x.k]?.own ? !byId(x.who[0])?.hh : x.k !== 'will' && !!x.h && x.h !== roofs(x);
+const roofs = x => x.who.map(i => byId(i) ? byId(i).hh ? 1 : 0 : 2).join(''), moved = x => x.k !== 'will' && (!byId(x.who[0])?.hh || !PLOTS[x.k].own && !!x.h && x.h !== roofs(x));
 function closePlot(x) { G.plot.on = G.plot.on.filter(q => q !== x); G.plot.done[x.k] = day(); }
 /** puts a step of a plot on the table */
 function tellPlot(x) {
