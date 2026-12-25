@@ -273,7 +273,7 @@ function* eat(p, amt, quality, key) {
   if (quality >= 5) bubble(p, '😋'); else if (quality < 1.5) bubble(p, '🤢'); if (key) ev(p, key); if (quality >= 9) { bump(p, 'feast'); ev(p, 'ate:feast'); p.needs.fun = clamp(p.needs.fun + 12); } p._carry = null; if (G.out) return;
   if (!p.hh && chance(.5)) return; const cell = ok && s.table ? [s.o.x + s.f[0], s.o.z + s.f[1]] : null;
   if (p.hh && (p.pers.neat >= 7 || (p.pers.neat >= 4 && chance(.45))) && L.objs.some(o => isA(o, 'ksink') || o.type === 'dishwasher') && !little(p)) { p._carry = 'plate'; yield* washUp(p); p._carry = null; }
-  else if (cell) addObj('dish', cell[0], cell[1], 0, 0, { y: isA(s.table, 'coffee') ? .43 : isA(s.table, 'counter') ? .9 : .77, ox: -s.f[0] * .24, oz: -s.f[1] * .24 }); else { const e = p._on?.exit || [Math.floor(p.x), Math.floor(p.z)]; if (inLot(...e)) addObj('dish', e[0], e[1], 0, 0, { ox: .28, oz: .28 }); }
+  else if (cell) addObj('dish', cell[0], cell[1], 0, 0, { y: isA(s.table, 'coffee') ? .43 : isA(s.table, 'counter') ? .9 : .77, ox: -s.f[0] * (isA(s.table, 'table') ? .29 : .24), oz: -s.f[1] * (isA(s.table, 'table') ? .29 : .24) }); else { const e = p._on?.exit || [Math.floor(p.x), Math.floor(p.z)]; if (inLot(...e)) addObj('dish', e[0], e[1], 0, 0, { ox: .28, oz: .28 }); }
 }
 function* washUp(p) { const m = nearest(p, 'dishwasher'); if (m && (yield* use(p, m))) { yield* wait(p, 1.5, { pose: 'cook' }); breakMaybe(p, m, .01); return; } const k = nearest(p, 'ksink') || nearest(p, 'basin'); if (k && (yield* use(p, k))) { snd('water', p); yield* wait(p, 6, { pose: 'scrub', skill: 'cleaning', rate: .7 }); } }
 const nearest = (p, t) => L.objs.filter(o => isA(o, t) && !o.broken && !o.fire).sort((a, b) => way(p, a) - way(p, b))[0];
