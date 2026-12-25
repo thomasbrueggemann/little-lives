@@ -35,8 +35,8 @@ BUILDERS.ground={
 /* ---------- plans: moving, copying, turning ---------- */
 /** changes the plan of the lot by f. If f or what stands upstairs has something against it (or dry is set), everything goes back */
 function planTry(f,dry){
-  const w=L.walls,fl=L.floor,list=L.objs,fe=L.fence,ob=list.map(o=>[o,o.x,o.z,o.r,o.ox,o.oz,o.type]);L.walls={};for(const k in w)L.walls[k]={...w[k]};L.floor=[...fl];if(fe)L.fence={...fe};let why=f()||'';computeRooms();
-  if(!why&&(loose().length||upperWalls().length))why='The upper storey rests on this. Take that down first';if(!why)for(const o of L.objs)if(OBJ[o.type].stair)why||=stairStop(o.type,o.x,o.z,o.r,o);if(!why&&L.objs.some(o=>OBJ[o.type].layer==='wall'&&!L.walls[backEdge(o)]))why='A picture hangs there';
+  const n0=hangs(),w=L.walls,fl=L.floor,list=L.objs,fe=L.fence,ob=list.map(o=>[o,o.x,o.z,o.r,o.ox,o.oz,o.type]);L.walls={};for(const k in w)L.walls[k]={...w[k]};L.floor=[...fl];if(fe)L.fence={...fe};let why=f()||'';computeRooms();
+  if(!why&&hangs()>n0)why='The upper storey rests on this. Take that down first';if(!why)for(const o of L.objs)if(OBJ[o.type].stair)why||=stairStop(o.type,o.x,o.z,o.r,o);if(!why&&L.objs.some(o=>OBJ[o.type].layer==='wall'&&!L.walls[backEdge(o)]))why='A picture hangs there';
   if(why||dry){L.walls=w;L.floor=fl;L.objs=list;if(fe)L.fence=fe;else delete L.fence;for(const[o,x,z,r,a,b,type]of ob){Object.assign(o,{x,z,r,type});if(a!==undefined)o.ox=a;if(b!==undefined)o.oz=b}computeRooms()}return why;
 }
 function planDo(cst,f){
