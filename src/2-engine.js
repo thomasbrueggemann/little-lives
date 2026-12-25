@@ -78,7 +78,7 @@ const FRAG_SKIN = `{ float n=vn(vG*30.); diffuseColor.rgb*=.965+.07*n; roughness
 let PARS_FACE = `uniform vec4 uF1,uF2,uF3,uF4,uF5,uF6,uEx; uniform vec3 uHC,uBC,uLC,uSC; uniform vec4 uMk; varying vec3 vLid;`;
 let VERT_FACE = `{ vec3 p=position; float ax=abs(p.x),sx=p.x<0.?-1.:1.,fz=smoothstep(.03,.06,p.z);
   float j=uEx.y*smoothstep(uF3.x+.004,uF3.x-.010,p.y)*smoothstep(-.03,.045,p.z)*smoothstep(-.135,-.105,p.y); transformed.y-=j*.0105; transformed.z-=j*.004;
-  float c=exp(-sq((ax-uF3.y)/.0155)-sq((p.y-uF3.x)/.014))*fz; transformed+=vec3(sx*.0034,.0046,-.0016)*c*uEx.x*(uEx.x<0.?1.35:1.);
+  float c=exp(-sq((ax-uF3.y)/.0155)-sq((p.y-uF3.x)/.014))*fz; transformed+=vec3(sx*.0042,.0058,-.0018)*c*(uEx.x-.26)*(uEx.x<0.?1.35:1.)+vec3(sx*.0009,.0012,-.0004)*c;
   float k=exp(-sq((ax-.037)/.017)-sq((p.y+.028)/.016))*fz*max(uEx.x,0.); transformed+=vec3(sx*.0014,.0024,.0026)*k;
   vLid=aLid; if(aLid.y>.5){ float cl=1.-clamp(uEx.w,0.,1.); transformed.y-=aLid.x*cl; transformed.z+=aLid.z*cl; } else if(aLid.y<-.5) transformed.y+=.0012*aLid.z*max(uEx.x,0.); }`;
 let FRAG_FACE = `{ vec3 p=vG; float ax=abs(p.x),px=length(fwidth(p))*.6+1e-6,fz=smoothstep(.02,.05,p.z); vec3 q=vec3(ax,p.yz); vec3 C=diffuseColor.rgb;
@@ -107,7 +107,7 @@ let FRAG_FACE = `{ vec3 p=vG; float ax=abs(p.x),px=length(fwidth(p))*.6+1e-6,fz=
    if(abs(vLid.y)>.5){ float r=abs(vLid.y); if(vLid.y>0.){ float dk=smoothstep(1.5,2.7,r)*(.5+.5*smoothstep(-1.,.1,u)); C=mix(C,vec3(.034,.02,.016),dk*.92); roughnessFactor=.7; }
      else { float wet=smoothstep(1.7,3.,r); C=mix(C,C*vec3(1.1,.8,.78)+vec3(.025,.01,.01),wet); roughnessFactor=mix(roughnessFactor,.34,wet); } kH=0.; }
    // brows: soft hair, denser at the inner end, feathered at the edges
-   float bu=clamp((ax-uF4.w)/.041,0.,1.),by=uF4.x+.0014*sq(1.-bu)+uF4.z*(bu*(1.24-bu)*2.6)+uEx.z*(.0035-.0052*bu); float bh=uF4.y*mix(1.,.34,smoothstep(.3,1.,bu))*smoothstep(-.06,.16,bu);
+   float bu=clamp((ax-uF4.w)/.041,0.,1.),by=uF4.x+.0014*sq(1.-bu)+uF4.z*(bu*(1.24-bu)*2.6)+(uEx.z-.3)*(.0016-.004*bu)+uEx.z*(.0035-.0052*bu); float bh=uF4.y*mix(1.,.34,smoothstep(.3,1.,bu))*smoothstep(-.06,.16,bu);
    float bd=(p.y-by),bs=vn(vec3((ax*(.55+.4*bu)-bd*(.83-1.2*bu))*1250.,(bd*(.55+.4*bu)+ax*(.83-1.2*bu))*170.,2.)),bn=vn(p*260.);
    float bm=smoothstep(bh*1.5+px,bh*.1,abs(bd)+(bn-.5)*.0022+(bs-.5)*.0012)*smoothstep(uF4.w-.004,uF4.w+.005,ax+(bs-.5)*.003)*smoothstep(uF4.w+.045,uF4.w+.032,ax);
    float fine=smoothstep(.0009,.0003,px); bm*=mix(.8,smoothstep(.12,.72,bs)*.75+.38,fine); C=mix(C,uBC,clamp(bm,0.,1.)*(.86-.14*bu));
