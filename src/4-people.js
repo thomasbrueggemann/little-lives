@@ -732,7 +732,7 @@ const POSE = {
   think(T, t, r) { POSE.sit(T, t, r); T.armR[0] = -.95; T.foreR[0] = -2.15; T.armR[2] = .22; T.head[0] = .16; T.chest[0] = .14; },
   siteat(T, t, r) { POSE.sit(T, t, r); T.armL[0] = -.55; T.foreL[0] = -1.05; const e = Math.max(0, sin(t * 2.2)); T.armR[0] = -.55 - e * .45; T.foreR[0] = -1 - e * 1.1; T.armR[2] = -.02 + e * .2; T.head[0] = .1 + e * .1; },
   eat(T, t, r) { T.armL[0] = -.5; T.foreL[0] = -1.15; const e = Math.max(0, sin(t * 2.2)); T.armR[0] = -.4 - e * .5; T.foreR[0] = -1.1 - e; T.armR[2] = e * .2; T.head[0] = .12; },
-  sleep(T, t) { T.chest[0] = .1 + sin(t * 1.3) * .025; T.neck[0] = .26; T.head[0] = -.12; T.armL[2] = .2; T.armR[2] = -.2; T.foreL[0] = T.foreR[0] = -.12; T.head[1] = .35; T.legL[2] = .05; T.legR[2] = -.05; },
+  sleep(T, t) { T.chest[0] = .1 + sin(t * 1.3) * .025; T.neck[0] = .26; T.head[0] = -.12; T.armL[2] = .2; T.armR[2] = -.2; T.foreL[0] = T.foreR[0] = -.12; T.head[1] = .35; T.legL[2] = .05; T.legR[2] = -.05; T.legL[1] = .42; T.legR[1] = -.42; }, // feet fall outwards, or the toes come through the blanket
   baby(T, t) { T.armL[0] = -.7 + sin(t * 2.1) * .4; T.armR[0] = -.7 + sin(t * 1.7) * .4; T.armL[2] = .5; T.armR[2] = -.5; T.legL[0] = -.8 + sin(t * 2.5) * .3; T.legR[0] = -.8 - sin(t * 2.2) * .3; T.shinL[0] = T.shinR[0] = .8; T.head[1] = sin(t * .7) * .4; },
   bath(T, t, r) { T.chest[0] = -.38; T.spine[0] = -.2; T.head[0] = .3; T.legL[0] = T.legR[0] = -1.35; T.shinL[0] = T.shinR[0] = .25; T.armL[2] = .12; T.armR[2] = -.12; T.armL[0] = T.armR[0] = -.25; T.foreL[0] = T.foreR[0] = -.75; T.head[2] = sin(t * .5) * .1; },
   soak(T, t, r) { sitLegs(T); T.armL[2] = 1.05; T.armR[2] = -1.05; T.foreL[0] = T.foreR[0] = -.4; T.head[0] = -.12; T.head[1] = sin(t * .4) * .25; },
