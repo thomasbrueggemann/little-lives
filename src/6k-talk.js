@@ -41,11 +41,11 @@ function talkMv(p,q,key,ok,ph){
  if(ok&&S.keep&&p._mv){for(const a of[p,q])if(!a._on)a._pose='tk';return}const l=(ok&&S.good||!ok&&S.bad)||ANSWER[g][ok?0:1],k=drawOne(l,x=>REACT[x]?.(q)??1);mvStart(p,q,k);if(REPIC[k])bubble(q,REPIC[k]);if(REVOICE[k])say2(q,REVOICE[k]);if(ok&&!S.mean&&p.pers.outgoing>4&&k==='r:laugh')say2(p,'giggle')
 }
 /** what happened, in one dry line: when the player asked for it, or once in a blue moon */
-function talkLine(p,tx,ic,bad){if(!tx||!(p.hh||p._hold?.hh))return;const own=p._cur&&!p._cur.a.auto;if(own?chance(.6):G.t-(G.tkN||-9999)>900&&chance(.25)){if(!own)G.tkN=G.t;note(tx,ic,p,bad)}}
+function talkLine(p,tx,ic,bad){if(!tx||!(p.hh||p._hold?.hh))return;const own=p._cur&&!p._cur.a.auto,bare=G.people.reduce((t,x)=>x.first.length>1?t.replaceAll(x.first,'~'):t,tx),T=G._told||(G._told={});if(own?chance(.6):!(T[bare]>G.t-4320)&&G.t-(G.tkN||-9999)>900&&chance(.25)){if(!own)G.tkN=G.t;T[bare]=G.t;note(tx,ic,p,bad)}}
 /** moods jump over: the cheerful one lifts the other, and pays a little for it */
 function infect(a,b){const d=(a._mood??30)-(b._mood??30);addN(b,'fun',clamp(d*.07,-3,6));addN(a,'fun',clamp(-d*.04,-2,4))}
 /** the end of a talk */
-function talkDone(p,q,S,ok){S.after?.(p,q,ok);if(!S.mean)infect(p,q);if(ok&&!S.mean)kept(p,q);talkLine(p,S.line?.(p,q,ok),S.ic,!ok)}
+function talkDone(p,q,S,ok){if(S.peace)(p._pc||(p._pc={}))[q.id]=G.t;S.after?.(p,q,ok);if(!S.mean)infect(p,q);if(ok&&!S.mean)kept(p,q);talkLine(p,S.line?.(p,q,ok),S.ic,!ok)}
 function*bothRun(...l){let d=l.map(g=>g.next());try{while(d.some(x=>!x.done)){const dt=yield;d=d.map((x,i)=>x.done?x:l[i].next(dt))}}finally{l.forEach(g=>g.return())}return d.every(x=>x.value!==false)}
 /** both get up, and stand near each other */
 function*talkUp(p,q){if(q._on){if(q._cur)finish(q,true);release(q)}if(p._on)release(p);if(dist(p,q)>1.35)yield*approach(p,q);p.face=angTo(p,q.x,q.z);if(q.age!=='baby')q.face=angTo(q,p.x,p.z)}
@@ -374,13 +374,13 @@ function kept(p,q){const R=rel(p,q);if(R.pm&&!R.pk&&G.t>R.pm.d*1440-2880+60){R.p
 /** everybody has habits: some acts lie nearer to one person than to another, for life */
 const habit=(p,k)=>{let h=p.id*7919;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%100003;return.35+(h%100)/60};
 function suits(p,q,k){
- const S=SOCIAL[k];if(!S)return 0;let w=S.w?S.w(p,q):k==='hug'?.7+trait(p,'nice')*.4+(homely(p,q)?.4:0)+sadness(q):k==='joke'?.8+trait(p,'playful')*.6:k==='chat'?1.3:k==='gossip'?.7-trait(p,'nice')*.3:k==='compliment'?.7+trait(p,'nice')*.4:k==='tickle'?yng(q)?.8:.25:k==='pillow'?.3+trait(p,'playful')*.4:k==='kiss'||k==='flirt'?1:.6;
+ const S=SOCIAL[k];if(!S)return 0;let w=S.w?S.w(p,q):k==='hug'?.5+trait(p,'nice')*.2+(homely(p,q)?.3:0)+sadness(q):k==='joke'?.8+trait(p,'playful')*.6:k==='chat'?3.4+trait(p,'outgoing'):k==='gossip'?.7-trait(p,'nice')*.3:k==='compliment'?.7+trait(p,'nice')*.4:k==='tickle'?yng(q)?.8:.25:k==='pillow'?.3+trait(p,'playful')*.4:k==='kiss'||k==='flirt'?1:.6;
  const E=G.event,g=S.grp||(S.rom?'love':S.mean?'quarrel':'talk');if(E?.k==='date'&&[p,q].every(x=>x.id===E.host||E.ids.includes(x.id)))w*=g==='love'?3:g==='quarrel'||g==='prank'?.1:1;if(g==='quarrel')w*=2.5;if(E&&isParty(E))w*=g==='play'?1.3:k==='deep'||k==='moan'?.3:1;
  if(mourning()&&(g==='play'||g==='prank'||k==='joke'||k==='tickle'||k==='pillow'))w*=.04;if(q._pose==='siteat'&&(S.st||S.out))return 0;if(sadness(q)>1&&(g==='play'||g==='prank'))w*=.2;if(hour()>22&&S.out)w=0;return Math.max(0,w)
 }
 /** picks one of the possible things: character, the two of them, the hour, and not the same thing again */
 function talkPick(p,q,o){
- const did=p._did||[],h=p._tk||(p._tk=[]);const r=drawOne(o,([,k])=>{const S=SOCIAL[k];let w=suits(p,q,k)*habit(p,k)**1.4;if(did.includes('soc:'+k))w*=.25;const i=h.indexOf(k);if(i>=0)w*=.15+i*.07;if(!S.mean&&!S.peace&&acceptChance(p,q,S,k)<0)w*=.12;return w+.0001});h.unshift(r[1]);h.length=Math.min(h.length,9);return r
+ const did=p._did||[],h=p._tk||(p._tk=[]);const r=drawOne(o,([,k])=>{const S=SOCIAL[k];let w=suits(p,q,k)*habit(p,k)**1.4;const i=h.indexOf(k);if(k!=='chat'){if(did.includes('soc:'+k))w*=.25;if(i>=0)w*=.15+i*.07}else if(!i)w*=.3;if(!S.mean&&!S.peace&&acceptChance(p,q,S,k)<0)w*=.12;return w+.0001});h.unshift(r[1]);h.length=Math.min(h.length,9);return r
 }
 /** small people get more than their needs met */
 function talkLittle(p,q,near){
@@ -411,7 +411,7 @@ for(const k in ACT0)SOCIAL[k].act=ACT0[k];for(const[k,o]of Object.entries({hug:{
  let s=f(p,q,S,key)+(S.fit?S.fit(p,q):0);const Q=rel(q,p);if(Q.sil>G.t)s-=S.peace?6:40;if(S.grp==='prank'||S.grp==='play'||key==='joke'||key==='tickle'){s-=sadness(q)*16;if(mourning())s-=30}if(S.peace&&rel(p,q).last!==key)s+=6;if(key==='comfort')s+=sadness(q)*8;if(S.st&&q._pose==='siteat')s-=14;const same=(p._tk||[]).slice(0,4).filter(k=>k===key).length;if(same>1)s-=same*6;return s
 }}
 /** a push for what really matters now: tears, an olive branch, sums */
-const talkPull=(p,q,k)=>k==='comfort'||k==='dryeyes'?sadness(q)*7:SOCIAL[k].peace&&suits(p,q,k)?6:k==='homework2'?7:k==='missing'?5:0;
+const talkPull=(p,q,k)=>(SOCIAL[k].tr?(5-p.pers[SOCIAL[k].tr])*.7:0)+(k==='comfort'||k==='dryeyes'?sadness(q)*7:SOCIAL[k].peace?p._pc?.[q.id]>G.t-240?-40:suits(p,q,k)?6:0:k==='homework2'?7:k==='missing'?5:SOCIAL[k].mean?Math.max(0,-trait(p,'nice'))*7:0);
 
 /* ============================================================
  The menu: the groups that fit, the best first, and how risky it looks
