@@ -1,6 +1,6 @@
 :root{--ink:#20363a;--soft:#4d6266;--paper:#fff9ee;--paper2:#f3ead8;--line:#e2d6bf;--teal:#1f716c;--teal2:#155551;--coral:#ef6a4c;--go:#cb4526;--hud:270px;--sun:#f4bd4a;--r:18px;color-scheme:light}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
-body{margin:0;overflow:hidden;background:#86beb5;color:var(--ink);font:15px/1.4 ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+body{margin:0;overflow:hidden;background:#86beb5;color:var(--ink);font:15px/1.4 ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 #view{position:fixed;inset:0;display:block;outline:0}body.tooling #view{cursor:crosshair}
 button,input,select,textarea{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;padding:0;border-radius:10px;touch-action:manipulation}button:disabled{cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 h1,h2,h3,p{margin:0}svg{width:22px;height:22px;fill:currentColor;display:block}small{font-size:13px;color:var(--soft)}i{font-style:normal}[hidden]{display:none!important}

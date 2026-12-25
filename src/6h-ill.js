@@ -160,7 +160,7 @@ ACTS.scraps = { n: 'Finish the leftovers', ic: '🍝', ad: { hunger: 20 }, auto:
 function pestRules(bugs) {
   const D = L.objs, dirty = D.filter(o => (o.type === 'dish' || o.type === 'puddle') && (o.b ?? (o.b = G.t)) < G.t - 2.4 * 1440), wc = D.filter(o => (o.dirt || 0) > 95), filth = illOn() ? [...dirty, ...wc] : []; if (day() < 2) return;
   for (const o of bugs) { o.q = (o.q || 3) + (filth.length ? 1.2 : -2.5); if (o.q <= 0) { removeObj(o); if (bugs.length === 1) note('The beetles have moved on. There was nothing left here', '🪲'); } else o.q = Math.min(9, o.q); }
-  if (!filth.length || bugs.length > 3 || (!bugs.length && day() - G.hlth.pest < 4) || !chance(bugs.length ? .22 : .5)) return; const s = pick(filth), c = findNearCell({ x: s.x, z: s.z }, new Set(bugs.map(b => pi(b.x, b.z)))); if (!inLot(...c) || !roomAt(...c)) return;
+  if (!filth.length || bugs.length > 3 || (!bugs.length && day() - G.hlth.pest < 9) || !chance(bugs.length ? .08 : .2)) return; const s = pick(filth), c = findNearCell({ x: s.x, z: s.z }, new Set(bugs.map(b => pi(b.x, b.z)))); if (!inLot(...c) || !roomAt(...c)) return;
   addObj('bugs', c[0], c[1], irnd(0, 3), 0, { q: 3 }); if (!bugs.length) { note(s.type === 'dish' ? 'Something small with many legs has moved in next to an old plate. Stamp on it or clean up' : 'Something small with many legs has moved in near the toilet. Stamp on it, and then have a word with the toilet brush', '🪲', null, 1); G.hlth.pest = day(); for (const p of fam()) if (big(p) && p.pers.neat > 6) bubble(p, '🪲'); }
 }
 const bugDust = (o, n = 10) => burst(o.x + .5, .06 + wyOf(o.z), wzOf(o.z) + .5, n, ['#3a2433', '#8a6a4a', '#c9b9a0'], { v: .6, up: .8, g: 3, size: .035, glow: .6, life: .6 });
@@ -230,11 +230,11 @@ const sinceIll = (q, k) => G.t - (q.ill?.[k] ?? -9999), canCook = p => stoveRead
 /** ok(p, q) may it be offered · do: what happens · min: hours until it helps again */
 const NURSE = {
   soup: { n: 'Bedside soup', me: 'Cook a bedside soup', ic: '🥣', min: 4, ok: (p, q) => big(p) && p.age !== 'child' && !little(q) && canCook(p) && q.ill.k !== 'hic', do: function* (p, q) {
-    if (G.stock < 1) { bubble(p, '🕸️'); return; } const f = nearest(p, 'fridge'); if (f && (yield* use(p, f))) { snd('open', p); yield* wait(p, 2, { pose: 'cook' }); } const st = nearest(p, 'stove'); if (!st) return; G.stock--; if (!(yield* cookAt(p, st, 15))) return; if (!q.ill || q.away) { bubble(p, '🤷'); return; }
+    if (G.stock < 1) { bubble(p, '🕸️'); return; } const f = nearest(p, 'fridge'); if (f && (yield* use(p, f))) { snd('open', p); yield* wait(p, 2, { pose: 'cook' }); } const st = nearest(p, 'stove'); if (!st) return; G.stock--; nursPaid(p, q, 1); if (!(yield* cookAt(p, st, 15))) return; if (!q.ill || q.away) { bubble(p, '🤷'); return; }
     const v = 5 + p.skills.cooking * .5; p._carry = 'bowl'; const me = p === q, ok = yield* byBed(p, q, function* () {
       if (me) { const s = findSeat(p); let ok = false; if (s) { p._seat = s; try { ok = yield* use(p, s.o, s.si); } finally { p._seat = null; } } if (!ok) yield* ownSpot(p); pose(p, ok ? 'siteat' : 'eat', 'bowl'); } else { if (asleep(q)) bubble(q, '😌'); pose(p, 'talk'); q._pose = mealPose(q); if (q._r) setProp(q._r, 'bowl'); }
       yield* wait(p, 9, { tick: dt => { if (chance(dt * .15)) bubble(q, '😋'); } }); });
-    p._carry = null; if (!ok || !q.ill) return; q.needs.hunger = clamp(q.needs.hunger + 38); q.needs.comfort = clamp(q.needs.comfort + 20); q.needs.fun = clamp(q.needs.fun + 6 + p.skills.cooking); const first = !q.ill.soup; nursedBy(p, q, 'soup', sinceIll(q, 'soup') > 240 ? v : 1.5, 9, 4); bubble(q, p.skills.cooking > 6 ? '🤩' : '😊');
+    p._carry = null; nursPaid(p, q, 0); if (!ok || !q.ill) return; q.needs.hunger = clamp(q.needs.hunger + 38); q.needs.comfort = clamp(q.needs.comfort + 20); q.needs.fun = clamp(q.needs.fun + 6 + p.skills.cooking); const first = !q.ill.soup; nursedBy(p, q, 'soup', sinceIll(q, 'soup') > 240 ? v : 1.5, 9, 4); bubble(q, p.skills.cooking > 6 ? '🤩' : '😊');
     if (!me) { ev(q, 'soup'); if (first) { remember(q, '🥣', `${p.first} brought soup to the bed`, 1); if (under(q) || q.age === 'elder') moment('🥣', `${p.first} brings soup, ${q.first} makes room for it`, [p, q], 1); } note(p.skills.cooking > 6 ? `The bedside soup is so good that ${q.first} considers staying ill` : `${q.first} has eaten the bedside soup, down to the last noodle`, '🥣', q); } else note(`${p.first} cooked soup for ${p.first}. Somebody has to`, '🥣', p);
   } },
   tea: { n: 'Bring tea', me: 'Make tea', ic: '🫖', min: 3, ok: (p, q) => big(p) && !little(q) && !!kettle(), do: function* (p, q) {
@@ -254,7 +254,7 @@ const NURSE = {
     const ok = yield* byBed(p, q, function* () { pose(p, 'care'); yield* wait(p, 5, { tick: dt => { if (chance(dt * .3)) bubble(p, pick(['🧸', '🌙', '💛'])); } }); }); if (!ok || !q.ill) return; q.needs.comfort = clamp(q.needs.comfort + 35); q.needs.social = clamp(q.needs.social + 10); nursedBy(p, q, 'tuck', 1, 6, 3); bubble(q, '😌'); if (under(q)) remember(q, '🧸', `${p.first} sat by the bed until the fever fell asleep`, 1);
   } },
   bed: { n: 'Send to bed', ic: '🛌', min: 0, ok: (p, q) => p !== q && !little(q) && big(p) && !atRest(q) && !asleep(q) && q.ill.k !== 'hic' && !!sickbed(q), do: function* (p, q) {
-    const ok = yield* byBed(p, q, function* () { pose(p, 'talk'); reactPose(q, 'listen'); babble(p, ''); yield* wait(p, 3, {}); bubble(p, '🛌'); }); if (!ok || !q.ill) return; const o = sickbed(q); if (!o) return; stopAll(q); q._q = []; enqueue(q, objAct('rest', o)); nursedBy(p, q, 'sent', 0, 1, 1);
+    const ok = yield* byBed(p, q, function* () { pose(p, 'talk'); reactPose(q, 'listen'); babble(p, ''); yield* wait(p, 3, {}); bubble(p, '🛌'); }); if (!ok || !q.ill) return; q.ill.bed = 1; const o = sickbed(q); if (!o) return; stopAll(q); q._q = []; enqueue(q, objAct('rest', o)); nursedBy(p, q, 'sent', 0, 1, 1);
   } },
   look: { n: 'Examine', ic: '🩺', min: 20, ok: (p, q) => p !== q && medic(p) && p.job.level > 0, do: function* (p, q) {
     const ok = yield* byBed(p, q, function* () { pose(p, 'care', 'steth'); if (!inBed(q)) reactPose(q, 'idle'); yield* wait(p, 9, { tick: dt => { if (chance(dt * .2)) bubble(p, pick(['🩺', '🤔', '👂'])); } }); }); if (!ok || !q.ill) return; const n = sinceIll(q, 'look') > 1100; nursedBy(p, q, 'look', n ? 8 + p.job.level * 2 : 0, 5, 2); if (q.ill?.k === 'lungs' && n) q.ill.st = clamp((q.ill.st ?? 100) + 20, 0, 100); if (p.job && n) learn(p, 'logic', 20); if (q.ill) note(`“Say ah,” says ${p.first}. ${q.first} says it. ${hoursLeft(q)}`, '🩺', q);
@@ -267,7 +267,7 @@ const hoursLeft = q => { const d = q.ill.pts / 40; return d < .6 ? 'One more goo
 const nurseAct = (key, q, auto) => ({ n: NURSE[key].n, ic: NURSE[key].ic, who: q.first, to: q.id, key: 'ill:' + key, auto, save: ['ill', key, q.id], gen: p => doNurse(p, q, key) });
 const selfAct = (key, p) => ({ n: NURSE[key].me, ic: NURSE[key].ic, key: 'ill:' + key, save: ['ill', key, p.id], gen: a => doNurse(a, a, key) });
 function* doNurse(p, q, key) { if (!unwell(q) || q.away || !NURSE[key].ok(p, q)) { bubble(p, '🤷'); return; } try { yield* NURSE[key].do(p, q); } finally { p._carry = null; } }
-RESUME.ill = (p, key, id) => { const q = byId(id); return q && NURSE[key] && unwell(q) && NURSE[key].ok(p, q) ? q === p ? selfAct(key, p) : nurseAct(key, q) : null; };
+RESUME.ill = (p, key, id, paid) => { const q = byId(id); if (paid) G.stock++; return q && NURSE[key] && unwell(q) && NURSE[key].ok(p, q) ? q === p ? selfAct(key, p) : nurseAct(key, q) : null; };
 /** who needs it most */
 const sickest = (p, not) => fam().filter(q => unwell(q) && !q.away && !little(q) && q.ill.k !== 'hic' && q !== not).sort((a, b) => sev(b) + (b === p ? -.2 : 0) - sev(a) - (a === p ? -.2 : 0))[0];
 ACTS.soup = { n: 'Cook a bedside soup', ic: '🥣', nm: p => { const q = sickest(p); return q && q !== p ? `Bedside soup for ${q.first}` : 'Cook a bedside soup'; }, ok: p => big(p) && p.age !== 'child' && p.hh && !G.out && canCook(p) && !!sickest(p), gen: function* (p) { const q = sickest(p); if (q) yield* doNurse(p, q, 'soup'); } };

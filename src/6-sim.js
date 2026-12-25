@@ -754,7 +754,7 @@ function tickCalls() {
 }
 const needNanny = () => !G.out && fam().some(p => little(p) && !p.away) && !fam().some(p => !p.away && (grown(p) || p.age === 'teen'));
 function* steal(p, o, c) {
-  const k = cellsAround(o); if (!k.length || !(yield* goto(p, k))) { c.d.bad = o.id; return; } const [x, z] = center(o); p.face = angTo(p, x, z); yield* wait(p, 15, { pose: 'crouch', prop: 'sack', tick: dt => { if (chance(dt * .2)) bubble(p, '🤫'); } }); if (!L.objs.includes(o) || o._u?.some(Boolean)) return;
+  const k = cellsAround(o).filter(c => !G.people.some(q => little(q) && !q.away && Math.hypot(q.x - c[0] - .5, q.z - c[1] - .5) < 1.1)); if (!k.length || !(yield* goto(p, k))) { c.d.bad = o.id; return; } const [x, z] = center(o); p.face = angTo(p, x, z); yield* wait(p, 15, { pose: 'crouch', prop: 'sack', tick: dt => { if (chance(dt * .2)) bubble(p, '🤫'); } }); if (!L.objs.includes(o) || o._u?.some(Boolean)) return;
   c.d.loot.push({ type: o.type, x: o.x, z: o.z, r: o.r, c: o.c }); removeObj(o); lotVer++; refreshRooms(); p._carry = 'sack'; pose(p, 'idle', 'sack');
 }
 /** somebody runs at the burglar; ch = chance to catch */
