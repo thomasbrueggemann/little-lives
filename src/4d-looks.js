@@ -41,7 +41,7 @@ function thinned(m,g,n) {
     }
   };
   const um = sun.shadow.updateMatrices;sun.shadow.updateMatrices = function (l) { for (const g of rigs) show(g,g.userData.far ? 2 : 1);return um.call(this,l);};
-  scene.onAfterRender = (_,s,c) => { if (c === camera) for (const g of rigs) eachMesh(g,m => { m.geometry = m._full;if (m._tiny) m.visible = true;});};
+  scene.onAfterRender = () => { /* after every camera: the shadows of a photo thin them out, too */ for (const g of rigs) eachMesh(g,m => { m.geometry = m._full;if (m._tiny) m.visible = true;});};
 }
 
 /* ---------- patterns ----------
