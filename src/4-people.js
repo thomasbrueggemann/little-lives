@@ -64,16 +64,16 @@ let needle = null; // {n}: how many new shapes may be made before the tailor put
 /* ---------- proportions ---------- */
 const APOSE = .56;
 /** height, thickness, head size, babyness */
-const PROP = { baby: [.3, .56, .8, 1], toddler: [.44, .63, .93, .85], child: [.7, .75, 1.01, .45], teen: [.94, .9, 1.03, .1], adult: [1, 1, 1.05, 0], elder: [.975, 1.02, 1.05, 0] };
+const PROP = { baby: [.3, .56, .8, 1], toddler: [.44, .63, .93, .85], child: [.7, .75, 1.01, .45], teen: [.94, .9, 1.07, .1], adult: [1, 1, 1.09, 0], elder: [.975, 1.02, 1.09, 0] };
 function proportions(age, g, build = .5, pr = 0) {
-  let [q, t, hs, b] = PROP[age]; const f = g === 'f', big = age === 'adult' || age === 'elder' || age === 'teen'; if (f && big) { q *= .955; hs *= .965; }
-  const bu = (Math.round(build * 8) / 8 - .5) * 2, w = (q + t) / 2, shx = (f && big ? .15 : big ? .176 : .158) * w * (1 + .03 * bu), a = .265 * q, fo = .235 * q, s = Math.sin(APOSE), c = Math.cos(APOSE), shy = 1.385 * q;
-  return { q, t, hs, b, bu, pr, big, old: age === 'elder', f: f && big, w, shx, shy, a, fo, el: [shx + s * a, shy - c * a], wr: [shx + s * (a + fo), shy - c * (a + fo)], hip: .9 * q, hx: .082 * w, knee: .49 * q, ank: .088 * q, waist: 1.06 * q, chest: 1.24 * q, neck: 1.42 * q, head: 1.5 * q, tall: 1.5 * q + .2 * hs, nr: (f && big ? .044 : big ? .053 : .047) * (1 + .07 * bu) };
+  let [q, t, hs, b] = PROP[age]; const f = g === 'f', big = age === 'adult' || age === 'elder' || age === 'teen'; if (f && big) { q *= .955; hs *= .975; }
+  const bu = (Math.round(build * 8) / 8 - .5) * 2, w = (q + t) / 2, shx = (f && big ? .14 : big ? .166 : .152) * w * (1 + .03 * bu), a = .265 * q, fo = .235 * q, s = Math.sin(APOSE), c = Math.cos(APOSE), shy = 1.385 * q;
+  return { q, t, hs, b, bu, pr, big, hand: t * (f && big ? .98 : 1.07) * (b > .8 ? 1.06 : 1), old: age === 'elder', f: f && big, w, shx, shy, a, fo, el: [shx + s * a, shy - c * a], wr: [shx + s * (a + fo), shy - c * (a + fo)], hip: .9 * q, hx: .082 * w, knee: .49 * q, ank: .088 * q, waist: 1.06 * q, chest: 1.24 * q, neck: 1.42 * q, head: 1.5 * q, tall: 1.5 * q + .2 * hs, nr: (f && big ? .044 : big ? .053 : .047) * (1 + .07 * bu) };
 }
 /** half width, half depth and forward shift of the trunk, from the crotch to the neck */
 const TRUNK = {
-  m: [[.8, .085, .07, -.006], [.85, .146, .106, -.01], [.9, .158, .114, -.012], [.96, .15, .107, -.004], [1.02, .14, .1, .002], [1.07, .136, .097, .004], [1.13, .143, .101, .004], [1.2, .156, .11, .002], [1.27, .163, .112, -.004], [1.33, .15, .096, -.012], [1.38, .1, .07, -.018], [1.43, .056, .054, -.018]],
-  f: [[.8, .085, .072, -.008], [.85, .152, .108, -.014], [.9, .168, .116, -.016], [.96, .152, .104, -.008], [1.02, .124, .089, .002], [1.07, .111, .081, .005], [1.13, .116, .084, .005], [1.2, .128, .092, .001], [1.27, .134, .09, -.005], [1.33, .122, .08, -.013], [1.38, .082, .06, -.018], [1.43, .047, .047, -.018]],
+  m: [[.8, .085, .07, -.006], [.85, .142, .104, -.01], [.9, .154, .112, -.012], [.96, .146, .105, -.004], [1.02, .137, .1, .002], [1.07, .132, .096, .004], [1.13, .138, .1, .004], [1.2, .15, .108, .002], [1.27, .158, .11, -.004], [1.33, .148, .096, -.012], [1.38, .104, .072, -.018], [1.43, .054, .052, -.018]],
+  f: [[.8, .085, .072, -.008], [.85, .148, .104, -.012], [.9, .163, .11, -.013], [.96, .15, .101, -.008], [1.02, .122, .087, .002], [1.07, .108, .08, .005], [1.13, .113, .083, .005], [1.2, .124, .09, .001], [1.27, .132, .089, -.005], [1.33, .122, .08, -.013], [1.38, .086, .062, -.018], [1.43, .046, .046, -.018]],
   k: [[.8, .085, .075, 0], [.85, .138, .11, -.004], [.9, .147, .118, -.006], [.98, .142, .115, .004], [1.06, .137, .113, .01], [1.13, .137, .11, .007], [1.2, .139, .106, .001], [1.28, .137, .096, -.005], [1.34, .12, .082, -.012], [1.39, .08, .062, -.016], [1.44, .05, .05, -.016]],
 };
 /** a tube whose cross-section follows a profile; loose lets cloth fall straight from the chest */
@@ -95,19 +95,19 @@ function bodyFns(P) {
   const torsoOf = loose => {
     const L0 = lathe(pts, P, loose), k = (.045 + .05 * loose) * t; return (x, y, z) => {
       const ax = Math.abs(x); let d = L0(x, y, z);
-      if (y > 1.1 * q) { d = smin(d, sdC(ax, y, z, .02 * t, 1.44 * q, -.024 * t, P.shx - .014 * t, 1.374 * q, -.008 * t, .03 * t, .034 * t * la), .05 * t); if (fr) d = smin(d, sdE(ax - .053 * w, y - 1.245 * q, z - .06 * t, .046 * t * la, .046 * t * la, .041 * t * la), k); else if (big) d = smin(d, sdE(ax - .062 * w, y - 1.275 * q, z - .066 * t, .062 * t, .042 * t, .036 * t), k); }
-      else d = smin(d, sdS(ax - .066 * w, y - .885 * q, z + .046 * t, (big ? .079 : .07) * t * lt), .055 * t);
+      if (y > 1.1 * q) { d = smin(d, sdC(ax, y, z, .028 * t, (fr ? 1.408 : 1.418) * q, -.024 * t, P.shx - .012 * t, 1.372 * q, -.01 * t, .029 * t, .033 * t * la), .045 * t); if (fr) d = smin(d, sdE(ax - .053 * w, y - 1.245 * q, z - .06 * t, .046 * t * la, .046 * t * la, .041 * t * la), k); else if (big) d = smin(d, sdE(ax - .062 * w, y - 1.272 * q, z - .056 * t, .074 * t, .05 * t, .031 * t), k); }
+      else d = smin(d, sdE(ax - .066 * w, y - .888 * q, z + .046 * t, (big ? fr ? .074 : .068 : .068) * t * lt, (big ? .08 : .07) * t * lt, (big ? fr ? .074 : .067 : .066) * t * lt), .05 * t);
       return d;
     };
   };
   const torso = torsoOf(0), neck = (x, y, z) => sdC(x, y, z, 0, 1.36 * q, -.026 * t, 0, 1.56 * q, -.002, (P.nr + .006) * t, P.nr * t);
   // limbs: radius follows the muscle along the bone
   const limb = (px, y, z, ax, ay, az, bx, by, bz, R) => { const dx = bx - ax, dy = by - ay, dz = bz - az, t2 = clamp(((px - ax) * dx + (y - ay) * dy + (z - az) * dz) / (dx * dx + dy * dy + dz * dz), 0, 1), x1 = px - ax - dx * t2, y1 = y - ay - dy * t2, z1 = z - az - dz * t2; return Math.sqrt(x1 * x1 + y1 * y1 + z1 * z1) - R(t2); };
-  const am = (fr ? .86 : big ? 1.04 : .95) * t * la, lm = t * lt, bump = (u, c, s) => Math.exp(-(((u - c) / s) ** 2));
-  const ru = u => (.0355 + .0105 * bump(u, .2, .2) + .006 * bump(u, .5, .24)) * am, rf = u => (.0275 + .0105 * bump(u, .22, .3) + .003 * (1 - u)) * am;
-  const rt = u => (.0505 + (fr ? .0385 : .034) * (1 - u) ** .85 + .004 * bump(u, .45, .25)) * lm, rs = u => (.0335 + .013 * bump(u, .02, .16) + (fr ? .0165 : .018) * bump(u, .3, .22)) * lm;
-  const arm = (x, y, z) => { const ax = Math.abs(x); return smin(limb(ax, y, z, P.shx, P.shy, 0, P.el[0], P.el[1], -.004 * t, ru), limb(ax, y, z, P.el[0], P.el[1], -.004 * t, P.wr[0], P.wr[1], 0, rf), .02 * t); };
-  const leg = (x, y, z) => { const ax = Math.abs(x); return smin(limb(ax, y, z, P.hx, P.hip, -.002, .09 * w, P.knee, .006 * t, rt), limb(ax, y, z, .09 * w, P.knee, .002 * t, .094 * w, P.ank, -.012 * t, rs) + .3 * Math.max(0, z) * sstep(P.ank, .2 * q, y) * sstep(P.knee, .4 * q, y), .03 * t); };
+  const am = (fr ? .89 : big ? 1.05 : .95) * t * la, lm = t * lt, bump = (u, c, s) => Math.exp(-(((u - c) / s) ** 2)), wr = .0222 * P.hand;
+  const ru = u => (.0316 + .0135 * bump(u, .13, .22) + .0068 * bump(u, .55, .2)) * am, rf = u => lerp((.0262 + .0115 * bump(u, .2, .25) + .005 * (1 - u)) * am, wr, sstep(.45, 1, u));
+  const rt = u => (.0455 + (fr ? .0405 : .036) * (1 - u) ** .9 + .0045 * bump(u, .5, .25)) * lm, rs = u => (.0312 + .0095 * bump(u, 0, .15) + (fr ? .0175 : .0195) * bump(u, .3, .2)) * lm;
+  const arm = (x, y, z) => { const ax = Math.abs(x); return smin(limb(ax, y, z, P.shx, P.shy, 0, P.el[0], P.el[1], -.006 * t, ru), limb(ax, y, z, P.el[0], P.el[1], -.006 * t, P.wr[0], P.wr[1], 0, rf), .007 * t); };
+  const leg = (x, y, z) => { const ax = Math.abs(x), u = (y - P.knee) / q + .11, calf = u > -.15 && u < .15 ? (1 - u * u * 44) ** 2 : 0, d = smin(limb(ax, y, z, P.hx, P.hip, -.002, .09 * w, P.knee, .006 * t, rt), limb(ax, y, z + .01 * t * calf, .09 * w, P.knee, .002 * t, .094 * w, P.ank, -.012 * t, rs) + .28 * Math.max(0, z) * sstep(P.ank, .2 * q, y) * sstep(P.knee, .4 * q, y), .011 * t); return Math.abs(y - P.knee) < .08 * q ? smin(d, sdE(ax - .09 * w, y - P.knee - .004 * q, z - .019 * t, .027 * lm, .036 * lm, .023 * lm), .016 * t) : d; };
   return { torso, torsoOf, neck, arm, leg };
 }
 /** clothing shapes as distance functions; the fine detail is in the 'wear' shader */
@@ -160,13 +160,20 @@ function skin(g, P, mode) {
   // trunk bones, then arm and leg; the last number tells right-hand bones apart
   const seg = [[BI.root, 0, .9 * q, 0, .97 * q, .12 * t, 0], [BI.spine, 0, 1.0 * q, 0, 1.14 * q, .11 * t, 0], [BI.chest, 0, 1.2 * q, 0, 1.36 * q, .125 * t, 0], [BI.neck, 0, 1.43 * q, 0, 1.6 * q, .05 * t, 0], [BI.armL, P.shx, P.shy, P.el[0], P.el[1], .046 * t, 3], [BI.foreL, P.el[0], P.el[1], P.wr[0], P.wr[1], .034 * t, 3], [BI.legL, P.hx, P.hip, kn, P.knee, .075 * t, 3], [BI.shinL, kn, P.knee, an, P.ank, .046 * t, 3]];
   const bl = .06 * t, n = seg.length, D = new Float32Array(n), W = new Float32Array(n);
+  // joint: first segment, its place, the direction through it, half width of the change, how much wider outside, which side that is
+  const J = [[4, P.el[0], P.el[1], Math.sin(APOSE), -Math.cos(APOSE), .042, .018, -1], [6, kn, P.knee, 0, -1, .056, .022, 1]];
   for (let i = 0, o = 0; i < p.count; i++, o += 4) {
     const x = A[i * 3], y = A[i * 3 + 1], z = A[i * 3 + 2], ax = Math.abs(x), R1 = x > 0 ? 0 : 1;
     if (mode === 'skirt' && y < 1.0 * q) { const s = sstep(1.0 * q, .8 * q, y), l = sstep(-.09 * P.w, .09 * P.w, x); si[o] = BI.root; sw[o] = 1 - s; si[o + 1] = BI.legL; sw[o + 1] = s * l; si[o + 2] = BI.legR; sw[o + 2] = s * (1 - l); continue; }
     // keep the side of the chest from following the arm, and the other way round
-    const xm = (P.shx + (P.shy - y) * Math.tan(APOSE) + .08 * t) / 2 + .012 * t, below = sstep(P.shy - .035 * q, P.shy - .085 * q, y), arm = sstep(xm - .018 * t, xm + .018 * t, ax), fa = lerp(1, arm, below), ft = lerp(1, 1 - arm, below); let m = 9;
+    const xm = (P.shx + (P.shy - y) * Math.tan(APOSE) + .08 * t) / 2 + .012 * t, below = sstep(P.shy - .005 * q, P.shy - .06 * q, y), arm = sstep(xm - .018 * t, xm + .018 * t, ax), fa = lerp(1, arm, below), ft = lerp(1, 1 - arm, below); let m = 9;
     for (let k = 0; k < n; k++) { const s = seg[k]; D[k] = sdC(ax, y, z, s[1], s[2], 0, s[3], s[4], 0, s[5]); W[k] = k === 4 || k === 5 ? fa : ft; if (W[k] > .4 && D[k] < m) m = D[k]; }
-    let sum = 0; for (let k = 0; k < n; k++) { const v = Math.max(0, 1 - (D[k] - m) / bl); W[k] *= v * v; }
+    for (let k = 0; k < n; k++) { const v = Math.max(0, 1 - (D[k] - m) / bl); W[k] *= v * v; }
+    // only what lies outside the shoulder goes up with a raised arm, the chest keeps its side
+    const in4 = W[4]; W[4] *= sstep(P.shx - .06 * t, P.shx + .02 * t, ax + Math.max(0, y - P.shy) * .6); if (W[2] + W[1] < .05) W[2] += in4 - W[4];
+    // elbows and knees change over across the joint, sharply on the inside of the bend and widely outside
+    for (const j of J) { const sum2 = W[j[0]] + W[j[0] + 1]; if (!sum2) continue; const along = (ax - j[1]) * j[3] + (y - j[2]) * j[4], h = (j[5] + j[6] * clamp(z * j[7] / (.03 * t), -1, 1)) * q, v = sstep(-h, h, along); W[j[0]] = sum2 * (1 - v); W[j[0] + 1] = sum2 * v; }
+    let sum = 0;
     for (let c = 0; c < 4; c++) { let b = 0; for (let k = 1; k < n; k++) if (W[k] > W[b]) b = k; const v = Math.max(0, W[b]); si[o + c] = seg[b][0] + R1 * seg[b][6]; sw[o + c] = v; sum += v; W[b] = -1; }
     if (sum) for (let c = 0; c < 4; c++) sw[o + c] /= sum; else sw[o] = 1;
   }
@@ -189,17 +196,17 @@ function joinRigid(parts) {
 /** a relaxed left hand: palm towards -x, thumb forward, fingers curling a little */
 const handGeo = () => geo('hand', () => {
   const S0 = []; // finger segments: [ax, ay, az, bx, by, bz, r1, r2]
-  [[-.0262, .86, .0082], [-.0088, .97, .0088], [.0088, 1, .009], [.0262, .92, .0087]].forEach(([z, l, r], i) => { let x = 0, y = -.078 + Math.abs(i - 2) * .003, a = .1 + (3 - i) * .05, zz = z; for (const [len, bend, k] of [[.036, .24, 1], [.024, .3, .92], [.019, .2, .82]]) { const nx = x - Math.sin(a) * len * l, ny = y - Math.cos(a) * len * l, z2 = zz + z * .05; S0.push([x, y, zz, nx, ny, z2, r * k, r * k * .93]); x = nx; y = ny; zz = z2; a += bend; } });
+  [[-.0272, .86, .0077], [-.0092, .97, .0083], [.009, 1, .0085], [.0272, .92, .0082]].forEach(([z, l, r], i) => { let x = 0, y = -.078 + Math.abs(i - 2) * .003, a = .1 + (3 - i) * .05, zz = z; for (const [len, bend, k] of [[.036, .24, 1], [.024, .3, .92], [.019, .2, .82]]) { const nx = x - Math.sin(a) * len * l, ny = y - Math.cos(a) * len * l, z2 = zz + z * .05; S0.push([x, y, zz, nx, ny, z2, r * k, r * k * .93]); x = nx; y = ny; zz = z2; a += bend; } });
   return meshSDF((x, y, z) => {
     let d = sdC(x, y, z * .9, 0, .025, 0, 0, -.015, 0, .0225, .0225); d = smin(d, sdE(x + .001, y + .05, z + .001, .0135, .042, .0375), .02); d = smin(d, sdE(x + .008, y + .036, z - .018, .012, .024, .014), .012);
-    let e = 1; for (const s of S0) e = smin(e, sdC(x, y, z, ...s), .0025); d = smin(d, e, .007);
+    let e = 1; for (const s of S0) e = smin(e, sdC(x, y, z, ...s), .0012); d = smin(d, e, .006);
     return smin(d, smin(sdC(x, y, z, -.004, -.02, .022, -.012, -.05, .046, .0118, .0098), sdC(x, y, z, -.012, -.05, .046, -.019, -.079, .053, .0098, .0078), .004), .01);
   }, [-.06, -.175, -.055], [.04, .055, .075], .0052);
 });
 /* ---------- feet: 0 sneakers, 1 smart, 2 boots, 3 bare; origin at the ankle ---------- */
 const shoeF = k => (x, y, z) => {
   const bx = x - .006 * sstep(-.02, .1, z); // toes turn in a little
-  if (k === 3) { let d = sdC(bx, y, z, 0, -.052, -.034, 0, -.067, .072, .03, .021); d = smin(d, sdC(x, y, z, 0, .03, -.008, 0, -.04, -.014, .033, .034), .03); d = smin(d, sdE(bx, y + .062, z - .062, .037, .02, .035), .02); let e = 1; for (let i = 0; i < 5; i++) e = Math.min(e, sdE(bx + .026 - i * .0125, y + .074, z - .108 - [.0, .006, .01, .012, .014][i], .0062 + (i === 4 ? .004 : 0), .0085 + (i === 4 ? .002 : 0), .016)); return smin(d, e, .007); }
+  if (k === 3) { let d = sdC(bx, y, z, 0, -.052, -.034, 0, -.067, .072, .03, .021); d = smin(d, sdC(x, y, z, 0, .03, -.01, 0, -.04, -.014, .0275, .031), .03); d = smin(d, sdE(bx, y + .062, z - .062, .037, .02, .035), .02); let e = 1; for (let i = 0; i < 5; i++) e = Math.min(e, sdE(bx + .026 - i * .0125, y + .074, z - .108 - [.0, .006, .01, .012, .014][i], .0062 + (i === 4 ? .004 : 0), .0085 + (i === 4 ? .002 : 0), .016)); return smin(d, e, .007); }
   let d = sdC(bx, y, z, 0, -.046, -.034, 0, -.057, .075, .037, k === 1 ? .031 : .035); d = smin(d, sdE(bx, y + .06, z - (k === 1 ? .1 : .088), k === 1 ? .034 : .04, k === 1 ? .021 : .029, k === 1 ? .056 : .048), .025); d = smin(d, sdE(x, y + .052, z + .038, .035, .042, .036), .02);
   return smin(d, k === 2 ? sdC(x, y, z, 0, .1, -.014, 0, -.04, -.012, .05, .043) : sdC(x, y, z, 0, .008, -.01, 0, -.04, -.01, .04, .043), .022);
 };
@@ -417,7 +424,7 @@ function buildRig(l0, age, g) {
   const body = shape('body' + key, () => {
     const f = (x, y, z) => { let d = F.torso(x, y, z); if (y > .7 * q) d = smin(d, F.arm(x, y, z), .032 * P.t); if (y < 1.05 * q) d = smin(d, F.leg(x, y, z), .03 * P.t); return y > 1.25 * q ? smin(d, F.neck(x, y, z), .04 * P.t) : d; };
     const hide = (x, y, z) => (K.top && K.top(x, y, z) < -.007) || (K.bottom && K.bottom(x, y, z) < -.007);
-    const m = skin(meshSDF(f, lo, hi, hh, hide, 1), P), hand = handGeo(), s = P.t * (P.f ? .9 : .98) * (tiny ? 1.05 : 1), parts = [[m, G0, null]];
+    const m = skin(meshSDF(f, lo, hi, hh, hide, 1), P), hand = handGeo(), s = P.hand, parts = [[m, G0, null]];
     for (const [sx, b] of [[1, BI.handL], [-1, BI.handR]]) parts.push([hand, new THREE.Matrix4().makeTranslation(sx * P.wr[0], P.wr[1], 0).multiply(new THREE.Matrix4().makeRotationZ(sx * APOSE)).multiply(new THREE.Matrix4().makeScale(s * sx, s, s)), b]);
     return joinRigid(parts);
   });
@@ -426,7 +433,7 @@ function buildRig(l0, age, g) {
   const rigidTo = (g1, b) => { const n = g1.attributes.position.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = b; sw[i * 4] = 1; } g1.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g1.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); return g1; };
   const shirt = K.shirt && shape('shirt' + key, () => skin(meshSDF(K.shirt, [-.15, (K.sy || 1) * q, -.02], [.15, 1.55 * q, .22], .009, null, 1), P));
   const collar = K.collar && shape('collar' + key, () => rigidTo(meshSDF(K.collar, [-.12 * P.t, 1.37 * q, -.12 * P.t], [.12 * P.t, 1.52 * q, .12 * P.t], .0046 * Math.max(.7, P.t), null, 1), BI.chest));
-  const sk0 = l.outfit || age === 'baby' ? 3 : l.shoes, low = (sk0 === 2 || sk0 === 9) && longLegs(T, one) ? 1 : 0, feet = (n, G) => geo(n + sk0 + low + [age, P.f].join(), () => joinRigid([1, -1].map(s => [G, new THREE.Matrix4().makeTranslation(s * .094 * P.w, P.ank, 0).multiply(new THREE.Matrix4().makeRotationY(s * .12)).multiply(new THREE.Matrix4().makeScale(s * P.t * (P.f ? .92 : 1), P.ank / .086, P.t * (P.f ? .93 : 1))), s > 0 ? BI.footL : BI.footR])));
+  const sk0 = l.outfit || age === 'baby' ? 3 : l.shoes, low = (sk0 === 2 || sk0 === 9) && longLegs(T, one) ? 1 : 0, feet = (n, G) => geo(n + sk0 + low + [age, P.f].join(), () => joinRigid([1, -1].map(s => [G, new THREE.Matrix4().makeTranslation(s * .094 * P.w, P.ank, 0).multiply(new THREE.Matrix4().makeRotationY(s * .12)).multiply(new THREE.Matrix4().makeScale(s * P.t * (P.f ? 1 : 1.09), P.ank / .086, P.t * (P.f ? 1 : 1.1))), s > 0 ? BI.footL : BI.footR])));
 
   const root = new THREE.Group(), bodyG = new THREE.Group(); root.add(bodyG); root.userData.rig = 1;
   const b = {}; BONES.forEach(n => { b[n] = new THREE.Bone(); b[n].name = n; });
@@ -497,10 +504,23 @@ function stride(T, r, p, D, st, hh, z0, up, off) {
     T['leg' + k][0] = -th; T['shin' + k][0] = kn; T['foot' + k][0] = f + th - kn; T['leg' + k][2] = k === 'L' ? -.035 : .035;
   }
 }
+/** standing like a person: the weight on one leg, hips and shoulders tilted against each other, the free knee eased.
+    Every figure has its own rhythm; sex, age, character and mood change the stance. r.sx = sideways shift of the hips */
+function standing(T, t, r) {
+  const P = r.P, f = P.f, sd = r.seed, p = r.who?.pers, out = (p?.outgoing ?? 5) - 5, kid = P.big ? 0 : 1, low = Math.max(0, -(r.face?.s ?? .3)) + Math.max(0, r.face?.tired || 0), teen = r.who?.age === 'teen' ? 1 : 0;
+  const per = 7 + (sd * 1.7 % 1) * 8 - ((p?.active ?? 5) - 5) * .5 - kid * 2.5, w = clamp(sin(t * 3.14159 / per + sd * 5) * 4, -1, 1), a = r.elder ? .5 : f ? 1.15 : P.bu > .4 ? .6 : .8, br = sin(t * (1.55 + kid * .5) + sd), drift = sin(t * .23 + sd * 3);
+  const hip = .042 * w * a, dx = .022 * w * a * P.q, k = dx / P.hip, stance = f ? -.006 : .034;
+  T.root[2] = hip; T.root[1] = drift * .035; T.chest[2] = -hip * 1.35; T.head[2] = hip * .35 + sin(t * .31 + sd) * .02; r.sx = dx;
+  for (const [K, s] of [['L', 1], ['R', -1]]) {
+    const free = Math.max(0, -w * s) * (r.elder ? .5 : 1); T['leg' + K][2] = -hip - k + s * (stance + free * .03); T['foot' + K][2] = k - s * (stance + free * .03); T['leg' + K][0] = -.12 * free; T['shin' + K][0] = .25 * free; T['foot' + K][0] = -.13 * free; T['leg' + K][1] = s * (f ? .03 : .09) + s * free * .12;
+    const idle = Math.max(0, -w * s); T['arm' + K][2] = s * ((f ? .17 : .18) + .02 * P.bu + out * .006 + br * .007 - s * hip * .8); T['arm' + K][0] = (f ? -.03 : .03) + sin(t * (.8 + kid) + sd + s) * (.025 + kid * .05); T['fore' + K][0] = -(f ? .3 : .24) - idle * .12; T['hand' + K][0] = -.1; T['hand' + K][1] = -s * .22;
+  }
+  T.chest[0] = br * .012 - out * .006 + low * .1 + teen * .03; T.head[0] = -br * .006 + low * .12 - out * .006 - teen * .02; T.head[1] = sin(t * .37 + sd) * .1;
+}
 const sitLegs = T => { T.legL[0] = T.legR[0] = -1.48; T.shinL[0] = T.shinR[0] = 1.42; T.legL[2] = .1; T.legR[2] = -.1; };
 const POSE = {
-  idle(T, t, r) { const s = sin(t * .6 + r.seed); T.root[2] = s * .018; T.chest[2] = -s * .02; T.head[1] = sin(t * .37 + r.seed) * .1; T.armL[0] = sin(t * .9) * .03; T.armR[0] = -sin(t * .8) * .03; T.foreL[0] = -.18; T.foreR[0] = -.2; },
-  walk(T, t, r) { const p = r.phase, c = cos(p); stride(T, r, p, 1.461, .52, .865 - .02 * cos(p * 2), .33, .075, .75); T.armL[0] = c * .42 - .04; T.armR[0] = -c * .42 - .04; T.foreL[0] = -.3 - Math.max(0, -c) * .3; T.foreR[0] = -.3 - Math.max(0, c) * .3; T.root[1] = -c * .06; T.legL[1] = T.legR[1] = c * .06; T.chest[1] = c * .13; T.head[1] = -c * .06; T.chest[0] = .04; },
+  idle(T, t, r) { standing(T, t, r); },
+  walk(T, t, r) { const p = r.phase, c = cos(p); stride(T, r, p, 1.461, .52, .865 - .02 * cos(p * 2), .33, .075, .75); T.armL[0] = c * .42 - .04; T.armR[0] = -c * .42 - .04; T.foreL[0] = -.3 - Math.max(0, -c) * .3; T.foreR[0] = -.3 - Math.max(0, c) * .3; T.root[1] = -c * .06; T.legL[1] = T.legR[1] = c * .06; T.chest[1] = c * .13; T.head[1] = -c * .06; T.chest[0] = .04; const h = sin(p) * (r.P.f ? .055 : .035); T.root[2] = h; T.chest[2] = -h * 1.3; T.head[2] = h * .3; T.legL[2] -= h; T.legR[2] -= h; T.footL[2] = -T.legL[2] - h; T.footR[2] = -T.legR[2] - h; },
   run(T, t, r) { const p = r.moving ? r.phase * .6 : t * 10, c = cos(p); stride(T, r, p, 2.435, .34, .85 + .03 * cos(p * 2 - 5.28), .36, .2, 1.05); T.armL[0] = c * .75; T.armR[0] = -c * .75; T.foreL[0] = T.foreR[0] = -1.5; T.root[1] = -c * .08; T.legL[1] = T.legR[1] = c * .08; T.chest[1] = c * .18; T.head[1] = -c * .08; T.chest[0] = .13; },
   sit(T, t, r) { sitLegs(T); T.chest[0] = .02 + sin(t * .9) * .01; T.armL[0] = T.armR[0] = -.15; T.foreL[0] = T.foreR[0] = -.95; T.armL[2] = .08; T.armR[2] = -.08; T.head[1] = sin(t * .3 + r.seed) * .1; },
   sittalk(T, t, r) { POSE.sit(T, t, r); T.armR[0] = -.7 + sin(t * 3) * .15; T.foreR[0] = -1.2 + sin(t * 4.3) * .3; T.head[0] = sin(t * 2.3) * .06; },
@@ -553,7 +573,7 @@ function carLegs(T, r, h, floor) {
   T.legL[0] = T.legR[0] = -Math.PI / 2 - up; T.shinL[0] = T.shinR[0] = kn; T.footL[0] = T.footR[0] = Math.PI / 2 + up - kn - .6 * e; return Math.sin(up);
 }
 function animate(r, name, t, dt, y = 0) {
-  for (const n of BONES) { const a = T0[n]; a[0] = a[2] = a[1] = 0; } T0.armL[2] = .1; T0.armR[2] = -.1; r.bob = 0; r.drop = 0;
+  for (const n of BONES) { const a = T0[n]; a[0] = a[2] = a[1] = 0; } T0.armL[2] = .1; T0.armR[2] = -.1; r.bob = 0; r.drop = 0; r.sx = 0;
   (POSE[name] || POSE.idle)(T0, t, r); const car = r.knee = SIT[name] ? carOf(r) : 0; if (car) r.knee = carLegs(T0, r, y + .075 * r.P.t, car.van ? .33 : .27);
   if (r.back) { T0.spine[0] -= r.back; T0.head[0] += r.back * .7; } if (r.lean) { T0.spine[0] += r.lean * .6; T0.chest[0] = r.lean * .4; T0.head[0] -= r.lean * .35; }
   if (r.elder && !LIE[name]) { T0.chest[0] += .1; T0.head[0] -= .08; }
@@ -561,7 +581,7 @@ function animate(r, name, t, dt, y = 0) {
   for (const n of BONES) { const c = r.cur[n], a = T0[n], b = r.b[n], q = LEGB[n] ? kl : k; for (let i = 0; i < 3; i++) c[i] += (a[i] - c[i]) * q; b.rotation.set(c[0], c[1], c[2]); }
   const lie = LIE[name] ? 1 : 0; let hy = r.y + P.hip * cos(r.lay * Math.PI / 2); r.lay += (lie - r.lay) * (1 - Math.exp(-dt * 6)); if (Math.abs(lie - r.lay) < .002) r.lay = lie;
   hy += ((lie ? y + .04 : SIT[name] ? y + .075 * P.t : y + P.hip + r.bob - r.drop) - hy) * (g ? kl : 1 - Math.exp(-dt * 9)); r.y = hy - P.hip * cos(r.lay * Math.PI / 2); // the hips travel, whatever the body does around them
-  r.body.position.y = r.y + (r.hop || 0); r.body.rotation.x = -Math.PI / 2 * r.lay; r.body.position.z = r.lay * (P.tall - 1.62);
+  r.body.position.y = r.y + (r.hop || 0); r.body.rotation.x = -Math.PI / 2 * r.lay; r.body.position.z = r.lay * (P.tall - 1.62); r.body.position.x += (r.sx * (1 - r.lay) - r.body.position.x) * k;
   // face: gaze, blinking and expression, all through the face shader; at rest a light smile, and eyes that glance away only for a moment
   r.blink -= dt; if (r.blink < 0) r.blink = rnd(1.8, 5.5); const f = r.face, n = r.fNow, shut = name === 'sleep' || name === 'curl' || r.blink < .12, E = r.ex;
   r.glance -= dt; if (r.glance < 0) { const ahead = !r.look[0]; r.look = ahead ? [rnd(.07, .2) * (chance(.5) ? 1 : -1), rnd(-.07, .04)] : [0, 0]; r.glance = ahead ? rnd(.35, .9) : rnd(2.5, 7); } r.eyes.forEach(e => { e.rotation.y += (r.look[0] - e.rotation.y) * k; e.rotation.x += (-r.look[1] - e.rotation.x) * k; });
