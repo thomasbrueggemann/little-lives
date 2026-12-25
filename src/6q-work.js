@@ -103,7 +103,7 @@ function workTold(p, t) {
 }
 carHook('jobReady', (g, p) => g(p) && (p.job.good || 0) >= workGood(p.job.level + 1));
 carHook('promote', (g, p) => { const t = g(p); p.job.perf = 25; p.job.good = 0; return t; });
-carHook('fire', (g, p) => { const J = p.job, v = J.pt ? 0 : jobPay(p) * clamp(Math.floor((J.n || J.level * 2) / 4), 0, 4); if (!J.pt) (p.pastJob = p.pastJob || {})[J.t] = Math.max(0, J.level - 2); g(p); p.idle = 0; if (v) { pay(v); note(`${p.first} gets ${money(v)} of severance pay and a cardboard box`, '📦', p); } });
+carHook('fire', (g, p) => { const J = p.job, v = J.pt || !(J.n >= 7 - jobOff(p).length) ? 0 : jobPay(p) * clamp(Math.floor(J.n / 4), 0, 4); if (!J.pt) (p.pastJob = p.pastJob || {})[J.t] = Math.max(0, J.level - 2); g(p); p.idle = 0; if (v) { pay(v); note(`${p.first} gets ${money(v)} of severance pay and a cardboard box`, '📦', p); } });
 carHook('comeHome', (g, p) => {
   const k = p.away?.k, J = k === 'work' && p.job, n = p.needs, add = (a, v) => n[a] = clamp(n[a] + v);
   if (J) { J.n = (J.n || 0) + 1; p.wdays = (p.wdays || 0) + 1; if (p._mood > 20) J.good = (J.good || 0) + 1; if (J.pace === 'hard') { J.perf += 10; add('energy', -14); add('fun', -10); } else if (J.pace === 'easy') { J.perf = Math.max(-99, J.perf - 13); add('energy', 10); add('fun', 10); } else if (J.pace === 'social') { J.perf -= 4; add('social', 12); } if (J.c === 'half') { J.perf -= 8; for (const a of ['energy', 'hunger', 'fun', 'comfort']) add(a, 14); } }
