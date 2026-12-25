@@ -161,6 +161,7 @@ function pairHands(p, r, v, n, t, body, hd, L, R) {
   }
   return [L, R];
 }
+const lotObjs = () => L.objs; // in grips L is the left hand
 /** finds out what the hands of p are doing in the pose that is shown, and puts them there */
 function grips(p, t, dt) {
   const r = p._r, P = r.P, q = P.q, v = p._v, n = p._show, prop = r.propName, seated = SIT[n] && !v.path.length; let L = null, R = null, lean = 0; if (p.age === 'baby') return;
@@ -178,7 +179,7 @@ function grips(p, t, dt) {
     if (n === 'swing') { const a = r.sway || 0, h = .5 * q + .06, s = x => body(x * .185, hy + h * cos(a), h * sin(a) + .01); L = [s(1), 'in']; R = [s(-1), 'in']; }
   }
   if (n === 'siteat' || n === 'eat') {
-    const e = Math.max(0, sin(t * 2.2)) ** .7, tb = seated && v.tb; if (prop === 'plate') { const c = tb ? body(.03, .775, .5) : body(.09, r.y + (seated ? 1.03 : 1.04) * q, .3 * q), m = hd(-.02, -.07, .15); L = tb ? [body(.17, .8, .43), 'down'] : [c.clone().setY(c.y - .02), 'up']; R = [c.clone().add(body(-.06, .08, -.02).sub(body(0, 0, 0))).lerp(m, e), 'cup']; v.pl = tb ? c : null; } else { L = null; R = sip(e); }
+    const e = Math.max(0, sin(t * 2.2)) ** .7, tb = seated && v.tb; if (prop === 'plate') { const c = tb ? body(.03, .775, .5) : body(.09, r.y + (seated ? 1.03 : 1.04) * q, .3 * q), m = hd(-.02, -.07, .15); if (tb && lotObjs().some(o => o.type === 'dish' && o.y && Math.hypot(o._m.position.x - c.x, o._m.position.z - c.z) < .3)) c.y += .05; L = tb ? [body(.17, .8, .43), 'down'] : [c.clone().setY(c.y - .02), 'up']; R = [c.clone().add(body(-.06, .08, -.02).sub(body(0, 0, 0))).lerp(m, e), 'cup']; v.pl = tb ? c : null; } else { L = null; R = sip(e); }
   } else v.pl = null;
   if (n === 'drink') R = sip(Math.max(0, Math.min(1, sin(t * .9) * 1.6)));
   if (LIE[n]) L = R = null;
