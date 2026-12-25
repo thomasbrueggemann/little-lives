@@ -8,7 +8,7 @@
      v  the highest level reached · c  clubs: day of joining · x  minutes in all
      t  how much each topic matters, 0 to 9 · q  quirks · f  favourites and habits
      d  what was done today · m  a mood that lasts: [name, until when]
-   Hooks in 6-sim.js: bent, bentSoc, selfPick, ownWill (decide), talkTopic and
+   Hooks in 6-sim.js: bent, bentSoc, ownWill (decide), talkTopic and
    talkedAbout (doSocial), rhythm (bedtime), ownSeat (chairs), ownDish (cooking).
    ============================================================ */
 
@@ -173,11 +173,6 @@ function bent(p, k, o) {
 function bentSoc(p, q) {
   const me = p.me; if (!me) return 1; const o = p.pers.outgoing, D = selfToday(p), M = p.hh && SELFMOODS[moodOf(p)], R = p.rel[q.id]; let m = (.5 + o * .135) * (p.needs.social < 0 ? 1.15 : 1 / (1 + (D.talk || 0) / (25 + o * 26))); if (M) m *= M.soc; if (R) m *= clamp(.75 + (R.d + R.l) * .003, .5, 1.35);
   if (me.f.am > 0 && hour() < 9.5 && hour() > 4) m *= .3; if (!q.hh && p.hh && o < 4) m *= .5; if (moodOf(q) === 'grief' && p.pers.nice > 5 && (R?.l || 0) > 15) m *= 2; return m;
-}
-/** which of the things they could do with each other it is going to be: [['soc', key], …] */
-function selfPick(p, q, l) {
-  const P = p.pers, md = moodOf(p), last = p.rel[q.id]?.last, qs = (p.me?.q || []).map(k => QUIRKS[k]?.soc).filter(Boolean);
-  return selfDraw(l, ([, k]) => { const S = SOCIAL[k]; if (!S) return 1; let w = k === 'chat' ? 1.7 + P.outgoing * .1 : 1; w *= S.mean ? .3 + (10 - P.nice) * .12 : S.cat === 'Funny' ? .3 + P.playful * .15 : S.cat === 'Friendly' ? .6 + P.nice * .08 : 1; if (S.tr && S.cat !== 'Funny') w *= .5 + P[S.tr] * .1; if (last === k) w *= .4; if (md === 'grief') w *= S.cat === 'Funny' ? .15 : k === 'hug' ? 4 : 1; if (md === 'love' && S.rom) w *= 3; if (md === 'sore' && S.cat === 'Funny') w *= .3; if (moodOf(q) === 'grief') w *= k === 'hug' ? 6 : S.cat === 'Funny' ? .3 : 1; for (const x of qs) if (x[k]) w *= x[k]; return w; }) || pick(l);
 }
 
 /* ---------- places ---------- */
