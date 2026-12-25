@@ -99,6 +99,12 @@ RESUME.fdish = (p, i, q) => ({ n: 'Eat', ic: '🍽️', auto: false, save: ['fdi
   const h = () => L.objs.some(o => isA(o, 'fridge')), cook = p => big(p) && p.age !== 'child'; Object.assign(ACTS.meal, { ok: p => cook(p) && G.stock >= 1 && (stoveReady() || G.stock >= 2), gen: (p, o, R, A) => cookDish(p, o, R, A) });
   Object.assign(ACTS.dinner, { nm: () => mealOf() === 'b' ? 'Make breakfast for everyone' : 'Cook dinner for everyone', icf: () => mealOf() === 'b' ? '🍳' : '🍲', ok: p => cook(p) && stoveReady() && G.stock >= 4 && h(), gen: (p, o, R, A) => cookDish(p, o, R, A, 1) });
 }
+{ // the grill: four dishes, dry weather, and not every evening
+  const G0 = ACTS.grill, l = () => FOOD.map((f, i) => i).filter(i => FOOD[i].fire), f = G0.auto; Object.assign(G0, { auto: (p, o) => raining() || snowing() || wxTemp() < 7 ? -99 : f(p, o) - (G.t - (G.fst?.gr ?? -9e9) < 3000 ? 14 : 0) + (WX.S === 'summer' ? 3 : 0),
+    to: (p, o) => l().map(i => ({ n: dishName(i), ic: FOOD[i].R[1], f: () => order(objAct('grill', o, false, FOOD[i].R)) })), gen: function* (p, o, R, A) {
+      if (G.out) pay(-25); else { if (G.stock < 5) return; G.stock -= 5; } A.save = ['grill', o.id, G.out ? 0 : 5, G.out ? 25 : 0]; const F = FG(), eaters = G.out ? [p] : fam(), i = R ? dishOf(R) : l().map(i => [rnd(4) + eaters.reduce((s, q) => s + likesDish(q, i), 0) / eaters.length - (F.last.includes(i) ? 2 : 0) + (cropFor(i) ? 1.5 : 0), i]).sort((a, b) => b[0] - a[0])[0][1], k = cropFor(i);
+      p._dish = i; const ok = yield* cookAt(p, o, 26); p._dish = null; if (!ok) return; A.save = null; F.gr = G.t; if (k) F.crop[k] -= 2; const q = dishResult(p, i, o, k); didCook(p, i, q); yield* serveFood(p, cellsAround(o), 82, q, 8, FOOD[i].R[0], FOOD[i].R[1]); yield* grabFood(p); } });
+}
 /** portions that already stand on the tables: whoever sees them does not start to cook */
 const laid = () => L.objs.reduce((n, o) => n + (o.type === 'platter' && !o.bad && /[ldbs]/.test(FOOD[o.c]?.at || '') ? o.n : 0), 0);
 for (const k of ['meal', 'dinner', 'snack']) { const f = ACTS[k].auto; ACTS[k].auto = (p, o) => p.needs.hunger > -30 && laid() > (k === 'dinner' || G.event ? 5 : 1) ? -99 : f(p, o); }

@@ -74,10 +74,13 @@ Chocolate cake|🍫|3|38|46|kt|v o $4|P wc1 dw2/C zc1 dw9 br3
 Spice biscuits|🍪|2|26|28|ks|v o w $3|P tb4 dw4/P tb14 dw12
 Cream layer cake|🎂|8|60|50|kt|v o $6|P wp1 bw2 br1/C zp1 zw2 bw7 br7
 Elderberry jam|🍯|2|30|0|j|v crop:berry $1|G fv/G fv
-Barbecue|🌭|0|0|0||h|P ib3 cr2 cg2 lg2/T ib8 mB1 cy4 cr5 lg4
-Pizza|🍕|0|0|0|||P wy1 tr2 lG2/T zk1 qk1 fr tr6 lG6
-Wedding cake|💒|0|0|0||v|P ww1 bp2/C zw1 zw2 zw3 bp12 lg5`.slice(1).split('\n').map(t => {
-  const [n, ic, lv, mn, hu, at, op, look] = t.split('|'), o = op.split(' '), has1 = k => o.includes(k), num = k => o.find(x => x[0] === k)?.slice(1); return { R: [n, ic, +lv, +mn, +hu], at, v: has1('v'), oven: has1('o'), raw: has1('r'), S: { p: 'spring', u: 'summer', a: 'autumn', w: 'winter' }[o.find(x => x.length === 1 && 'puaw'.includes(x))], crop: o.find(x => x.startsWith('crop:'))?.slice(5), $: +num('$') || 6, look: look.split('/') };
+Barbecue|🌭|0|0|82||h|P ib3 cr2 cg2 lg2/T ib8 mB1 cy4 cr5 lg4
+Pizza|🍕|0|0|70|||P wy1 tr2 lG2/T zk1 qk1 fr tr6 lG6
+Wedding cake|💒|0|0|50||v|P ww1 bp2/C zw1 zw2 zw3 bp12 lg5
+Grilled corn|🌽|0|0|72||v h crop:corn|P iy2 lg2/T iy8 dw6 lg4
+Fish on sticks|🐟|0|0|80||h|P ik1 ts3 lg2/T ts9 ik3 ty4 lg4
+Vegetable skewers|🌶️|0|0|74||v h crop:courgette|P ig1 br2 cy2 cg2/T ig4 br5 cy6 cg5`.slice(1).split('\n').map(t => {
+  const [n, ic, lv, mn, hu, at, op, look] = t.split('|'), o = op.split(' '), has1 = k => o.includes(k), num = k => o.find(x => x[0] === k)?.slice(1); return { R: [n, ic, +lv, +mn, +hu], at, v: has1('v'), oven: has1('o'), raw: has1('r'), fire: has1('h'), S: { p: 'spring', u: 'summer', a: 'autumn', w: 'winter' }[o.find(x => x.length === 1 && 'puaw'.includes(x))], crop: o.find(x => x.startsWith('crop:'))?.slice(5), $: +num('$') || 6, look: look.split('/') };
 });
 /** the same order as RECIPES; the first twelve were there before. Rows after the last recipe are only looks */
 const FOOD = FOODLIST, FOODN = Object.fromEntries(FOOD.map((f, i) => [f.R[0], i])), JAM = FOODN['Elderberry jam'];
@@ -139,7 +142,7 @@ function foodModel(i, big1) {
   });
 }
 /** what is in the pan while it is on the fire */
-const panModel = i => geoObj('pan' + i, () => { const f = FOOD[i], s = (f?.look[1] || f?.look[0] || 'x hn').slice(2).split(' ').filter(t => 'fhsbctile'.includes(t[0])).slice(0, 3).join(' '), pot = 'BN'.includes(f?.look[0][0]); return pot ? [Lt([[0, 0], [.095, 0], [.1, .09], [.094, .09], [.088, .01], [0, .01]], 'metal:#8b9298', 0, 0, .16), B(.02, .015, .16, INK, 0, .06, .02), G3(foodParts(s || 'fr', .09, .06)).children.map(m => (m.position.z += .16, m))] : [C(.1, .03, INK, 0, 0, .16), B(.02, .015, .16, INK, 0, .01, .02), foodParts(s || 'hn', .09, .02).flat(9).map(m => (m.position.z += .16, m))]; });
+const panModel = i => geoObj('pan' + i, () => { const f = FOOD[i], s = (f?.look[1] || f?.look[0] || 'x hn').slice(2).split(' ').map(t => 'mowzpyjgq'.includes(t[0]) ? 'c' + t[1] + 7 : t[0] === 'a' ? 'a' + t[1] + 1 : t[0] === 'e' ? 'ey3' : t).filter(t => 'fhsbctilae'.includes(t[0])).slice(0, 3).join(' '), pot = 'BN'.includes(f?.look[0][0]); return pot ? [Lt([[0, 0], [.095, 0], [.1, .09], [.094, .09], [.088, .01], [0, .01]], 'metal:#8b9298', 0, 0, .16), B(.02, .015, .16, INK, 0, .06, .02), G3(foodParts(s || 'fr', .09, .06)).children.map(m => (m.position.z += .16, m))] : [C(.1, .03, INK, 0, 0, .16), B(.02, .015, .16, INK, 0, .01, .02), foodParts(s || 'hn', .09, .03).flat(9).map(m => (m.position.z += .16, m))]; });
 
 /* ---------- things from the garden ----------
    name, several, icon, sown in, days until ripe, how many, price of one, then how the plant looks: number in a row, shape (t tuft b blades s on a stick r rosette v along the ground c tall), height, leaf, fruit colour, size, how many */
@@ -168,7 +171,7 @@ const cropBed = (k, n, sz = 1) => geoObj(['crop', k, n, sz].join(), () => {
 });
 const weedModel = n => geoObj('weeds' + n, () => Array.from({ length: n * 5 }, (_, i) => { const x = -.82 + (i * .618 % 1) * 1.64, z = -.36 + (i * .381 % 1) * .72; return [0, 1, 2, 3].map(j => blade(.15 + .03 * (i % 3), .02, .9, 'leaf:' + (i % 3 ? '#7d9a3a' : '#8f8f3f'), x, .18, z, i + j * 1.6, .35)); }));
 /** blossom, unripe and ripe on trees (0, 1, 2) and bushes: dots over the crown */
-const fruitDots = (k, n) => geoObj(['fruit', k, n].join(), () => { const T = FTREES[k], F = T || BUSH[k], N = n ? T ? k === 'cherry' ? 70 : 38 : 34 : T ? 110 : 26, col = n < 1 ? (k === 'cherry' || k === 'apple' ? '#ffd3de' : '#fffaf2') : n < 2 ? '#8fb053' : F[5], out = []; for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), a = i * 2.4, s = n < 1 ? (T ? .05 : .022) : F[6] * (n < 2 ? .62 : 1); if (n && T && y > .5) continue; const x = Math.cos(a) * r, z = Math.sin(a) * r; out.push(T ? S(s, (n < 1 ? 'fab:' : 'cer:') + col, x * .87, 1.62 + y * .66, z * .87, 1, n < 1 ? .5 : 1, 1) : S(s, (n < 1 ? 'fab:' : 'cer:') + col, x * .42, .44 + y * .33, z * .42)); if (!T && n > 1) for (const d of [.03, -.03]) out.push(S(s, 'cer:' + col, x * .43 + d, .4 + y * .33, z * .43 - d)); } return out; });
+const fruitDots = (k, n) => geoObj(['fruit', k, n].join(), () => { const T = FTREES[k], F = T || BUSH[k], N = n ? T ? k === 'cherry' ? 70 : 38 : 34 : T ? 110 : 26, col = n < 1 ? (k === 'cherry' || k === 'apple' ? '#ffd3de' : '#fffaf2') : n < 2 ? '#8fb053' : F[5], out = []; for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), a = i * 2.4, s = n < 1 ? (T ? .05 : .022) : F[6] * (n < 2 ? .62 : 1); if (n && T && y > .5) continue; const x = Math.cos(a) * r, z = Math.sin(a) * r; out.push(T ? S(s, (n < 1 ? 'fab:' : 'cer:') + col, x * .78, 1.62 + y * .6, z * .78, 1, n < 1 ? .5 : 1, 1) : S(s, (n < 1 ? 'fab:' : 'cer:') + col, x * .42, .44 + y * .33, z * .42)); if (!T && n > 1) for (const d of [.03, -.03]) out.push(S(s, 'cer:' + col, x * .43 + d, .4 + y * .33, z * .43 - d)); } return out; });
 /** the part of a bed, tree or bush that changes; called by vegShow() */
 function cropModel(o) {
   const n = clamp(Math.floor((o.g - 1) * .75), 0, 3), g = new THREE.Group(); if (o.type === 'veg' || o.type === 'greenhouse') { const b = o.k && CROPS[o.k] ? cropBed(o.k, n, o.k === 'pumpkin' ? [.7, .85, 1, 1.25, 1.5][clamp(o.sz || 2, 0, 4)] : 1) : vegModel(n); for (const z of o.type === 'veg' ? [0] : [-.5, .5]) { const c = b.clone(); c.position.z = z; g.add(c); } if (o.w > 0 && o.type === 'veg') g.add(weedModel(Math.min(3, Math.ceil(o.w)))); return g; }
