@@ -9,7 +9,7 @@
          { ic, t: title, tx: text, who: faces, o: [[button, what happens, may it be pressed?], …] }
    What happens returns the text that is read out. on(x, step, days) lets the story go on later; without it the story is over.
    ============================================================ */
-const less = l => l.split('; ').forEach(t => { const [k, a] = t.split(' '), [x, z] = a.split(',').map(Number), i = L.objs.findIndex(o => o.type === k && o.x === x && o.z === z); if (i >= 0) L.objs.splice(i, 1); });
+const less = l => l.split('; ').forEach(t => { const [k, a] = t.split(' '), [x, z] = a.split(',').map(Number), i = L.objs.findIndex(o => (o.type === k || k === 'xmas' && o.type === 'vase') && o.x === x && o.z === z); if (i >= 0) L.objs.splice(i, 1); });
 const homeFrom = (base, out, add, more) => m => { HOUSES[base]([]); less(out); lay(add); if (more) more(); return furnish(m); };
 Object.assign(HOUSES, {
   // five chairs, and lanterns that are lit every evening
@@ -23,7 +23,7 @@ Object.assign(HOUSES, {
   bramble: homeFrom('cottage', 'painting 8,10; tv 6,12; rug 7,12; coffee 8,12; sofa 10,12; stereo 7,10; fridge 16,10; plant 19,14; bed1 14,5; easel 18,8; toybox 19,9; xmas 12,14; lamp 6,14; table 16,13; chair 16,12; chair 17,12; chair 16,14; chair 17,14', 'counter 16,10; tvs 6,11,1; armchair 8,11,3; tvs 6,13,1; armchair 8,13,3; lamp 6,14; lamp 8,10; fridge 19,14,2; table 15,14; chair 15,13; chair 16,13; plant 14,5; chess 21,16; gnome 8,17; gnome 12,17', () => fillFloor(6, 12, 20, 13, 'white')),
   okafor: homeFrom('bungalow', 'bed1 8,10; crate 9,14; stereo 18,14; tv 10,13; bench 19,17', 'telescope 20,13; telescope 9,17; telescope 4,13; bookcase 18,13,3; bookcase 18,14,3; globe 10,14; computer 10,13,1; easel 9,14,2; poster 6,12,1'),
   // a year of Christmas, and two stoves
-  lind: homeFrom('cottage', 'painting 10,8; counter 17,10; bed1 19,5; computer 16,5; dresser 6,8; bookcase 10,10; toybox 19,9', 'stove 17,10; pinball 19,5; crate 6,8; crate 19,8; dresser 16,5; crate 10,10; hottub 21,16; gnome 13,18; poster 10,8,3; swing 3,12; puddle 9,14'),
+  lind: homeFrom('cottage', 'painting 10,8; counter 17,10; bed1 19,5; computer 16,5; dresser 6,8; bookcase 10,10; toybox 19,9; xmas 12,14', 'xmas 12,14; stove 17,10; pinball 19,5; crate 6,8; crate 19,8; dresser 16,5; crate 10,10; hottub 21,16; gnome 13,18; poster 10,8,3; swing 3,12; puddle 9,14'),
   // four people, one room, and a statue that belongs to somebody else
   thistle: homeFrom('studio', 'crate 13,7; lamp 8,13', 'lamp 12,13; statue 13,13,3; crate 13,7; toybox 9,13,2; safe 13,12,3; bench2 18,9; gnome 13,16; punchbag 5,12'),
 });

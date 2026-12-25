@@ -26,7 +26,7 @@ const THIN = { s: [.021,.036,.0145],h: [.0105,.021,.0072] };
 let thinLeft = 0;
 /** copy n (1 to 3) of a shape; made when it is first needed, a few per frame, until then the full one */
 function thinned(m,g,n) {
-  if (!n || g.index.count < 2400) return g;const l = g._thin || (g._thin = []);if (l[n]) return l[n];if (thinLeft <= 0) return l[1] || l[2] || g;thinLeft -= g.index.count;
+  if (!n || g.index.count < 2400 || g.userData.own) return g; /* one figure's own seated cloth changes all the time */ const l = g._thin || (g._thin = []);if (l[n]) return l[n];if (thinLeft <= 0) return l[1] || l[2] || g;thinLeft -= g.index.count;
   l[n] = thinShape(g,THIN[m.isSkinnedMesh ? 's' : 'h'][n - 1]);if (!g._th) { g._th = 1;g.addEventListener('dispose',() => { g._thin?.forEach(q => q.dispose());g._thin = null;g._th = 0;});} return l[n];
 }
 {
@@ -41,7 +41,7 @@ function thinned(m,g,n) {
     }
   };
   const um = sun.shadow.updateMatrices;sun.shadow.updateMatrices = function (l) { for (const g of rigs) show(g,g.userData.far ? 2 : 1);return um.call(this,l);};
-  scene.onAfterRender = (_,s,c) => { if (c === camera) for (const g of rigs) eachMesh(g,m => { m.geometry = m._full;if (m._tiny) m.visible = true;});};
+  scene.onAfterRender = () => { /* after every camera: the shadows of a photo thin them out, too */ for (const g of rigs) eachMesh(g,m => { m.geometry = m._full;if (m._tiny) m.visible = true;});};
 }
 
 /* ---------- patterns ----------

@@ -202,7 +202,7 @@ const selfFace = (p, q) => { p.face = angTo(p, q.x, q.z); }, selfCheer = (q, n) 
 /** who watches it, and what they think of it */
 function selfWatch(p, good = 4, bad = -1) { for (const q of selfCrowd(p)) { const y = q.pers.playful + q.pers.nice > 9; selfCheer(q, y ? good : bad); bubble(q, y ? pick(['😄', '😂', '👏']) : pick(['🤨', '🙄', '😐'])); if (!q._cur && !q._on) selfFace(q, p); selfFeel(p, q, y ? 1.5 : -.5); } }
 const selfFeel = (p, q, d) => { for (const [a, b] of [[p, q], [q, p]]) { const R = rel(a, b); R.met = 1; R.d = clamp(R.d + d); R.l = clamp(R.l + d * .35); } };
-const dueRite = (p, u, a, b) => p.me.f[u] && p.me['on' + u] !== Math.floor((G.t - 300) / 1440) && a && b ? 1 : 0, riteDone = (p, u) => p.me['on' + u] = Math.floor((G.t - 300) / 1440);
+const dueRite = (p, u, a, b) => p.me.f[u] && !(p.me.f[u] === 'lap' && bellyOf(p)) && p.me['on' + u] !== Math.floor((G.t - 300) / 1440) && a && b ? 1 : 0, riteDone = (p, u) => p.me['on' + u] = Math.floor((G.t - 300) / 1440);
 /** the track round the house, the same for everybody until something is built: cells of a closed round, or null */
 let selfRingV = -1, selfRing = null; function selfRingAt() {
   if (blockDirty) refreshBlock(); if (selfRingV === selfLotV()) return selfRing; selfRingV = selfLotV(); selfRing = null; const l = [], ok = c => walkable(...c) && !roomAt(...c) && cost[pi(...c)] < 3;

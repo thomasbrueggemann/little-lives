@@ -119,6 +119,9 @@ function wxFrame(dt){
   else wxKeep();
   U.uWx.value.set(WX.wet,WX.aut,WX.spr,WX.thin);U.uWy.value.set(G?G.wx.l:WX.aut*.4,WX.rain,WX.deep,WX.dry||0);U.uWind.value=WX.wind;U.uGreen.value=G?.opts.season==='cycle'?1-clamp(WX.aut*2,0,1):0;skyU.uOver.value=WX.cloud*.9;
 }
+/** greenhouses and carports keep the snow off what is under them */
+let shelT=0;function wxShelter(dt){if((shelT-=dt)>0)return;shelT=2;const l=G?L.objs.filter(o=>o.type==='carport'||o.type==='greenhouse'):[];U.uShel.value.forEach((v,i)=>{const o=l[i];if(!o)return v.set(0,0,0,0);const[w,d]=foot(o),c=o.type==='carport',e=c?-.05:.1;v.set(o.x+e,o.z+e,(w-2*e)*(c?-1:1),d-2*e);});}
+buildHook('syncView',(g,dt,t)=>{g(dt,t);wxShelter(dt)});
 /** after the light: snow on the ground, what falls, fog, thunder */
 function wxShow(){
   if(G)U.uSnow.value=clamp(snowOn()*2.6,0,1);const town=!!tmap,q=[.35,.55,.8,1][gfx.q]??1,cx=cam.x,cz=cam.z;if(snowPts){snowPts.visible=!!G&&!town&&WX.snow>.06;snowPts.geometry.setDrawRange(0,Math.round(1400*Math.min(1,WX.snow*1.3)*q));}
