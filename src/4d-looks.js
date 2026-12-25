@@ -268,7 +268,7 @@ const WEAR_CUT = `if(uNk.z>.5||g>40.5){ float x=uNk.z,hy=uCt.x,sl=uCt.y,ex=uCt.z
   if(g>10.5&&g<16.&&sl>.0&&x!=22.) cuff=ln(al-sl+.026*q,.001,px)*arm;
   if(g>10.5&&g<16.&&hy>0.&&x<30.) hem=ln((y-hy-.022)*q,.001,px)*(1.-arm);
   if(x<2.5&&x>.5){ float kx=mix(an*.13,aw,arm),ky=mix(p.y,al,arm);
-    if(x>1.5||ex<.5){ float kf=det(.0105,px),k2=mix(.64,abs(sin(kx*300.+sin(ky*205.)*.9)),kf); C*=.95+.08*k2; H+=k2*.0009*kf; }
+    if(x>1.5||ex<.5){ float kf=det(.009,px),k2=mix(.64,abs(sin(kx*349.)),kf); C*=.965+.055*k2; H+=k2*.0004*kf; }
     else { float c1=fract(kx*13.+.5)-.5,on=smoothstep(.27,.23,abs(c1)); float w1=sin(ky*150.),tw1=smoothstep(.1,.02,abs(c1-.1*w1)),tw2=smoothstep(.1,.02,abs(c1+.1*w1)); float cb=max(tw1,tw2)*on; H+=cb*.0042-ln(abs(c1)-.25,.012,px*13.)*.002; C*=.86+.17*cb*on+.08*(1.-on)*mix(.64,abs(sin(kx*640.)),det(.0049,px)); }
     if(x>1.5){ rib=max(step(y,hy+.045),step(full-.05*q,al)*arm); if(fr){ float eg=ax-.012*t-max(0.,y-1.2)*q*.34; rib=max(rib,smoothstep(.022*t,.02*t,eg)*(1.-arm)); float by=mod((y-.93)*q,.062*q)-.031*q; float bt=length(vec2(p.x-.022*t,by)); C=mix(C,vec3(.4,.25,.14),smoothstep(.0062*t+px,.0062*t-px,bt)*step(y,1.2)); H+=smoothstep(.0075*t,.004*t,bt)*.002*step(y,1.2); } } }
   else if(x<4.5&&x>3.5){ if(fr){ float lp=ax-(.012+(y-1.13)*.44)*t-.012*t; float on=smoothstep(px,-px,lp-.012*t)*step(1.09,y)*step(y,1.41)*(1.-arm); C=mix(C,C*.55+.004,on); rg=mix(rg,.22,on); } }
