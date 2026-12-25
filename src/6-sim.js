@@ -823,7 +823,7 @@ const offJob = p => { if (p.age === 'adult' && !p.job && !p.idle) { const k = pi
 function townDay() {
   const live = G.homes.filter(h => h.id !== G.home && !h.played), folk = towns().filter(p => { const h = homeOf(p); return h && !h.played && atHome(p); }), adults = () => folk.filter(p => p.age === 'adult' && G.people.includes(p));
   for (const p of [...folk]) {
-    const waits = p.age === 'elder' && p.days >= STAGE.elder.days + p.life - 1 && NEIGHBOURS.some(n => n.first === p.first && n.last === p.last) && (day() < 90 || laneSoft(p) || chance(.98)); // their story has not been opened yet
+    const waits = p.age === 'elder' && p.days >= STAGE.elder.days + p.life - 1 && NEIGHBOURS.some(n => n.first === p.first && n.last === p.last) && (day() < 90 || laneSoft(p) || chance(.94)); // their story has not been opened yet
     if (G.opts.aging && !waits) { p.days++; const S = STAGE[p.age]; if (p.age === 'elder' ? p.days >= S.days + p.life : p.days >= S.days) { if (p.age === 'elder') { news(`${full(p)} died peacefully of old age`, '🕯️'); for (const q of fam()) if (q.rel[p.id]?.l > 30 || q.parents.includes(p.id)) { remember(q, '🕯️', `${p.first} passed away`, 0); note(`Sad news: ${full(p)} passed away`, '🕯️', q, 1); ev(q, 'died', p.id); } heirs(p); bury(p); continue; } offGrow(p); } }
     if (p.age === 'adult') { offJob(p); if (p.job?.level < 9 && chance(.1)) { p.job.level++; if (p.job.level > 7) news(`${full(p)} is now ${JOBS[p.job.t].t[p.job.level]}`, JOBS[p.job.t].ic); } } const s = pick(Object.keys(SKILLS)); if (big(p) && chance(.4)) p.skills[s] = Math.min(10, p.skills[s] + .5);
   }
