@@ -102,6 +102,14 @@ function lanePart(a,b,why){
   const A=rel(a,b),B=rel(b,a),was=A.s;a.lvd=b.lvd=day();A.s=B.s=null;A.c=B.c=0;for(const R of[A,B]){R.d=clamp(Math.min(R.d,-10)- 8);R.l=clamp(R.l-25);}laneBond(a,b,why==='affair'?'feud':null,why==='affair'?'heart':undefined);laneTell(was==='married'?'apart':'split',[a,b],{t:laneTx('why ' + why)});
   if(was!=='married'||a.hid!==b.hid)return;const m=membersOf(homeOf(a)),y=m.some(q=>a.parents.includes(q.id))?b:m.some(q=>b.parents.includes(q.id))?a:pick([a,b]),x=y===a?b:a,kids=m.filter(k=>!grown(k)&&k.parents.includes(y.id)&&(!k.parents.includes(x.id)||rel(k,y).l>rel(k,x).l+5));if(G.homes.length<14){const h=addHome(y.last,[y,...kids],{money:Math.max(500,homeOf(x).st.money>>1)});homeOf(x).st.money>>=1;}
 }
+/** a couple that ends elsewhere, by a talk, a story or a move, ends in the lane as well */
+buildHook('breakUp',(g,a,b)=>{const was=rel(a,b).s,T=G.lv&&laneTie(a,b);g(a,b);if(T&&['steady','engaged','married','hurt'].includes(T.k))laneBond(a,b);if(G.lv&&was==='married'&&!(a.hh&&b.hh))laneTell('apart',[a,b],{t:'There are two front doors now, and two doormats.'});});
+/** nobody stays married to somebody they have moved away from alone: both sides end it, and whoever is left behind in the lane writes a line about it */
+function laneAlone(q){
+  const w=partnerOf(q);if(!w||rel(q,w).s!=='married'||(q.hh?w.hh:!w.hh&&w.hid===q.hid))return;breakUp(q,w);
+  if(q.hh)letterFrom(w.first,pick([`${q.first} always said it was about the wallpaper. I have taken it down. It was not the wallpaper.`,`${q.first} forgot the good umbrella. I am not sending it on. One of us has to stay dry.`,`Please tell ${q.first} that the kettle works. It was never the kettle.`]));
+}
+buildHook('moveIn',(g,q)=>{g(q);if(q.hh)laneAlone(q);});listen('moveOut',h=>{if(h)membersOf(h).forEach(laneAlone);});
 /** w has found out: by whom, and what now */
 function laneFound(w,x,z,by){
   laneBond(x,z);laneRumourEnd('affair',x,z);rel(x,z).c=rel(z,x).c=0;laneBond(w,x,'hurt','heart');laneTie(w,x).w=w.id;const R=rel(w,x),Q=rel(w,z);R.d=clamp(R.d-45);R.l=clamp(R.l-15);R.f=Math.max(R.f||0,G.t+1440);rel(x,w).d=clamp(rel(x,w).d-12);Q.d=clamp(Q.d-50);Q.l=clamp(Q.l-20);Q.met=rel(z,w).met=1;rel(z,w).d=clamp(rel(z,w).d-15);laneBond(w,z,'feud','heart');laneTell('found',[w,x,z],{t:by?laneTx('found by',{r:by}):laneTx('found how')});
