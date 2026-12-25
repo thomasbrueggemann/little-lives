@@ -20,15 +20,17 @@ const wxDice=(a,b)=>{let t=Math.imul(a ^ b*0x9E3779B1|0,0x85EBCA6B);t=Math.imul(
 const wxG=()=>G.wx||(G.wx={s:irnd(1,1e6),o:0,d:isWinter()?.5:0,w:0,l:0});
 /** how many days the year is old, counted from the first day of spring; only used while the seasons take turns */
 const yearDay=(d=day())=>((d +(G.wx?.o||0))%(WXD*4)+ WXD*4)%(WXD*4);
+/** by the sea (TOWN's holiday) it is always summer; snowOn: snow lying where one is */
+const atBay=()=>G?.out?.pl==='bay',snowOn=()=>atBay()?0:wxG().d;
 function seasonNow(d){
-  const o=G?G.opts.season:'auto';if(o==='cycle')return SEASONS[Math.floor(yearDay(d) / WXD)];if(SEASONS.includes(o))return o;
+  if(d==null&&atBay())return'summer';  const o=G?G.opts.season:'auto';if(o==='cycle')return SEASONS[Math.floor(yearDay(d) / WXD)];if(SEASONS.includes(o))return o;
   return SEASONS[Math.floor((new Date().getMonth()+ 10)%12 / 3)];
 }
 /** which day of its season it is, 0 to 4; a season that stays the same is always in its middle */
 const seasonDay=(d=day())=>G.opts.season==='cycle'?yearDay(d)%WXD:2,seasonPart=()=>G&&G.opts.season==='cycle'?(seasonDay()+ hour() / 24) / WXD:.5;
 /** the weather of a day: k kind, a and b the hours in which it rains or snows */
 function wxOf(d=day()){
-  const S=seasonNow(d),W=wxG(),n=i=>wxDice(W.s+i*77,d+11);if(W.f&&W.f[0]===d)return{k:W.f[1],a:W.f[2],b:W.f[3]};
+  const S=seasonNow(d),W=wxG(),n=i=>wxDice(W.s+i*77,d+11);if(W.f&&W.f[0]===d)return{k:W.f[1],a:W.f[2],b:W.f[3]};if(atBay())return{k:'sun',a:0,b:0};
   let l=WXS[S].split(' ').map(t=>[t.replace(/\d/,''),+t.slice(-1)]),k;const c=G.opts.season==='cycle',D=yearDay(d)%WXD;if(c&&S==='winter'&&!D)k='snow';else if(d<1&&S!=='winter')k='sun';
   if(!k){let r=n(1)*l.reduce((a,b)=>a+b[1],0);k=l.find(e=>(r -=e[1])<0)[0];if(k===wxOf.was)k=l[Math.floor(n(2)*l.length)][0];}
   const a=k==='storm'?14+n(3)*5:k==='snow'&&c&&!D?5:7+n(3)*9;return{k,a,b:a +(k==='storm'?1.5+n(4)*1.5:k==='shower'?1+n(4)*1.5:k==='snow'?5+n(4)*9:4+n(4)*6)};
@@ -99,9 +101,9 @@ function wxRun(n){
   const S=seasonNow(),D=wxOf(),K=WXK[D.k],h=hour(),W=wxG(),P=seasonPart(),c=G.opts.season==='cycle',on=K.r&&h>D.a&&h<D.b,k=n>60?1:1-Math.exp(-n / 9),to=(q,v)=>{WX[q]+=(v-WX[q])*k;};
   const near=K.r&&h>D.a-1&&h<D.b+.4;to('cloud',K.r&&!near?(D.k==='snow'?.55:D.k==='rain'?.6:.2):K.c);to('rain',on&&D.k!=='snow'?K.r:0);to('snow',on&&D.k==='snow'?K.r:0);to('fog',K.f&&(h>3&&h<11||h>20)?.9:K.f?.35:on&&D.k==='rain'?.12:0);to('wind',K.w*(near||!K.r?1:.5));to('hot',D.k==='hot'&&h>9&&h<20?1:0);
   to('bow',D.k==='shower'&&h>D.b&&h<D.b+1.6&&h>7&&h<18.5?1:0);WX.k=D.k;WX.S=S;
-  const H=n / 60;W.w=clamp(W.w +(WX.rain>.1?WX.rain*H*1.6:-H*(WX.cloud>.5?.12:.28)*(S==='winter'?.5:1)),0,1);W.d=clamp(W.d +(WX.snow>.1?WX.snow*H*.16:S==='winter'?(D.k==='frost'?0:-H*.012):-H*.22),0,1.6);if(S==='winter'&&!c)W.d=Math.max(W.d,.45);
+  const H=n / 60;W.w=clamp(W.w +(WX.rain>.1?WX.rain*H*1.6:-H*(WX.cloud>.5?.12:.28)*(S==='winter'?.5:1)),0,1);if(!atBay())W.d=clamp(W.d +(WX.snow>.1?WX.snow*H*.16:S==='winter'?(D.k==='frost'?0:-H*.012):-H*.22),0,1.6);if(S==='winter'&&!c)W.d=Math.max(W.d,.45);
   W.l=clamp(S==='autumn'?Math.min(c?P*1.25:.7,W.l+H*(.02+WX.wind*.05)):W.l-H*.09,0,1);
-  WX.wet=W.w;WX.aut=S==='autumn'?(c?clamp(P*1.9+.12,0,1):.85):S==='winter'?1:0;WX.thin=S==='autumn'?(c?clamp((P-.55)*2,0,.9):.15):S==='spring'&&c?clamp(.8-P*3.2,0,.8):0;WX.spr=S==='spring'?(c?clamp(Math.min(P*4,(1.15-P)*2.5),0,1):.85):0;WX.deep=clamp((W.d-.5) / .7,0,1);WX.dry=S==='summer'?.35+.45*WX.hot:0;
+  WX.wet=W.w;WX.aut=S==='autumn'?(c?clamp(P*1.9+.12,0,1):.85):S==='winter'?1:0;WX.thin=S==='autumn'?(c?clamp((P-.55)*2,0,.9):.15):S==='spring'&&c?clamp(.8-P*3.2,0,.8):0;WX.spr=S==='spring'?(c?clamp(Math.min(P*4,(1.15-P)*2.5),0,1):.85):0;WX.deep=clamp((snowOn()- .5) / .7,0,1);WX.dry=S==='summer'?.35+.45*WX.hot:0;
 }
 /** before the light of a frame is worked out */
 function wxFrame(dt){
@@ -111,7 +113,7 @@ function wxFrame(dt){
 }
 /** after the light: snow on the ground, what falls, fog, thunder */
 function wxShow(){
-  if(G)U.uSnow.value=clamp(wxG().d*2.6,0,1);const town=!!tmap,q=[.35,.55,.8,1][gfx.q]??1,cx=cam.x,cz=cam.z;if(snowPts){snowPts.visible=!!G&&!town&&WX.snow>.06;snowPts.geometry.setDrawRange(0,Math.round(1400*Math.min(1,WX.snow*1.3)*q));}
+  if(G)U.uSnow.value=clamp(snowOn()*2.6,0,1);const town=!!tmap,q=[.35,.55,.8,1][gfx.q]??1,cx=cam.x,cz=cam.z;if(snowPts){snowPts.visible=!!G&&!town&&WX.snow>.06;snowPts.geometry.setDrawRange(0,Math.round(1400*Math.min(1,WX.snow*1.3)*q));}
   if(WX.rain>.04||WX.aut>.3&&WX.wind>.1&&WX.S==='autumn'||WX.spr>.3)wxThings();if(wxRain){
     const lt=.16+.62*daylight,on=!town&&!!G;wxRain.visible=on&&WX.rain>.04;if(wxRain.visible){const u=wxRain.material.uniforms;u.uC.value.set(cx,0,cz);u.uK.value=WX.rain;u.uL.value.setRGB(lt,lt*1.03,lt*1.1);wxRain.geometry.setDrawRange(0,2*Math.round(1500*WX.rain*q));}
     const a=WX.S==='autumn'&&!WX.rain?clamp(WX.wind*1.3,.15,1)*WX.aut:WX.S==='spring'?clamp(WX.spr*(.25+WX.wind),0,.7):0;wxDrift.visible=on&&a>.08;if(wxDrift.visible){const u=wxDrift.material.uniforms,sp=WX.S==='spring';u.uC.value.set(cx,0,cz);u.uB.value=gfx.h*1.6;u.uS.value=sp?.05:.11;u.uA.value.set(sp?'#ffd9e4':'#c96a14');u.uD.value.set(sp?'#ffffff':'#d9a520');u.uL.value.setScalar(.25+.95*daylight);wxDrift.geometry.setDrawRange(0,Math.round(320*a*q));}
