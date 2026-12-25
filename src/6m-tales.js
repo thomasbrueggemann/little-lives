@@ -120,7 +120,7 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
   tale('butler', [2, 1, 'odd'], () => G.money > 8000 && !G.subs.cleaner ? alone() : null, [[() => (tidy(), 'A6 n3'), () => (tidy(), 'f10 n3'), 'f8 z30'], [[() => { G.subs.cleaner = true; return '$-600 A6'; }, afford(600)], 'f12 m0 l1:5']], { w: 2 });
   tale('wrong', [2, 1, 'friend'], () => alone(), [['s20 n3', 's6 n3', 's10 f8 n3'], ['f8 s8 n3', 'v.herb s10 n3'], (p, q, r, x) => ({ tx: x.v.herb ? 0 : null, o: [p => { G.tl.call = p.id; return 's30 m1 c2'; }, 'S8 s20 f10 m3'] })]);
   tale('shelf', [2, 0, 'home'], flat, [['&8 n2', 'f4 &-2 n2', 'e-12 n1'], ['&10 S-1', 'W.poster bq1 &-6 f8', 'm0 &20 fq8']], { w: 1.6 });
-  tale('couch', [2, 0, 'friend'], beside(null, (p, q) => rel(p, q).d > 28 && partnerOf(p) !== q), [['!q o.lamp &10 n4', '$-120 o.lamp &5', '!q o.lamp &14 s15 n4'], (p, q, r, x) => { once(x, () => comes(q)); return [[(p, q) => { moveIn(q); return '&8'; }, room8], '&18 s10 m0 x.lamp', '&-14 x.lamp']; }]);
+  tale('couch', [2, 0, 'friend'], beside(null, (p, q) => rel(p, q).d > 28 && partnerOf(p) !== q && homeOf(q) && membersOf(homeOf(q)).some(o => o !== q && grown(o))), [['!q o.lamp &10 n4', '$-120 o.lamp &5', '!q o.lamp &14 s15 n4'], (p, q, r, x) => { once(x, () => comes(q)); return [[(p, q) => { moveIn(q); return '&8'; }, room8], '&18 s10 m0 x.lamp', '&-14 x.lamp']; }]);
   tale('state', [2, 1, 'child'], kid('teen'), [['&12 f10 n2.5', '&2 fq8 n2.5', '&-8 k.charisma n2.5'], ['$-25 f14 &10 m0', () => (tidy(), '&6 m0'), '&20 m0 mq1']], { w: 1.6 });
   tale('tea', [2, 1, 'love'], () => { for (const p of home(p => old(p) && !partnerOf(p))) { const q = near(p, q => old(q) && free(p, q)); if (q) return [p, q]; } return null; }, [['f8 &6 n1', 'f6 &6 n1'], [(p, q) => { if (free(p, q)) rel(p, q).s = rel(q, p).s = 'steady'; return '&30 m0 mq0 c1'; }, '&18 f10 m2']], { w: 3 });
   tale('fern', [2, 0, 'friend'], beside(null, (p, q) => rel(p, q).d > 5), [['o.plant f-3 &4 n5', 'o.plant g2:5'], ['x.plant &22', '&8 m0'], ['?55 $-30 x.plant &8 | $-30 x.plant &-10 >0', 'x.plant &10 m1']]);
@@ -128,7 +128,7 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
 
   /* ---------- long ones ---------- */
   const mend = () => { for (const o of L.objs) if (o.broken) o.broken = false; };
-  tale('tap', [3, 1, 'secret'], () => alone(), [['f5 n3.5', '$-80 n4', 'e-20 n3'],
+  tale('tap', [3, 1, 'secret'], () => some(['Wilma', 'Kranz']) ? null : alone(), [['f5 n3.5', '$-80 n4', 'e-20 n3'],
     (p, q, r, x) => { once(x, () => show(inside('vase'))); return ['f6 n4.5', 'f4 n4.5', () => (mend(), 'f10 n4.5')]; }, ['W.painting f4 n5', 'S-1 s12 n4', 'f3 n5'],
     ['f8 g4:9', [() => { const q = newcomer({ first: 'Wilma', last: 'Kranz', g: 'f', age: 'elder', days: 1, pers: [8, 4, 6, 3, 6], skills: { mechanical: 9 }, look: { hair: 'bun', hairc: 7, glasses: 1, top: 'shirt', topc: 6, bottom: 'jeans', botc: 6 }, bio: TALES().tap3.x[1] }); moveIn(q); G.tl.fix = 0; return 'c0'; }, room8], 'v.key f-4 g4:7'],
     (p, q, r, x) => { const s = x.v.key && L.objs.find(o => isA(o, 'ksink') || isA(o, 'basin')); if (s) once(x, () => s.broken = true); return { tx: s ? 0 : null, o: [() => { mend(); p.skills.mechanical = Math.min(10, p.skills.mechanical + 1); return 'k.mechanical m1'; }, () => { mend(); G.tl.fix = 1; return 'S6 f10 s10 c2'; }] }; }]);
@@ -141,7 +141,7 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
     ['$-450 o.telescope f20 n2.7', 'L3 f12 n2.7'], () => [() => (G.tl.list = 0, 'f15 m0 c2'), () => (G.tl.list = 0, '&22 m0 mq1 c2')]], { w: 3 });
   tale('rest', [1, 0, 'loss'], () => { const d = after('loss', .8, 9), t = d && d.who[0] === G.tl.list && G.tree[d.who[0]]; return pair(t && one(), t); }, [[() => (G.tl.list = 0, 'f20 s10 m0'), () => (G.tl.list = 0, 'W.poster s10')]], { near: 1, dead: 1, w: 9, again: 9 });
   tale('sib', [3, 1, 'family'], () => alone(p => p.age === 'adult' && !laneName(p) && !p.parents.some(byId)), [(p, q, r, x) => { if (!q) { const { skin, eyes, nose, noseW, fw, jaw, hairc } = p.look; q = newcomer({ age: 'adult', days: clamp(p.days + irnd(-4, 4), 1, 22), last: pick(LASTS.filter(l => l !== p.last)), look: { skin, eyes, nose, noseW, fw, jaw, hairc } }); addHome(q.last, [q]); offJob(q); x.who[1] = q.id; x.h = roofs(x); } return ['&12 n3', '&4 n3', 'n4']; },
-    (p, q, r, x) => { once(x, () => { comes(q); setKin(p, q, 'sibling'); G._kin = null; }); return ['o.plant &30 n4', '&12 n4']; }, (p, q, r, x) => { once(x, () => comes(q)); return ['$-400 v.lent &18 n5', '&4 n5', '&-6 n5']; }, ['&20 m0 n5', '&6 m1 n5', '&4 n5'],
+    (p, q, r, x) => { once(x, () => { comes(q); setKin(p, q, 'sibling'); if (!p.parents.length) p.parents = [G.nid++]; q.parents = p.parents.slice(); G._kin = null; }); /* the same parents, even if nobody knows who: aunts and nieces are family, too */ return ['o.plant &30 n4', '&12 n4']; }, (p, q, r, x) => { once(x, () => comes(q)); return ['$-400 v.lent &18 n5', '&4 n5', '&-6 n5']; }, ['&20 m0 n5', '&6 m1 n5', '&4 n5'],
     (p, q, r, x) => [[(p, q) => { moveIn(q); return '&14 c0'; }, room8], x.v.lent ? '$400 &12 m1' : '&12 m1', (p, q) => (gone(q), 'f-6 l2:6')]], { w: 1.4 });
   tale('ex', [3, 0, 'love'], () => { const e = G.tl.ex, l = e && e.t < G.t - 1.4 * 1440 && e.t > G.t - 12 * 1440 && [byId(e.a), byId(e.b)]; if (!l || !l[0] || !l[1]) return null; if (!l[0].hh) l.reverse(); return l[0].hh && !l[0].away && !l[1].hh && atHome(l[1]) && !partnerOf(l[0]) && has('stereo') ? l : null; }, [['x.stereo &8 n4', '&2 f6 n4', '&6 s12 n4'],
     (p, q, r, x) => { once(x, () => hair(q, 1)); return ['&10 n4', 'S2 f-4 n4', '&6 f4 n4']; }, ['&14 n5', '&4 n5', '&-8 n6'],
@@ -240,3 +240,5 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
     const [p, q] = towns().filter(q => atHome(q) && big(q)).sort(() => rnd() - .5); if (!q) return; const d = partnerOf(p) === q || kin(p, q) ? 'one' : chance(.45) ? 'up' : chance(.45) && rel(p, q).l < 50 ? 'down' : 'one'; if (d !== 'one') feel(p, q, d === 'up' ? 16 : -16); wag(talesFill(pick(T[d].l), [p, q]));
   });
 }
+/* a story that the lane has told to its end without us (offstage) does not begin again when somebody moves into that house */
+{ const f = offstage; offstage = function () { const w = G.homes.filter(h => h.wait); f(); for (const h of w) if (!h.wait && LANE[h.tale]?.end && G.news.slice(0, 3).some(n => n.t === LANE[h.tale].end)) { h.told = 1; if (h.st.plot) h.st.plot.done[h.tale] = day(); } }; }
