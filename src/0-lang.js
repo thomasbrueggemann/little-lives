@@ -30,7 +30,7 @@ const Lang = (() => {
     const d = { is: new Map(), low: new Map(), at: new Map(), nouns: new Map(), pats: [], html: new Map() };
     for (const line of text.split('\n')) {
       const i = line.indexOf(' = '); if (i < 0 || line[0] === '#') continue; let k = line.slice(0, i).trim(), at = ''; const v = line.slice(i + 3).trim();
-      if (k[0] === '@') { const m = /^(der|die|das) (.*)$/.exec(v); d.nouns.set(low(k.slice(1)), { g: 'mfn'['der die das'.indexOf(m[1]) / 4], n: m[2] }); continue; }
+      if (k[0] === '@') { const m = /^(der|die|das) (.*)$/.exec(v); const o = { g: 'mfn'['der die das'.indexOf(m[1]) / 4], n: m[2] }, w = low(k.slice(1)); d.nouns.set(w, o); if (/^the /.test(w) && !d.nouns.has(w.slice(4))) d.nouns.set(w.slice(4), o); continue; } // "The paper whale" is "paper whale" inside a sentence
       if (k[0] === '[') { const e = k.indexOf('] '); at = k.slice(1, e); k = k.slice(e + 2); }
       if (/<\w/.test(k)) d.html.set(k, v);
       else if (/\{.\d?\}/.test(k)) { const slots = [], lits = k.split(/\{.\d?\}/); let n = 0; const re = '^' + k.replace(/\{(.\d?)\}|[^{]+/g, (m, s) => s ? (slots.push(s), SLOT[kind(s)]) : rx(m)) + '$'; for (const l of lits) n += l.length; d.pats.push({ k, v, at, slots, n, lit: lits.sort((a, b) => b.length - a.length)[0], re: new RegExp(re, 'u'), ri: new RegExp(re, 'iu') }); }
