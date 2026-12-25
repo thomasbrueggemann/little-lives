@@ -81,7 +81,7 @@ function laneAdvice(){
 /** the question at the door. Asked again after loading */
 function laneAsk1(k,q,p,x){
   const V=LANEVISIT[k],r=V.r||['crush','feud','hurt'].includes(k)?byId(x):null,kn=k==='knock',B=laneBook(),v={p,q,r,...(V.v?.(x,q))},key=kn?'knock ' + x:'v ' + k,T=B[key],tx=l=>laneFill(l,v),O=kn?LANEKNOCK[x]:V.o,bt=kn?[T[2],T[3]]:B[key + ' o'],A=kn?T.slice(4):B[key + ' a'];
-  dialog({ic:`<img class="lport" src="${portrait(q)}" alt="">`,title:tx(T[0]),text:tx(kn?T[1]:T[1 +(q.id+day())%(T.length-1)]),ask:['lane',q.id,k,p.id,x],esc:false,buttons:O.map((o,i)=>[tx(bt[i]),()=>{q._asked=1;let e=typeof o==='function'?o(p,q,x):o,n=i;if(Array.isArray(e))[n,e]=e;const t=A[n]&&tx(A[n]);const was=q.visit;laneFx(e,p,q,[t,LANEIC[k]||'🚪']);if(t)note(t,'🚪',q);if(!/\bin\b/.test(e)&&q.visit===was&&!G.trip)goHome(q);ui('all');},i?'ghost':'main'])});
+  dialog({ic:`<img class="lport" src="${portrait(q)}" alt="">`,title:tx(T[0]),text:tx(kn?T[1]:T[1+(G.lv.vi?.[k]||0)%(T.length-1)]),ask:['lane',q.id,k,p.id,x],esc:false,buttons:O.map((o,i)=>[tx(bt[i]),()=>{q._asked=1;let e=typeof o==='function'?o(p,q,x):o,n=i;if(Array.isArray(e))[n,e]=e;const t=A[n]&&tx(A[n]);const was=q.visit;laneFx(e,p,q,[t,LANEIC[k]||'🚪']);if(t)note(t,'🚪',q);if(!/\bin\b/.test(e)&&q.visit===was&&!G.trip)goHome(q);ui('all');},i?'ghost':'main'])});
 }
 carHook('askAgain',(g,a)=>{if(a[0]!=='lane')return g(a);const q=byId(a[1]),p=byId(a[3]);if(q&&p&&LANEVISIT[a[2]]){if(q.away){q.away=null;}laneAsk1(a[2],q,p,a[4]);}});
 const laneRingAct=(k,pid,x)=>({n:'Visit',ic:'🚪',auto:false,save:['lanering',k,pid,x],gen:function*(a){
@@ -91,7 +91,7 @@ RESUME.lanering=(p,k,pid,x)=>LANEVISIT[k]?laneRingAct(k,pid,x):null;
 /** may somebody ring now, and who has a reason? */
 function laneKnock(H){
   const S=laneState();if(G.t<S.next||H<9||H>20||G.out||G.trip||G.event||modal||G.calls.some(c=>c.st===1)||!chance(.3)||present().some(q=>!q.hh&&!q.ghost&&q.visit))return;const l=fam().filter(p=>grown(p)&&!p.away&&!asleep(p)&&!p._dying&&!unwell(p));if(!l.length)return;const p=l.find(p=>p.id===G.sel)||pick(l);
-  const ks=Object.keys(LANEVISIT).filter(k=>k!==S.lastk),wt=Object.fromEntries(ks.map(k=>{const w=LANEVISIT[k].w;return[k,typeof w==='function'?w():w];}));for(let n=0;n<4;n++){const k=laneDraw(ks,k=>wt[k]);if(!k)break;wt[k]=0;const w=LANEVISIT[k].who(p);if(!w)continue;const[q,x]=Array.isArray(w)?w:[w,0];laneRing(k,q,p,x);return;}S.next=G.t+300;
+  const ks=Object.keys(LANEVISIT).filter(k=>k!==S.lastk&&(k==='knock'||streetFresh(k)>=0)),wt=Object.fromEntries(ks.map(k=>{const w=LANEVISIT[k].w;return[k,typeof w==='function'?w():w];}));for(let n=0;n<4;n++){const k=laneDraw(ks,k=>wt[k]);if(!k)break;wt[k]=0;const w=LANEVISIT[k].who(p);if(!w)continue;const[q,x]=Array.isArray(w)?w:[w,0];laneRing(k,q,p,x);return;}S.next=G.t+300;
 }
 /** whoever rings comes instead of the next stroller, not on top */
 buildHook('stroll',g=>{const S=G.lv;if(S?.sk){S.sk=0;return;}g();});
