@@ -200,7 +200,7 @@ carHook('travelNow', g => {
     if (!T.off) { if (G.out && speed < 3 && o._kerb && !roadFree(TOWNX)) return; if (!G.out && carFails(o, d)) { tripTaxi(T, o); return; } T.off = G.t; chipSig = ''; d._ride && (d._ride.i = 0); snd('carstart', G.out ? { x: TOWNX, z: LD + 3 } : o); if (speed < 3) { if (G.out) { const c = o._kerb; o._kerb = null; if (c) { o._run = kerbOff(c); c.own = o.id; c.o = o; c.dir = 1; c.ph = 'lane'; } } } if (!G.out) { carClear(o); o._go = null; o.out = { k: 'trip', by: d.id }; if (speed < 3) ownOut(o); } }
     if (speed < 3 && o._run && o._run.x < LW + 4 && G.t - T.off < 60) return; T._gone = 1; }
   const lost = inn.length && !d, out0 = G.out?.car; g(); for (const p of G.people) p._ride = null; for (const q of carsHome()) q._run = q._kerb = null;
-  if (G.out) { const c = d ? o.id : null; if (out0 && out0 !== c) { const q = carById(out0); if (q) q.out = null; } if (lost && o) o.out = null; if (c) { G.out.car = c; tendCars(0); for (const p of inn) if (!p.away) stepOut(p, o, T.fit.indexOf(p.id)); } autosave(); return; }
+  if (G.out) { const c = d ? o.id : null; if (out0 && out0 !== c) { const q = carById(out0); if (q) q.out = null; } if (lost && o) o.out = null; if (c) { G.out.car = c; tendCars(0); for (const p of inn) if (!p.away) stepOut(p, o, T.fit.indexOf(p.id)); } else delete G.out.car; autosave(); return; }
   const home = d && L.objs.find(q => q.id === o.id); if (!home) return; home.out = { k: 'trip', by: d.id, until: G.t }; for (const p of inn) if (!p.away) p.away = { k: 'ride', until: G.t, n: 'On the way home', car: home.id }; if (speed > 2) for (const p of inn) if (p.away?.car) carAway(p);
 });
 
