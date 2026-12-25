@@ -21,6 +21,7 @@ Object.assign(OBJ, {
 MODEL.carport = c => [...[-1, 1].flatMap(x => [-2.35, 0, 2.35].map(z => B(.09, 2.3, .09, 'wood:' + c, x * 1.02, 0, z))), ...[-1, 1].map(x => B(.08, .12, 5, 'wood:' + c, x * 1.02, 2.3, 0)), ...[-2.4, -1.6, -.8, 0, .8, 1.6, 2.4].map(z => B(2.2, .07, .07, 'wood:' + c, 0, 2.42, z)), (() => { const m = put(geo('carpr', () => new THREE.BoxGeometry(2.36, .025, 5.1)), '#ffffff', 0, 2.51, 0); m.material = geo('carpm', () => mat('#dfe9ec', { transparent: true, opacity: .34, roughness: .25, depthWrite: false })); return m; })()];
 /** cars as small as on the map of the town; everywhere else they are built in 3b-cars.js */
 for (const t in OBJ) if (OBJ[t].car) MODEL[t] = c => { const S = CARS[t === 'carwreck' ? 'carduchess' : t], p = 'gloss:' + (t === 'carwreck' ? '#8a5636' : c), l = [R(S.W * 1.9, S.belt - .28, S.L * 2, p, 0, .28, 0, .16), ...[-1, 1].flatMap(x => [S.wz ? S.wz[0] : 1, S.wz ? S.wz[1] : -1].map(z => R(.2, S.wr * 2, S.wr * 2, 'plas:#1d1f22', x * S.W * .88, 0, z, S.wr * .9)))]; if (!S.open) l.push(R(S.W * 1.6, .44, S.L * (S.van ? 1.35 : 1), 'plas:#2b353b', 0, S.belt - .02, S.van ? -.35 : -.15, .14), R(S.W * 1.5, .06, S.L * (S.van ? 1.2 : .7), p, 0, S.belt + .4, S.van ? -.35 : -.15, .03)); return l; };
+for (const t in OBJ) if (OBJ[t].car) OBJ[t].ground = 1;
 MODEL.caralarm = c => [C(.1, .05, STEEL, 0, 0, 0), C(.035, .95, 'metal:' + c, 0, 0, 0), R(.2, .26, .14, 'plas:' + c, 0, .9, 0, .03), S(.035, 'LAMP#ff5a45', 0, 1.2, 0), B(.12, .07, .01, 'plas:#cfd6d8', 0, 1.02, .072)];
 
 /* ---------- small helpers ---------- */
