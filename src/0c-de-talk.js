@@ -322,4 +322,5 @@ If {p} finds this, {q} is thinking of {p}. If somebody else finds it, put it bac
 {p} had promised {q} some time. {q} has not said anything. Rather loudly = {p} hatte {q} Zeit versprochen. {q} hat nichts gesagt. Und zwar ziemlich laut
 {p} kept a promise = {p} hat ein Versprechen gehalten
 {p} kept the promise to {q}. The fingers may be unhooked = {p} hat {q} gegenüber Wort gehalten. Die kleinen Finger sind wieder frei
+Not close enough yet = Noch nicht vertraut genug
 `);
