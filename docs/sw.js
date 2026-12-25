@@ -1,5 +1,5 @@
 // Keeps the game playable offline. build.mjs fills in the version and the file list.
-const VERSION = 'a4a39e86626c', PREFIX = 'little-lives-', CACHE = PREFIX + VERSION;
+const VERSION = 'c35c3792fd7c', PREFIX = 'little-lives-', CACHE = PREFIX + VERSION;
 const FILES = ["./","manifest.webmanifest","icons/apple-touch-icon.png","icons/favicon-32.png","icons/icon-192.png","icons/icon-512.png","icons/icon.svg","icons/maskable-192.png","icons/maskable-512.png"];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
