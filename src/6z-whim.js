@@ -6,7 +6,7 @@
    Saved: p.sat (minutes lately, per activity), G.wh (the same for the
    household), G.wu (day a kind of thing was last used).
    ============================================================ */
-const WHIMKIND = { tv: 'screen', game: 'screen', chat: 'screen', read: 'words', paint: 'art', piano: 'music', guitar: 'music', chess: 'games', stargaze: 'science', toys: 'games', pinball: 'games', soak: 'comfort', fish: 'nature', ducks: 'nature', swing: 'sport', ride: 'sport', tinker: 'tinker', sit: 'comfort', admire: 'art', dance: 'music', workout: 'sport', train: 'sport', speech: 'words', drink: 'cook', fishfood: 'nature', studycook: 'science', studymech: 'science', studyclean: 'science', kite: 'nature', cycle: 'sport', hide: 'sport', crayons: 'art', photo: 'art', letter: 'words', jam: 'music', gig: 'music', busker: 'music', cuddly: 'comfort', cuppa: 'comfort', swim: 'sport', poolplay: 'sport', poolfloat: 'comfort', poolsit: 'comfort', pooldive: 'sport', poolbomb: 'sport', poolring: 'comfort', poolair: 'comfort', poolskate: 'sport', coffee: 'comfort' };
+const WHIMKIND = { cat: 'nature', tv: 'screen', game: 'screen', chat: 'screen', read: 'words', paint: 'art', piano: 'music', guitar: 'music', chess: 'games', stargaze: 'science', toys: 'games', pinball: 'games', soak: 'comfort', fish: 'nature', ducks: 'nature', swing: 'sport', ride: 'sport', tinker: 'tinker', sit: 'comfort', admire: 'art', dance: 'music', workout: 'sport', train: 'sport', speech: 'words', drink: 'cook', fishfood: 'nature', studycook: 'science', studymech: 'science', studyclean: 'science', kite: 'nature', cycle: 'sport', hide: 'sport', crayons: 'art', photo: 'art', letter: 'words', jam: 'music', gig: 'music', busker: 'music', cuddly: 'comfort', cuppa: 'comfort', swim: 'sport', poolplay: 'sport', poolfloat: 'comfort', poolsit: 'comfort', pooldive: 'sport', poolbomb: 'sport', poolring: 'comfort', poolair: 'comfort', poolskate: 'sport', coffee: 'comfort' };
 for (const T of [PLAYG, PLAYS]) for (const k in T) WHIMKIND[k] ||= T[k].hob || 'comfort';
 const WHIMOUT = new Set(['swing', 'fish', 'ducks', 'kite', 'cycle', 'swim', 'poolplay', 'poolfloat', 'poolsit', 'pooldive', 'poolbomb', 'poolring', 'poolair', ...[PLAYG, PLAYS].flatMap(T => Object.keys(T).filter(k => T[k].out))]);
 const WHIMKINDS = ['sport', 'music', 'art', 'words', 'games', 'tinker', 'science', 'nature', 'screen', 'cook', 'style', 'collect', 'comfort'];
@@ -42,7 +42,7 @@ function whim(p, k, o) {
   const s = p.sat?.[k]; if (s > 15) f /= 1 + Math.pow((s - 15) / 75, 1.4);
   const H = G.wh; if (H?.n > 240) { const sh = (H[k] || 0) / H.n; if (sh > .06) f /= 1 + (sh - .06) * 40; }
   // what has not been touched for days draws the eye
-  const u = day() - (G.wu?.[o.type] ?? -3); if (u > 1) f *= 1 + Math.min(u - 1, 5) * .45;
+  const u = o.old ? 0 : day() - (G.wu?.[o.type] ?? -3); if (u > 1) f *= 1 + Math.min(u - 1, 5) * .45;
   return clamp(f, .08, 5);
 }
 /** of the things that are about as tempting, one: needs pick among the best three, pleasures from a wider handful */
