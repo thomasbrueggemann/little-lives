@@ -155,7 +155,8 @@ no meat = ohne Fleisch
 In season = Hat gerade Saison
 From the garden = Aus dem Garten
 Never tried = Noch nie probiert
-Cooked {x} times, at best {t} = {x}-mal gekocht, bestes Ergebnis: {t}
+Times cooked: {n} = {n}-mal gekocht
+Best result: {t} = Bestes Ergebnis: {t}
 The recipe of the family: {t} = Das Rezept der Familie: {t}
 
 # ---------- garden ----------
