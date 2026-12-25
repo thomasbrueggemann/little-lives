@@ -40,7 +40,7 @@ Run the trains = Züge fahren lassen
 Fly the pigeons = Tauben fliegen lassen
 Go on air = Auf Sendung gehen
 Walk the rope = Seiltanzen
-Look after the bees = Bienen versorgen
+Look after the bees = Nach den Bienen sehen
 Follow the strings = Den Fäden folgen
 # ---------- work ----------
 Prepare for work = Für die Arbeit vorbereiten
@@ -69,14 +69,14 @@ Top marks open a door = Gute Noten öffnen eine Tür
 Finished the apprenticeship as {t} = Hat die Lehre beendet, als {t}
 The boss has had a serious word with {p}. Better moods help, and so does an easier pace = Ernstes Gespräch im Büro: {p} muss besser werden. Gute Laune hilft, ein ruhigeres Tempo auch
 {p} gets {$} of severance pay and a cardboard box = {p} bekommt {$} Abfindung und einen Pappkarton
-Has a rival at work: {q} = Hat jetzt auf der Arbeit einen Rivalen: {q}
+Has a rival at work: {q} = Hat jetzt auf der Arbeit {q?einen Rivalen|eine Rivalin}: {q}
 Made peace with {q} at work = Hat sich auf der Arbeit mit {q} vertragen
 {q} came along from work with {p} = {q} ist nach der Arbeit mit {p} mitgekommen
 Helps: {t} = Es hilft: {t}
-Back to {t} = Zurück auf Anfang: {t}
+Back to {t} = Und wieder {t}
 5% more pay from now on = ab jetzt 5 % mehr Lohn
 Was talked about at work for weeks = War auf der Arbeit wochenlang Gesprächsthema
-Look for a job = Arbeit suchen
+Look for a job = Job suchen
 {p} has been reading the vacancies and starts as {t} on the next working day = {p} hat die Stellenanzeigen gelesen und fängt am nächsten Arbeitstag als {t} an
 Dinner with the boss = Essen mit dem Chef
 A dinner to forget = Ein Essen zum Vergessen
@@ -138,7 +138,7 @@ Bully = Quälgeist
 School friend = Schulfreund|Schulfreundin
 Classmate = Aus der Klasse
 Likes: {t} = Mag: {t}
-Dreads: {t} = Graut sich vor: {t}
+Dreads: {t} = Fürchtet: {t}
 💛 Best friend: {q} = 💛 Beste Freundschaft: {q}
 ⚡ Bully: {q} = ⚡ Quälgeist: {q}
 # ---------- evening school ----------
@@ -187,7 +187,7 @@ Half days, a little more than half the pay = Halbe Tage, etwas mehr als der halb
 Apprenticeship: {n} days until full pay = Lehre: noch {n} {n?Tag|Tage} bis zum vollen Lohn
 {n}% extra pay, by merit = {n} % mehr Lohn, verdient
 How to work = Arbeitsweise
-At work = Auf der Arbeit
+At work = Bei der Arbeit
 Rival at work = Zoff auf der Arbeit
 Boss = Chef|Chefin
 Colleague = Kollege|Kollegin
@@ -552,7 +552,7 @@ Ninety plates, four verses, one new friend. = Neunzig Teller, vier Strophen, ein
 Sixty-one plates. The rest is a mosaic now. = Einundsechzig Teller. Der Rest ist jetzt ein Mosaik.
 #: card medicine 0-3 nice .55 | p20 q6 | n:energy-20
 The old man in room six has pressed the bell for the ninth time. = Der alte Herr in Zimmer sechs hat zum neunten Mal geklingelt.
-Sit down with him = Dich zu ihm setzen
+Sit down with him = Dazusetzen
 Send {q} = {q} schicken
 He only wanted to know how the match ended. So did you. = Er wollte nur wissen, wie das Spiel ausging. Du auch.
 He told you his life. You are up to 1961. = Er hat dir sein Leben erzählt. Ihr seid bei 1961.
@@ -595,7 +595,7 @@ You were the finishing line. = Du warst die Ziellinie.
 #: card business 0-3 logic .5 | p25 | p-15
 You have been asked to print the internet. = Du sollst das Internet ausdrucken.
 Print the good part = Den guten Teil ausdrucken
-Explain it = Es erklären
+Explain it = Erklären
 Fourteen pages. The board was delighted, and so was the internet. = Vierzehn Seiten. Der Vorstand war begeistert, das Internet auch.
 You have now been asked to print the explanation. = Jetzt sollst du die Erklärung ausdrucken.
 #: card business 0-5 outgoing .5 | q14 | q-14
@@ -638,7 +638,7 @@ You have made a completely different contract. = Es ist ein völlig anderer Vert
 {q} asks what you honestly think of the new sculpture. = {q} will ganz ehrlich wissen, wie du die neue Skulptur findest.
 Honestly = Ganz ehrlich
 “It has presence” = „Sie hat Präsenz“
-Everybody else had said “presence”. You are the first one who gets a coffee for it. = Alle anderen hatten „Präsenz“ gesagt. Du bekommst als Erstes einen Kaffee dafür.
+Everybody else had said “presence”. You are the first one who gets a coffee for it. = Alle anderen hatten „Präsenz“ gesagt. Einen Kaffee dafür bekommst nur du.
 It was the coat stand. The sculpture is behind you. = Das war der Garderobenständer. Die Skulptur steht hinter dir.
 #: card art 0-4 creativity .45 | $2.5 | $-1
 You have knocked over a pot of blue. It is moving towards the masterpiece. = Du hast einen Topf Blau umgestoßen. Es fließt auf das Meisterwerk zu.
@@ -889,7 +889,7 @@ Nobody left. That includes you, and it is Tuesday. = Niemand ist gegangen. Du au
 #: card mischief 0-3 logic .5 | p20 q8 | p-20
 You are the lookout. There is nothing to see. For five hours. = Du stehst Schmiere. Es gibt nichts zu sehen. Seit fünf Stunden.
 Watch the back door = Die Hintertür beobachten
-Watch the birds = Die Vögel beobachten
+Watch the birds = Vögel beobachten
 That is where the others had been locked out. {q} says thank you, through the letter box. = Dort waren die anderen ausgesperrt. {q} bedankt sich, durch den Briefschlitz.
 That is where everybody came past. Everybody. = Dort kamen alle vorbei. Alle.
 #: card mischief 0-4 mechanical .45 | $2 | p-10

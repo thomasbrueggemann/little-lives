@@ -50,7 +50,7 @@ They had done everything on this lane, twice. = Sie hatten in dieser Straße all
 The hills are calling, at some volume. = Die Berge rufen, und zwar ziemlich laut.
 #: ~stout_inherit
 There is a mill to be inherited. It does not turn, but it has a view. = Eine Mühle wurde vererbt. Sie dreht sich nicht, hat aber Aussicht.
-An inheritance came in: a flat above a sweet shop. = Ein Erbe kam: eine Wohnung über einem Süßwarenladen.
+An inheritance came in: a flat above a sweet shop. = Es gab etwas zu erben: eine Wohnung über einem Süßwarenladen.
 A cousin left them a house, with all the doors sticking. = Ein Vetter hat ihnen ein Haus vermacht, alle Türen klemmen.
 An aunt’s orchard cannot pick itself. = Der Obstgarten der Tante pflückt sich nicht von allein.
 #: ~stout_feud
@@ -58,10 +58,10 @@ One of the two had to go, and {q} has the better hedge. = Einer von beiden musst
 After the business with {q}, the street got rather short. = Nach der Sache mit {q} wurde die Straße ziemlich kurz.
 {q} waves too cheerfully, and that was the last straw. = {q} winkt viel zu fröhlich, das hat das Fass zum Überlaufen gebracht.
 #: ~stteen
-There is a course on making cheese, and it is far away. = Es gibt einen Kurs im Käsemachen, und der ist weit weg.
+There is a course on making cheese, and it is far away. = Es gibt einen Käsekurs, und der ist weit weg.
 A ship needed a cook who could make toast. = Ein Schiff suchte jemanden, der Toast machen kann.
 University, with a suitcase and a saucepan lid. = Zur Uni, mit einem Koffer und einem Topfdeckel.
-A band needs a drummer, and there are only drums at home so far. = Eine Band braucht ein Schlagzeug, bisher gibt es nur die Trommeln.
+A band needs a drummer, and there are only drums at home so far. = Eine Band sucht jemanden am Schlagzeug. Die Trommeln sind schon mal da.
 Somebody wants to see whether the world is as big as the atlas says. = Mal sehen, ob die Welt so groß ist wie im Atlas.
 A lighthouse apprenticeship, three years, no visitors. = Eine Lehre im Leuchtturm, drei Jahre, kein Besuch.
 A summer job abroad that keeps getting longer. = Ein Ferienjob im Ausland, der immer länger wird.
@@ -125,7 +125,7 @@ One spoon, level. It is carried home like a candle = Ein gestrichener Löffel. E
 A petition = Eine Unterschrift
 {q} wants a zebra crossing, with stripes and possibly a zebra. = {q} will einen Zebrastreifen, mit Streifen und womöglich mit Zebra.
 Sign = Unterschreiben
-Read it first = Erst lesen
+Read it first = Vorher lesen
 {q} now has four names, three of them real = {q} hat jetzt vier Unterschriften, drei davon echt
 Nobody has ever read it before. {q} is quite moved = Das hat noch nie jemand getan. {q} ist gerührt
 #: ~knock 13
@@ -144,7 +144,7 @@ It holds. It will hold until exactly the corner = Er hält. Er hält genau bis z
 The bus is late, {q} says, as if it were our fault = Der Bus kommt zu spät, sagt {q}, als wäre das unsere Schuld
 #: ~knock 15
 Wrong house = Falsches Haus
-{q} has a key that does not fit and is sure it used to. = {q} hat einen Schlüssel, der nicht passt, und ist sicher, dass er das früher tat.
+{q} has a key that does not fit and is sure it used to. = {q} hat einen Schlüssel, der nicht passt, und schwört, dass er früher gepasst hat.
 Explain gently = Behutsam erklären
 Offer tea = Tee anbieten
 The right door is two along. {q} thanks the hedge as well = Die richtige Tür ist zwei weiter. {q} dankt auch der Hecke
@@ -243,7 +243,7 @@ Six jars and one lid. {q} is overjoyed with the lid = Sechs Gläser und ein Deck
 #: ~knock 29
 Music lesson = Übungsstunde
 {q} asks when one may practise the trombone without being hated. = {q} fragt, wann man Posaune üben darf, ohne gehasst zu werden.
-Never = Niemals
+Never = Nie
 Afternoons = Nachmittags
 {q} takes it well, considering = {q} nimmt es den Umständen entsprechend gut
 Afternoons it is. The lane has been informed = Also nachmittags. Die Straße wurde unterrichtet

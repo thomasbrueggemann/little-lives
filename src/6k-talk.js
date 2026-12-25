@@ -11,7 +11,7 @@
  In rel(a, b): hs handshake [parts], sil a does not talk to b until, pm promise { d: day }, ag day of the last good hour together, nt2 note
  In a person: tnote notes to be found [{ by, d }], sign { by, t }, fair how well a small one was looked after
  In G.traps: things that wait for somebody { k, o: object id or door 'x,z,d', by } */
-const TALKGRP={talk:['Conversation','💬'],play:['Play','🤸'],close:['Be close','🤗'],love:['Love','❤️'],sweet:['Butterflies','🦋'],family:['Family matters','🏡'],prank:['Pranks','🃏'],peace:['Make up','🕊️'],quarrel:['Quarrel','⚡'],little:['Look after','🧸'],bring:['Teach and play','🧩']};
+const TALKGRP={talk:['Conversation','💬'],play:['Play','🤸'],close:['Be close','🤗'],love:['Love','❤️'],sweet:['Butterflies','🦋'],family:['Family matters','🏡'],prank:['Pranks','🃏'],peace:['Make up','🕊️'],quarrel:['Quarrel','⚡'],little:['For little ones','🧸'],bring:['Teach and play','🧩']};
 const peers=(p,q)=>grown(p)?grown(q):p.age===q.age,yng=q=>q.age==='child'||q.age==='teen',homely=(p,q)=>related(p,q)||!!kin(p,q)||!!p.hid&&p.hid===q.hid,elderTo=(p,q)=>grown(p)&&yng(q)&&homely(p,q);
 /** two teenagers who are nobody's brother or sister. It stays at red ears */
 const sweetOk=(p,q)=>p.age==='teen'&&q.age==='teen'&&!p.ghost&&!q.ghost&&!related(p,q)&&!kin(p,q)&&!(p.hh&&q.hh||p.hid&&p.hid===q.hid);

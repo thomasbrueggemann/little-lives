@@ -326,7 +326,7 @@ The cat is down and {p} is up. {$}, and a ladder. = Die Katze ist unten und {p} 
 #: tw job-shelf-0
 The shelf leans the other way now. {$}. = Das Regal steht jetzt andersherum schief. {$}.
 #: tw job-shelf-1
-Straight as a rule. {$} for {p}. = Gerade wie eine Regel. {$} für {p}.
+Straight as a rule. {$} for {p}. = Gerade wie ein Lineal. {$} für {p}.
 #: tw job-choir-0
 The choir asked {p} to move the lips only. {$}. = Der Chor bat {p}, nur die Lippen zu bewegen. {$}.
 #: tw job-choir-1
@@ -997,7 +997,7 @@ Talk to the cow = Mit der Kuh reden
 Take the open-top bus = Im offenen Bus fahren
 See a foreign city from above = Eine fremde Stadt von oben sehen
 Have a portrait painted = Sich malen lassen
-Look through the telescope = Durchs Fernrohr schauen
+Look through the telescope = Durchs Teleskop schauen
 Write a postcard = Eine Postkarte schreiben
 Buy a present = Ein Geschenk kaufen
 Give a present = Etwas schenken
@@ -1022,7 +1022,7 @@ Dine = Essen gehen
 Dine at The Patient Oyster = In der Geduldigen Auster essen
 Send it back = Zurückgehen lassen
 Order a serenade ({$}) = Ein Ständchen bestellen ({$})
-Serenade = Ständchen
+Serenade = Ständchen bringen
 Wash the dishes of others = Fremdes Geschirr spülen
 An evening at The Patient Oyster where everything was right = Ein Abend in der Geduldigen Auster, an dem alles stimmte
 An evening at The Patient Oyster where nothing was right = Ein Abend in der Geduldigen Auster, an dem nichts stimmte
