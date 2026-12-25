@@ -332,10 +332,10 @@ function takeLane(c, dt) {
   if (c.claim) return true; const l = laneCells(c.o), who = onCells(l); c.held = (c.held || 0) + dt; if (who.length) { if ((c.ask = (c.ask || 0) - dt) < 0) { c.ask = 1.2; for (const p of who) if (!p._cur && !p._hold && !p._q?.length && p.age !== 'baby') enqueue(p, makeRoom(l)); else if (c.honk && !p._hold) wakeLane(p, l); if (c.held > 5 && !c.honk) { c.honk = 1; snd('horn'); } } return false; }
   c.claim = l.map(q => pi(...q)); c.claim.forEach(i => carLane.add(i)); blockDirty = true; lotVer++; return true;
 }
-/** the horn wakes whoever sleeps on the drive and ends what somebody does there for fun; a baby is laid beside it */
+/** the horn wakes whoever sleeps on the drive and ends what somebody does there for fun; a baby is laid beside it. Whoever only walks across goes on */
 function wakeLane(p, l) {
   if (p.age === 'baby' || p._cur?.a.key === 'faint') { const g = beside(l, taken(p)).sort((a, b) => Math.hypot(a[0] + .5 - p.x, a[1] + .5 - p.z) - Math.hypot(b[0] + .5 - p.x, b[1] + .5 - p.z))[0]; if (g) { p.x = g[0] + .5; p.z = g[1] + .5; if (p._on) p._on.exit = g; } return; }
-  const a = p._cur?.a; if (a && a.n !== 'Make room' && (a.auto || asleep(p))) { stopAll(p); enqueue(p, makeRoom(l)); }
+  const a = p._cur?.a; if (a && !p._to && a.n !== 'Make room' && (a.auto || asleep(p))) { stopAll(p); enqueue(p, makeRoom(l)); }
 }
 /** an own car: out of the drive (dir 1) or into it (dir -1) */
 function ownCar(c, dt) {
