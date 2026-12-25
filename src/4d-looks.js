@@ -227,11 +227,12 @@ function sewTop(P,F,c,k) {
   };
   // long skirts follow the knee as well, and a sleeve that hangs beside a skirt stays with the arm
   const sk = skin;skin = (g,P,mode) => {
-    if (mode !== 'gown' && mode !== 'flap') return sk(g,P,mode);sk(g,P,'');const A = g.attributes.position.array,si = g.attributes.skinIndex.array,sw = g.attributes.skinWeight.array,{ q,t } = P;
+    if (mode !== 'gown' && mode !== 'flap' && mode !== 'skirt') return sk(g,P,mode);sk(g,P,'');const A = g.attributes.position.array,si = g.attributes.skinIndex.array,sw = g.attributes.skinWeight.array,{ q,t } = P;
     for (let i = 0,n = A.length/3;i < n;i++) {
-      const x = A[i*3],y = A[i*3 + 1];if (y >= 1.0*q || y > .82*q && AB(x) > (P.shx + (P.shy - y)*Math.tan(APOSE) + .08*t)/2 + .012*t) continue;
-      const o = i*4,s = sstep(1.0*q,.8*q,y),w = mode === 'gown' ? .09 + .05*sstep(.6*q,.2*q,y) : .09,l = sstep(-w*P.w,w*P.w,x),k = mode === 'gown' ? sstep(.56*q,.42*q,y)*.9 : 0;
-      if (y > .8*q || !k) { si[o] = BI.root;sw[o] = 1 - s;si[o + 1] = BI.legL;sw[o + 1] = s*l;si[o + 2] = BI.legR;sw[o + 2] = s*(1 - l);si[o + 3] = 0;sw[o + 3] = 0;} else { si[o] = BI.legL;sw[o] = l*(1 - k);si[o + 1] = BI.shinL;sw[o + 1] = l*k;si[o + 2] = BI.legR;sw[o + 2] = (1 - l)*(1 - k);si[o + 3] = BI.shinR;sw[o + 3] = (1 - l)*k;}
+      const x = A[i*3],y = A[i*3 + 1],o = i*4;if (mode !== 'skirt' && y < 1.0*q && y > .82*q && AB(x) > (P.shx + (P.shy - y)*Math.tan(APOSE) + .08*t)/2 + .012*t) continue;
+      let sp = 0,rt = 0;for (let c = 0;c < 4;c++) { const b = si[o + c],v = sw[o + c];if (b === BI.spine) sp += v;else if (b === BI.root) rt += v;else if (y >= 1.0*q && (b === BI.legL || b === BI.legR)) si[o + c] = BI.root; } if (y >= 1.0*q) continue; // above the hips no leg pulls at the cloth, and the spine lets go of it little by little
+      sp = sp/(sp + rt || 1);const s = sstep(1.0*q,.8*q,y),w = mode === 'gown' ? .09 + .05*sstep(.6*q,.2*q,y) : .09,l = sstep(-w*P.w,w*P.w,x),k = mode === 'gown' ? sstep(.56*q,.42*q,y)*.9 : 0;
+      if (y > .8*q || !k) { si[o] = BI.root;sw[o] = (1 - s)*(1 - sp);si[o + 1] = BI.legL;sw[o + 1] = s*l;si[o + 2] = BI.legR;sw[o + 2] = s*(1 - l);si[o + 3] = BI.spine;sw[o + 3] = (1 - s)*sp;} else { si[o] = BI.legL;sw[o] = l*(1 - k);si[o + 1] = BI.shinL;sw[o + 1] = l*k;si[o + 2] = BI.legR;sw[o + 2] = (1 - l)*(1 - k);si[o + 3] = BI.shinR;sw[o + 3] = (1 - l)*k;}
     }
     return g;
   };
