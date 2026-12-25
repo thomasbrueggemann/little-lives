@@ -53,6 +53,8 @@ function openHoliday(p){
   draw();dialog({ic:'🧳',title:'A holiday',body:b,wide:1,buttons:[['Off we go',()=>twHolStart({k,ids:[...who],d,pack:[...pack],wat}),'',()=>ok()&&!small()],['Not now',NIL]]});
 }
 
+/** the kitchen of The Patient Oyster belongs to the cook */
+for(const k of new Set([...OBJ.stove.acts,...OBJ.fridge.acts].filter(k=>ACTS[k]&&k!=='repair'))){const f=ACTS[k].ok;ACTS[k].ok=(p,o,...a)=>!(G.out?.pl==='oyster'&&o&&(isA(o,'stove')||isA(o,'fridge')))&&f(p,o,...a);}
 buildHook('goOut',(g,...a)=>{if(!twHolStop())return g(...a);});
 
 /* ---------- the places as a list ---------- */
