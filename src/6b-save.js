@@ -58,6 +58,7 @@ function checkSave(d) {
     for (const k of ['wants', 'fears', 'mem', 'kissed', 'parents', 'likes']) p[k] = list(p[k]); p.rel = p.rel || {}; for (const k of ['x', 'z', 'face', 'days', 'aspS', 'aspPts', 'wantsDone', 'life']) if (!ok(p[k])) p[k] = { x: 13.5, z: LD + 1.5 }[k] || 0;
     if (!ASPS[p.asp]) p.asp = grown(p) || p.age === 'teen' ? 'family' : 'growup'; if (p.job && !JOBS[p.job.t]) p.job = null; if (p.job) p.job.level = clamp(p.job.level | 0, 0, JOBS[p.job.t].t.length - 1); p.first = p.first || '?'; p.last = p.last || d.fam || ''; if (p.grade != null && !ok(p.grade)) p.grade = 70;
   }
+  const shave = v => { if (v && typeof v === 'object') { if (typeof v.beard === 'number') v.beard = beardFix(v.beard); for (const k in v) shave(v[k]); } }; shave(d); // family, neighbours, the dead and whatever else remembers a face
   if (!ok(d.money)) d.money = 0; d.fam = String(d.fam || d.people.find(p => p.hh).last); d.opts = { ...SAVE_OPTS, ...d.opts }; for (const k in SAVE_OPTS) if (d.opts[k] == null || (k === 'music' || k === 'sound') && !ok(d.opts[k])) d.opts[k] = SAVE_OPTS[k]; if (d.opts.gfx !== 'auto' && !QUALITY[d.opts.gfx]) d.opts.gfx = 'auto'; if (!d.people.some(p => p.id === d.sel && p.hh)) d.sel = d.people.find(p => p.hh).id; return d;
 }
 
@@ -76,9 +77,9 @@ function snapshot() {
   G.people.forEach(p => { p.crib = p.age === 'baby' && p._on?.o.id || null; }); const d = plain(G), r2 = v => Math.round(v * 100) / 100; d.v = SAVE_V; d.lot = trimLot(d.lot);
   for (const q of d.people) { const p = byId(q.id); if (p._on?.exit) { q.x = p._on.exit[0] + .5; q.z = p._on.exit[1] + .5; } else if (p._carried && p.age !== 'baby') { q.x = p._carried.x; q.z = p._carried.z; } const st = p._st ? p : p._carried?._st && p._carried; if (st) { const c = footing(st); q.x = c[0] + .5; q.z = c[1] + .5; } }
   if (tool?.moving) d.lot.objs.push(plain(tool.moving)); // furniture in the hand goes back to where it stood
-  const run = d.run = { ui: { cam: [cam.tx, cam.tz, cam.tyaw, cam.tpitch, cam.tdist].map(r2), speed: speed || lastSpeed || 1, mode: mode === 'buy' || mode === 'build' ? mode : 'live', tab, cat: buyCat, follow: follow?.id, lvl: seen }, here: [], nap: [], acts: {}, cats: {}, ask: openQuestions() };
+  const run = d.run = { ui: { cam: [cam.tx, cam.tz, cam.tyaw, cam.tpitch, cam.tdist].map(r2), speed: speed || lastSpeed || 1, mode: mode === 'buy' || mode === 'build' ? mode : 'live', tab, cat: buyCat, follow: follow?.id, lvl: seen }, here: [], nap: [], acts: {}, ask: openQuestions() };
   for (const p of G.people) { if (p.away) continue; if (!p.hh) run.here.push(p.id); if (p._bs) run.nap.push(p.id); const l = [...(p._cur ? [noteAct(p, p._cur.a, 1)] : []), ...(p._q || []).map(a => noteAct(p, a))]; if (l.length) run.acts[p.id] = l; }
-  for (const o of L.objs) if (o._cat) run.cats[o.id] = { x: r2(o._cat.st ? stairEnds(o._cat.st.o)[0][0] + .5 : o._cat.x), z: r2(o._cat.st ? stairEnds(o._cat.st.o)[0][1] + .5 : o._cat.z), f: r2(o._cat.f), s: o._cat.s === 'walk' ? 'sit' : o._cat.s, t: r2(o._cat.t) }; return d;
+  return d;
 }
 
 /* ---------- starting again ---------- */
@@ -94,7 +95,7 @@ function redoAct(p, c) {
   if (o && ACTS[k]) { if (!ACTS[k].ok(p, o)) return null; const a = objAct(k, o, au); return c.now && c.f === 'plate' && ['meal', 'dinner'].includes(k) ? { ...a, gen: z => paidAlready(a.gen(z)) } : a; }
   if (k.startsWith('soc:')) return q && !q.away && SOCIAL[k.slice(4)] && socialAct(k.slice(4), q, au); if (k.startsWith('care:')) return q && !q.away && CARE[k.slice(5)] && careAct(k.slice(5), q, au);
   if (k === 'phone') { const t = nearest(p, 'phone'), h = Object.keys(PHONE).find(h => PHONE[h].n.replace(/ \(.*/, '') === c.n), v = G.people.find(q => q.away?.k === 'off' && 'Invite ' + q.first === c.n); return t && (h ? PHONE[h].ok(p) && phoneAct(h, t) : v && inviteAct(v, t)); }
-  if (k === 'cat') { const b = L.objs.find(o => o.type === 'catbed'); return b && catAct(b, au); }
+  if (k === 'cat') return G.pets[0] && petAct('stroke', G.pets[0], au);
   if (k === 'faint') return act(function* (a) { const x = a.x, z = a.z; lieAt(a, x, z, .02, a.face); pose(a, 'sleep'); a._on = { o: {}, si: [], exit: [Math.floor(x), Math.floor(z)] }; yield* wait(a, 200, { r: { energy: .3 }, until: () => a.needs.energy > -40 }); });
   if (/^Put out/.test(c.n)) { const f = L.objs.find(o => o.fire); return f && act(a => extinguish(a, f)); }
   if (!p.hh) { const far = Math.sin(p.face) < 0 ? -12 : LW + 12; if (c.n === 'Go home') return act(function* (a) { yield* goto(a, [[far, LD + 1], [far, LD]]); a.away = { k: 'off' }; }); if (p.visit) return act(function* (a) { yield* goto(a, [doorCell().inn]); }); return act(function* (a) { yield* goto(a, [[far, LD + 1]]); a.away = { k: 'off' }; }); }
@@ -105,7 +106,7 @@ function wakeUp(run) {
   lastMin = Math.floor(G.t); lastHour = Math.floor(G.t / 60); // this hour has already happened: no second birthday, no second bill
   for (const id of run.here || []) { const p = byId(id); if (p && !p.hh) { p.away = null; if (!p._r) freshRig(p); } } for (const p of G.people) if (p.age === 'baby' && p._r) pose(p, 'baby'); for (const id of run.nap || []) { const p = byId(id); if (p) { p._bs = 1; pose(p, 'sleep'); } }
   for (const p of present()) { if (p.age !== 'baby' && !walkable(Math.floor(p.x), Math.floor(p.z)) && inLot(Math.floor(p.x), Math.floor(p.z))) { const c = findNearCell(p); p.x = c[0] + .5; p.z = c[1] + .5; } } for (const p of G.people) p._mood = mood(p);
-  tickCats(0); for (const o of L.objs) if (o._cat && run.cats?.[o.id]) Object.assign(o._cat, run.cats[o.id], { path: [] });
+  tickCats(0);
   const now = []; for (const id in run.acts || {}) { const p = byId(+id); if (!p || p.away || p.age === 'baby') continue; for (const c of run.acts[id]) { let a = null; try { a = redoAct(p, c); } catch (e) { console.warn('could not resume ' + c.n, e); } if (!a) continue; if (c.now) now.push([c.s || 0, p, a]); else p._q.push(a); } }
   now.sort((a, b) => a[0] - b[0]); for (const [, p, a] of now) { if (p._cur || p._hold) { p._q.unshift(a); continue; } p._cur = { a, it: a.gen(p) }; advance(p, 0); }
   for (const o of L.objs) if (o.fire && !present().some(p => [p._cur?.a, ...p._q].some(a => a && /^Put out/.test(a.n)))) { const p = present().filter(q => q.hh && grown(q) && !asleep(q))[0]; if (p) { stopAll(p); enqueue(p, { n: 'Put out the fire', ic: '🧯', auto: false, gen: q => extinguish(q, o) }); } }
