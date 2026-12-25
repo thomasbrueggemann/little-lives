@@ -220,7 +220,7 @@ function fx(m, o = {}) {
       .replace('#include <common>', '#include <common>\n' + FRAG_PARS + (o.face || kind === 'face' ? PARS_FACE : '') + (kind === 'hair' ? PARS_HAIR : kind === 'wear' ? PARS_WEAR : ''))
       .replace('#include <alphamap_fragment>', leaf ? `vec4 cT=texture2D(alphaMap,vUv); vec2 cx=dFdx(vUv)*512.,cy=dFdy(vUv)*512.; float cl=max(0.,.5*log2(max(dot(cx,cx),dot(cy,cy))+1e-6)); float cA=cT.g*(1.+.28*cl); cA=clamp((cA-.5)/max(fwidth(cA),1e-3)+.5,0.,1.)*smoothstep(.9,2.4,length(vViewPosition));` : '#include <alphamap_fragment>')
       .replace('#include <alphatest_fragment>', leaf ? 'if(cA<.04) discard;' : '#include <alphatest_fragment>')
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nfloat kH=0.,kLim=1.6,kSheen=0.,kLeaf=0.,kSkin=0.,kHair=0.,kSnow=1.; vec3 kT=vec3(0.);`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nfloat kH=0.,kLim=1.6,kSheen=0.,kLeaf=0.,kSkin=0.,kHair=0.,kSnow=1.,kWhite=0.; vec3 kT=vec3(0.);`)
       .replace('#include <normal_fragment_begin>', `${{ leaf: FRAG_LEAF, baked: FRAG_KIND, skin: FRAG_SKIN, hair: FRAG_HAIR, cloth: FRAG_CLOTH, face: FRAG_FACE, wear: FRAG_WEAR }[kind] || ''}
         ${kind === 'grass' ? 'diffuseColor.rgb*=mix(.5,1.35,vKR.x)*(.82+.36*vn(vec3(vG.xz*.55,1.))); diffuseColor.r*=.9+.35*vn(vec3(vG.xz*1.7,4.)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.88,.95),uSnow*.72);' : ''}
         ${o.color || ''}\n#include <normal_fragment_begin>\n${kind === 'grass' ? 'normal=normalize((viewMatrix*vec4(normalize(vec3(0.,1.,0.)+.25*inverseTransformDirection(normal,viewMatrix)),0.)).xyz);' : leaf ? 'normal=geometryNormal=normalize(vNormal);' : 'if(kH!=0.) normal=bumpN(normal,kH,kLim);'}`)
@@ -228,11 +228,11 @@ function fx(m, o = {}) {
         vec3 wN=inverseTransformDirection(normal,viewMatrix); vec4 rm=vec4(0.);
         if(vWP.x>-1.&&vWP.z>-1.&&vWP.x<${LW}.+1.&&vWP.z<${LD}.+1.) rm=${baked ? `texture2D(uRoom,(vWP.xz+1.+vec2(0.,lvAt()*${LD + 2}.))/${ROOMV})` : 'roomAt(wN)'};
         gRoom=floor(rm.r*255.+.5); gIn=step(.5,gRoom)*step(vWP.y-lvAt()*2.8,2.605);
-        if(uSnow*uSn>.003){ vec3 gN=inverseTransformDirection(geometryNormal,viewMatrix); float lie=uSn>1.?smoothstep(1.8-uSn,2.2-uSn,vn(vWP*1.3)*.65+vn(vWP*4.7)*.35):uSn,sn=uSnow*kSnow*smoothstep(.25,.7,gN.y+.2*(vn(vWP*3.)-.5))*(1.-gIn); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.78,.83)*(.93+.1*vn(vWP*.9)),sn*=lie); roughnessFactor=mix(roughnessFactor,.85,sn); metalnessFactor*=1.-sn; kLeaf*=1.-sn; normal=normalize(mix(normal,geometryNormal,sn*.7)); wN=inverseTransformDirection(normal,viewMatrix); }`)
+        if(uSnow*uSn>.003){ vec3 gN=inverseTransformDirection(geometryNormal,viewMatrix); float lie=uSn>1.?smoothstep(1.8-uSn,2.2-uSn,vn(vWP*1.3)*.65+vn(vWP*4.7)*.35):uSn,sn=uSnow*kSnow*smoothstep(.25,.7,gN.y+.2*(vn(vWP*3.)-.5))*(1.-gIn); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.78,.83)*(.93+.1*vn(vWP*.9)),sn*=lie); kWhite=sn; roughnessFactor=mix(roughnessFactor,.85,sn); metalnessFactor*=1.-sn; kLeaf*=1.-sn; normal=normalize(mix(normal,geometryNormal,sn*.7)); wN=inverseTransformDirection(normal,viewMatrix); }`)
       .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin
         .replace('getPointLightInfo( pointLight, geometry, directLight );', 'getPointLightInfo( pointLight, geometry, directLight ); directLight.color*=lampMask(uLR[ i ]);'))
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
-        { float day=rm.g; vec3 amb=(uIn*(.35+.65*day)*(.86+.14*wN.y)+uLA*rm.a*(.85-.1*wN.y))*PI; iblIrradiance=mix(iblIrradiance*uOut,amb,gIn); radiance=mix(radiance*uOut,(radiance*.22+uIn*.5)*(.4+.6*day),gIn); }`)
+        { float day=rm.g; vec3 amb=(uIn*(.35+.65*day)*(.86+.14*wN.y)+uLA*rm.a*(.85-.1*wN.y))*PI; iblIrradiance=mix(iblIrradiance*uOut,amb,gIn); radiance=mix(radiance*uOut,(radiance*.22+uIn*.5)*(.4+.6*day),gIn); float bl=kWhite*.8*smoothstep(.3,.9,uSunCol.r); iblIrradiance=mix(iblIrradiance,dot(iblIrradiance,vec3(.3,.59,.11))*vec3(.98,1.,1.08),bl); radiance=mix(radiance,vec3(dot(radiance,vec3(.3,.59,.11))),bl); }`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { float nv=saturate(dot(normal,geometry.viewDir)); float rim=pow(1.-nv,3.);
           vec3 li=reflectedLight.indirectDiffuse+reflectedLight.directDiffuse;
