@@ -194,7 +194,7 @@ function gardenNight(){
       o.sz=clamp((o.sz??2)+(wet?.35:-.4)+(F.comp>=day()?.35:0)-(o.w||0)*.12,0,4);if(!gl&&S!=='winter')o.w=Math.min(3,(o.w||0)+(wet?.55:.35));if(o.g!==was||o.w)show(o);}
     if(o.type==='fruittree'||o.type==='berrybush'){const g=fruitStage(o);if(g!==o.g){o.g=g;show(o);}}
     if(o.type==='hive'&&S!=='winter')o.h=Math.min(8,(o.h||0)+(fl>1?1.4:.8));
-    if(o.type==='posy'&&G.t>o.u&&lot===L){removeObj(o);break;}
+    if(o.type==='posy'&&G.t>o.u&&lot===L)removeObj(o);
   }
   if(F.crop)for(const k in F.crop)if(F.crop[k]>0&&chance(.12))F.crop[k]--;
   const ripe=lot.objs.filter(o=>o.type==='berrybush'&&o.g===3||o.type==='veg'&&o.g>=5&& /berry|pea|corn/.test(o.k)),guard=lot.objs.some(o=>o.type==='scarecrow');if(ripe.length&&!guard&&chance(.3)){const o=pick(ripe),k=o.k||fruitKind(o);if(o.type==='berrybush'){o.pk=day()- 1;o.g=2;}else o.g=4;show(o);if(sayOnce('birds',6))note(`The birds were faster: ${cropInfo(k)[1].replace(/^\w+ of /, '')}. A scarecrow would have said something`,'🐦');}else if(guard&&ripe.length&&sayOnce('crow',14))note('A crow has slept on the shoulder of the scarecrow. They seem to get on','🐦‍⬛');
