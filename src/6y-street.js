@@ -34,7 +34,7 @@ const streetFree=p=>laneLives(p)&&!laneSoft(p)&&!streetMine(p)&&!p.preg&&!p.mate
 function streetOff(p,kind,block){
   const h=homeOf(p),w=streetWhy([block],{p});if(!w)return false;const e=laneTell(kind,[p],{t:w[1]});laneGone(p,w[1]);
   if(kind==='stleave')laneState().away=[...(laneState().away||[]),{p:{id:p.id,first:p.first,last:p.last,g:p.g,look:p.look,parents:p.parents,pers:p.pers,skills:p.skills,bio:p.bio},hid:h.id,at:day()+irnd(18,50)}].slice(-8);
-  laneGo(p);if(!membersOf(h).length)G.homes=G.homes.filter(x=>x!==h);return e;
+  p.hid=0;laneGo(p);if(!membersOf(h).length)G.homes=G.homes.filter(x=>x!==h);return e;
 }
 /** some of those who left come home again, grown */
 function streetBack(){
