@@ -96,10 +96,10 @@ const laneRingAct = (k, pid, x) => ({ n: 'Visit', ic: '🚪', auto: false, save:
 RESUME.lanering = (p, k, pid, x) => LANEVISIT[k] ? laneRingAct(k, pid, x) : null;
 /** may somebody ring now, and who has a reason? */
 function laneKnock(H) {
-  const S = laneState(); if (G.t < S.next || H < 9 || H > 20 || G.out || G.trip || G.event || modal || G.calls.some(c => c.st === 1) || present().some(q => !q.hh && !q.ghost && q.visit)) return; const l = fam().filter(p => grown(p) && !p.away && !asleep(p) && !p._dying && !unwell(p)); if (!l.length) return; const p = l.find(p => p.id === G.sel) || pick(l);
+  const S = laneState(); if (G.t < S.next || H < 9 || H > 20 || G.out || G.trip || G.event || modal || G.calls.some(c => c.st === 1) || !chance(.3) || present().some(q => !q.hh && !q.ghost && q.visit)) return; const l = fam().filter(p => grown(p) && !p.away && !asleep(p) && !p._dying && !unwell(p)); if (!l.length) return; const p = l.find(p => p.id === G.sel) || pick(l);
   const ks = Object.keys(LANEVISIT).filter(k => k !== S.lastk), wt = Object.fromEntries(ks.map(k => { const w = LANEVISIT[k].w; return [k, typeof w === 'function' ? w() : w]; })); for (let n = 0; n < 4; n++) { const k = laneDraw(ks, k => wt[k]); if (!k) break; wt[k] = 0; const w = LANEVISIT[k].who(p); if (!w) continue; const [q, x] = Array.isArray(w) ? w : [w, 0]; laneRing(k, q, p, x); return; } S.next = G.t + 300;
 }
-function laneRing(k, q, p, x) { const S = laneState(); S.lastk = k; S.next = G.t + rnd(1.5, 3.1) * 1440; LANEVISIT[k].on?.(x); bring(q, chance(.5) ? -8 : LW + 8); q.visit = G.t + 90; enqueue(q, laneRingAct(k, p.id, x)); }
+function laneRing(k, q, p, x) { const S = laneState(); S.lastk = k; S.next = G.t + rnd(1.1, 2.5) * 1440; LANEVISIT[k].on?.(x); bring(q, chance(.5) ? -8 : LW + 8); q.visit = G.t + 90; enqueue(q, laneRingAct(k, p.id, x)); }
 
 /* ---------- things that were lent ---------- */
 function laneOwed() {
