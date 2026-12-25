@@ -222,7 +222,7 @@ listen('growUp', (_, p) => { if (p.hh) moment('🎂', { toddler: `${p.first} can
 listen('birth', () => { const k = fam().at(-1); if (k?.age === 'baby') chronicle('👶', `${k.first} was born`); });
 { const f = adoptNow; adoptNow = function () { const n = G.people.length; f(); const k = G.plot && G.people.length > n && G.people.at(-1); if (k) { chronicle('🧒', `${k.first} joined the family`); moment('🧒', `${k.first}, first day, new shoes`, [k], 3, null, 4); } }; }
 listen('moveOut', h => { if (h) for (const p of membersOf(h).filter(grown)) chronicle('📦', `${p.first} moved out and took the good pan`); });
-listen('travelNow', () => { if (G.out) { const l = fam().filter(p => !p.away || p.away.k === 'trip').slice(0, 4); moment('🚗', `A day at ${PLACES[G.out.pl].n}`, l, 1, null, 14); } });
+listen('travelNow', () => { if (G.out) { const l = fam().filter(p => !p.away || p.away.k === 'trip').slice(0, 4); moment('🚗', `A day at ${PLACES[G.out.pl].n}`.replace('at Brell', 'in Brell'), l, 1, null, 14); } });
 
 /* ---------- life and death on the lane ---------- */
 listen('bury', (_, p) => { const t = G.tree[p.id]; if (!t) return; if (p.hh) { chronicle('🕯️', `${full(p)} died`); G.plot.deeds.unshift({ k: 'loss', who: [p.id], t: G.t }); } for (const x of G.plot.on) if (x.v.heir && x.who[0] === p.id) x.t = G.t + 1200; });

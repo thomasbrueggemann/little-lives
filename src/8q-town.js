@@ -58,7 +58,7 @@ const twAgo=k=>{const t=G.tw?.last?.[k];if(t==null)return G.been?.[k]?'':'Never 
 const twHours=k=>{const P=PLACES[k];return isOpen(k)?P.h[1]- P.h[0]>23?'Always open':`Open until ${clockT(P.h[1])}`:`Opens at ${clockT(P.h[0])}`;},twThere=k=>(G.out?.pl===k?present().filter(q=>q.visit&&!q.svc):twTown()[k]?.map(byId)||[]).filter(Boolean);
 let twFind1='';const twSort={t:'kind'};
 TOWN.places[1]=(c,done)=>{
-  if(G.out){const r=el('div','tline',`<b>${PLACES[G.out.pl].ic} You are at ${PLACES[G.out.pl].n}</b>`);r.append(btn('Go home',()=>{done();headHome();},'mini'));c.append(r);}
+  if(G.out){const r=el('div','tline',`<b>${PLACES[G.out.pl].ic} You are at ${PLACES[G.out.pl].n}</b>`.replace('at Brell','in Brell'));r.append(btn('Go home',()=>{done();headHome();},'mini'));c.append(r);}
   const top=el('div','twfind'),i=el('input'),s=btn(twSort.t==='kind'?'By kind':'Last visited',()=>{twSort.t=twSort.t==='kind'?'last':'kind';s.textContent=twSort.t==='kind'?'By kind':'Last visited';list();},'mini'),g=el('div');i.type='search';i.placeholder='Search: a place, a person, something to do';i.setAttribute('aria-label',i.placeholder);i.value=twFind1;i.oninput=()=>{twFind1=i.value;list();};i.onkeydown=e=>{if(e.key!=='Escape')e.stopPropagation();};top.append(i,s);c.append(top,g);
   const card=k=>{const P=PLACES[k],o=isOpen(k),l=twThere(k).slice(0,7),e=btn(`<b>${P.ic} ${P.n}</b><small>${P.d}</small>${twSign(k)}<small class="${o ? 'ok' : 'shut'}">${twHours(k)} · ${P.fee ? money(P.fee) + ' each' : 'free'}</small><small>${twAgo(k)}</small>${o && l.length ? faces(l, 5) : ''}`,()=>{if(!o){snd('deny');return;}done();goOut(k);},'card' +(o?'':' off'));return e;};
   const list=()=>{

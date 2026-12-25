@@ -97,7 +97,7 @@ let townTab = 'places'; const faces = (l, n = 6) => `<span class="faces">${l.sli
 const homeName = h => { const n = h.id === G.home ? G.fam : h.n, m = membersOf(h); return G.homes.some(o => o !== h && (o.id === G.home ? G.fam : o.n) === n && membersOf(o).length) ? `${m.slice(0, 2).map(p => p.first).join(' & ')} ${n}` : `The ${n} family`; };
 const TOWN = {
   places: ['Places', (c, done) => {
-    if (G.out) { const r = el('div', 'tline', `<b>${PLACES[G.out.pl].ic} You are at ${PLACES[G.out.pl].n}</b>`); r.append(btn('Go home', () => { done(); headHome(); }, 'mini')); c.append(r); }
+    if (G.out) { const r = el('div', 'tline', `<b>${PLACES[G.out.pl].ic} You are at ${PLACES[G.out.pl].n}</b>`.replace('at Brell', 'in Brell')); r.append(btn('Go home', () => { done(); headHome(); }, 'mini')); c.append(r); }
     const g = el('div', 'cards'); for (const k in PLACES) { const P = PLACES[k]; if (G.out?.pl === k) continue; const o = isOpen(k), e = btn(`<i>${P.ic}</i><b>${P.n}</b><small>${P.d}</small><small class="${o ? 'ok' : 'shut'}">${o ? `Open until ${clockT(P.h[1])}` : `Opens at ${clockT(P.h[0])}`} · ${P.fee ? money(P.fee) + ' each' : 'free'}</small>`, () => { if (!o) { snd('deny'); return; } done(); goOut(k); }, 'card' + (o ? '' : ' off')); g.append(e); } c.append(g);
   }],
   homes: ['Homes', (c, done) => {
