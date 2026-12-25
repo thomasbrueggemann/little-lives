@@ -99,7 +99,7 @@ function closeUp(p, v, m, k, first, show) {
 /** babies and carried toddlers: laid down, picked up and put down in passing, and held by the body one sees */
 function kidTo(p, v, dt, S) {
   const c = p._carried, C = c?._r, r = p._r, up = c && p.age === 'toddler', f = c ? [sin(c._f), cos(c._f)] : null, a = c ? (up ? .16 : .2) * C.P.q : 0; let x = p.x, z = p.z, y = p._y, face = p.face;
-  if (c) { x = C.g.position.x + f[0] * a; z = C.g.position.z + f[1] * a; y = up ? C.P.q * .98 : p._y; face = up ? c._f + Math.PI : c._f + Math.PI / 2; } if (p.age === 'baby') { const k = 1.62 - r.P.tall / 2; x += sin(face) * k; z += cos(face) * k; }
+  if (c) { x = C.g.position.x + f[0] * a; z = C.g.position.z + f[1] * a; y = up ? C.P.q * .98 : p._y; face = up ? c._f + Math.PI : c._f + Math.PI / 2; } if (c && !up) { x += f[1] * .055 * C.P.q; z -= f[0] * .055 * C.P.q; } if (p.age === 'baby') { const k = 1.62 - r.P.tall / 2; x += sin(face) * k; z += cos(face) * k; }
   const n = v.kn === undefined || Math.hypot(v.x - x, v.z - z) > 2.4 ? 1 : 1 - Math.exp(-dt * S * (c && v.kn > .98 ? 40 : 6)); v.kn = c ? Math.min(1, (v.c === c ? v.kn || 0 : 0) + dt * S * 1.5) : 0; v.c = c; v.x += (x - v.x) * n; v.z += (z - v.z) * n; v.y = v.y === undefined ? y : v.y + (y - v.y) * n;
   p._f += turnTo(face - p._f) * n; p._show = up ? 'carried' : p._pose; p._sy = up ? v.y - r.P.hip : v.y; r.hop = 0; r.back = 0; v.u = null; v.path = []; r.gy = c && C ? C.gy || 0 : 0; r.g.position.set(v.x, r.gy, v.z); r.g.rotation.y = p._f;
 }
@@ -199,7 +199,7 @@ function grips(p, t, dt) {
   if (n === 'strum') { L = [ch(.36 + sin(t * .8) * .05, .015, .2), 'fret']; R = [ch(-.1, -.14 + sin(t * 9) * .045, .235), 'back']; }
   if (n === 'shake') { const c = ch(0, .02 + sin(t * 13) * .035, .27 * q); L = [c.clone().add(body(.045, 0, 0).sub(body(0, 0, 0))), 'cup']; R = [c.add(body(-.045, 0, 0).sub(body(0, 0, 0))), 'cup']; }
   const br = prop === 'broom' && n === 'sweep' && [body(-.06, r.y + 1.1 * q, .33 * q), body(sin(t * 3.6) * .24, r.y, .82 * q)]; if (br) { L = [br[0].clone().lerp(br[1], .08), 'in']; R = [br[0].clone().lerp(br[1], .34), 'in']; } // both hands on the stick, the brush on the floor
-  const kid = p._busySoc && G.people.find(w => w._carried === p); if (kid && kid.age === 'toddler') { L = [body(.05, .96 * q, .27 * q), 'up']; R = [body(-.04, 1.2 * q, .33 * q), 'back']; } else if (kid || n === 'hold') { L = [body(.17 * q, 1.03 * q, .25), 'up']; R = [body(-.13 * q, 1.0 * q, .23), 'up']; }
+  const kid = p._busySoc && G.people.find(w => w._carried === p); if (kid && kid.age === 'toddler') { L = [body(.05, .96 * q, .27 * q), 'up']; R = [body(-.04, 1.2 * q, .33 * q), 'back']; } else if (kid) { L = [body(.15 * q, .995 * q, .25), 'up']; R = [body(-.215 * q, 1.015 * q, .23), 'up']; } else if (n === 'hold') { L = [body(.17 * q, 1.03 * q, .25), 'up']; R = [body(-.13 * q, 1.0 * q, .23), 'up']; }
   if (v.pr && !v.path.length) [L, R] = pairHands(p, r, v, n, t, body, hd, L, R);
   if (n === 'hug' || n === 'kiss') { const w = v.pr?.[0]; if (w && dist(p, w) < .8) { if (n === 'kiss') { const dy = P.tall - w._r.P.tall; lean = .1 + clamp(dy, 0, .3) * .5; r.b.head.rotation.x += clamp(dy, -.2, .2) * 1.4; } const h = Math.min(1.24 * w._r.P.q, 1.3 * q); L = [body(.1, h + .05, Math.max(.3, Math.hypot(w._r.g.position.x - g.x, w._r.g.position.z - g.z) + .1)), 'back']; R = [body(-.1, h - .1, Math.max(.3, Math.hypot(w._r.g.position.x - g.x, w._r.g.position.z - g.z) + .1)), 'back']; } }
   if (prop === 'plate' && (STEPS[n] || n === 'idle')) L = [body(.12, r.y + 1.03 * q, .31 * q), 'up'];
