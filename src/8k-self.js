@@ -20,6 +20,9 @@ function selfMenu(p) {
   }, () => f(q, x, y));
 }; }
 
+/** furniture that has been given a name says so in its menu */
+{ const f = objMenu; objMenu = function (o, x, y) { if (!o.nm) return f(o, x, y); const g = pie; pie = (a, b, t, l, back) => g(a, b, back ? t : { ...t, n: `${o.nm} · ${t.n}` }, l, back); try { f(o, x, y); } finally { pie = g; } }; }
+
 /** everything p knows about q, as pieces for the panel or a window */
 function selfCard(p, q) {
   const b = el('div', 'selfc'), me = q.me, own = p === q || p.hh && q.hh, R = p.rel[q.id] || {}, near = own || R.met, kn = own ? q.int : (R.k || '').split(' ').filter(Boolean), qk = knownQuirks(p, q), A = el('div', 'sc'), C = el('div', 'sc'), part = (t, c, to) => { const e = el('section', c || ''); if (t) e.append(el('h4', '', t)); to.append(e); return e; };
@@ -30,7 +33,7 @@ function selfCard(p, q) {
   const s3 = part('', 'habs', A), s4 = part('', 'habs', C), row = (t, v, c) => (c ? s4 : s3).append(el('div', 'hab', `<small>${t}</small><span>${v}</span>`)), tp = k => `<q>${TOPICS[k][1]}<b>${TOPICS[k][0]}</b></q>`, lk = k => `<q><b>${LIKES[k][0]}</b></q>`;
   if (kn.length) row('Loves to talk about', kn.map(tp).join(''), 1); if (own || (R.n || '').includes(q.ugh)) if (TOPICS[q.ugh]) row('Cannot hear about', tp(q.ugh), 1); if (own) {
     const F = me.f, o = F.seat && objById(F.seat); row('In the morning', `<q>${PASTIMES[F.rm].ic}<b>${PASTIMES[F.rm].n}</b></q>`); row('Before going to bed', `<q>${PASTIMES[F.re].ic}<b>${PASTIMES[F.re].n}</b></q>`); if (RECIPES[F.dish]) row('Favourite dish', `<q>${RECIPES[F.dish][1]}<b>${RECIPES[F.dish][0]}</b></q>`); row('Favourite song', `<q>🎵<b>${SELFSONGS[F.song]}</b></q>`); row('Favourite colour', `<q><s style="background:${SELFCOLS[F.col][1]}"></s><b>${SELFCOLS[F.col][0]}</b></q>`);
-    if (o) row('Own seat', `<q>👑<b>${OBJ[o.type].n}</b></q>`); if (me.n) row('Collection', `<q>${SELFFINDS[F.find][1]}<b>${SELFFINDS[F.find][0]}</b> ${me.n}</q>`);
+    if (o) row('Own seat', `<q>👑<b>${o.nm ? o.nm + ' · ' : ''}${OBJ[o.type].n}</b></q>`); if (me.n) row('Collection', `<q>${SELFFINDS[F.find][1]}<b>${SELFFINDS[F.find][0]}</b> ${me.n}</q>`);
   }
   if ((grown(q) || q.age === 'teen') && q.likes?.length && (own || (R.l || 0) > 25)) { row('Finds attractive', q.likes.filter(k => LIKES[k]).map(lk).join(''), 1); if (LIKES[q.dislike]) row('Is put off by', lk(q.dislike), 1); } return b;
 }
