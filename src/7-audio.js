@@ -60,12 +60,12 @@ function audioStart() {
   const glue = c.createDynamicsCompressor(); glue.threshold.value = -16; glue.knee.value = 14; glue.ratio.value = 4; glue.attack.value = .004; glue.release.value = .16; glue.connect(safe);
   const pre = g(.86, glue), room = c.createConvolver(), ir = c.createBuffer(2, c.sampleRate * .8 | 0, c.sampleRate); // the room gets darker as it fades
   for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let y = 0; for (let i = 0; i < d.length; i++) { const t = i / c.sampleRate; y += (Math.random() * 2 - 1 - y) * (.12 + .5 * Math.exp(-t * 5)); d[i] = t < .008 ? 0 : y * Math.exp(-t * 6.5) * Math.min(1, (.8 - t) * 12); } } room.buffer = ir; room.connect(g(.5, pre));
-  A.rev = room; A.duck = g(1, pre, g(.32, room)); A.mus = g(0, A.duck); A.snd = g(0, pre, g(.16, room));
+  A.rev = room; A.duck = g(1, pre, g(.32, room)); A.mus = g(0, A.duck); A.snd = g(0, pre, g(.16, room)); A.wet = g(0, room); // wet: only the room, for ghosts
   A.fx = g(1, A.snd); A.wld = g(1, A.snd); A.vox = g(1, A.snd); A.amb = g(1, A.snd); A.sfx = A.fx; A.void = g(0, c.destination);
   c.onstatechange = () => { if (c.state !== 'running' && !document.hidden) A.need = 1; }; volumes(1);
 }
 /** the sliders; ears are not linear, so neither are they */
-function volumes(now) { if (!A.c) return; const o = G?.opts || window.prefs || {}, s = Math.pow(o.sound ?? .7, 1.7) * 1.8, m = Math.pow(o.music ?? .5, 1.7) * 1.3, t = A.c.currentTime; A.on = s > 0; A.band = m > 0; for (const [n, v] of [[A.snd, s], [A.mus, m]]) now ? n.gain.setValueAtTime(v, t) : n.gain.setTargetAtTime(v, t, .03); }
+function volumes(now) { if (!A.c) return; const o = G?.opts || window.prefs || {}, s = Math.pow(o.sound ?? .7, 1.7) * 1.8, m = Math.pow(o.music ?? .5, 1.7) * 1.3, t = A.c.currentTime; A.on = s > 0; A.band = m > 0; for (const [n, v] of [[A.snd, s], [A.wet, s], [A.mus, m]]) now ? n.gain.setValueAtTime(v, t) : n.gain.setTargetAtTime(v, t, .03); }
 const hearing = () => A.c && A.c.state === 'running' && A.on;
 /* browsers keep quiet until the first click, phones cut the sound for calls, and a hidden tab should be silent */
 for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, () => { if (!A.c || A.c.state !== 'running') audioStart(); }, { capture: true, passive: true });

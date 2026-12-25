@@ -81,7 +81,7 @@ const Voice = (() => {
   /** p makes a sound that ends early when ok() stops being true */
   function speak(p, make, v, ok, keep) {
     const h = hear(p.x, p.z); let k = h.k * v; if (k < .03) return 0; const old = talkers.get(p.id); if (old && !keep) hushOne(p.id, old); else if (old) return 0; if (talkers.size > 5) { const q = [...talkers].sort((a, b) => a[1].k - b[1].k)[0]; if (q[1].k >= k) return 0; hushOne(...q); }
-    const d = make(throat(p)), b = A.c.createBuffer(1, d.length, VR); b.getChannelData(0).set(d); const n = spot(k, h.p, h.w ? 1 : 0, A.vox), e = emit(b, { out: n.in }), s = d.length / VR; if (p.ghost) n.in.connect(A.rev); talkers.set(p.id, { p, n, e, k, v, ok, end: A.c.currentTime + s, w: h.w }); return s;
+    const d = make(throat(p)), b = A.c.createBuffer(1, d.length, VR); b.getChannelData(0).set(d); const n = spot(k, h.p, h.w ? 1 : 0, A.vox), e = emit(b, { out: n.in }), s = d.length / VR; if (p.ghost) n.in.connect(A.wet); talkers.set(p.id, { p, n, e, k, v, ok, end: A.c.currentTime + s, w: h.w }); return s;
   }
   function hushOne(id, s) { const t = A.c.currentTime; talkers.delete(id); s.n.g.cancelScheduledValues(t); s.n.g.setTargetAtTime(0, t, .025); try { s.e.s.stop(t + .15); } catch (e) { } s.p._talk = 0; }
   const engaged = p => !p.away && (p._busySoc || p._hold || ['phone', 'speech', 'talk', 'sittalk'].includes(p._pose));
