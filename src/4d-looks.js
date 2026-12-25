@@ -21,12 +21,12 @@ function thinShape(g, cell) {
   for (const [k, a] of other) { const w = a.itemSize, A = new a.array.constructor(m*w); for (let i = 0; i < m; i++) for (let j = 0; j < w; j++) A[i*w + j] = a.array[first[i]*w + j]; r.setAttribute(k, new THREE.BufferAttribute(A, w)); }
   r.setIndex(ix); return r;
 }
-/** the cell sizes of the two thinner copies: cloth and skin, head and hair */
-const THIN = { s: [.021,.036], h: [.0105,.021] };
+/** the cell sizes of the thinner copies: cloth and skin, head and hair. The third is for people one stands close to */
+const THIN = { s: [.021,.036,.0145], h: [.0105,.021,.0072] };
 let thinLeft = 0;
-/** copy n (1 or 2) of a shape; made when it is first needed, a few per frame, until then the full one */
+/** copy n (1 to 3) of a shape; made when it is first needed, a few per frame, until then the full one */
 function thinned(m, g, n) {
-  if (!n || g.index.count < 2400) return g; const l = g._thin || (g._thin = []); if (l[n]) return l[n]; if (thinLeft <= 0) return l[3 - n] || g; thinLeft -= g.index.count;
+  if (!n || g.index.count < 2400) return g; const l = g._thin || (g._thin = []); if (l[n]) return l[n]; if (thinLeft <= 0) return l[1] || l[2] || g; thinLeft -= g.index.count;
   l[n] = thinShape(g, THIN[m.isSkinnedMesh ? 's' : 'h'][n - 1]); if (!g._th) { g._th = 1; g.addEventListener('dispose', () => { g._thin?.forEach(q => q.dispose()); g._thin = null; g._th = 0; }); } return l[n];
 }
 {
@@ -36,8 +36,8 @@ function thinned(m, g, n) {
   scene.onBeforeRender = (_, s, c) => {
     if (c !== camera) return; rigs.length = 0; thinLeft = 60000; c.getWorldPosition(v); const ppm = gfx.h/2/Math.tan(c.fov*Math.PI/360);
     for (const t of peopleG.tier) if (t.visible) for (const g of t.children) if (g.visible && g.userData.rig) {
-      const d = MX(.1, HY(g.position.x - v.x, g.position.z + t.position.z - v.z,1 + t.position.y - v.y)), k = ppm/d, n = k > 150 ? 0 : k > 78 ? 1 : 2; rigs.push(g); g.userData.far = n;
-      g.traverse(m => { if (m.isMesh) { if (m._full === undefined) m._full = m.geometry; if (m._tiny) m.visible = n < 2; } }); show(g, n);
+      const d = MX(.1, HY(g.position.x - v.x, g.position.z + t.position.z - v.z,1 + t.position.y - v.y)), k = ppm/d, n = k > 260 ? 0 : k > 150 ? 3 : k > 78 ? 1 : 2; rigs.push(g); g.userData.far = n;
+      g.traverse(m => { if (m.isMesh) { if (m._full === undefined) m._full = m.geometry; if (m._tiny) m.visible = n !== 2; } }); show(g, n);
     }
   };
   const um = sun.shadow.updateMatrices; sun.shadow.updateMatrices = function (l) { for (const g of rigs) show(g, g.userData.far ? 2 : 1); return um.call(this, l); };
