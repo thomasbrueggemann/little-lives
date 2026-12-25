@@ -126,9 +126,9 @@ function* coEnd(p, k, D, C, base, o) {
     q = near[0] || null; coStep(p, base, null, [D.end[0], D.end[1]]); if (q) { p.face = SIT[base] ? p.face : angTo(p, q.x, q.z); }
   }
   snd(bad ? 'bad' : 'want', p);
-  let told = 0;
+  let told = S.told || 0; // (a game saved in this moment must not thank twice: S is the saved p.co)
   yield* wait(p, 3.5, { tick: (dt, t) => {
-    if (t < 1 || told) return; told = 1;
+    if (t < 1 || told) return; told = S.told = 1;
     if (bad) { bubble(p, pick(['😤', '🙄', '😮‍💨'])); p.needs.fun = clamp(p.needs.fun - 3); return; }
     if (q) { bubble(q, child ? '🥰' : C.m === 3 ? '👏' : '🙂'); changeRel(q, p, C.m === 3 || child ? 3 : 1.2, 1); changeRel(p, q, 2, 1); q.needs.fun = clamp(q.needs.fun + 3); }
     p._smile = G.t + 10;
