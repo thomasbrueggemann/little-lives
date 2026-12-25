@@ -192,6 +192,7 @@ function* wishBaby(p, q) {
   if (m && f) { if (chance(f.age === 'elder' ? .5 : .8)) { expect(m, f); snd('want'); note(`${p.first} and ${q.first} wished for a baby. Something in the air says yes`, '🍼', p); } else { snd('no', p); note(`${p.first} and ${q.first} wished for a baby. Not this time`, '🍼', p); } return; }
   G.stork = { t: G.t + 1440 + rnd(0, 300), par: [p.id, q.id] }; snd('want'); note(`${p.first} and ${q.first} wrote to the stork. Expect a delivery tomorrow`, '🪽', p);
 }
+RESUME.wish = (p, i) => { const q = byId(i); return q && !q.away && { n: 'Wish for a baby', ic: '🍼', auto: false, save: ['wish', i], gen: a => wishBaby(a, q) }; };
 /** the same body in another size, without a jump */
 function reshape(p) { const o = p._r; freshRig(p); if (o) for (const k of ['phase', 'cur', 'y', 'lay', 'tt', 'fNow']) if (o[k] !== undefined) p._r[k] = o[k]; if (o?.propName) setProp(p._r, o.propName); }
 function bellyRules(p) {
