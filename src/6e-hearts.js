@@ -172,7 +172,7 @@ FEARS.push(
 );
 Object.assign(DREAD, { spurned: () => 3, unloved: p => { const q = partnerOf(p); return q && rel(q, p).l < 45 ? 4 : .6; } }); Object.assign(STIRS, { spurned: { overit: 4, 'soc:argue': 3 }, unloved: { 'soc:kiss': 4, 'soc:hug': 4, date: 4 } }); STIRS.crush.winover = 3;
 /** wants and fears about somebody who has died, left or changed go away: the first list needs its own condition, the second at least a chance of love */
-const ONLYIF = 'engage marry winover overit soc:letdown birthday teach private carlesson job grade growwell badbirthday unloved cheated spurned breakup'.split(' '), FORLOVE = 'soc:flirt soc:kiss soc:serenade steady love'.split(' ');
+const ONLYIF = ['engage', 'marry', 'winover', 'overit', 'soc:letdown', 'birthday', 'teach', 'private', 'carlesson', 'job', 'grade', 'growwell', 'badbirthday', 'unloved', 'cheated', 'spurned', 'breakup'], FORLOVE = ['soc:flirt', 'soc:kiss', 'soc:serenade', 'steady', 'love'];
 function canStill(p, w, all) {
   const n = typeof w.a === 'number', q = n && byId(w.a); if (n && !q || w.k === 'died' && !q.hh || FORLOVE.includes(w.k) && !canRomance(p, q) || w.k === 'steady' && partnerOf(p)) return false;
   if (!ONLYIF.includes(w.k)) return true; const l = all.find(W => W[0] === w.k)?.at(-1)(p) || []; return n ? l.includes(w.a) : l.length > 0;
