@@ -11,7 +11,7 @@ function adviceFor(p) {
 }
 /** somebody else in the house who can do this for p */
 const helperFor = (p, k) => present().filter(q => q.hh && q !== p && big(q) && !asleep(q) && !q.brk && !q._hold && NURSE[k].ok(q, p) && !(q.ill && sev(q) > .5)).sort((a, b) => rel(b, p).l - rel(a, p).l)[0];
-const nurseName = (k, p, self) => (self ? NURSE[k].me : NURSE[k].n) + (NURSE[k].nm ? NURSE[k].nm() : '');
+const nurseName = (k, p, self) => self ? NURSE[k].nme?.() || NURSE[k].me : NURSE[k].nm?.() || NURSE[k].n;
 /** what the selected person can do about their own illness */
 function wellMenu(p) {
   const it = [], add = (n, ic, f) => it.push({ n, ic, f }), bed = sickbed(p), tub = nearest(p, 'tub'), ph = nearest(p, 'phone'), k = p.ill.k; if (little(p) || p.away) return it;
