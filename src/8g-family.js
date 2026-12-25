@@ -30,7 +30,7 @@ const casFaces = new Map(), casFace = q => { const k = JSON.stringify([q.look, q
 const olderThan = (q, m) => (grown(q) || q.age === 'teen' && little(m)) && STAGES.indexOf(q.age) > STAGES.indexOf(m.age) || grown(q) && m.age === 'adult' && q.age === 'elder';
 /** m takes after the people in m.par: skin, hair, eyes and features come from one or the other, the character from both */
 function inherit(m) {
-  const P = m.par.map(i => cas.m[i]).filter(Boolean); if (!P.length) return; const [A, B] = [P[0], P[1] || P[0]], n = mixLook(A, B, m.g), keep = moreLook(randomLook(m.g, m.age), m.g, m.age), l = { ...keep }; for (const k of ['skin', 'hairc', 'eyes', 'fw', 'jaw', 'nose', 'freck', ...Object.keys(SLIDERS)]) if (n[k] !== undefined) l[k] = n[k]; if (l.hairc === 7 && m.age !== 'elder') l.hairc = irnd(0, 5); l.beard = 0; m.look = fullLook({ ...l, glasses: 0 });
+  const P = m.par.map(i => cas.m[i]).filter(Boolean); if (!P.length) return; const [A, B] = [P[0], P[1] || P[0]], n = mixLook(A, B, m.g), keep = moreLook(randomLook(m.g, m.age), m.g, m.age), l = { ...keep }; for (const k of ['skin', 'hairc', 'eyes', 'fw', 'jaw', 'nose', 'freck', 'mark', 'from', ...Object.keys(SLIDERS), ...Object.keys(FEATS)]) if (n[k] !== undefined) l[k] = n[k]; if (l.hairc === 7 && m.age !== 'elder') l.hairc = irnd(0, 5); l.beard = 0; m.look = fullLook({ ...l, glasses: 0 }); m.sty = tasteIn(m.look); m.bio = undefined;
   for (const k in TRAITS) m.pers[k] = clamp(Math.round((A.pers[k] + B.pers[k]) / 2 + rnd(-2.5, 2.5)), 0, 10); let s; while ((s = Object.values(m.pers).reduce((x, y) => x + y)) !== 25) { const k = pick(Object.keys(TRAITS)); m.pers[k] = clamp(m.pers[k] + Math.sign(25 - s), 0, 10); }
 }
 /** the row where one picks the parents */
