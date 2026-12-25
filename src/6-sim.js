@@ -210,11 +210,16 @@ function* walkTo(p, goals, run, others) {
   const cx = Math.floor(p.x), cz = Math.floor(p.z); let from = p._on?.exit || [cx, cz];
   if (goals.some(g => g[0] === from[0] && g[1] === from[1])) { release(p); p.x = from[0] + .5; p.z = from[1] + .5; return true; }
   const cr = [...others].filter(i => cost[i] > 0 && cost[i] < 2).map(i => [i, cost[i]]); cr.forEach(c => cost[c[0]] += 2.4); // people go round each other
-  let path = findPath(from[0], from[1], goals); cr.forEach(c => cost[c[0]] = c[1]); if (!path) { bubble(p, '🚧'); if (pocket(...from, 5).size < 5) { release(p); squeezeOut(p); } return false; } p._to = path[path.length - 1] || from; release(p); let ver = lotVer;
+  let path = findPath(from[0], from[1], goals); cr.forEach(c => cost[c[0]] = c[1]); if (!path) { bubble(p, '🚧'); if (pocket(...from, 5).size < 5) { release(p); squeezeOut(p); } return false; } p._to = path[path.length - 1] || from; release(p); let ver = lotVer, waits = 0;
   const sp = (run ? 3.6 : 2) * (p.age === 'toddler' ? .5 : p.age === 'child' ? .85 : p.age === 'elder' ? .75 : 1);
   pose(p, run ? 'run' : 'walk', p._carry);
   while (path.length) {
-    if (lvl(path[0][1]) !== lvl(p.z)) { const k = links.get(pi(...cellOf(p)))?.find(l => l[0] === pi(...path[0])); if (k) { yield* climbStairs(p, k, sp); path.shift(); } if (!k || pi(...cellOf(p)) !== k[0]) { path = findPath(...cellOf(p), goals); if (!path) { release(p); return false; } } continue; } // up or down the stairs
+    if (lvl(path[0][1]) !== lvl(p.z)) { const k = links.get(pi(...cellOf(p)))?.find(l => l[0] === pi(...path[0]));
+      if (k && waits < 4 && stairsBusy(p, k)) { // let them come down first, out of their way
+        waits++; const g = beside([cellOf(p)], taken(p)).filter(c => lvl(c[1]) === lvl(p.z)); if (g.length) yield* walkTo(p, g, run, taken(p)); for (let w = 0; w < 10 && stairsBusy(p, k); w += yield) pose(p, 'idle', p._carry);
+        path = findPath(...cellOf(p), goals); if (!path) return false; p._to = path[path.length - 1] || cellOf(p); pose(p, run ? 'run' : 'walk', p._carry); continue;
+      }
+      if (k) { yield* climbStairs(p, k, sp); path.shift(); } if (!k || pi(...cellOf(p)) !== k[0]) { path = findPath(...cellOf(p), goals); if (!path) { release(p); return false; } } continue; } // up or down the stairs
     const dt = yield; if (ver !== lotVer) { ver = lotVer; path = findPath(Math.floor(p.x), Math.floor(p.z), goals); if (!path) { release(p); return false; } if (!path.length) break; p._to = path[path.length - 1]; }
     let step = sp * dt; p._pose = run ? 'run' : 'walk';
     while (step > 0 && path.length && lvl(path[0][1]) === lvl(p.z)) { const [gx, gz] = path[0], tx = gx + .5, tz = gz + .5, d = Math.hypot(tx - p.x, tz - p.z); if (d > .001) p.face = angTo(p, tx, tz); if (d <= step) { p.x = tx; p.z = tz; path.shift(); step -= d; } else { p.x += (tx - p.x) / d * step; p.z += (tz - p.z) / d * step; step = 0; } }

@@ -138,6 +138,8 @@ const topView = () => { const t = topLvl(); return mode === 'build' && t < NLV -
 function showStorey(n) { n = clamp(n, 0, NLV - 1); if (n === seen) return false; seen = n; showTiers(); tileG.position.set(0, n * FLOORH, -n * STOREY); if (L) { rebuildWalls(); rebuildRoof(); } return true; }
 
 /* ---------- walking up and down ---------- */
+/** is somebody coming the other way, or only just ahead? */
+const stairsBusy = (p, [, , o, up]) => G.people.some(q => q !== p && !q.away && !q._carried && q._st?.o === o && (q._st.up !== up || (up ? q._st.u : stairOf(o).len - q._st.u) < .8));
 /** the way somebody takes over a stair: a step in the path that ends on another storey */
 function* climbStairs(p, k, sp) {
   const [, , o, up] = k, T = stairOf(o), s = p._st = { o, up, u: up ? 0 : T.len }; let x = p.x, z = p.z, gone = false;
