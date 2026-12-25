@@ -4,3 +4,4 @@
 .hwish{display:grid;gap:6px}.hrow{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.hrow button{min-height:38px;padding:0 11px;font-size:14px;background:var(--paper2);color:var(--ink)}.hrow button.on{background:var(--teal);color:#fff}
 @media(max-width:680px),(max-height:560px){#cats .hglass{display:block;padding:0 11px}#shop #homebar{display:none}#shop.hfind #homebar{display:flex;order:-1;height:38px;margin:0 0 2px 0}#homebar button{height:36px}#homebar .hsty button{width:36px}#homebar input{font-size:16px;height:36px;min-width:110px}#shop.hfind #cats button:not(.hglass){display:none}#shop.hfind #cats{position:absolute;right:8px;z-index:1}#shop.hfind #homebar{margin-right:44px}#shop{height:226px}.hst{font-size:11px}}
 @media(max-height:560px) and (min-width:681px){#shop{height:174px}.hmk{display:none}}
+#goodcard .hlk{margin:2px 0 0;font-size:12px;opacity:.85}
