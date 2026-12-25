@@ -132,7 +132,7 @@ function closePlot(x) { G.plot.on = G.plot.on.filter(q => q !== x); G.plot.done[
 function tellPlot(x) {
   const K = PLOTS[x.k], who = x.who.map(i => K?.dead ? info(i) : byId(i)); if (!K || who.some(p => !p)) { closePlot(x); return false; }
   const q = K.s[x.s]?.(who, x); if (!q) { closePlot(x); return false; } G.plot.next = G.t + rnd(560, 900); const l = (q.who || who).filter(p => p && p.look), body = () => { const e = el('div', 'cast', faces(l.slice(0, 5))); return e; };
-  dialog({ ic: q.ic, title: q.t, text: q.tx, body: body(), esc: false, buttons: q.o.map(([n, f, ok]) => [n, () => { x.nx = 0; const r = f ? f() : ''; if (!x.nx) closePlot(x); delete x.nx; ui('all'); if (r) dialog({ ic: q.ic, title: q.t, text: r, body: body(), buttons: [['Go on', NIL]] }); }, 'tell', ok]) }); snd('mail'); return true;
+  dialog({ ic: q.ic, title: q.t, ask: ['plot', x.k], text: q.tx, body: body(), esc: false, buttons: q.o.map(([n, f, ok]) => [n, () => { x.nx = 0; const r = f ? f() : ''; if (!x.nx) closePlot(x); delete x.nx; ui('all'); if (r) dialog({ ic: q.ic, title: q.t, text: r, body: body(), buttons: [['Go on', NIL]] }); }, 'tell', ok]) }); snd('mail'); return true;
 }
 /** was the player told this one lately, in another house? */
 const elsewhere = k => G.homes.some(h => h.id !== G.home && (h.st?.plot?.done[k] > day() - 14 || h.st?.plot?.on.some(x => x.k === k)));

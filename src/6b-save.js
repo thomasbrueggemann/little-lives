@@ -11,7 +11,7 @@
    are doing are running generators: they are written down by name and target
    in "run", and started again from there.
    ============================================================ */
-const SAVE_V = 2, TAB = Math.random().toString(36).slice(2, 8), SLOTS = [1, 2, 3];
+const SAVE_V = 3, TAB = Math.random().toString(36).slice(2, 8), SLOTS = [1, 2, 3];
 let slot = 1;
 /** at: last time everything was safely stored · ok: did the last try work · stamp: the save in the slot that this tab knows about
     stopped: another tab took over · tell: a failure still has to be explained · place: slot chosen for a new family */
@@ -36,10 +36,12 @@ function unpack(raw) {
   if (raw[0] === '{') return JSON.parse(raw);
   let t; try { t = decodeURIComponent(escape(atob(raw.replace(/\s+/g, '')))); } catch (e) { throw new Error('That code is not complete'); } if (t[0] !== '{') throw new Error('That is not a Little Lives save'); return JSON.parse(t);
 }
+/** a save may come from somebody else: no text in it can turn into a part of the page, and a picture is a picture */
+function harmless(v, k) { if (typeof v === 'string') return k === 'u' && !/^data:image\/\w+;base64,[\w+\/=]*$/.test(v) ? '' : v.replace(/<(?=[a-z\/!?])/gi, '‹'); if (v && typeof v === 'object') for (const i in v) v[i] = harmless(v[i], i); return v; }
 const intact = raw => { try { return !!unpack(raw).people; } catch (e) { return false; } };
 
 /* ---------- checking and upgrading ---------- */
-const MIGRATE = { // from version n to n + 1
+const MIGRATE = { // from version n to n + 1. 3 has storeys, cars and illness: the game before that would throw them away, so it has to refuse
   1: d => { d.opts = d.opts || {}; d.bill = d.bill || 0; },
 };
 const SAVE_OPTS = { aging: true, will: true, music: .5, sound: .7, season: 'auto', gfx: 'auto', walls: 'cut' };
@@ -54,9 +56,9 @@ function checkSave(d) {
   for (const p of d.people) {
     for (const n in NEEDS) if (!ok(p.needs[n])) p.needs[n] = 40; p.skills = p.skills || {}; for (const s in SKILLS) if (!ok(p.skills[s])) p.skills[s] = 0; p.pers = p.pers || {}; for (const t in TRAITS) if (!ok(p.pers[t])) p.pers[t] = 5;
     for (const k of ['wants', 'fears', 'mem', 'kissed', 'parents', 'likes']) p[k] = list(p[k]); p.rel = p.rel || {}; for (const k of ['x', 'z', 'face', 'days', 'aspS', 'aspPts', 'wantsDone', 'life']) if (!ok(p[k])) p[k] = { x: 13.5, z: LD + 1.5 }[k] || 0;
-    if (!ASPS[p.asp]) p.asp = grown(p) || p.age === 'teen' ? 'family' : 'growup'; if (p.job && !JOBS[p.job.t]) p.job = null; if (p.job) p.job.level = clamp(p.job.level | 0, 0, JOBS[p.job.t].t.length - 1); p.first = p.first || '?'; p.last = p.last || d.fam || '';
+    if (!ASPS[p.asp]) p.asp = grown(p) || p.age === 'teen' ? 'family' : 'growup'; if (p.job && !JOBS[p.job.t]) p.job = null; if (p.job) p.job.level = clamp(p.job.level | 0, 0, JOBS[p.job.t].t.length - 1); p.first = p.first || '?'; p.last = p.last || d.fam || ''; if (p.grade != null && !ok(p.grade)) p.grade = 70;
   }
-  if (!ok(d.money)) d.money = 0; d.fam = String(d.fam || d.people.find(p => p.hh).last); d.opts = { ...SAVE_OPTS, ...d.opts }; if (!d.people.some(p => p.id === d.sel && p.hh)) d.sel = d.people.find(p => p.hh).id; return d;
+  if (!ok(d.money)) d.money = 0; d.fam = String(d.fam || d.people.find(p => p.hh).last); d.opts = { ...SAVE_OPTS, ...d.opts }; for (const k in SAVE_OPTS) if (d.opts[k] == null || (k === 'music' || k === 'sound') && !ok(d.opts[k])) d.opts[k] = SAVE_OPTS[k]; if (d.opts.gfx !== 'auto' && !QUALITY[d.opts.gfx]) d.opts.gfx = 'auto'; if (!d.people.some(p => p.id === d.sel && p.hh)) d.sel = d.people.find(p => p.hh).id; return d;
 }
 
 /* ---------- writing it down ---------- */
@@ -72,7 +74,7 @@ const plain = v => Array.isArray(v) ? v.map(plain) : v && typeof v === 'object' 
 /** the whole game as plain data */
 function snapshot() {
   G.people.forEach(p => { p.crib = p.age === 'baby' && p._on?.o.id || null; }); const d = plain(G), r2 = v => Math.round(v * 100) / 100; d.v = SAVE_V; d.lot = trimLot(d.lot);
-  for (const q of d.people) { const p = byId(q.id); if (p._on?.exit) { q.x = p._on.exit[0] + .5; q.z = p._on.exit[1] + .5; } else if (p._carried && p.age !== 'baby') { q.x = p._carried.x; q.z = p._carried.z; } if (p._st) { const c = footing(p); q.x = c[0] + .5; q.z = c[1] + .5; } }
+  for (const q of d.people) { const p = byId(q.id); if (p._on?.exit) { q.x = p._on.exit[0] + .5; q.z = p._on.exit[1] + .5; } else if (p._carried && p.age !== 'baby') { q.x = p._carried.x; q.z = p._carried.z; } const st = p._st ? p : p._carried?._st && p._carried; if (st) { const c = footing(st); q.x = c[0] + .5; q.z = c[1] + .5; } }
   if (tool?.moving) d.lot.objs.push(plain(tool.moving)); // furniture in the hand goes back to where it stood
   const run = d.run = { ui: { cam: [cam.tx, cam.tz, cam.tyaw, cam.tpitch, cam.tdist].map(r2), speed: speed || lastSpeed || 1, mode: mode === 'buy' || mode === 'build' ? mode : 'live', tab, cat: buyCat, follow: follow?.id, lvl: seen }, here: [], nap: [], acts: {}, cats: {}, ask: openQuestions() };
   for (const p of G.people) { if (p.away) continue; if (!p.hh) run.here.push(p.id); if (p._bs) run.nap.push(p.id); const l = [...(p._cur ? [noteAct(p, p._cur.a, 1)] : []), ...(p._q || []).map(a => noteAct(p, a))]; if (l.length) run.acts[p.id] = l; }
@@ -81,7 +83,7 @@ function snapshot() {
 
 /* ---------- starting again ---------- */
 /** the first payment of an activity that was paid for before saving is given back */
-function* paidAlready(it) { let r = it.next(), back = 1; while (!r.done) { const dt = yield, m = G.money; r = it.next(dt); if (back && G.money < m) { G.money = m; back = 0; } } }
+function* paidAlready(it) { try { let r = it.next(), back = 1; while (!r.done) { const dt = yield, m = G.money; r = it.next(dt); if (back && G.money < m) { G.money = m; back = 0; } } } finally { it.return(); } }
 const RESUME = {}; // name: (person, ...values) => activity
 function redoAct(p, c) {
   const k = c.k || '', o = c.o && objById(c.o), q = c.w && byId(c.w), au = !!c.au, act = (gen, x) => ({ n: c.n, ic: c.ic, key: c.k, auto: au, gen, ...x }), eating = c.now && (c.p === 'siteat' || c.p === 'eat');
@@ -110,7 +112,7 @@ function wakeUp(run) {
   if (G.party && G.party.end - G.t > 280) { const n = present().filter(q => q.visit).length, h = byId(G.party.host); if (h) G.people.filter(q => !q.hh && q.away?.k === 'off' && q.age !== 'child' && !little(q)).sort((a, b) => (h.rel[b.id]?.d || 0) - (h.rel[a.id]?.d || 0)).slice(0, Math.max(0, 5 - n)).forEach(q => invite(q, 'came to the party')); }
 }
 /** opens a save: text in any of the formats, or its data. Leaves G._run for restoreView */
-function loadGame(x) { const d = checkSave(typeof x === 'string' ? unpack(x) : x), run = d.run || {}; delete d.run; clearWorld(); G = d; L = G.lot; if (typeof fillDefaults === 'function') fillDefaults(G); startWorld(false); wakeUp(run); G._run = run; }
+function loadGame(x) { const d = harmless(checkSave(typeof x === 'string' ? unpack(x) : x)), run = d.run || {}; delete d.run; clearWorld(); G = d; L = G.lot; if (typeof fillDefaults === 'function') fillDefaults(G); startWorld(false); wakeUp(run); G._run = run; }
 /** opens a slot, and the backup if the newest save is damaged */
 function loadSlot(s) {
   let err = null; for (const k of ['slot', 'bak']) { const raw = store.get(k + s); if (!raw) continue; try { loadGame(raw); SV.stamp = stampOf(store.get('slot' + s)); SV.json = ''; if (k === 'bak') G._old = 1; return; } catch (e) { G = null; if (e.newer) throw e; err = err || e; } } throw err || new Error('There is nothing in this slot');
@@ -123,9 +125,9 @@ function saveGame(s = slot, quiet) {
   if (!G || !G._ready || !fam().length) return false; const cur = store.get('slot' + s), own = s === slot; if (own && cur && stampOf(cur) !== SV.stamp) { SV.last = Date.now(); if (!document.hidden) otherTab('conflict'); return false; }
   const at = Date.now(); let d, json; try { d = snapshot(); json = JSON.stringify(d); checkSave(JSON.parse(json)); } catch (e) { console.error(e); return saved(false, 'error', quiet); }
   if (own && cur && SV.ok && json === SV.json) return saved(true, '', quiet);
-  if (own && cur && intact(cur)) { const b = header(store.get('bak' + s)), h = header(cur); if (!b || !h || h.at - b.at > 6e4) store.set('bak' + s, cur); }
-  const raw = pack(json, at); let ok = store.set('slot' + s, raw); if (!ok && store.why === 'full') { store.del('bak' + s); ok = store.set('slot' + s, raw); } const why = store.why; if (ok && store.get('slot' + s) !== raw) ok = false;
-  if (ok || why === 'blocked') store.set('meta' + s, JSON.stringify(metaOf(d, at))); if (!own) return ok; if (ok || why === 'blocked') { SV.stamp = stampOf(raw); SV.json = json; } return saved(ok, why, quiet);
+  if (own && cur && intact(cur)) { const b = header(store.get('bak' + s)), h = header(cur); if (!b || !h || Math.abs(h.at - b.at) > 6e4) store.set('bak' + s, cur); }
+  const raw = pack(json, at); let ok = store.set('slot' + s, raw); if (!ok && store.why === 'full') { const b = store.get('bak' + s); store.del('bak' + s); ok = store.set('slot' + s, raw); if (!ok && b) { store.set('bak' + s, b); store.why = 'full'; } } const why = store.why; if (ok && store.get('slot' + s) !== raw) ok = false;
+  if (ok || why === 'blocked') store.set('meta' + s, JSON.stringify(metaOf(d, at))); if (!own) return ok; if (ok || why === 'blocked') { SV.stamp = stampOf(store.get('slot' + s)); SV.json = json; } return saved(ok, why, quiet);
 }
 function saved(ok, why, quiet) { SV.last = Date.now(); SV.due = 0; SV.why = why; const was = SV.ok; SV.ok = ok; if (ok) SV.at = SV.last; else if (was && quiet) SV.tell = 1; showSaved(quiet); return ok; }
 /** called every game hour and after building; at most every eight seconds unless the page is about to go */

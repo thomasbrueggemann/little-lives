@@ -5,13 +5,13 @@ function chooseHouse() { const b = el('div', 'cards'), pic = cas.group?.pic; let
 function begin(h) { const f = { name: cas.name, members: cas.m }; endCas(); play(() => newGame(f, h), h === 'empty' && (() => { setMode('build'); tool = { k: 'room' }; document.body.classList.add('tooling'); drawCatalog(); drawToolbar(); Object.assign(cam, { tdist: 30, tpitch: .95, tz: 14 }); if (!tips) note('Drag out a room to begin', '📐'); }) || (() => playFilm('movein', fam(), { key: 'first' }))); }
 /** runs f, which starts or opens a family, and brings it on screen. A new one moves into a free slot, or into the one named in place */
 function play(f, then, place) {
-  busy(SV.text || 'Moving in…', () => {
+  busy(SV.text || 'Moving in…', () => { try {
     SV.text = ''; try { f(); } catch (e) { console.error(e); G = null; toTitle(); cannotOpen(e); return; } for (const p of fam()) if (p.age !== 'baby') { for (const o in OUTFIT) buildRig({ ...p.look, ...OUTFIT[o], outfit: o }, p.age, p.g); if (isWinter()) buildRig(warmLook(p.look), p.age, p.g); } // sew swimwear, pyjamas and coats now, not mid-game
     const run = G._run, ui0 = run?.ui; delete G._run; mode = 'x'; setMode('live'); setSpeed(run ? 0 : 1); applyOpts(); overs.splice(0).forEach(o => o.el.remove()); Object.assign(cam, { tx: 12.5, tz: 13, tyaw: .45, tpitch: .78, tdist: innerWidth < 700 ? 27 : 21 }); follow = null;
-    if (ui0) { ['tx', 'tz', 'tyaw', 'tpitch', 'tdist'].forEach((k, i) => { if (isFinite(ui0.cam?.[i])) cam[k] = ui0.cam[i]; }); showStorey(clamp(ui0.lvl | 0, 0, topView())); tab = ui0.tab || 'needs'; follow = byId(ui0.follow) || null; if (ui0.mode === 'buy' || ui0.mode === 'build') { buyCat = CATS[ui0.cat] ? ui0.cat : 'seat'; setMode(ui0.mode); } lastSpeed = [1, 2, 3].includes(ui0.speed) ? ui0.speed : 1; }
+    if (ui0) { ['tx', 'tz', 'tyaw', 'tpitch', 'tdist'].forEach((k, i) => { if (isFinite(ui0.cam?.[i])) cam[k] = ui0.cam[i]; }); showStorey(clamp(ui0.lvl | 0, 0, topView())); tab = TABS[ui0.tab] ? ui0.tab : 'needs'; follow = byId(ui0.follow) || null; if (ui0.mode === 'buy' || ui0.mode === 'build') { buyCat = CATS[ui0.cat] ? ui0.cat : 'seat'; setMode(ui0.mode); } lastSpeed = [1, 2, 3].includes(ui0.speed) ? ui0.speed : 1; }
     if (run) for (const p of present()) { dressFor(p); p._f = p.face; for (let i = 0; i < 15; i++) animate(p._r, p._pose, p._r.tt = (p._r.tt || p.id) + .1, .2, p._y); } // poses do not move while the game is paused
     ui('all'); if (then) then(); if (place !== 0) settle(place); (run?.ask || []).forEach(askAgain); if (run) showResume(); if (!store.get('seen')) { store.set('seen', '1'); if (!run) { store.set('tips', ''); help(1); } } setTips();
-  });
+  } catch (e) { if (!G || G._ready) throw e; console.error(e); toTitle(); cannotOpen(e); } }); // half opened it would look like a game, but never be saved
 }
 /** gives the running family its slot. Until then nothing is written */
 function settle(place) {
@@ -26,7 +26,7 @@ function openSlot(s) {
 }
 function cannotOpen(e) { unclaim(); dialog({ ic: '🛟', title: 'This family cannot be opened', text: (e instanceof SyntaxError || e instanceof TypeError ? 'The save is damaged' : e.message) + '. Nothing was changed or deleted.', buttons: [['Main menu', NIL]] }); }
 /** a question that was on the screen when the game was saved */
-function askAgain([k, id]) { const p = byId(id); if (!p) return; if (k === 'asp') chooseAspiration(p); if (k === 'card' && p.job) chanceCard(p); if (k === 'name') dialog({ ic: '🍼', title: p.g === 'f' ? 'It’s a girl!' : 'It’s a boy!', ask: [k, id], text: 'What is the baby called?', input: p.first, buttons: [['Welcome home', v => nameBaby(p, v)]] }); }
+function askAgain([k, id, ...v]) { if (k === 'plot') { const x = G.plot.on.find(x => x.k === id); if (x) tellPlot(x); return; } const p = byId(id); if (!p) return; if (k === 'die') die(p, ...v); if (k === 'asp') chooseAspiration(p); if (k === 'card' && p.job) chanceCard(p); if (k === 'name') dialog({ ic: '🍼', title: p.g === 'f' ? 'It’s a girl!' : 'It’s a boy!', ask: [k, id], text: 'What is the baby called?', input: p.first, buttons: [['Welcome home', v => nameBaby(p, v)]] }); }
 function busy(t, f) { const b = $('#busy'); waitScreen(t); b.hidden = false; requestAnimationFrame(() => setTimeout(() => { try { f(); } finally { b.hidden = true; } }, 40)); }
 const READY = { name: 'Applewood', members: [
   { first: 'Clara', g: 'f', age: 'adult', asp: 'family', pers: { neat: 6, outgoing: 5, active: 3, playful: 5, nice: 6 }, look: { skin: 1, hair: 'long', hairc: 3, eyes: 1, top: 'long sleeve', topc: 1, bottom: 'trousers', botc: 6, shoe: 9, fw: .4, jaw: .3, nose: .3 }, likes: ['funny', 'artsy'], dislike: 'rich', skills: { cooking: 2 }, rel: { 1: 'partner', 2: 'parent' } },
