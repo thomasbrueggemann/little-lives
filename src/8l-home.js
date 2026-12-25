@@ -59,7 +59,7 @@ const homeNew=d=>(d.last||36)*5;
 function homeShabby(o){if(o._pt||!o._m||!{chair:1,armchair:1,sofa:1}[asT(o)])return;const m=geoObj('patch',()=>[R(.15,.012,.13,'fab:#d9b38a',0,0,0,.005),...[-1,1].flatMap(a=>[0,1,2].map(i=>B(.022,.014,.006,'fab:#5a4632',a*.07,0,-.04+i*.04)))]),s=OBJ[o.type].slots[0].on;m.position.set(s[0]+.12,s[1]+.012,s[2]+.1);m.rotation.y=.3;o._m.add(m);}
 {
  const sit=sitOn;sitOn=function(p,o,...a){
- const r=sit(p,o,...a),d=OBJ[o.type];if(o.id&&d.slots&&!G.out&&p.hh){const was=o.wear||0;o.wear=Math.min(100,was+100/homeNew(d));if(o.wear>70){snd('creak',p);if(was<=70)homeShabby(o);}if(was<100&&o.wear>=100){bubble(p,'😬');if(d.p&&!(G.homeW>day())){G.homeW=day()+2;note(`${p.first} can feel every spring in it: ${d.n}. It wants mending`,'🧵',p);}}}return r;
+ const r=sit(p,o,...a),d=OBJ[o.type];if(o.id&&d.acts?.includes('mend')&&!G.out&&p.hh){const was=o.wear||0;o.wear=Math.min(100,was+100/homeNew(d));if(o.wear>70){snd('creak',p);if(was<=70)homeShabby(o);}if(was<100&&o.wear>=100){bubble(p,'😬');if(d.p&&!(G.homeW>day())){G.homeW=day()+2;note(`${p.first} can feel every spring in it: ${d.n}. It wants mending`,'🧵',p);}}}return r;
  };
  const rs=refreshRooms;refreshRooms=function(){rs();for(const r of rooms)r.sty={};for(const o of L.objs){const d=OBJ[o.type],R=rooms[roomAt(o.x+.01,o.z+.01)];if(o.wear>70)R.env-=1;if(d.sty)R.sty[d.sty]=(R.sty[d.sty]||0)+1;}};
 }
@@ -83,10 +83,10 @@ Object.assign(ACTS,{
  biscuit:{n:'Look for something sweet',ic:'🍪',ad:{hunger:9,fun:5},ok:kidOk,gen:homeAct(function*(p,o,x,z){yield*wait(p,4,{pose:'cook'});const d=day();if(o.sw!==d&&chance(.75)||o.type==='fruit'){o.sw=d;snd('munch',p);yield*wait(p,4,{pose:'eat',r:{hunger:3.5,fun:1}});bubble(p,o.type==='fruit'?'🍎':'🍪');}else bubble(p,pick(['🤷','🕸️']));})},
  shake:{n:'Shake it',ic:'❄️',ad:{fun:9},v:1,ok:kidOk,gen:homeAct(function*(p,o,x,z){snd('rustle',p);yield*wait(p,7,{pose:'cook',r:{fun:1.3},tick:dt=>{if(chance(dt*4))burst(x,objY(o)+.25,z,2,['#ffffff'],{v:.15,up:.2,g:.3,size:.03});}});})},
  diary:{n:'Write the diary',ic:'📔',ad:{fun:16},auto:p=>(hourDark()?2.5:.5)-p.pers.outgoing*.2,ok:p=>schoolAge(p)||big(p)&&p.age!=='child',gen:function*(p,o){const s=findSeat(p,true),t=s?.table===o&&s;if(t?!(yield*use(p,t.o,t.si)):!(yield*goto(p,cellsAround(o))))return;if(!t){yield*ownSpot(p);p.face=angTo(p,...center(o));}yield*wait(p,35,{pose:t?'sitread':'read',prop:'book',skill:'creativity',rate:.5,r:{fun:.7,comfort:t?.4*Qo(t.o):0}});const m=p.mem?.[0];if(m)bubble(p,m.ic||'📔');p.aspS=clamp(p.aspS+2);}},
- newpic:{n:'Hang another photograph',ic:'🖼️',ok:p=>big(p)&&G.pics?.length>1,gen:homeAct(function*(p,o){yield*wait(p,5,{pose:'cook'});o.pic=(o.pic??o.id*3)+(OBJ[o.type].pics.length||1);homeHang(o);bubble(p,'🖼️');})},
- curtain:{n:'Draw the curtains',ic:'🪟',ok:kidOk,gen:homeAct(function*(p,o){yield*wait(p,1.5,{pose:'cook'});const s=!o.shut;for(const q of L.objs)if(OBJ[q.type].layer==='win'&&roomAt(q.x,q.z)===roomAt(o.x,o.z)){q.shut=s;q.own=day();}snd('sweep',p);})},
+ newpic:{n:'Hang another photograph',ic:'🖼️',ad:{fun:3},auto:(p,o)=>day()-(o.pd??-9)>3?2.8:-99,ok:p=>big(p)&&G.pics?.length>1,gen:homeAct(function*(p,o){yield*wait(p,5,{pose:'cook'});o.pic=(o.pic??o.id*3)+(OBJ[o.type].pics.length||1);o.pd=day();homeHang(o);bubble(p,'🖼️');})},
+ curtain:{n:'Draw the curtains',ic:'🪟',ad:{},auto:(p,o)=>p._cw!==day()*2+!o.shut&&(o.shut?hour()>6.5&&hour()<11:hour()>19.5&&hour()<22)?3+p.pers.neat*.3:0,ok:kidOk,gen:homeAct(function*(p,o){yield*wait(p,1.5,{pose:'cook'});const s=!o.shut;p._cw=day()*2+s;for(const q of L.objs)if(OBJ[q.type].layer==='win'&&roomAt(q.x,q.z)===roomAt(o.x,o.z)){q.shut=s;q.own=day();}snd('sweep',p);})},
 });
-Object.assign(TASTE,{diary:p=>2+(10-p.pers.outgoing)*.25,shake:p=>1+p.pers.playful*.15,biscuit:p=>1.2+p.pers.playful*.1});
+Object.assign(TASTE,{diary:p=>2+(10-p.pers.outgoing)*.2,shake:p=>1.7+p.pers.playful*.22,biscuit:p=>2.4+p.pers.playful*.2});
 for(const t in OBJ){const d=OBJ[t],k=d.as||t;if(d.last&&{chair:1,armchair:1,sofa:1,bed1:1,bed2:1}[k]||['chair','armchair','sofa','bench','bed1','bed2'].includes(k))(d.acts||=[]).push('mend');}
 for(const[t,a]of[['fruit','biscuit'],['snowglobe','shake'],['photo','newpic'],['photos','newpic'],['ming','admire'],['bust','admire'],['goldfish','admire'],['gclock','admire'],['cuckoo','admire'],['planets','admire'],['bonsai','admire'],...homeKeys.flatMap(s=>[[s+'Cup','biscuit'],[s+'Curt','curtain'],[s+'Desk','diary']])])OBJ[t].acts.push(a);
 
@@ -104,12 +104,12 @@ for(const[t,a]of[['fruit','biscuit'],['snowglobe','shake'],['photo','newpic'],['
 /** once an hour: curtains go with the light and with those who sleep, frames take in new photographs */
 function homeHour(H){
  const nap=new Set();for(const p of present())if(asleep(p))nap.add(roomAt(p.x,p.z));
- for(const o of L.objs){const d=OBJ[o.type];if(d.layer==='win'&&o.own!==day())o.shut=nap.has(roomAt(o.x,o.z))||H>21||H<6;if(d.pics&&o._n!==(G.pics?.filter(p=>p.u).length||0))homeHang(o);}
+ for(const o of L.objs){const d=OBJ[o.type];if(d.layer==='win'&&o.own!==day())o.shut=nap.has(roomAt(o.x,o.z))||H>21||H<9;if(d.pics&&o._n!==(G.pics?.filter(p=>p.u).length||0))homeHang(o);}
 }
 
 /* ---------- a house in one style: for people who move in, and for rooms that one has furnished ---------- */
 const HOMEKIND={chair:'Chair',armchair:'Arm',recliner:'Arm',sofa:'Sofa',table:'Table',coffee:'Coffee',nightstand:'Side',bed0:'Bed',bed1:'Bed',bed2:'Bedd',dresser:'Ward',bookcase:'Books',counter:'Count',ksink:'Sink',lamp:'Floor',sconce:'Wall',rug:'Rug',painting:'Pic',mirror:'Mirr'},
- HOMEFLOOR={co:'coWide coTile coBric',mo:'moPale moBigs moConc',mi:'miHerr moTerr miShag',gr:'grBask grLino grCarp',st:'stLami stLino stFelt',el:'elVers elMarb elVelv',se:'seDrif seHexa seSand',wo:'woOily coBric miCork'},HOMEBATH={co:'baDelf',mo:'moMetr',mi:'baHexa',gr:'baRose',st:'bath',el:'elMarb',se:'seMosa',wo:'moMetr'},HOMEOUT={co:'coShip',mo:'moGrey',mi:'miTeak',gr:'brick',st:'siding',el:'stBrik',se:'seShip',wo:'woLogs'};
+ HOMEFLOOR={co:'coWide coTile coBric',mo:'moPale moBigs moConc',mi:'miHerr moTerr miShag',gr:'grBask grLino grCarp',st:'stLami stLino stFelt',el:'elVers elMarb elVelv',se:'seDrif seHexa seSand',wo:'woOily coBric miCork'},HOMEBATH={co:'bath',mo:'moMetr',mi:'baHexa',gr:'baRose',st:'bath',el:'elMarb',se:'seMosa',wo:'moMetr'},HOMEOUT={co:'coShip',mo:'moGrey',mi:'miTeak',gr:'brick',st:'siding',el:'stBrik',se:'seShip',wo:'woLogs'};
 /** gives a standard house the look of its people. Only houses that are built from now on have a style */
 function homeDecor(h,l){
  const s=h.sty;if(!s||!homeS[s])return l;const n=homeHash(h.n+h.id),fl=HOMEFLOOR[s].split(' '),P=Object.keys(PAPERS).filter(k=>PAPERS[k][5]===s&&!['corr','log','news'].includes(PAPERS[k][2])),out={siding:1,sidblue:1,brick:1};

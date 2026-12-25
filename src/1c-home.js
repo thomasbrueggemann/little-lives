@@ -76,7 +76,6 @@ const homeX={
   fernstand:['plant','decor',130,6,['#5e3322','#efe8d8','#1f2226'],{}],
   olive:['plant','decor',280,8,['#c9b79a','#8d9298','#b5674a'],{}],
   hangpl:['','decor',55,5,['#f3efe6','#c2562f','#8fc9bd'],{layer:'ceil'}],
-  bigegg:['statue','decor',1250,15,['#e6ddca','#8fc9bd','#a8566a'],{}],
   armour:['statue','decor',1600,16,['#c9ced3','#8a7a5c','#4a4d52'],{}],
   planets:['','light',180,6,['#ffd27a','#ffb0a0'],{layer:'ceil',light:[0,2,0]}],
   screen:['','decor',320,8,['#e9dfcb','#1f4a42','#a8483e'],{w:2}],
@@ -307,7 +306,6 @@ Swiss cheese plant|The holes are supposed to be there.|die Monstera|Die Löcher 
 Fern on a stand|Tickles everybody who walks past.|die Farnsäule|Kitzelt jeden, der vorbeigeht.
 Olive tree|One olive every four years.|der Olivenbaum|Alle vier Jahre eine Olive.
 Hanging plant|Watering it is a matter of aim.|die Hängepflanze|Gießen ist hier Zielsache.
-Big egg|Nobody knows what is inside. It is warm.|das Riesenei|Keiner weiß, was drin ist. Es ist warm.
 Suit of armour|Empty. We have knocked.|die Ritterrüstung|Leer. Wir haben geklopft.
 Hanging planets|Four planets and a sun. Budget cuts.|das Planetenmobile|Vier Planeten und eine Sonne. Es wurde gespart.
 Folding screen|Hides whatever you did not have time to tidy.|der Paravent|Verbirgt, was du nicht mehr aufräumen konntest.
@@ -335,7 +333,6 @@ moSlat|Oak slats|12|slat|#c79a66|#33291f|Eichenlamellen
 moHalf|Half black|5|half|#f1f0ec|#33383f|Halb schwarz
 moLine|One thin line|6|line|#f4f3ef|#2f3338|Eine dünne Linie
 moMetr|Long white tiles|9|metro|#f6f7f5|#c4c9c8|Lange weiße Fliesen
-miDrop|Teardrops|8|drop|#efe3cc|#d99a2b|Tropfen
 miBoom|Boomerangs|8|boom|#dfe6d6|#3f7f86|Bumerangs
 miTeak|Teak panelling|13|slat|#8a5732|#4a2c18|Teakvertäfelung
 miHalf|Mustard below|5|half|#f3ead6|#d99a2b|Senfgelber Sockel
@@ -362,12 +359,9 @@ seMosa|Sea glass mosaic|12|mosaic|#dfeeea|#7fb5a5|Mosaik aus Meerglas
 woLogs|Log wall|8|log|#a9774a|#5b3a22|Blockhauswand
 woBrik|Sooty brick|7|brik|#7d4a3a|#4a3d37|Rußige Ziegel
 kStars|Night with stars|6|stars|#34426b|#f3dd8a|Nacht mit Sternen
-kBalls|Hot air balloons|8|ball|#d8ebf2|#e8604c|Heißluftballons
 kLibra|Painted library|17|books|#5b3a26|#8a5732|Gemalte Bibliothek
-kWoods|Birch wood|14|birch|#dfe6da|#f6f4ec|Birkenwald
 baHexa|White honeycomb|10|hexa|#f4f6f4|#aebdbb|Weiße Waben
-baRose|Rose tiles|9|metro|#efc9cc|#f7ebe8|Rosa Fliesen
-baDelf|Blue picture tiles|14|delft|#f6f5ee|#3d5a98|Blaue Bildfliesen`.split('\n').forEach(l => { const [k, n, p, kd, a, b, de] = l.split('|'); PAPERS[k] = [n, +p, kd, a, b, k.slice(0, 2)]; DE_MORE.push(n + ' = ' + de); });
+baRose|Rose tiles|9|metro|#efc9cc|#f7ebe8|Rosa Fliesen`.split('\n').forEach(l => { const [k, n, p, kd, a, b, de] = l.split('|'); PAPERS[k] = [n, +p, kd, a, b, k.slice(0, 2)]; DE_MORE.push(n + ' = ' + de); });
 String.raw`coWide|Wide farm boards|9|wide|#b98a5a|#a87a4c|Breite Dielen
 coBric|Brick floor|9|clink|#b06a4f|#d1bda6|Ziegelboden
 coTile|Painted cement tiles|13|patt|#efe6d2|#6f8fa8|Gemusterte Zementfliesen
