@@ -763,8 +763,6 @@ Gull Bay. The first one to see the sea gets nothing. That is the rule. = Die Mö
 The Cowbell Hut. Up here the air is thinner and the cheese thicker. = Die Glockenhütte. Hier oben ist die Luft dünner und der Käse dicker.
 #: tw film-brell
 Brell. A city with seven towers, none of them quite straight. = Brell. Eine Stadt mit sieben Türmen, keiner davon ganz gerade.
-`);
-DE_MORE.push(String.raw`
 # ---------- places ----------
 The Patient Oyster = Die Geduldige Auster
 White cloths, a waiter with opinions, and a bill at the end. = Weiße Tischdecken, Bedienung mit Meinung und am Ende eine Rechnung.
@@ -801,7 +799,6 @@ You were there today = Heute schon dort gewesen
 Last visit yesterday = Zuletzt gestern
 Last visit {n} days ago = Zuletzt vor {n} Tagen
 Last visited = Zuletzt besucht
-By kind = Nach Art
 Search: a place, a person, something to do = Ort, Person oder Sache
 Nothing of that kind in this town. Not yet, says the town hall. = So etwas gibt es hier nicht. Noch nicht, sagt das Rathaus.
 There now: = Gerade dort:
@@ -841,7 +838,6 @@ There now: = Gerade dort:
 @Flea stall = der Trödelstand
 @Pumpkin bed = das Kürbisbeet
 @Garden shed = die Laube
-@Beehive = der Bienenkorb
 @Scarecrow = die Vogelscheuche
 @Compost = der Kompost
 @Skeleton of something large = das Urzeitskelett
@@ -885,7 +881,6 @@ First prize of Cabbage Row. The neighbours still talk about it. = Erster Preis d
 # ---------- what one does there ----------
 For the first time: {t} = Zum ersten Mal: {t}
 Look on = Zuschauen
-Say hello = Hallo sagen
 Catch up = Aufschließen
 Choose from the dessert trolley = Nachtisch aussuchen
 Buy candyfloss = Zuckerwatte kaufen
@@ -1013,7 +1008,6 @@ a signed book = ein signiertes Buch
 a cutting in a jar = ein Ableger im Glas
 a tin aeroplane = ein Blechflugzeug
 chocolates = Pralinen
-a jar of honey = ein Glas Honig
 a teddy = ein Teddy
 a pumpkin cup = ein Kürbispokal
 a shell = eine Muschel
@@ -1190,7 +1184,6 @@ Follow the smell of soup = Dem Suppengeruch folgen
 Ask everybody = Alle fragen
 A holiday = Urlaub
 One thing at a time = Eins nach dem anderen
-Not enough money for that = Dafür reicht das Geld nicht
 {$} a night for each = {$} pro Nacht und Person
 How long? = Wie lange?
 One night = Eine Nacht
