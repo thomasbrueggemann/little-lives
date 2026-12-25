@@ -398,7 +398,7 @@ function* withPerson(p, q, f) {
   if (p._on && p._pose !== 'soak' && dist(p, q) > 1.6) release(p);
   if (!(p._on && dist(p, q) < 1.6) && !(yield* approach(p, q))) { bubble(p, '🤷'); return; }
   let w = 0; while ((q._hold || q._busySoc) && w < 14) { w += yield; pose(p, 'idle'); } if (q._hold || q.away || p._hold) return; if (asleep(q) && !little(q)) { bubble(p, '🤫'); return; }
-  q._hold = p; p._busySoc = 1; p._soc = q._soc = G.t; const old = q._pose, op = q._r?.propName; if (!p._on) p.face = angTo(p, q.x, q.z); if (!q._on && q.age !== 'baby') q.face = angTo(q, p.x, p.z);
+  q._hold = p; p._busySoc = 1; p._soc = q._soc = G.t; const old = q._pose, op = q._r?.propName; if (q._pose === 'walk' || q._pose === 'run') q._pose = 'idle'; if (!p._on) p.face = angTo(p, q.x, q.z); if (!q._on && q.age !== 'baby') q.face = angTo(q, p.x, p.z);
   try { yield* f(); } finally { q._hold = null; p._busySoc = 0; if (q._carried === p) { q._carried = null; placeLittle(q, p); } if (!q.away) { q._pose = q._on || q._cur ? old : 'idle'; if (q._r) setProp(q._r, q._cur ? op : null); } }
 }
 const reactPose = (q, n) => { if (q._on) { if (q._pose === 'sit' || q._pose === 'sittalk') q._pose = n === 'talk' ? 'sittalk' : 'sit'; } else q._pose = n; };
