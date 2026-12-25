@@ -101,15 +101,17 @@ function twWish(p,k){const W=WANTS.find(w=>w[0]===k);if(!W||!p.wants?.length||p.
 twA('hats','Try on hats','🎩',{fun:26,social:6},16,'twpreen',{r:{fun:1.5},b:['🎩','👒','🧢','🤣','😎'],t:p=>1.6+playful(p),end:function*(p,o,s,A){const q=pick(twWith(p)),l=irnd(0,2)+(q?1:0);twTell(p,'hats',q?3:Math.min(l,2),{q:q?.first},'🎩',A);if(q){changeRel(p,q,4,1);bubble(q,'🤣');twFun(q,'fun',12);}}});
 twA('fitting','Try something on','🪞',{fun:20},6,'twpreen',{
   hh:1,w:'Try on something new',wf:{fortune:3,popularity:3,romance:2,growup:1},t:p=>p._twf===day()?-9:1.6 +(p.asp==='fortune'?1.4:0)+(p.pers.neat>6?1:0),
-  pre:function*(p,o,s,A){p._hidden=true;snd('whoosh',p);yield*wait(p,5,{pose:'cook'});p._hidden=false;p._twf=day();s.old={...p.look};const l=twFits(p);s.i=s.v??(A.auto?pick(l)[1]:null);if(s.i==null){s.i=-1;let done=0;twFitting(p,l,i=>{s.i=i;done=1;});yield*wait(p,30,{pose:'twpreen',until:()=>done||!modal&&!p._fitOpen});if(s.i<0)return false;}twWear(p,s.i);snd('want');},
+  pre:function*(p,o,s,A){p._mine=p.look;p._hidden=true;snd('whoosh',p);yield*wait(p,5,{pose:'cook'});p._hidden=false;p._twf=day();s.old=p.look;const l=twFits(p);s.i=s.v??(A.auto?pick(l)[1]:null);if(s.i==null){s.i=-1;let done=0;twFitting(p,l,i=>{s.i=i;done=1;});yield*wait(p,30,{pose:'twpreen',until:()=>done||!modal&&!p._fitOpen});if(s.i<0)return false;}twWear(p,s.i);snd('want');},
   end:function*(p,o,s,A){
     const F=TWFITS[s.i],l=twSuits(p,s.i),q=twWith(p).sort((a,b)=>rel(p,b).l-rel(p,a).l)[0],keep=A.auto?l>1&&G.money>twCost(F)*6&&chance(.6):null;yield*wait(p,4,{pose:'twirl'});if(q){q.face=angTo(q,p.x,p.z);bubble(q,['🙈','😐','👍','😍'][l]);}
     if(A.auto&&!keep){p.look=s.old;freshRig(p);bubble(p,l?'💸':'🙈');return;}
     if(!A.auto){let a=null;twAsk(p,s.i,l,q,v=>a=v);yield*wait(p,60,{pose:'twpreen',until:()=>a!==null||!modal});if(!a){p.look=s.old;freshRig(p);twTell(p,'fitting',0,{},'🪞',A);return;}}
-    p._bagP=1;const t=L.objs.find(o=>o.type==='till');if(t&&(yield*goto(p,cellsAround(t)))){p.face=angTo(p,...center(t));yield*twCash(p,twCost(F),'thread');}else pay(-twCost(F));p._bagP=0;buyWares(['top','bottom'].filter(k=>F[2][k]).map(k=>wareId(k,F[2][k])));bump(p,'clothes');ev(p,'buy:clothes');p.aspS=clamp(p.aspS +[-4,3,8,14][l]);s.m='Bought something to wear and kept the paper bag';twTell(p,'fitting',Math.max(1,l),{q:q?.first||''},F[1],A);if(l>1)for(const w of twNear(p,6).slice(0,2))bubble(w,'👍');
+    p._bagP=1;const t=L.objs.find(o=>o.type==='till');if(t&&(yield*goto(p,cellsAround(t)))){p.face=angTo(p,...center(t));if(!(yield*twCash(p,twCost(F),'thread'))){p._bagP=0;return;}}else pay(-twCost(F));p._bagP=0;p._mine=null;buyWares(['top','bottom'].filter(k=>F[2][k]).map(k=>wareId(k,F[2][k])));bump(p,'clothes');ev(p,'buy:clothes');p.aspS=clamp(p.aspS +[-4,3,8,14][l]);s.m='Bought something to wear and kept the paper bag';twTell(p,'fitting',Math.max(1,l),{q:q?.first||''},F[1],A);if(l>1)for(const w of twNear(p,6).slice(0,2))bubble(w,'👍');
   },
 });
 function twWear(p,i){const o=TWFITS[i][2];p.look={...p.look,topd:0,...o};if(!o.bottom&&!p.look.bottom)p.look.bottom='trousers';freshRig(p);}
+/** whoever has not paid, or is called away, leaves in their own clothes */
+{const g=ACTS.fitting.gen;ACTS.fitting.gen=function*(p,...a){p._mine=null;try{yield*g(p,...a);}finally{if(p._mine&&p.look!==p._mine){p.look=p._mine;freshRig(p);}p._mine=null;}};}
 twA('twtailor','Be measured for something special','🧵',{fun:12},25,'tpose',{$:140,hh:1,r:{fun:.4,comfort:-.2},ok:p=>old1(p)&&!(twS().suit?.id===p.id),b:['📏','🧵','🤏'],end:function*(p,o,s,A){twAll('suit',null);twS().suit={id:p.id,d:day()+ 1+irnd(0,1),l:twRoll(p,'charisma',2)};twTell(p,'tailor',irnd(1,2),{},'🧵',A);}});
 
 /* ---------- the baths ---------- */
