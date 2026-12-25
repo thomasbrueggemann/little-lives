@@ -246,10 +246,13 @@ function noWay(p, o) { p._bad[o.id] = G.t; if (p.hh && p._cur && !p._cur.a.auto 
 function* use(p, o, only) {
   if (!L.objs.includes(o)) return false; let si = freeSlot(p, o, only); if (si < 0) { bubble(p, '⏳'); let w = 0; while (si < 0 && w < 15) { w += yield; pose(p, 'idle'); si = freeSlot(p, o, only); } if (si < 0) return false; }
   const s = OBJ[o.type].slots[si];
-  if (s.at) { if (!(yield* goto(p, [standCell(o, s)], p._rush))) return noWay(p, o); if (!L.objs.includes(o)) return false; if (freeSlot(p, o, si) < 0) { yield* goto(p, around(p)); return yield* use(p, o, only); } const [cx, cz] = center(o); p.face = angTo(p, cx, cz); p._use = o; return true; }
+  if (s.at) { if (!(yield* goto(p, [standCell(o, s)], p._rush))) return noWay(p, o); if (!L.objs.includes(o)) return false; if (!isBy(p, o)) return yield* use(p, o, only); if (freeSlot(p, o, si) < 0) { yield* goto(p, around(p)); return yield* use(p, o, only); } const [cx, cz] = center(o); p.face = angTo(p, cx, cz); p._use = o; return true; }
   const c = SIT[s.on[4]] && o.type !== 'tub' && o.type !== 'hottub' || s.on[4] === 'shower' ? seatCells(p, o, s) : cellsAround(o); if (!(yield* goto(p, c, p._rush))) return noWay(p, o);
+  if (L.objs.includes(o) && !isBy(p, o)) return yield* use(p, o, only);
   if (!L.objs.includes(o) || (slotUsed(o, si) && (si = freeSlot(p, o, only)) < 0)) return false; sitOn(p, o, si); yield* wait(p, .3); return true;
 }
+/** false when o was moved while p was on the way to it */
+const isBy = (p, o) => { const [w, d] = foot(o); return p.x > o.x - 1.6 && p.x < o.x + w + 1.6 && p.z > o.z - 1.6 && p.z < o.z + d + 1.6; };
 function sitOn(p, o, si, ps) {
   const s = OBJ[o.type].slots[si], [x, z] = toWorld(o, s.on[0], s.on[2]); o._u[si] = p.id; p._on = { o, si: [si], exit: [Math.floor(p.x), Math.floor(p.z)] }; p.x = x; p.z = z; p._y = s.on[1]; p.face = o.r * Math.PI / 2 + s.on[3] * Math.PI / 2; if (o.type === 'crib') lieAt(p, ...toWorld(o, 0, p.age === 'baby' ? .03 : .09), p._y, p.face); pose(p, ps || s.on[4]);
 }
