@@ -90,7 +90,7 @@ const STEPS = [
       async look() { for (const p of [...fam()]) { G.sel = p.id; for (const t of ['needs', 'wants', 'people', 'skills', 'work', 'story']) { tab = t; ui('all'); updateUI(.1); await X.nap(); } openTree(p.id); await X.nap(); X.shut(); } for (const t in TOWN) { openTown(t); await X.nap(); X.shut(); } },
     };
   },
-  async function titleAndMenus() { drawTitle(); help(true); loadCode(); choosePlace('All three places are taken', 'Choose the family that makes room for a new one.', () => { }); await X.nap(); X.shut(); cannotOpen(new Error('This save is damaged')); await X.nap(); X.shut(); },
+  async function titleAndMenus() { drawTitle(); help(true); help(); loadCode(); choosePlace('All three places are taken', 'Choose the family that makes room for a new one.', () => { }); await X.nap(); X.shut(); cannotOpen(new Error('This save is damaged')); await X.nap(); X.shut(); },
   async function creating() {
     openCas(); const m = cas.m[0]; for (const [age, g] of [['adult', 'f'], ['elder', 'm'], ['teen', 'f'], ['child', 'm'], ['toddler', 'f'], ['baby', 'm']]) { cas.m.push(Object.assign(blank(age), { g, first: { f: 'Vera', m: 'Emil' }[g] + age.slice(0, 1), rel: {} })); cas.i = cas.m.length - 1; for (const t of ['who', 'face', 'hair', 'wear', 'self']) { cas.tab = t; drawCas(); await X.nap(); } if (cas.m.length > 5) cas.m.splice(1, 1); }
     cas.tab = 'wear'; cas.i = 0; for (const top of TOPS) { m.look.top = top; drawCas(); await X.nap(); } chooseHouse(); await X.nap(); X.shut(); endCas(); mode = 'x';
@@ -142,7 +142,7 @@ function check(list, names, shapes) {
     const p = t.split(GAP), n = p.length - 1; if (!n) return has(t) || /^[a-z]/.test(t) && has(t[0].toUpperCase() + t.slice(1)) || FRAME.some(f => has(f.replace('~', t))); if (shapes[t]?.some(has)) return true; const one = t.replace(/\u0001( \u0001)+/g, GAP); if (one !== t && fits(one, last)) return true;
     for (const by of [' · ', /(?<=[.!?]) /]) { const l = t.split(by); if (l.length > 1 && l.every(x => !x.replaceAll(GAP, '').trim() || fits(x))) return true; } if (!last && t.startsWith(GAP + ' ') && n > 1 && fits(t.slice(2), 1)) return true;
     if (!last && /^[a-z]/.test(t) && fits(GAP + ' ' + t, 1)) return true;
-    const own = t.match(/\p{L}{3,}/gu) || [], N = SAMPLE.length, C = n > 2 ? 8 : N; for (let i = 0; i < Math.min(C * N ** (n - 1), n > 3 ? 3e3 : 4e4); i++) { let k = i, s = p[0]; for (let j = 1; j <= n; j++) { const m = j > 1 ? N : C; s += SAMPLE[k % m] + p[j]; k = Math.floor(k / m); } if (has(s) && !(own.length && own.every(w => box.textContent.match(/\p{L}+/gu)?.includes(w)))) return true; } return false;
+    const own = t.match(/\p{L}{3,}/gu) || [], still = t.match(/\p{L}+ \p{L}+ \p{L}+/gu) || [], N = SAMPLE.length, C = n > 2 ? 8 : N; for (let i = 0; i < Math.min(C * N ** (n - 1), n > 3 ? 3e3 : 4e4); i++) { let k = i, s = p[0]; for (let j = 1; j <= n; j++) { const m = j > 1 ? N : C; s += SAMPLE[k % m] + p[j]; k = Math.floor(k / m); } if (has(s) && !(own.length && own.every(w => box.textContent.match(/\p{L}+/gu)?.includes(w))) && !still.some(w => box.textContent.includes(w))) return true; } return false;
   };
   for (const [t, at] of list) if (!name.has(t) && !fits(t)) out.push([t, at]); box.remove(); LEFT.clear(); return out;
 }
