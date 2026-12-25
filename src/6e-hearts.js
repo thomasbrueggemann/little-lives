@@ -60,7 +60,9 @@ const stepOf = (a, b) => { const B = forebears(b, 2), P = forebears(a, 1), Q = f
   return !a.rel?.[b.id]?.s && !a.wed.includes(b.id) && (stepOf(a, b) || stepOf(b, a));
 }; }
 /** a child remembers the grown-ups it lived with, and the children it was small with */
-function oneRoof() { for (const h of G.homes) { const m = membersOf(h); for (const k of m) if (!grown(k)) for (const q of m) if (q !== k && (grown(q) || k.age !== 'teen')) rel(k, q).roof = rel(q, k).roof = 1; } }
+function oneRoof() { for (const h of G.homes) { const m = membersOf(h); for (const k of m) if (!grown(k)) for (const q of m) if (q !== k && (grown(q) || k.age !== 'teen')) rel(k, q).roof = rel(q, k).roof = 1; }
+  for (const p of G.people) for (const i in p.rel) if (p.rel[i].c && !p.rel[i].s && byId(+i) && !canRomance(p, byId(+i))) p.rel[i].c = 0; // the lane marries after midnight has looked at the feelings
+}
 for (const n of ['fillDefaults', 'moveIn', 'takeAway', 'townDay']) listen(n, oneRoof);
 
 /* ---------- unanswered ---------- */
