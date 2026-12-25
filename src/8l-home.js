@@ -61,7 +61,7 @@ function homeShabby(o){if(o._pt||!o._m||!{chair:1,armchair:1,sofa:1}[asT(o)])ret
  const sit=sitOn;sitOn=function(p,o,...a){
  const r=sit(p,o,...a),d=OBJ[o.type];if(o.id&&d.acts?.includes('mend')&&!G.out&&p.hh){const was=o.wear||0;o.wear=Math.min(100,was+100/homeNew(d));if(o.wear>70){snd('creak',p);if(was<=70)homeShabby(o);}if(was<100&&o.wear>=100){bubble(p,'😬');if(d.p&&!(G.homeW>day())){G.homeW=day()+2;note(`${p.first} can feel every spring in it: ${d.n}. It wants mending`,'🧵',p);}}}return r;
  };
- const rs=refreshRooms;refreshRooms=function(){rs();for(const r of rooms)r.sty={};for(const o of L.objs){const d=OBJ[o.type],R=rooms[roomAt(o.x+.01,o.z+.01)];if(o.wear>70)R.env-=1;if(d.sty)R.sty[d.sty]=(R.sty[d.sty]||0)+1;}};
+ const rs=refreshRooms;refreshRooms=function(){rs();for(const r of rooms)r.sty={};for(const o of L.objs){const d=OBJ[o.type];if(!d.sty&&!(o.wear>70))continue;const R=rooms[roomAt(o.x+.01,o.z+.01)];if(o.wear>70)R.env-=1;if(d.sty)R.sty[d.sty]=(R.sty[d.sty]||0)+1;}};
 }
 
 /* ---------- taste: everybody loves one style and cannot stand another ---------- */
