@@ -755,6 +755,15 @@ function tickCalls() {
 const needNanny = () => !G.out && fam().some(p => little(p) && !p.away) && !fam().some(p => !p.away && (grown(p) || p.age === 'teen'));
 /** what one person can carry away, and whether somebody (or a cat) has it just now */
 const LOOT = ['tv', 'computer', 'stereo', 'telescope', 'easel', 'guitar', 'violin', 'dbass', 'accordion', 'trumpet', 'mic', 'synth', 'tripod', 'typewriter', 'gamebox', 'sciencekit', 'bicycle', 'hoover', 'mirror', 'lamp', 'vase', 'plant', 'nightstand', 'chair'];
+/** unpaid bills: up to three things a day, each worth 60 % of its price, the smallest one that covers the rest; never the last toilet, crib, fridge, stove, tub or shower, nor a bed somebody needs. What is still open stays on the bill, and the bailiff comes again in three days */
+const KEEPS = { bed1: 'bed', bed2: 'bed', crib: 'crib', toilet: 'toilet', fridge: 'fridge', stove: 'stove', tub: 'wash', shower: 'wash' }, FIXED = ['tree', 'pine', 'hedge', 'pond', 'fountain', 'veg', 'greenhouse', 'mailbox'];
+function bailiff() {
+  const val = o => OBJ[o.type].p * .6, spots = (g, o) => L.objs.reduce((n, q) => n + (q !== o && KEEPS[asT(q)] === g ? asT(q) === 'bed2' ? 2 : 1 : 0), 0), spare = () => L.objs.filter(o => { const d = OBJ[o.type], k = asT(o); return d.p > 150 && !d.sys && !d.layer && !d.stair && !FIXED.includes(k) && !o.out && !o._run && !o._go && !inUse(o) && !(KEEPS[k] && spots(KEEPS[k], o) < (k === 'bed1' || k === 'bed2' ? fam().filter(p => p.age !== 'baby').length : 1)); }).sort((a, b) => val(a) - val(b));
+  let due = G.bill || 0, n = 0, l = spare();
+  for (; due > 0 && n < 3 && l.length; n++, l = spare()) { const o = l.find(q => val(q) >= due) || l[l.length - 1]; due -= val(o); note(`Unpaid bills: the bailiff took the ${thing(o.type)}`, '📦', null, 1); removeObj(o); }
+  if (n) { lotVer++; refreshRooms(); for (const p of fam()) ev(p, 'repo'); }
+  if (due > 50 && l.length) { G.bill = Math.round(due); G.billDay = day() - 2; note(`${money(G.bill)} of the bills are still open. The bailiff comes again in three days`, '✉️', null, 1); } else { G.bill = 0; G.billDay = null; }
+}
 const inUse = o => !!(o._hid || o.run > G.t || o._g || o._u?.some((_, i) => slotUsed(o, i)) || G.people.some(q => !q.away && (q._use === o || q._cur?.a.o === o)) || G.pets?.some(q => q.a?.o === o.id));
 function* steal(p, o, c) {
   const k = cellsAround(o).filter(c => !G.people.some(q => little(q) && !q.away && Math.hypot(q.x - c[0] - .5, q.z - c[1] - .5) < 1.1)); if (!k.length || !(yield* goto(p, k))) { c.d.bad = o.id; return; } const [x, z] = center(o); p.face = angTo(p, x, z); yield* wait(p, 15, { pose: 'crouch', prop: 'sack', tick: dt => { if (chance(dt * .2)) bubble(p, '🤫'); }, until: () => !L.objs.includes(o) || inUse(o) }); if (!L.objs.includes(o) || inUse(o)) { c.d.bad = o.id; return; }
@@ -948,7 +957,7 @@ function hourly(H) {
   if (H === 10) {
     if (D && D % 3 === 0) { const tax = Math.round(Math.max(0, G.money - 15000) * .07 + Math.max(0, G.money - 60000) * .05), B = houseBill(); G.bill = (G.bill || 0) + B.house + B.live + B.tax + tax; G.billDay = G.billDay ?? D; note(tax ? `Bills have arrived: ${money(G.bill)}, with ${money(tax)} wealth tax. Click the mailbox to pay` : B.eased ? `Bills have arrived: ${money(G.bill)}. The town has let you off part of them. Click the mailbox to pay` : `Bills have arrived: ${money(G.bill)} (house ${money(B.house)}, living ${money(B.live)}, tax on wages ${money(B.tax)}). Click the mailbox to pay`, '✉️'); }
     if (G.billDay != null && D - G.billDay === 3) note('The bills are overdue. In two days the bailiff takes something', '✉️', null, 1);
-    if (G.billDay != null && D - G.billDay >= 5 && !G.out) { const c = L.objs.filter(o => OBJ[o.type].p > 150 && !OBJ[o.type].stair && !o._u.some(Boolean) && !o.out && !o._run && !o._go).sort((a, b) => OBJ[b.type].p - OBJ[a.type].p)[1]; if (c) { note(`Unpaid bills: the bailiff took the ${thing(c.type)}`, '📦', null, 1); removeObj(c); lotVer++; refreshRooms(); for (const p of fam()) ev(p, 'repo'); } G.bill = 0; G.billDay = null; }
+    if (G.billDay != null && D - G.billDay >= 5 && !G.out) bailiff();
     for (const p of fam()) { if (p.pension && (p.age === 'elder' || !p.job)) pay(p.pension); if (p.job && (onLeave(p) || p.offD === D) && !jobOff(p).includes(weekday())) pay(jobPay(p)); }
   }
   if (H === 18 && G.opts.aging) for (const p of fam()) { p.days++; const S = STAGE[p.age]; if (p.age !== 'elder' && !p.preg) { if (p.days >= S.days) growUp(p); else if (p.days === S.days - 1) note(`${p.first} has a birthday tomorrow`, '🎂', p); } }
