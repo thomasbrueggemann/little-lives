@@ -35,8 +35,8 @@ BUILDERS.ground={
 /* ---------- plans: moving, copying, turning ---------- */
 /** changes the plan of the lot by f. If f or what stands upstairs has something against it (or dry is set), everything goes back */
 function planTry(f,dry){
-  const w=L.walls,fl=L.floor,list=L.objs,fe=L.fence,ob=list.map(o=>[o,o.x,o.z,o.r,o.ox,o.oz,o.type]);L.walls={};for(const k in w)L.walls[k]={...w[k]};L.floor=[...fl];if(fe)L.fence={...fe};let why=f()||'';computeRooms();
-  if(!why&&(loose().length||upperWalls().length))why='The upper storey rests on this. Take that down first';if(!why)for(const o of L.objs)if(OBJ[o.type].stair)why||=stairStop(o.type,o.x,o.z,o.r,o);if(!why&&L.objs.some(o=>OBJ[o.type].layer==='wall'&&!L.walls[backEdge(o)]))why='A picture hangs there';
+  const n0=hangs(),w=L.walls,fl=L.floor,list=L.objs,fe=L.fence,ob=list.map(o=>[o,o.x,o.z,o.r,o.ox,o.oz,o.type]);L.walls={};for(const k in w)L.walls[k]={...w[k]};L.floor=[...fl];if(fe)L.fence={...fe};let why=f()||'';computeRooms();
+  if(!why&&hangs()>n0)why='The upper storey rests on this. Take that down first';if(!why)for(const o of L.objs)if(OBJ[o.type].stair)why||=stairStop(o.type,o.x,o.z,o.r,o);if(!why&&L.objs.some(o=>OBJ[o.type].layer==='wall'&&!L.walls[backEdge(o)]))why='A picture hangs there';
   if(why||dry){L.walls=w;L.floor=fl;L.objs=list;if(fe)L.fence=fe;else delete L.fence;for(const[o,x,z,r,a,b,type]of ob){Object.assign(o,{x,z,r,type});if(a!==undefined)o.ox=a;if(b!==undefined)o.oz=b}computeRooms()}return why;
 }
 function planDo(cst,f){
@@ -59,7 +59,7 @@ const planMap=(w,d,m)=>m==='m'?{c:(x,z)=>[w-1-x,z],e:(h,x,z)=>h?[1,w-1-x,z,0]:[0
 function planBox(){let x0=99,z0=99,x1=0,z1=0;for(let z=0;z<NLV*STOREY;z++)if(z%STOREY<LD)for(let x=0;x<LW;x++)if(roomAt(x,z)||z>=STOREY&&decked(x,z)){x0=Math.min(x0,x);x1=Math.max(x1,x+1);z0=Math.min(z0,z%STOREY);z1=Math.max(z1,z%STOREY+1)}return x1?{x0,z0,w:x1-x0,d:z1-z0}:null}
 function planTurn(m){
   const B2=planBox();if(!B2)return'There is no house yet';const all=m==='m',box=all?{x0:0,z0:0,w:LW,d:LD}:B2,g=all?0:1,M=planMap(box.w,box.d,m),[nw,nd]=all?[LW,LD]:[box.d,box.w],near=(x,z)=>x>=box.x0-g&&x<box.x0+box.w+g&&z>=box.z0-g&&z<box.z0+box.d+g;if(nw>LW||nd>LD)return'The house does not fit on the plot that way round';
-  const mv=L.objs.filter(o=>o.type!=='mailbox'&&o.type!=='pool'&&cellsOf(o).every(([x,z])=>near(x,z%STOREY))||all),rest=L.objs.filter(o=>!mv.includes(o)),walls2=L.walls,floor2=L.floor,fence2=L.fence||{},cx=Math.round(box.x0+(box.w-nw)/2),cz=Math.round(box.z0+(box.d-nd)/2),tries=[];if(!all&&mv.some(isCar))return'The car could not get out any more';
+  const mv=L.objs.filter(o=>o.type!=='mailbox'&&o.type!=='pool'&&!OBJ[o.type].pool&&cellsOf(o).every(([x,z])=>near(x,z%STOREY))||all),rest=L.objs.filter(o=>!mv.includes(o)),walls2=L.walls,floor2=L.floor,fence2=L.fence||{},cx=Math.round(box.x0+(box.w-nw)/2),cz=Math.round(box.z0+(box.d-nd)/2),tries=[];if(!all&&mv.some(isCar))return'The car could not get out any more';
   for(let a=-6;a<=6;a++)for(let b=-6;b<=6;b++){const x=cx+a,z=cz+b;if(all?!a&&!b:x>=0&&z>=0&&x+nw<=LW&&z+nd<=LD-1)tries.push([Math.abs(a)+Math.abs(b),x,z])}tries.sort((p,q)=>p[0]-q[0]);let why='The house does not fit on the plot that way round';
   for(const[,nx,nz]of tries){const go=()=>{
     const put2=(x,z,n)=>[x+nx,z+nz+n*STOREY];L.walls={};L.fence={};for(const[src,dst]of[[walls2,L.walls],[fence2,L.fence]])for(const k in src){const[h,x,z]=fenceXZ(k),n=lvl(z),lx=x-box.x0,lz=z-n*STOREY-box.z0,inn=lx>=0&&lz>=0&&(h?lx<box.w&&lz<=box.d:lx<=box.w&&lz<box.d);if(!inn){dst[k]||=src[k];continue}const[H2,X,Z,sw]=M.e(h,lx,lz),[a,b]=put2(X,Z,n),w={...src[k]};if(sw&&w.a!==undefined)[w.a,w.b]=[w.b,w.a];if(w.t!==undefined&&dst[wk(H2?'h':'v',a,b)]&&!all)return WHYWALL;dst[wk(H2?'h':'v',a,b)]=w}if(!Object.keys(L.fence).length)delete L.fence;
@@ -74,7 +74,7 @@ function planTurn(m){
 function planRoom(q){
   const c0=[Math.floor(q[0]),Math.floor(q[1])],id=roomAt(...c0);if(!id)return null;const cells=[],set=new Set(),R={l:[],w:{},o:[],cost:0};for(let z=seen*STOREY;z<seen*STOREY+LD;z++)for(let x=0;x<LW;x++)if(roomAt(x,z)===id){cells.push([x,z]);set.add(x+','+z)}const x0=Math.min(...cells.map(c=>c[0])),z0=Math.min(...cells.map(c=>c[1]));
   R.at=[c0[0]-x0,c0[1]-z0];for(const[x,z]of cells){const f=L.floor[idx(x,z)];R.l.push([x-x0,z-z0,f]);R.cost+=FLOORS[f]?.[1]||0;for(const[a,b]of PSIDES){const k=edgeTo(x,z,a,b),w=L.walls[k];if(!w)continue;const[h,X,Z]=fenceXZ(k),kk=(h?'h':'v')+(X-x0)+','+(Z-z0);if(!R.w[kk])R.cost+=40+openingOf(w.t);R.w[kk]={...w};}}
-  for(const o of L.objs){const D=OBJ[o.type];if(D.stair||D.sys||D.asp||D.job||D.hon||D.car||['roof','float','poolside','pool'].includes(D.layer)||!cellsOf(o).every(c=>set.has(String(c))))continue;const e={type:o.type,x:o.x-x0,z:o.z-z0,r:o.r,c:o.c||0};for(const k of['y','ox','oz'])if(o[k])e[k]=o[k];R.o.push(e);R.cost+=D.p}return R;
+  for(const o of L.objs){const D=OBJ[o.type];if(D.stair||D.sys||D.asp||D.job||D.hon||D.car||D.lock?.()||['roof','float','poolside','pool'].includes(D.layer)||!cellsOf(o).every(c=>set.has(String(c))))continue;const e={type:o.type,x:o.x-x0,z:o.z-z0,r:o.r,c:o.c||0};for(const k of['y','ox','oz'])if(o[k])e[k]=o[k];R.o.push(e);R.cost+=D.p}return R;
 }
 function planPaste(R,dx,dz){
   const cells=R.l.map(([x,z])=>[x+dx,z+dz]),set=new Set(cells.map(String));for(const[x,z]of cells){if(!inLot(x,z)||Math.floor(z/STOREY)!==seen)return WHYOUT;if(roomAt(x,z))return'There is a room already';if(poolAt(x,z))return'Not in the water';const o=L.objs.find(o=>!['item','wall'].includes(OBJ[o.type].layer)&&cellsOf(o).some(c=>c[0]===x&&c[1]===z));if(o)return`The ${thing(o.type)} is in the way`;for(const[a,b]of PSIDES)if(L.walls[edgeTo(x,z,a,b)]&&set.has((x+a)+','+(z+b)))return WHYWALL}

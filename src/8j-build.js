@@ -92,15 +92,15 @@ BUILDERS.fence={
 buildHook('drawToolbar',g=>{g();const B2=mode==='build'&&tool&&BUILDERS[tool.k];if(!B2?.bar)return;const t=$('#tbar'),d=t.lastChild;B2.bar(t);if(d)t.append(d)});
 
 /* ---------- garage doors, columns, arches ---------- */
-OPENING.garage=[4,340];
+OPENING.garage=[4,170]; // for one of its two pieces of wall: tools that take walls away count them one by one
 BUILDERS.garden={
   n:'Garage & garden',h:'A garage door needs two pieces of wall side by side.',own:t=>['column','rosearch','pergola','awning','hedge','lantern'].includes(t),fresh:()=>({k:'garden',f:0}),
-  goods(g){GARAGES.forEach(([n,c],i)=>{const e=buildCard(n,money(OPENING.garage[1]),thumbs['garage'+i]||`background:${bare(c)}`,tool.k==='garden'&&tool.f===i,()=>{if(tool.k!=='garden')buildUse({k:'garden',f:i});else{tool.f=i;drawCatalog()}},'Garage door');g.append(e)});buildThings(g,['awning','column','rosearch','pergola'])},
+  goods(g){GARAGES.forEach(([n,c],i)=>{const e=buildCard(n,money(OPENING.garage[1]*2),thumbs['garage'+i]||`background:${bare(c)}`,tool.k==='garden'&&tool.f===i,()=>{if(tool.k!=='garden')buildUse({k:'garden',f:i});else{tool.f=i;drawCatalog()}},'Garage door');g.append(e)});buildThings(g,['awning','column','rosearch','pergola'])},
   hover(q){
-    const k=nearEdge(q);tool.ks=null;if(!k)return[0];const[h,x,z]=fenceXZ(k),w=L.walls[k],along=h?q[0]-x:q[1]-z;if(w.t===4){const m=L.walls[garageMate(k)]?.t===4?garageMate(k):h?wk('h',x-1,z):wk('v',x,z-1);tool.ks=[k,m];showEdges(tool.ks,1);return[-Math.round(OPENING.garage[1]*.8)]}
+    const k=nearEdge(q);tool.ks=null;if(!k)return[0];const[h,x,z]=fenceXZ(k),w=L.walls[k],along=h?q[0]-x:q[1]-z;if(w.t===4){const m=L.walls[garageMate(k)]?.t===4?garageMate(k):h?wk('h',x-1,z):wk('v',x,z-1);tool.ks=[k,m];showEdges(tool.ks,1);return[-Math.round(OPENING.garage[1]*1.6)]}
     const before=h?wk('h',x-1,z):wk('v',x,z-1),after=garageMate(k),m=L.walls[along<.5?before:after]?along<.5?before:after:L.walls[before]?before:after,ks=[k,m];if(!L.walls[m]){showEdges([k],1);return[0,'A garage door needs two pieces of wall side by side']}
     let why='';for(const e of ks){const ew=L.walls[e];if(ew.t)why='There is a door or a window already';else if(stairEdge(e))why='The stairs need this way';else if(seen)why='Cars do not climb stairs';else if(L.objs.some(o=>OBJ[o.type].layer==='wall'&&backEdge(o)===e))why='A picture hangs there';else if(L.objs.some(o=>!OBJ[o.type].layer&&!isCar(o)&&cellsOf(o).some(c=>sides(e).some(s=>s[0]===c[0]&&s[1]===c[1])))||sides(e).some(c=>poolAt(...c)))why=WHYFULL}
-    showEdges(ks,!!why);tool.ks=ks;return[OPENING.garage[1],why];
+    showEdges(ks,!!why);tool.ks=ks;return[OPENING.garage[1]*2,why];
   },
   up(q){const[cst,why]=this.hover(q);if(why)return why;if(!tool.ks)return'Point at a wall';if(cst>G.money)return WHYPOOR;pushUndo();pay(-cst);for(const k of tool.ks){L.walls[k].t=cst<0?0:4;if(cst>0&&tool.f)L.walls[k].gd=tool.f;else delete L.walls[k].gd}buildDone('hammer')},
 };

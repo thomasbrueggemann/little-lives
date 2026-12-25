@@ -168,7 +168,7 @@ function laneFlow(){
   const kn=towns().filter(p=>!grown(p)&&homeOf(p)).length;if(kn<6&&chance(kn<3?.2:.08)){const p=laneDraw(H.map(laneHead).filter(p=>p?.age==='elder'&&!laneSoft(p)&&laneLives(p)&&membersOf(homeOf(p)).length<4),p=>p.pers.nice);if(p){const k=laneKid(p.last,[p],pick(['child','child','teen']),p.hid,[]);laneTell('stay',[p,k]);S.plan.push([irnd(9,13),'van',k.id,0,1]);}}
 }
 /** one more child in a house; without parents it is the grandchild */
-function laneKid(last,l,age,hid,parents){const k=mkPerson({last,age,look:mixLook(l[0],l[1]||l[0],'f'),parents,hid});k.away={k:'off'};k.bio=pick(BIOS);initRun(k);G.people.push(k);for(const p of l){if(parents.length)setKin(p,k,'child','parent');else setKin(p,k,'family');for(const R of[rel(p,k),rel(k,p)]){R.d=R.l=55;R.met=1;}}return k;}
+function laneKid(last,l,age,hid,parents){const k=mkPerson({last,age,look:mixLook(l[0],l[1]||l[0],'f'),parents,hid});k.away={k:'off'};k.bio=pick(BIOS);initRun(k);G.people.push(k);for(const p of l){if(parents.length)setKin(p,k,'child','parent');else{setKin(p,k,'family');const g=pick(['f','m']),m=mkPerson({last,age:'adult',g,look:mixLook(p,p,g),parents:[p.id]});G.tree[m.id]={id:m.id,first:m.first,last,g,age:m.age,look:m.look,parents:m.parents,wed:[],born:day()-20,nice:5,how:'left'};k.parents=[m.id];}for(const R of[rel(p,k),rel(k,p)]){R.d=R.l=55;R.met=1;}}return k;}
 /** new people. While there are few children on the lane, they bring some */
 function laneCome(){
   const m=newcomers(),par=m.filter(grown),h=homeOf(m[0]),old=laneState().gone.filter(e=>day()- e.d<90).map(e=>e.n.split(' ').pop());h.came=day();
@@ -183,7 +183,7 @@ function laneLeave(h){
 }
 /** gone for good, but the family tree keeps whoever still has somebody here */
 function laneGo(p){
-  const need=G.people.some(q=>q!==p&&q.hid!==p.hid&&(q.parents.includes(p.id)||q.wed.includes(p.id)||p.parents.includes(q.id)));if(need)G.tree[p.id]={id:p.id,first:p.first,last:p.last,g:p.g,age:p.age,look:p.look,parents:p.parents,wed:p.wed,born:p.born,died:day(),nice:p.pers.nice,how:'left'};
+  const need=G.people.some(q=>q!==p&&q.hid!==p.hid&&(q.parents.includes(p.id)||q.wed.includes(p.id)||p.parents.includes(q.id)));if(need)G.tree[p.id]={id:p.id,first:p.first,last:p.last,g:p.g,age:p.age,look:p.look,parents:p.parents,wed:p.wed,born:p.born,nice:p.pers.nice,how:'left'};
   dropRig(p._r);if(p._cov)peopleG.remove(p._cov);G.people=G.people.filter(q=>q!==p);for(const q of G.people)delete q.rel[p.id];laneForget(p.id);
 }
 function laneForget(id){const S=laneState();for(const k in S.tie)if(k.split(':').includes(String(id)))delete S.tie[k];S.gos=S.gos.filter(g=>!g.a.includes(id));for(const g of S.gos){delete g.kn[id];if(g.w===id)g.w=0;}S.plan=S.plan.filter(x=>x[2]!==id&&x[3]!==id);}
@@ -247,6 +247,6 @@ function laneHand(g,p,q){let n=g.kn[p.id][0];if(n<2&&chance(.3))n++;if(n===2&&!g
 /** what q would say about it */
 function laneTale(g,q){const[n]=g.kn[q.id]||[0],[a,b]=g.a.map(info);if(!a)return '';const wrong=n>1&&g.w&&byId(g.w);return laneTx(`g ${g.k} ${n > 0 ? 1 : 0}`,{p:wrong||a,q:b&&b===wrong?a:b,f:homeOf(a)?.n||G.fam},g.i+n);}
 
-listen('fillDefaults',()=>{laneState();});
+listen('fillDefaults',()=>{laneState();for(const t of Object.values(G.tree))if(t.how==='left')delete t.died;});
 buildHook('townDay',g=>{g();if(G.plot)laneDay();});
 listen('hourly',(_,H)=>{const S=laneState();if(!H)return;for(const x of S.plan.filter(x=>x[0]<=H&&!x[5])){x[5]=1;laneDo(x);}});
