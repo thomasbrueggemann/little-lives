@@ -20,7 +20,7 @@ Object.assign(POSE, {
   tend(T, t, r) { T.legL[0] = T.legR[0] = -.12; T.shinL[0] = T.shinR[0] = 1.69; T.footL[0] = T.footR[0] = .7; T.spine[0] = .14; T.head[0] = .3; T.armL[0] = T.armR[0] = -.8; T.foreL[0] = T.foreR[0] = -.7; r.drop = .415 * r.P.q; },
   tendread(T, t, r) { POSE.read(T, t, r); T.legL[0] = T.legR[0] = -.12; T.shinL[0] = T.shinR[0] = 1.69; T.footL[0] = T.footR[0] = .7; r.drop = .415 * r.P.q; },
   peek(T, t, r) { POSE.tend(T, t, r); T.head[0] = .12; T.head[2] = sin(t * 2) * .12; },
-  carried(T, t) { T.legL[0] = T.legR[0] = -1.15; T.legL[2] = .55; T.legR[2] = -.55; T.shinL[0] = T.shinR[0] = 1; T.armL[0] = T.armR[0] = -1.5; T.armL[2] = -.25; T.armR[2] = .25; T.foreL[0] = T.foreR[0] = -.5; T.head[2] = .3; T.head[1] = .35 + sin(t * .6) * .2; T.head[0] = .1; },
+  carried(T, t) { T.legL[0] = T.legR[0] = -1.15; T.legL[2] = .55; T.legR[2] = -.55; T.shinL[0] = T.shinR[0] = 1; T.armL[0] = T.armR[0] = -2.3; T.armL[2] = .12; T.armR[2] = -.12; T.foreL[0] = T.foreR[0] = -.3; T.head[2] = .3; T.head[1] = .35 + sin(t * .6) * .2; T.head[0] = .1; },
   curl(T, t, r) { POSE.sleep(T, t, r); T.legL[0] = T.legR[0] = -.95; T.legL[2] = .12; T.legR[2] = -.12; T.shinL[0] = T.shinR[0] = 1.6; T.footL[0] = T.footR[0] = .3; },
   ghost(T, t, r) { T.armL[0] = T.armR[0] = -1.35 + sin(t * 1.2) * .1; T.foreL[0] = T.foreR[0] = -.2; T.head[2] = sin(t * .9) * .14; T.legL[0] = .15 + sin(t * .8) * .08; T.legR[0] = .3 + sin(t * .8 + 1) * .08; T.shinL[0] = T.shinR[0] = .4; r.bob = .16 + sin(t * 1.5) * .05; },
 });
