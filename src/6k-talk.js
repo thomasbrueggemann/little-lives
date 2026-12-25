@@ -120,7 +120,7 @@ function*talkWide(p,q,n){const c=cellOf(p),l=openNear(c,n+1,0,outside(p)).filter
 /** does o stand between a person and a cell? */
 const inWay=(o,p,e)=>{const dx=e[0]+.5-p.x,dz=e[1]+.5-p.z,l=dx*dx+dz*dz||1,k=clamp(((o.x-p.x)*dx+(o.z-p.z)*dz)/l,0,1);return Math.hypot(p.x+dx*k-o.x,p.z+dz*k-o.z)<.6};
 const freeLine=(a,b)=>{for(let i=1,n=6;i<=n;i++){const x=Math.floor(lerp(a[0],b[0],i/n)+.5),z=Math.floor(lerp(a[1],b[1],i/n)+.5);if(!walkable(x,z)||roomAt(x,z)!==roomAt(...a))return false}return true};
-const musicOn=p=>L.objs.some(o=>(o.type==='stereo'||OBJ[o.type].cat==='music')&&G.t-(o.on??-99)<2);
+const musicOn=p=>L.objs.some(o=>(isA(o,'stereo')||OBJ[o.type].cat==='music')&&G.t-(o.on??-99)<2);
 function*chase2(p,q,rounds,hit){ // p hunts q; then the other way round
  let a=p,b=q;for(let i=0;i<rounds;i++){const c=cellOf(b),l=openNear(c,5,0,outside(b)).filter(e=>Math.hypot(e[0]-c[0],e[1]-c[1])>2.5);let to=null;for(let n=0;n<6&&l.length&&!to;n++){const e=l.splice(irnd(0,l.length-1),1)[0];if(findPath(...c,[e]))to=e}if(!to)break;mvFree(a,b);bubble(b,pick(['🏃','😝','💨']));babble(b,'joy');
  const flee=walkTo(b,[to],1,taken(b)),hunt=(function*(){yield*wait(a,.7);for(let k=0;k<3&&dist(a,b)>1.3;k++){const g=around(b);if(!g.length)return;yield*walkTo(a,g,1,taken(a))}})();try{yield*bothRun(flee,hunt)}finally{a._to=b._to=null}a.face=angTo(a,b.x,b.z);b.face=angTo(b,a.x,a.z);for(const x of[p,q]){addN(x,'fun',9);addN(x,'social',5);addN(x,'energy',-1.5);learn(x,'body',4,1)}
@@ -377,7 +377,7 @@ for(let n=0;n<6;n++){let s=0;for(const x of w)s+=x;let i=-1,v=Math.random()*s;do
 /** small people get more than their needs met */
 function talkLittle(p,q,near){
 const c=[];if(!homely(p,q)||p._bad['little'+q.id]>G.t-60)return c;const free=grown(p)||p.age==='teen',add=(k,s)=>c.push([s*near*rnd(.6,1.4)*habit(p,'c'+k),careAct(k,q,true)]);if(q._tan)add('soothe',34+trait(p,'nice')*10);
-const rest=clamp((G.t-(q._ply??-999))/150,0,1),warm=1+trait(p,'nice')*.5+(p.asp==='family'?.8:0)+(q.parents.includes(p.id)?.5:0),dull=pull(q.needs.fun)*60+pull(p.needs.fun)*14+3.5;if(!free||q._pose==='sleep'||q.needs.energy<-20)return c;for(const[,k]of socialOptions(p,q)){if(['toss','plane','ride','carry','sing'].includes(k))add(k,dull*warm*.8*rest);if(k==='splash'&&q.needs.hygiene<30&&L.objs.some(o=>o.type==='tub'))add(k,14*warm*rest);if(CARE[k].teach&&q.needs.hunger>-10&&q.needs.energy>0&&p.needs.energy>0&&!(q._les>G.t-260))add(k,(7+(p.asp==='family'||p.asp==='knowledge'?5:0))*warm)}return c
+const rest=clamp((G.t-(q._ply??-999))/150,0,1),warm=1+trait(p,'nice')*.5+(p.asp==='family'?.8:0)+(q.parents.includes(p.id)?.5:0),dull=pull(q.needs.fun)*60+pull(p.needs.fun)*14+3.5;if(!free||q._pose==='sleep'||q.needs.energy<-20)return c;for(const[,k]of socialOptions(p,q)){if(['toss','plane','ride','carry','sing'].includes(k))add(k,dull*warm*.8*rest);if(k==='splash'&&q.needs.hygiene<30&&L.objs.some(o=>isA(o,'tub')))add(k,14*warm*rest);if(CARE[k].teach&&q.needs.hunger>-10&&q.needs.energy>0&&p.needs.energy>0&&!(q._les>G.t-260))add(k,(7+(p.asp==='family'||p.asp==='knowledge'?5:0))*warm)}return c
 }
 /** beds in the evening, trays in the morning, and now and then a trap */
 {const f=oddAct;oddAct=function(p){

@@ -10,6 +10,8 @@
 | A winter evening | The town |
 | --- | --- |
 | ![The family outside the snowy cottage](images/winter.jpg) | ![The town from above, with homes and places to visit](images/town.jpg) |
+| **A house with an upper floor, and a car** | **Upstairs** |
+| ![A two-storey house with a balcony and a car on the drive](images/house.jpg) | ![Bedrooms, stairs and a bathroom on the first floor](images/upstairs.jpg) |
 
 ![A neighbour brings a cake and a question about the past](images/story.jpg)
 
@@ -18,11 +20,14 @@
 - **Create a family** of up to eight people, from babies to elders, with their own looks, personality and aspiration. Children take after both parents. Or start with the ready-made Applewoods.
 - **Look after them.** People have eight needs, get wants and fears, learn skills and remember what happened to them. If life goes badly for too long, they break down. With free will on, they also decide for themselves.
 - **Shape their lives.** Find friends, fall in love, get jealous, marry, have or adopt children, go to school, build a career in one of ten lines of work, throw parties, grow old. Family trees and memories keep track.
+- **Feelings go one way at a time.** Somebody can adore a person who barely notices. For sweets, which you earn by fulfilling wants, people can be talked into things.
+- **Take care of each other.** Colds, flu and worse go round. Soup, tea, rest and a doctor help.
 - **Go out.** Visit the park, café, market, library, gym and club, alone, with friends or on a date.
+- **Own a car.** Drive to work and into town, teach a teenager to drive, or restore a rusty classic.
 - **Meet the neighbours.** Eight households have homes, secrets, old feuds and a story that starts when you play them. Your choices are remembered and come back days later.
 - **Look back.** The family book collects pictures of big moments, letters and a chronicle. First kisses, weddings and births get a short film.
 - **Expect surprises.** Burglars, kitchen fires, broken appliances, job decisions and the odd ghost.
-- **Build and furnish** a house on an empty plot, or move into the furnished cottage. Walls, doors, windows, archways, floors, wallpaper and furniture.
+- **Build and furnish** a house on an empty plot, or move into the furnished cottage. Up to three storeys with stairs and balconies, walls, doors, windows, archways, floors, wallpaper and furniture.
 - **Watch the day go by**, with sunlight through the windows, lamps at night, and snow in winter.
 
 ## Controls
@@ -37,6 +42,7 @@
 | `Space`, `1` `2` `3` | Pause, game speed |
 | `F1` `F2` `F3` | Live, buy, build |
 | `H` | Change the wall view |
+| `Page Up` `Page Down` | One storey up or down |
 | `R` | Turn an object while placing it |
 | `N` | Next person |
 | `T` | Town: places, homes, goals |
