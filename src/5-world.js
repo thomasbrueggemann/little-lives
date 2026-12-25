@@ -306,7 +306,51 @@ function makeCar(color) {
   const wheel = geoObj('whl', () => { const a = C(.32, .22, 'plas:#1d1e21', 0, -.11, 0), b = C(.19, .235, STEEL, 0, -.117, 0); return [rot(G3(a, b), 0, 0, Math.PI / 2)]; }); g.userData.w = []; for (const x of [-.74, .74]) for (const z of [-1.25, 1.25]) { const w = wheel.clone(); w.position.set(x, .32, z); g.add(w); g.userData.w.push(w); }
   g.add(geoObj('carl', () => [S(.09, glow('#fff3cf', 1), -.58, .62, 1.96, 1.3, .8, .4), S(.09, glow('#fff3cf', 1), .58, .62, 1.96, 1.3, .8, .4), S(.08, glow('#d92b2b', .5), -.6, .64, -1.96, 1.4, .7, .4), S(.08, glow('#d92b2b', .5), .6, .64, -1.96, 1.4, .7, .4), B(1.5, .1, .1, STEEL, 0, .34, 1.98), B(1.5, .1, .1, STEEL, 0, .34, -1.98)])); return g;
 }
-const cars = [];
+const cars = [], kerbCars = [], carLane = new Set(), ROADZ = LD + 3.5, KERBSIDE = LD + 3.15; // kerbCars: parked at the pavement. carLane: ground that a moving car needs for itself
+/** whose car is it? [model, what is on the roof] by colour, everybody else has an ordinary one */
+const CARLOOK = { '#f2b134': ['carbus'], '#d9362f': ['carbarge', 'beacon'], '#2f5f9e': ['carjun', 'beacon'], '#6bbf73': ['carbarge'], '#e9a13b': ['carbarge'], '#5a8d4a': ['carbarge'], '#8fc9bd': ['carpip'], '#3d8a86': ['carjun', 'taxi'] };
+const carHat = k => geoObj('carhat' + k, () => k === 'taxi' ? [R(.42, .15, .16, 'LAMP#ffd977', 0, 0, 0, .04), B(.5, .025, .2, INK, 0, -.012, 0)] : k === 'pizza' ? [R(.5, .09, .5, 'paint:#f3ead9', 0, 0, 0, .03), B(.51, .02, .51, 'paint:#d9362f', 0, .05, 0)] : [C(.1, .13, 'LAMP#5a9cff', 0, 0, 0), C(.12, .03, INK, 0, -.01, 0)]);
+/** somebody behind the wheel, seen through the glass */
+const carDummy = i => geoObj('cardum' + i, () => { const c = ['#c9553f', '#3f6f8f', '#d9c7a8', '#4f8f4f'][i], s = ['#e8b48f', '#a9714f', '#f0c9a4', '#6d452f'][i], h = ['#4a2f22', '#1d1a19', '#b98a4a', '#2a201c'][i]; return [R(.34, .46, .2, 'fab:' + c, 0, .04, 0, .09), S(.1, s, 0, .67, .02, 1, 1.2, 1.05), S(.112, h, 0, .705, -.018, 1, 1.05, 1), ...[-1, 1].map(k => { const m = C(.042, .36, 'fab:' + c, 0, 0, 0); m.position.set(k * .17, .3, .16); m.rotation.x = 1.25; return m; })]; });
 /** a car drives in, optionally stops at x, then leaves */
-function sendCar(color, stopX, wait = 0) { const c = { g: makeCar(color), x: -45, stop: stopX, wait, v: 9 }; c.g.rotation.y = Math.PI / 2; c.g.position.set(-45, .01, LD + 3.5); scene.add(c.g); cars.push(c); return c; }
-function updateCars(dt) { for (const c of [...cars]) { const togo = c.stop !== undefined && !c.left ? c.stop - c.x : 99, go = cars.reduce((m, o) => o !== c && o.x > c.x ? Math.min(m, o.x - c.x - 5.6) : m, togo), tv = go < .1 ? 0 : Math.min(9, Math.max(.6, go * 1.3)); c.v += (tv - c.v) * Math.min(1, dt * 4); if (go < 0) c.v = Math.min(c.v, tv); if (togo < .15) { c.v = 0; c.here = true; c.wait -= dt; if (c.wait <= 0) c.left = true; } c.x += c.v * dt; c.g.position.x = c.x; c.g.userData.w.forEach(w => w.rotation.x += c.v * dt / .32); if (c.x > 70) { scene.remove(c.g); cars.splice(cars.indexOf(c), 1); } } }
+function sendCar(color = '#e9e4d6', stopX, wait = 0, model) {
+  const [k, hat] = model ? [model] : wait === 6 && color === '#d9362f' ? ['carpip', 'pizza'] : CARLOOK[color] || [pick(['carjun', 'carjun', 'carpip', 'carbarge'])], g = buildCar(k, color, 1), c = { g, k, x: -45, stop: stopX, wait, v: 9, len: CARS[k].L }; carStand(g, -45, ROADZ, Math.PI / 2); const d = carDummy(irnd(0, 3)), s = CARS[k].seats[0]; d.position.set(s[0], s[1], s[2]); g.add(d);
+  if (hat) { const h = carHat(hat); h.position.set(0, carSkin(carShape(k).outer, 'y', 0, -.3) + .02, -.3); g.add(h); } scene.add(g); cars.push(c); return c;
+}
+const carStand = (g, x, z, f) => { g.position.set(x, .012, z); g.rotation.y = f; };
+/** how far a car swings out at x to pass those that are parked at the pavement */
+const swerve = x => kerbCars.reduce((m, k) => Math.max(m, 1 - sstep(4.7, 7.6, Math.abs(x - k.x))), 0) * 2.55;
+const laneZ = c => ROADZ + swerve(c.x) - (c.stop !== undefined ? (ROADZ - KERBSIDE) * sstep(5, 0, Math.abs(c.x - c.stop)) : 0);
+/** the way of a parked car to the street: straight, then a quarter turn into the lane. s runs from 0, where it stands, to end */
+function carPath(o) { const [w, d] = foot(o), xc = o.x + w / 2, zc = o.z + d / 2, R1 = 3.1, sg = o.r === 0 ? 1 : -1, zA = ROADZ - R1, a = Math.max(0, zA - zc), end = a + R1 * Math.PI / 2; return { end, x1: xc + sg * R1, zone: [Math.min(xc - 1.4, xc + sg * R1 - (sg < 0 ? 2.6 : 0)), Math.max(xc + 1.4, xc + sg * R1 + (sg > 0 ? 2.6 : 0))], at(s) { if (s <= a) return [xc, zc + s, sg > 0 ? 0 : Math.PI, 0]; const t = (s - a) / R1; return [xc + sg * R1 * (1 - Math.cos(t)), zA + R1 * Math.sin(t), sg > 0 ? t : Math.PI - t, clamp(Math.min(s - a, end - s) * 1.6, 0, .52)]; } }; }
+/** the cells under a parked car and between it and the road */
+function laneCells(o, from = o.z) { const w = foot(o)[0], l = []; for (let z = from; z < PD; z++) for (let x = o.x; x < o.x + w; x++) l.push([x, z]); return l; }
+const onCells = l => { const t = new Set(l.map(c => pi(...c))); return G ? G.people.filter(p => !p.away && !p._ride && !p.ghost && !p._on && (t.has(pi(Math.floor(p.x), Math.floor(p.z))) || p._v && t.has(pi(Math.floor(p._v.x), Math.floor(p._v.z))))) : []; };
+const freeLane = c => { if (c.claim) for (const i of c.claim) carLane.delete(i); if (c.claim) { c.claim = null; blockDirty = true; lotVer++; } };
+/** may the car cross lawn and pavement now? Whoever stands there is asked to move, and nobody walks in while it moves */
+function takeLane(c, dt) {
+  if (c.claim) return true; const l = laneCells(c.o), who = onCells(l); c.held = (c.held || 0) + dt; if (who.length) { if ((c.ask = (c.ask || 0) - dt) < 0) { c.ask = 1.2; for (const p of who) if (!p._cur && !p._hold && !p._q?.length) enqueue(p, makeRoom(l)); if (c.held > 5 && !c.honk) { c.honk = 1; snd('horn'); } } return false; }
+  c.claim = l.map(q => pi(...q)); c.claim.forEach(i => carLane.add(i)); blockDirty = true; lotVer++; return true;
+}
+/** an own car: out of the drive (dir 1) or into it (dir -1) */
+function ownCar(c, dt) {
+  const P = c.path, o = c.o, g = c.g, out = c.dir > 0, turn = v => { for (const w of g.userData.w) w.rotation.x += v / CARS[c.k].wr; };
+  if (c.ph === 'yard') {
+    if (!c.go) { c.v = 0; const [a, b] = P.zone; if (out && cars.some(q => q !== c && (q.on ?? 1) && (q.left || !q.here ? q.x > a - 9 && q.x < b + 3 : q.x + q.len > a && q.x - q.len < b))) return; if (!takeLane(c, dt)) return; c.go = 1; c.on = 0; if (out) snd('cardrive', { x: c.x, z: o.z }); }
+    const rev = out === (o.r === 2), left = out ? P.end - c.s : c.s, jolt = c.jolt && c.s < 5 ? .35 + .9 * Math.max(0, Math.sin(c.s * 5)) : 1, tv = clamp(left * 1.6 + (out ? 1.4 : .12), .12, rev ? 2.3 : 3) * jolt; c.v += (tv - c.v) * Math.min(1, dt * (c.jolt ? 9 : 2.6)); c.s = clamp(c.s + (out ? 1 : -1) * c.v * dt, 0, P.end); const [x, z, f, st] = P.at(c.s);
+    c.x = x; g.position.set(x, .012 + .035 * sstep(0, 1, 1.15 - Math.abs(z - LD - 1.05)), z); g.rotation.y = f; g.rotation.x = c.jolt ? Math.sin(c.s * 10) * .012 : 0; turn((rev ? -1 : 1) * c.v * dt); for (const w of g.userData.steer) w.rotation.y += (st - w.rotation.y) * Math.min(1, dt * 7);
+    if (out && c.s >= P.end - .02) { c.ph = 'lane'; c.on = 1; c.v = Math.max(c.v, .6); freeLane(c); } else if (!out && c.s < .02) { freeLane(c); c.here = true; c.v = 0; }
+    carLights(g, dark > .35 ? (rev || c.v < .4 ? 2 : 1) : 0); return;
+  }
+}
+/** everybody else keeps to the lane, stops where they have to, and gives way to a car that comes out of a drive */
+function updateCars(dt) {
+  tendCars(dt); for (const c of [...cars]) {
+    if (c.own && c.ph === 'yard') { ownCar(c, dt); continue; }
+    const to = c.own && c.dir < 0 ? c.path.x1 : c.stop, togo = to !== undefined && !c.left ? to - c.x : 99; let go = togo; for (const o of cars) if (o !== c && (o.on ?? 1) && o.x > c.x) go = Math.min(go, o.x - c.x - c.len - o.len - 1.4); for (const o of cars) if (o !== c && o.own && o.path && (o.ph === 'yard' && o.go || o.dir < 0 && o.x > c.x && o.x > o.path.zone[0] - 12)) { const e = o.path.zone[0] - c.x - c.len - .8; if (e > -c.len) go = Math.min(go, Math.max(0, e)); }
+    const tv = go < .1 ? 0 : Math.min(9, Math.max(.6, go * 1.3)); c.v += (tv - c.v) * Math.min(1, dt * 4); if (go < 0) c.v = Math.min(c.v, tv);
+    if (togo < .15) { if (c.own) { c.ph = 'yard'; c.s = c.path.end; c.go = 0; c.v = 0; continue; } c.v = 0; c.here = true; if (c.park) { cars.splice(cars.indexOf(c), 1); kerbCars.push(c); carLights(c.g, 0); continue; } c.wait -= dt; if (c.wait <= 0) c.left = true; }
+    const z0 = laneZ(c); c.x += c.v * dt; c.z = laneZ(c); const tilt = c.v > .2 ? Math.atan2(c.z - z0, c.v * dt) : 0; c.g.position.set(c.x, .012, c.z); c.g.rotation.set(0, Math.PI / 2 - tilt, 0); for (const w of c.g.userData.w) w.rotation.x += c.v * dt / CARS[c.k].wr; for (const w of c.g.userData.steer) w.rotation.y *= Math.exp(-dt * 6);
+    carLights(c.g, dark > .35 ? (c.here && !c.left || go < 5 && c.v > 1 ? 2 : 1) : 0); if (c.x > 70) { scene.remove(c.g); cars.splice(cars.indexOf(c), 1); }
+  }
+}
