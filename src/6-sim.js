@@ -953,7 +953,7 @@ const LACKS = [
 function hints(H) {
   const said = G._hint || (G._hint = {}), tell = (k, t, ic, p) => { if (said[k] !== day()) { said[k] = day(); note(t, ic, p); } }, here = fam().filter(p => !p.away && big(p));
   for (const [n, v, l, t, ic] of LACKS) { const p = here.find(p => p.needs[n] < v); if (!p) continue; const u = L.objs.filter(o => l.some(t => isA(o, t))); if (!u.length) tell(n, t, ic, p); else if (!u.some(o => p._on?.o === o || findPath(...(p._on?.exit || [Math.floor(p.x), Math.floor(p.z)]), cellsAround(o)))) tell(n, `${p.first} cannot get to the ${thing(u[0].type)}. Something is in the way`, '🚧', p); }
-  const beds = L.objs.filter(o => isA(o, 'bed1') || isA(o, 'bed2')).reduce((s, o) => s + OBJ[o.type].slots.length, 0); if (H === 20 && beds && beds < fam().filter(big).length) tell('beds', 'There are not enough beds for everybody. You will find more under Buy, Bedroom', '🛏️');
+  const beds = L.objs.filter(o => isA(o, 'bed1') || isA(o, 'bed2')).reduce((s, o) => s + OBJ[o.type].slots.length, 0); if (H === 20 && beds && beds < fam().filter(big).length && !(said.beds > day() - 4)) tell('beds', 'There are not enough beds for everybody. You will find more under Buy, Bedroom', '🛏️');
   if (H === 11 && !has('phone').length && !has('computer').length) tell('phone', 'Jobs, friends and pizza come by telephone. You will find one under Buy, Electronics', '📞');
 }
 function hourly(H) {
