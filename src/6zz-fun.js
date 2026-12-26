@@ -1,6 +1,6 @@
 /* More to do, part 5: everything is entered in the lists of the game */
 { // the tired, the late and the content leave it for tomorrow
-  const mild=p=>(p.needs.energy<45||hour()>bedHour(p)-1.5?.25:1)*(p.needs.fun>80?.5:1);playTx('x');for(const r of FUNTX.join('\n').split('\n')){const m=/^(\w+) (\d) (.+)$/.exec(r);if(m)((playTxs[m[1]]||={})[m[2]]||=[]).push(m[3]);}
+  const mild=p=>(p.needs.energy<45||hour()>bedHour(p)-2?.2:1)*(p.needs.fun>70?.3:1);playTx('x');for(const r of FUNTX.join('\n').split('\n')){const m=/^(\w+) (\d) (.+)$/.exec(r);if(m)((playTxs[m[1]]||={})[m[2]]||=[]).push(m[3]);}
   const soc=ACTS.cards.auto,wh={sport:'sport',music:'music',art:'art',words:'words',games:'games',tinker:'tinker',science:'science',nature:'nature',screen:'screen',cook:'cook',style:'style',collect:'collect'};
   for(const k in FUNG){
     const D=PLAYG[k]=FUNG[k],T=PLAYTURN[k],ta=playTaste(...D.t||[1]),ok=playOk(k,D);D.ps=funPs(D,D.ps);
