@@ -254,7 +254,7 @@ Die Zeitung druckt {p.s} Geschichte, unter dem Wetter
 {p} hat {n} Prozent ausgemalt. Alle Siebenen sind blau
 {p} hat das Bild fertig. Es ist ein Hafen oder eine Kuh
 {p} hat das Bild fertig und keine einzige Zahl verwechselt
-{p.s} Vase wurde eine Schale, dann ein Teller, dann eine Frage
+Aus {p.s} Vase wurde eine Schale, dann ein Teller, dann eine Frage
 {p} hat einen Aschenbecher getöpfert. Hier raucht niemand
 {p} hat einen Topf gedreht, der steht, wenn man ihn anlehnt
 {p} hat eine Vase gedreht. Verkauft war sie, bevor sie trocken war
