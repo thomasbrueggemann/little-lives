@@ -776,6 +776,14 @@ function carLegs(T, r, h, floor) {
   const a = r.b.shinL.position.length(), b = r.b.footL.position.length(), y = Math.max(-b, floor + .1 * r.P.q - h), e = clamp(1.3 * (1 + y / b), 0, 1), z = lerp(a, .84 * (a + b), e), D = Math.min(Math.hypot(z, y), (a + b) * .99), up = Math.acos(clamp((a * a + D * D - b * b) / (2 * a * D), -1, 1)) + Math.atan2(y, z), kn = Math.PI - Math.acos(clamp((a * a + b * b - D * D) / (2 * a * b), -1, 1));
   T.legL[0] = T.legR[0] = -Math.PI / 2 - up; T.shinL[0] = T.shinR[0] = kn; T.footL[0] = T.footR[0] = Math.PI / 2 + up - kn - .6 * e; return Math.sin(up);
 }
+/** sitting down and getting up: the feet stay where they stand, the hips go back and down between the knees, and the body leans over the feet.
+    e: 0 standing to 1 on the seat, x and z: from the hips to the feet */
+function plantFeet(r, W, dt) {
+  const P = r.P, c = r.cur, f = r.g.rotation.y, z = W.x * sin(f) + W.z * cos(f), up = P.hip, w = 1 - Math.exp(-dt * W.S * (16 + 70 * Math.min(1, W.n * 3))), a = r.b.shinL.position.length(), b = r.b.footL.position.length();
+  const hy = r.y + P.hip; r.y += (lerp(up, W.y + .075 * P.t, W.e) - hy) * w; const h = r.y + P.hip - P.ank, D = clamp(Math.hypot(z, h), Math.abs(a - b) + .02, (a + b) * .999), al = Math.acos(clamp((a * a + D * D - b * b) / (2 * a * D), -1, 1)), kn = Math.PI - Math.acos(clamp((a * a + b * b - D * D) / (2 * a * b), -1, 1)), th = Math.atan2(z, h) + al;
+  for (const k of ['L', 'R']) for (const [n, v] of [['leg', -th], ['shin', kn], ['foot', th - kn]]) { const q = c[n + k]; q[0] += (v - q[0]) * w; r.b[n + k].rotation.x = q[0]; }
+  const l = sin(Math.PI * W.e) * w; c.spine[0] += (.42 * sin(Math.PI * W.e) - c.spine[0]) * Math.min(1, w * .5); c.chest[0] += .1 * l; c.head[0] -= .12 * l; r.b.spine.rotation.x = c.spine[0]; r.b.chest.rotation.x = c.chest[0]; r.b.head.rotation.x = c.head[0];
+}
 function animate(r, name, t, dt, y = 0) {
   for (const n of BONES) { const a = T0[n]; a[0] = a[2] = a[1] = 0; } T0.armL[2] = .1; T0.armR[2] = -.1; r.bob = 0; r.drop = 0; r.sx = 0;
   r.pose = name; r.stand = 0; (POSE[name] || POSE.idle)(T0, t, r); const car = r.knee = SIT[name] ? carOf(r) : 0; if (car) r.knee = carLegs(T0, r, y + .075 * r.P.t, car.van ? .33 : .27);
@@ -787,6 +795,7 @@ function animate(r, name, t, dt, y = 0) {
   if (r.seats) { const up = n => clamp((-r.cur[n][0] - .55) / .85, 0, 1), v = Math.round((up('legL') + up('legR')) * 12) / 24; for (const m of r.seats) if (v !== (m.userData.v || 0)) seatCloth(m, v); }
   const lie = LIE[name] ? 1 : 0; let hy = r.y + P.hip * cos(r.lay * Math.PI / 2); r.lay += (lie - r.lay) * (1 - Math.exp(-dt * 6)); if (Math.abs(lie - r.lay) < .002) r.lay = lie;
   hy += ((lie ? y + .04 : SIT[name] ? y + .075 * P.t : y + P.hip + r.bob - r.drop) - hy) * (g ? kl : 1 - Math.exp(-dt * 9)); r.y = hy - P.hip * cos(r.lay * Math.PI / 2); // the hips travel, whatever the body does around them
+  if (r.plant && !car) plantFeet(r, r.plant, dt, y);
   r.body.position.y = r.y + (r.hop || 0); r.body.rotation.x = -Math.PI / 2 * r.lay; r.body.position.z = r.lay * (P.tall - 1.62); r.body.position.x += (r.sx * (1 - r.lay) - r.body.position.x) * k;
   // face: gaze, blinking and expression, all through the face shader; at rest a light smile, and eyes that glance away only for a moment
   r.blink -= dt; if (r.blink < 0) r.blink = rnd(1.8, 5.5); const f = r.face, n = r.fNow, shut = name === 'sleep' || name === 'curl' || r.blink < .12, E = r.ex;
