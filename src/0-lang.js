@@ -94,7 +94,7 @@ const Lang = (() => {
   }
   /** animals are called what they are called: a dog named Olive is not olive green, and a line about it says Olive too */
   const petFolk = () => !G ? [] : [...(G.pets || []), ...(petToday.l || []), ...(G.petstray?.q ? [G.petstray.q] : [])].map(q => q.name);
-  function look(s, g) { gaps = []; uses = 0; lost.clear(); if (petFolk().includes(s)) return { v: s, uses, gaps }; let v = find(s, g); if (v == null && !person(s.replace(/[\s\uFE0F\p{Extended_Pictographic}]+$/u, ''))) { v = tryAll(D.pats, s, g, 1) ?? tryAll(D.vague, s, g, 1); if (v == null) gaps = [s]; } return { v: v == null ? s : figures(v), uses, gaps }; }
+  function look(s, g) { gaps = []; uses = 0; lost.clear(); const pet = petFolk().find(n => s === n || s.startsWith(n + ', ') && !/[.,!?“”]/.test(s.slice(n.length + 2))); if (pet === s) return { v: s, uses, gaps }; let v = pet ? pet + ', ' + (find(s.slice(pet.length + 2), g, 1) ?? s.slice(pet.length + 2)) : find(s, g); if (v == null && !person(s.replace(/[\s\uFE0F\p{Extended_Pictographic}]+$/u, ''))) { v = tryAll(D.pats, s, g, 1) ?? tryAll(D.vague, s, g, 1); if (v == null) gaps = [s]; } return { v: v == null ? s : figures(v), uses, gaps }; }
   /** what node shall show instead of the English text s */
   function say(s, node) {
     if (!/[\p{L}$]|\d[.,]\d/u.test(s)) return s; if (id === 'en') return s.replace(/\b([Cc])lick\b(?! from)/g, (m, c) => c === 'C' ? 'Tap' : 'tap'); const c = s.trim(), e = node.nodeType === 3 ? node.parentElement : node, now = (G ? names(G.people) + petFolk() : '') + '/' + names(drafts()); if (now !== folkOf || done.size > 5000) { done.clear(); folk = null; folkOf = now; }
