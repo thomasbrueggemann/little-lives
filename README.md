@@ -58,7 +58,7 @@ It needs a browser with WebGL 2, which all current ones have. The picture qualit
 
 ## Languages
 
-The game follows the language of the browser, German or English. You can change it at the top right of the title screen or in the game menu, and the browser remembers it. New texts are written in English in the code and get their German line in `src/0b-de.js` or one of the `src/0c-de-*.js` files. `node test/lang.mjs` lists what is still missing.
+The game starts in German. You can switch to English at the top right of the title screen or in the game menu, and the browser remembers your choice. New texts are written in English in the code and get their German line in `src/0b-de.js` or one of the `src/0c-de-*.js` files. `node test/lang.mjs` lists what is still missing.
 
 ## Install it as an app
 

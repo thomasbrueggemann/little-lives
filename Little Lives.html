@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Little Lives</title>
 <meta name="claude:search" content="A 3D life simulation game in the browser. Create a family, build and furnish a house, look after needs, make wishes come true, make friends, fall in love, work and grow old. For anyone who misses classic dollhouse games.">
 <meta name="theme-color" content="#1f716c">
@@ -268,7 +268,7 @@ function english(root){each(root,'*',e=>{const k=kept.get(e);if(!k)return;for(co
 }
 const eye=new MutationObserver(l=>{for(const r of l){if(r.type==='childList'){for(const n of r.addedNodes)if(n.isConnected)show(n);}else if(r.type==='attributes')attr(r.target,r.attributeName);else if(r.target.isConnected)show(r.target);}eye.takeRecords();});function turn(to){if(!ALL[to])return;if(id!=='en'||TOUCH){eye.disconnect();english(document.body);}id=to;document.documentElement.lang=to;if(to!=='en'||TOUCH){if(to!=='en'&&!D){let s=[DE,...DE_MORE].join('\n');if(TOUCH)s=s.replace(/\bKlick\b/g,'Tipp').replace(/\bklick\b/g,'tipp').replace(/anklicken/g,'antippen').replace(/ klicken/g,' tippen');D=read(s);}show(document.body);eye.observe(document.body,{childList:true,characterData:true,attributes:true,attributeFilter:ATTR,subtree:true});}
 document.querySelectorAll('.lang button').forEach(b=>{b.classList.toggle('on',b.lang===to);b.setAttribute('aria-pressed',b.lang===to);});}
-function first(){let v=null;try{v=localStorage.getItem('littlelives.lang');}catch(e){}return ALL[v]?v:(navigator.languages||[navigator.language||'en']).map(l=>low(l).slice(0,2)).find(l=>ALL[l])||'en';}
+function first(){let v=null;try{v=localStorage.getItem('littlelives.lang');}catch(e){}return ALL[v]?v:'de';}
 const api={get id(){return id;},set(to){store.set('lang',to);turn(to);},show,t:s=>id==='en'||!D?s:look(s,'m').v,en(e,a){const k=a?kept.get(e)?.[a]:kept.get(e.firstChild),v=a?e.getAttribute(a):e.textContent;return k?.de===v?k.en:v;},seg(){const s=el('div','seg lang');s.setAttribute('translate','no');s.setAttribute('role','group');s.setAttribute('aria-label','Deutsch / English');for(const k in ALL){const b=btn(ALL[k],()=>api.set(k),id===k?'on':'');b.lang=k;b.setAttribute('aria-pressed',id===k);s.append(b);}return s;},spy:null,};document.documentElement.lang=first();queueMicrotask(()=>{const s=api.seg();s.id='lang';document.body.append(s);turn(first());});addEventListener('storage',e=>{if(e.key==='littlelives.lang'&&ALL[e.newValue])turn(e.newValue);});return api;})();
 const DE_MORE=[];const DE=String.raw`
 # ---------- title screen, menu, saving ----------

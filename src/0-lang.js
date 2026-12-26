@@ -131,8 +131,8 @@ const Lang = (() => {
     if (!ALL[to]) return; if (id !== 'en' || TOUCH) { eye.disconnect(); english(document.body); } id = to; document.documentElement.lang = to; if (to !== 'en' || TOUCH) { if (to !== 'en' && !D) { let s = [DE, ...DE_MORE].join('\n'); if (TOUCH) s = s.replace(/\bKlick\b/g, 'Tipp').replace(/\bklick\b/g, 'tipp').replace(/anklicken/g, 'antippen').replace(/ klicken/g, ' tippen'); D = read(s); } show(document.body); eye.observe(document.body, { childList: true, characterData: true, attributes: true, attributeFilter: ATTR, subtree: true }); }
     document.querySelectorAll('.lang button').forEach(b => { b.classList.toggle('on', b.lang === to); b.setAttribute('aria-pressed', b.lang === to); });
   }
-  /** the player's choice, or else what the browser asks for */
-  function first() { let v = null; try { v = localStorage.getItem('littlelives.lang'); } catch (e) { } return ALL[v] ? v : (navigator.languages || [navigator.language || 'en']).map(l => low(l).slice(0, 2)).find(l => ALL[l]) || 'en'; }
+  /** the player's choice, or else German, whatever the browser asks for */
+  function first() { let v = null; try { v = localStorage.getItem('littlelives.lang'); } catch (e) { } return ALL[v] ? v : 'de'; }
 
   const api = {
     get id() { return id; },
