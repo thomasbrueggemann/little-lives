@@ -1,7 +1,7 @@
 /* German for what BALANCE added */
 DE_MORE.push(String.raw`
 Grows back every day. A second tree gives only half of it, a third a quarter. = Wächst jeden Tag nach. Ein zweiter Baum gibt nur die Hälfte davon, ein dritter ein Viertel.
-Have $25,000 in the bank = 25.000 $ auf dem Konto haben
+Have $20,000 in the bank = 20.000 $ auf dem Konto haben
 Earn $10,000 in wages = 10.000 $ Gehalt verdienen
 {p} has no days off left. This one is not paid = {p} hat keine freien Tage mehr. Dieser wird nicht bezahlt
 {p} has {n} day off to spend. Working days beyond that are not paid = {p} hat noch {n} freien Tag. Arbeitstage darüber hinaus werden nicht bezahlt
