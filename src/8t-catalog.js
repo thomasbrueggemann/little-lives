@@ -102,13 +102,13 @@ function shopFind(q,list){
 const SHOPNEED={Hunger:'🍽️',Comfort:'🛋️',Energy:'💤',Hygiene:'🧼',Bladder:'🚽',Fun:'🎈',Social:'💬',Looks:'✨'};
 /** group: [title, choices {value: [label, icon or colour]}, test (thing, value)] */
 const SHOPSIEVE={
-  sty:['Style',()=>Object.fromEntries(homeKeys.map(k=>[k,[homeS[k].n,homeS[k].ic]])),(t,v)=>OBJ[t].sty===v],
+  sty:['Furniture style',()=>Object.fromEntries(homeKeys.map(k=>[k,[homeS[k].n,homeS[k].ic]])),(t,v)=>OBJ[t].sty===v],
   col:['Colour',()=>Object.fromEntries(Object.entries(SHOPCOL).map(([k,v])=>[k,[v[0],v[1]]])),(t,v)=>shopFacts(t).col.includes(v)],
-  room:['Room',()=>Object.fromEntries(Object.entries(BYROOM).map(([k,v])=>[k,[v]])),(t,v)=>shopFacts(t).room.includes(v)],
+  room:['For which room',()=>Object.fromEntries(Object.entries(BYROOM).map(([k,v])=>[k,[v]])),(t,v)=>shopFacts(t).room.includes(v)],
   need:['Good for',()=>Object.fromEntries(Object.entries(SHOPNEED).map(([k,v])=>[k,[k,v]])),(t,v)=>shopFacts(t).need[v]>1],
   sk:['Practises',()=>Object.fromEntries(Object.entries(SKILLS).map(([k,v])=>[k,[v]])),(t,v)=>shopFacts(t).sk.has(v)],
   max:['Price',()=>Object.fromEntries([['can',['I can afford it','💰']],...[100,300,1000].map(n=>[n,[`Up to ${money(n)}`]])]),(t,v)=>v==='can'?OBJ[t].p<=G.money:OBJ[t].p<=+v],
-  more:['Only',()=>({kid:['For children','🧸'],nu:['New','🆕'],fav:['Favourites','♥'],own:['Already here','🏠']}),(t,v)=>v==='kid'?shopFacts(t).kid:v==='nu'?shopNew(t):v==='fav'?shopMem.fav.includes(t):shopOwn().has(t)],
+  more:['Only',()=>({kid:['For children','🧸'],nu:['New things','🆕'],fav:['Favourites','♥'],own:['Already here','🏠']}),(t,v)=>v==='kid'?shopFacts(t).kid:v==='nu'?shopNew(t):v==='fav'?shopMem.fav.includes(t):shopOwn().has(t)],
 };
 const shopFree=()=>Object.keys(homeShop.f).filter(k=>homeShop.f[k]);
 const shopPass=(t,not)=>shopFree().every(k=>k===not||SHOPSIEVE[k][2](t,homeShop.f[k]));
