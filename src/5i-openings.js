@@ -62,7 +62,7 @@ let openModel;
     const fix=new THREE.Group();fix.add(make(q,c,...J,out));if(turn)fix.rotation.y=Math.PI;g.add(fix);if(D.t===2)return{g,l};
     const hang=(m,x,f,sx=1)=>{m.position.x=x;m.scale.x=sx;fix.add(m);l.push([m,f])},swing=(m,x,sx=1)=>hang(m,x,a=>{m.rotation.y=a*sx},sx);
     if(q==='doub'){const[a,b]=J;if(!a&&!b){swing(leaf(q,c,.39),-.395);swing(leaf(q,c,.39),.395,-1)}else if(b)swing(leaf(q,c,.89),-.395);else swing(leaf(q,c,.89),.395,-1)}
-    else if(q==='stab'){const lo=leaf('stabL',c),up=leaf('stabU',c);swing(lo,-.395);hang(up,-.395,a=>{up.rotation.y=Math.max(a,k&&out&&hour()>9&&hour()<18&&mildOut()?1.45:0)})}
+    else if(q==='stab'){const lo=leaf('stabL',c),up=leaf('stabU',c);swing(lo,-.395);hang(up,-.395,a=>{up.rotation.y=Math.max(a,k&&out&&G&&hour()>9&&hour()<18&&mildOut()?1.45:0)})}
     else if(q==='slid'){const m=leaf(q,c);m.position.z=.085;hang(m,0,a=>{m.position.x=slide*a*.6});fix.add(geoObj('oprail'+c+slide,()=>[slim(1.86,.05,.05,c,slide*.44,2.12,.09),slim(1.86,.02,.03,sh(c,.8),slide*.44,.005,.085)]))}
     else swing(leaf(q,c),-.395);return{g,l};
   };
