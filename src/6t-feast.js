@@ -262,7 +262,7 @@ function hatFor(p){
   return E.hat==='mask'?p._wear==='guise'?guiseOf(p)[1]||null:null:p._r?.look1?.hat?null:E.hat;
 }
 const partied=(E,p)=>p.id===E.host||E.ids.includes(p.id)||p.hh;
-const GUISES=[['long coat:11/trousers:11/boots:11///cape:13','witch'],['waistcoat:0:9/corduroys:24/boots:11/neckerchief:2','pirate'],['turtleneck:11/slim jeans:11/boots:11//cat ears:11'],['chef jacket:9/trousers:11/smart:11/neckerchief:0/chef hat:9'],['tunic:13/trousers:24/boots:24/pendant/paper crown:2/cape:0'],['shirt:1:9/jeans:12/boots:24/neckerchief:0/cowboy hat:24'],['sleep suit:24//slippers:24//antlers:24'],['tee:2/dungarees:12/boots:24//hard hat:2/safety vest'],['ballet dress:8//ballerinas:8//tiara'],['trench coat:15/trousers:24/brogues:24//fedora:24'],['wetsuit:11//flip-flops//swimming cap:0'],['pyjama top:5/pyjama trousers:5/slippers:0//night cap:0']];
+const GUISES=[['long coat:11/trousers:11/boots:11///cape:13','witch'],['waistcoat:0:9/corduroys:24/boots:11/neckerchief:2','pirate'],['turtleneck:11/slim jeans:11/boots:11//cat ears:11'],['chef jacket:9/trousers:11/smart:11/neckerchief:0/chef hat:9'],['tunic:13/trousers:24/boots:24/pendant/paper crown:2/cape:0'],['shirt:1:9/jeans:12/boots:24/neckerchief:0/cowboy hat:24'],['sleep suit:24//slippers:24//antlers:24'],['dungarees:12:2//boots:24//hard hat:2/safety vest'],['ballet dress:8//ballerinas:8//tiara'],['trench coat:15/trousers:24/brogues:24//fedora:24'],['wetsuit:11//flip-flops//swimming cap:0'],['pyjama top:5/pyjama trousers:5/slippers:0//night cap:0']];
 const guiseOf=p=>{const l=GUISES.filter(g=>forAge(g[0].split(/[/:]/)[0],p.age));return l[(p.id+day())%l.length];};
 /** what the masks, the rain, the sun and the stove ask for; everything else is up to 8j-wardrobe.js */
 function feastFit(p){
