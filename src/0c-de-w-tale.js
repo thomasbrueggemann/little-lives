@@ -33,16 +33,10 @@ It is a neat line, drawn with a ruler. The next morning somebody has written “
 {p} nods as if a train had been announced. The timetable stays on the door. In the evening somebody still knocks before going in. = {p} nickt, als wäre ein Zug angesagt worden. Der Stundenplan bleibt an der Tür hängen. Am Abend klopft trotzdem noch jemand an.
 Kenji has work again and has told nobody that he had none. Vera has made him a sandwich, as she has for six weeks. Today there is a note in it. “I know. I also know that the library is closed on Mondays. Where did you go on Mondays?” = Kenji hat wieder Arbeit und niemandem erzählt, dass er keine hatte. Vera hat ihm ein Brot gemacht, wie seit sechs Wochen. Heute liegt ein Zettel drin. „Ich weiß es. Ich weiß auch, dass die Bibliothek montags zu hat. Wo warst du montags?“
 {p} will not look for anything new for a week, unless you say so. = {p} sucht eine Woche lang nichts Neues, außer du willst es.
-`);
-DE_MORE.push(String.raw`
 Is an elder now, and does not mind at all = Gehört jetzt zu den Alten und hat gar nichts dagegen
 Grew old with a stone in the shoe = Mit einem Stein im Schuh alt geworden
-`);
-DE_MORE.push(String.raw`
 {p} and {q}. There are two of them. Somebody counts again. = {p} und {q}. Es sind zwei. Jemand zählt noch einmal nach.
-{p} counts the doors in the hall. On one of them it says “{p}”. = {p} zählt die Türen im Flur. Auf einer davon steht „{p}“.
-`);
-DE_MORE.push(String.raw`
+{p} counts the doors in the hall. On one of them it says “{q}”. = {p} zählt die Türen im Flur. Auf einer davon steht „{q}“.
 {p} moved out = {p} ist ausgezogen
 {p} moving out = Dass {p} auszieht
 {p} and {q} found each other again = {p} und {q} haben sich wiedergefunden
@@ -98,8 +92,6 @@ Say that nobody forgets such things = Sagen, dass man so etwas nicht vergisst
 Was afraid of forgetting {p}, and was alone with it = Hatte Angst, {p} zu vergessen, und war damit allein
 {p} put the book about {q} away = {p} hat das Heft über {q} weggelegt
 {p} closes the book. One day somebody asks what colour {q}’s eyes were, and {p} needs a moment. It is only a moment. {p} is cross about it for years. = {p} klappt das Heft zu. Eines Tages fragt jemand, welche Farbe die Augen von {q} hatten, und {p} braucht einen Moment. Es ist nur ein Moment. {p} ärgert sich noch jahrelang darüber.
-`);
-DE_MORE.push(String.raw`
 Eight o’clock = Acht Uhr
 Imani puts the invitation into the notebook, between two pages that are still empty. = Imani legt die Einladung ins Notizbuch, zwischen zwei Seiten, die noch leer sind.
 `);
