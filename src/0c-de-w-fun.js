@@ -44,16 +44,16 @@ Dreißig Klötze ohne Krach. Seit {p} den letzten gezogen hat, atmet hier nieman
 Alle zehn. {p} hatte sich schon umgedreht, bevor der letzte fiel
 Im zweiten Akt rutscht {p} das Krokodil von der Hand und spielt allein weiter
 {p} spielt „{x}“ vor zwei Stühlen und einer Pflanze. Die Pflanze war ergriffen
-{p} spielt „{x}“ vor {n} Leuten. Den besten Text hatte das Krokodil
+{p} spielt „{x}“. Den besten Text hatte das Krokodil
 {p} und {q} spielen „{x}“. Sie reden immer noch nicht miteinander, in der Rolle
-{n} Leute haben im richtigen Moment „Hinter dir!“ gerufen. {p} verbeugt sich mit zwei vollen Händen
+Alle haben im richtigen Moment „Hinter dir!“ gerufen. {p} verbeugt sich mit zwei vollen Händen
 {p} ist das Papier ausgegangen. Gesagt hat es die Wand
 {p} hat eine Kuh gemalt oder das Wetter. Es hängt jetzt an der Wand
 {p} und {q} haben mit zwanzig Fingern ein Bild gemalt. Es klebt, der Tisch auch
 Aus {p.s} Ärmel fällt die Münze, dann fallen die Karten, dann ein Ei
 {p} lässt ein Tuch verschwinden, und niemand sieht zu. Jetzt findet es auch niemand mehr
-{p} zeigt {n} Leuten einen Trick. Eine Person hat es gesehen und behält es für sich
-{n} Leute haben in {p.s} Hut geschaut. Er war leer, bis er es nicht mehr war
+{p} zeigt einen Trick. In der zweiten Reihe hat es jemand gesehen und behält es für sich
+Die ganze Reihe hat in {p.s} Hut geschaut. Er war leer, bis er es nicht mehr war
 {p} spielt Harfe wie ein Gartentor
 {p} spielt immer dieselben acht Takte und kommt bis zum siebten
 {p} spielt Harfe, und nebenan hören zwei auf zu streiten

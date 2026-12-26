@@ -71,7 +71,7 @@ function funPaid(a,q,o,g,k,lv){
 }
 for(const k of['flemon','fflea','fshine']){
   PLAYTURN[k]=(q,o,lv,l,g)=>{if(!g.t1){g.t1=G.t;funToday(o);g.s0=[o.sn,o.sm];}if(k==='fflea'&&funLeft(o)<1){q._stop=1;return;}if(chance(.3+q.skills.charisma*.03+(k==='flemon'&&WX.hot>.4?.25:0)))funBuyer(q,o,g,k,lv);else if(chance(.3))bubble(q,FUNG[k].ic);};
-  PLAYDONE[k]=(p,o,g,A)=>{const n=o.sn-(g.s0?.[0]??o.sn),m=o.sm-(g.s0?.[1]??0);if(g.s0&&!g.said){g.said=1;playSay(p,k,n?n>4?4:2:1,A,{n,$:money(m)});}};
+  PLAYDONE[k]=(p,o,g,A)=>{const n=o.sn-(g.s0?.[0]??o.sn),m=o.sm-(g.s0?.[1]??0);if(g.s0&&!g.said){g.said=1;playSay(p,k,n>1&&m?n>4?4:2:1,A,{n,$:money(m)});}};
 }
 
 /* --- turns --- */

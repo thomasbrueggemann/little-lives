@@ -43,7 +43,7 @@ Object.assign(HANDS,{
 });
 Object.assign(GEAR,{
   fgrip:[['ftrig',()=>[R(.045,.05,.09,INK,0,0,0,.014),B(.014,.03,.02,'plas:#e8604c',0,.045,.03)],'handR',m=>gearSet(m,.02,-.12,.03)]],
-  fsing:[['fmike',()=>[C(.014,.14,INK,0,-.1,0,.019),S(.028,'metal:#b9c0c6',0,.06,0)],'handR',m=>gearSet(m,.01,-.09,.02,1.1,0,.2)]],
+  fsing:[['fmike',()=>[C(.014,.14,INK,0,-.1,0,.019),funS(.028,'metal:#b9c0c6',0,.06,0)],'handR',m=>gearSet(m,.01,-.09,.02,1.1,0,.2)]],
   fwand:[['fwand1',()=>[C(.007,.3,INK,0,0,0,.006),C(.0075,.03,'#fffdf6',0,.28,0)],'handR',m=>gearSet(m,.015,-.09,.02,1.5)]],
   fbowl:[['fballh',()=>[S(.1,'plas:#c9302c')],'handR',(m,p)=>{m.visible=p._r.act<.45;gearSet(m,.02,-.17,.02);}]],
 });
@@ -125,16 +125,16 @@ Object.assign(PLAYFIN,{
 });
 
 /* --- the parts that move --- */
-const funPupM=[()=>[Lt([[0,0],[.05,0],[.075,.02],[.05,.12],[.03,.14]],'fab:#4c8a4a',0,0,0,14),Q(.1,.07,.2,'fab:#5fa35a',0,.13,.03,.7),B(.07,.012,.12,'#fffdf6',0,.142,.075),[-.03,.03].map(x=>[S(.02,'#fffdf6',x,.21,0),S(.009,INK,x,.213,.018)])],()=>[Lt([[0,0],[.06,0],[.085,.02],[.05,.13],[.02,.15]],'fab:#8661b0',0,0,0,14),S(.055,'fab:#f0cfa8',0,.19,0),S(.013,'#e8604c',0,.185,.055),[-.02,.02].map(x=>S(.007,INK,x,.205,.05)),Lt([[.045,0],[.052,.05],[.04,.045],[.036,0]],FGO,0,.23,0,8),S(.02,'fab:#f0cfa8',-.075,.09,.02),S(.02,'fab:#f0cfa8',.075,.09,.02)]];
+const funPupM=[()=>[Lt([[0,0],[.05,0],[.075,.02],[.05,.12],[.03,.14]],'fab:#4c8a4a',0,0,0,14),Q(.1,.07,.2,'fab:#5fa35a',0,.13,.03,.7),B(.07,.012,.12,'#fffdf6',0,.142,.075),[-.03,.03].map(x=>[funS(.02,'#fffdf6',x,.21,0),funS(.009,INK,x,.213,.018)])],()=>[Lt([[0,0],[.06,0],[.085,.02],[.05,.13],[.02,.15]],'fab:#8661b0',0,0,0,14),funS(.055,'fab:#f0cfa8',0,.19,0),funS(.013,'#e8604c',0,.185,.055),[-.02,.02].map(x=>funS(.007,INK,x,.205,.05)),Lt([[.045,0],[.052,.05],[.04,.045],[.036,0]],FGO,0,.23,0,8),funS(.02,'fab:#f0cfa8',-.075,.09,.02),funS(.02,'fab:#f0cfa8',.075,.09,.02)]];
 const funCarM=c=>[R(.055,.018,.115,'plas:'+c,0,.006,0,.008),R(.036,.016,.05,'plas:#22242a',0,.022,-.008,.006),B(.05,.006,.012,'plas:'+c,0,.034,-.05),[-.026,.026].flatMap(x=>[-.034,.036].map(z=>rot(C(.012,.012,INK,x+.006,.006,z,.012,10),0,0,FPI/2)))];
-Object.assign(PLAYM,{fcar0:()=>funCarM('#c9302c'),fcar1:()=>funCarM('#2f5fa8'),fblock:()=>[funB(.29,.045,.095,'wood:#e2c08a')],fball:()=>[S(.1,'plas:#c9302c')],fdove:()=>[S(.05,'#ffffff',0,0,0,.8,.7,1.3),S(.026,'#ffffff',0,.03,.06),rot(funB(.16,.006,.07,'#ffffff',.09,.02,0),0,0,.5),rot(funB(.16,.006,.07,'#ffffff',-.09,.02,0),0,0,-.5)]});
+Object.assign(PLAYM,{fcar0:()=>funCarM('#c9302c'),fcar1:()=>funCarM('#2f5fa8'),fblock:()=>[funB(.29,.045,.095,'wood:#e2c08a')],fball:()=>[S(.1,'plas:#c9302c')],fdove:()=>[funS(.05,'#ffffff',0,0,0,.8,.7,1.3),funS(.026,'#ffffff',0,.03,.06),rot(funB(.16,.006,.07,'#ffffff',.09,.02,0),0,0,.5),rot(funB(.16,.006,.07,'#ffffff',-.09,.02,0),0,0,-.5)]});
 Object.assign(PLAYX,{
   fslot:{on:()=>1,mk:()=>playPart(playGrp('fcar0',()=>funCarM('#c9302c')),playGrp('fcar1',()=>funCarM('#2f5fa8'))),go:(o,g,dt)=>{const P=o._cp||(o._cp=[.03,0]),V=o._v||[0,0],on=o._g?.ids.length||0;g.children.forEach((m,i)=>{const off=o._off?.[i]>G.t;m.visible=!off;if(on>i&&!off){V[i]=Math.max(.1,V[i]||.16);P[i]=(P[i]+dt*V[i])%1;}const[x,z]=funLap(P[i],i),[X,Z]=funLap(P[i]+.004,i);m.position.set(x,.667,z);m.rotation.y=Math.atan2(X-x,Z-z);});}},
   ftower:{on:o=>1+(o.tw||0),mk:(o,n)=>playGrp('ftw'+n,()=>{const l=[],un={};n--;const top=16+Math.ceil(n/3);let gone=0;for(let y=0;y<top;y++)for(let i=0;i<3;i++){if(y<14&&gone<n&&((y*7+i*5)%11)<3&&!un[y]){un[y]=1;gone++;continue;}if(y===top-1&&n%3&&i>=n%3)continue;const a=y%2,w=sin(y*3.1+i)*.004;l.push(funB(a?.095:.29,.045,a?.29:.095,['wood:#e2c08a','wood:#dbb67c','wood:#e8cb9a'][(y+i)%3],a?(i-1)*.098+w:w,.536+y*.0455,a?w:(i-1)*.098));}return l;}),go:(o,g)=>{const n=o.tw||0;g.rotation.z=n>8?sin(U.uTime.value*2.1)*.0016*(n-6):0;g.visible=!(o._fell>G.t-5);}},
   fskit:{on:()=>1,mk:()=>playPart(...funPins.map(([x,z])=>{const m=playGrp('fpin',funSkit);m.position.set(x,.068,z);return m;})),go:(o,g)=>{const H=o._hit,k=H?clamp((G.t-H.t)*2.6,0,1):0,up=H&&G.t-H.t>3.2;g.children.forEach((m,i)=>{const d=H&&!up&&i<H.n&&k>0,[x,z]=funPins[i];m.visible=!(d&&G.t-H.t>1.6);m.rotation.set(d?-1.5*k*(.7+(i%3)*.15):0,0,d?((i%2)*2-1)*k*.9:0);m.position.set(x+(d?((i%2)*2-1)*k*.07:0),.068+(d?.03*k:0),z-(d?k*.12:0));});}},
   fpuppet:{on:o=>(o._u?.[0]?1:0)+(o._u?.[1]?2:0),mk:(o,n)=>playPart(...[0,1].map(i=>{const m=playGrp('fpu'+i,funPupM[i]);m.visible=!!(n&(i+1));return m;})),go:(o,g)=>g.children.forEach((m,i)=>{const p=byId(o._u?.[i]);if(!m.visible||!p?._r)return;const t=funT(p),[x,y]=funPup(i,t);m.position.set(x,y,.2);m.rotation.set(sin(t*4.4+i)*.14,sin(t*1.3+i)*.5+(i?-.4:.4),sin(t*2.2+i)*.16);})},
   fdance:{on:()=>1,mk:()=>playPart(...[0,1].map(()=>playGrp('fdl',()=>[put(geo('fdq',()=>new THREE.PlaneGeometry(.27,.27).rotateX(-FPI/2)),glow('#fff2b0',1.4),0,0,0)]))),go:(o,g)=>g.children.forEach((m,i)=>{const p=byId(o._u?.[i]);m.visible=!!p?._r&&p._pose==='fstep';if(!m.visible)return;const n=Math.floor(funT(p)*5.4/FPI)%4,[a,b]=[[-.295,0],[.295,0],[0,-.295],[0,-.295]][n];m.position.set((i?.48:-.48)+a,.038,.42+b);})},
-  fmagic:{on:o=>o._rb>G.t?1:0,mk:()=>playGrp('frab',()=>[S(.055,'fab:#fbf7f0',-.1,.97,.3,1,1.05,.95),[-.02,.02].map(x=>rot(S(.022,'fab:#fbf7f0',-.1+x*1.2,1.06,.29,.6,2.4,.5),0,0,-x*6)),S(.01,'#e58bb0',-.1,.965,.35),[-.02,.02].map(x=>S(.007,INK,-.1+x,.985,.345))]),go:(o,g)=>{g.position.y=Math.min(0,-.12+(6-(o._rb-G.t))*.12)+sin(U.uTime.value*6)*.006;}},
+  fmagic:{on:o=>o._rb>G.t?1:0,mk:()=>playGrp('frab',()=>[funS(.055,'fab:#fbf7f0',-.1,.97,.3,1,1.05,.95),[-.02,.02].map(x=>rot(funS(.022,'fab:#fbf7f0',-.1+x*1.2,1.06,.29,.6,2.4,.5),0,0,-x*6)),funS(.01,'#e58bb0',-.1,.965,.35),[-.02,.02].map(x=>funS(.007,INK,-.1+x,.985,.345))]),go:(o,g)=>{g.position.y=Math.min(0,-.12+(6-(o._rb-G.t))*.12)+sin(U.uTime.value*6)*.006;}},
 });
 
 /* --- what is said --- */
@@ -159,16 +159,16 @@ fskit 3 🎳 {p} wins the evening at the skittles and walks like it
 fskit 4 🎳 All ten. {p} had already turned round before the last one fell
 fpuppet 0 🎭 The crocodile comes off {p}’s hand in the second act and plays on alone
 fpuppet 1 🎭 {p} performs “{x}” for two chairs and a plant. The plant was moved
-fpuppet 2 🎭 {p} plays “{x}” before {n} people. The crocodile had the best lines
+fpuppet 2 🎭 {p} plays “{x}”. The crocodile had the best lines
 fpuppet 3 🎭 {p} and {q} play “{x}”. They are still not speaking, in character
-fpuppet 4 🎭 {n} people called “Behind you!” at the right moment. {p} bows with both hands full
+fpuppet 4 🎭 Everybody called “Behind you!” at the right moment. {p} bows with both hands full
 fpaint 0 🖐️ {p} ran out of paper and did not mention it. The wall did
 fpaint 2 🖐️ {p} has painted a cow, or the weather. It hangs on the wall now
 fpaint 3 🖐️ {p} and {q} have painted a picture with twenty fingers. It hangs, and so does the table
 fmagic 0 🎩 The coin falls out of {p}’s sleeve, then the cards, then an egg
 fmagic 1 🎩 {p} makes a scarf disappear with nobody watching. Now nobody can find it
-fmagic 2 🎩 {p} shows a trick to {n} people. One of them saw it and keeps it to themselves
-fmagic 4 🎩 {n} people have looked into {p}’s hat. It was empty until it was not
+fmagic 2 🎩 {p} shows a trick. Somebody in the second row saw it and keeps it to themselves
+fmagic 4 🎩 The whole row has looked into {p}’s hat. It was empty until it was not
 fharp 0 🎶 {p} plays the harp like a gate
 fharp 1 🎶 {p} plays the same eight bars and gets as far as the seventh
 fharp 2 🎶 {p} plays the harp, and two people in the next room stop arguing
