@@ -472,7 +472,7 @@ function socialOptions(p, q) {
 }
 
 /* ---------- queue ---------- */
-function enqueue(p, a, front) { if (p._q.length >= 8) return; front ? p._q.unshift(a) : p._q.push(a); if (!a.auto && p._cur?.a.auto && !p._hold) finish(p, true); ui('queue'); }
+function enqueue(p, a, front) { if (p._q.length >= 8) { if (!a.auto && p.hh && p._full !== Math.floor(G.t)) { p._full = Math.floor(G.t); snd('deny'); note(`${p.first} has enough to do. Click an order top left to cancel it`, '📋'); } return; } front ? p._q.unshift(a) : p._q.push(a); if (!a.auto && p._cur?.a.auto && !p._hold) finish(p, true); ui('queue'); }
 /** what free will could not do gets some rest before the next try */
 const missed = a => a.o ? a.o.id : a.who ? 'who:' + a.who : a.key;
 function finish(p, cancel) { const c = p._cur; if (!c) return; if (p._run) { p._abort = 1; return; } p._cur = null; if (!cancel && c.a.auto && G.t - c.t < .5) p._bad[missed(c.a)] = G.t; if (cancel) { try { c.it.return(); } catch (e) { console.error(e); } } p._carry = null; p._rush = 0; p._use = null; p._busySoc = 0; if (!p.away) release(p); p._idle = 0; ui('queue'); }
