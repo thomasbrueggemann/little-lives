@@ -26,7 +26,7 @@ const likesDish=(p,i)=>{const t=tasteOf(p),f=FOOD[i];return i===t.f?2.6:i===t.h?
 const dishName=i=>{const F=G.fst?.fam;return F?.i===i?`${FOOD[i].R[0]} à la ${F.by}`:FOOD[i].R[0];};
 const dishWord=q=>q<1?'burnt':q<2.2?'edible':q<6?'':q<9?'very good':'splendid',dishTold=(i,q)=>dishWord(q)?`${dishName(i)}, ${dishWord(q)}`:dishName(i);
 const canDish=(p,i)=>FOOD[i].R[2]<=p.skills.cooking +(G.fst?.fam?.i===i&&G.fst.fam.k.includes(p.id)?2:0),dishSeason=i=>FOOD[i].S===seasonNow();
-const cropFor=i=>{const k=FOOD[i].crop,c=FG().crop,l=k==='berry'?Object.keys(BUSH).concat('strawberry'):[k];return k&&l.find(k=>c[k]>=1);};
+const cropFor=i=>{const k=FOOD[i].crop,c=G.out?.own!=null?{}:FG().crop,l=k==='berry'?Object.keys(BUSH).concat('strawberry'):[k];return k&&l.find(k=>c[k]>=1);};
 /** portions of groceries it takes; what comes from the garden saves two */
 const dishCost=(i,all)=>Math.max(1,(all?FOOD[i].$:Math.ceil(FOOD[i].$ / 3))-(cropFor(i)?all?2:1:0));
 const mealOf=(h=hour())=>h<10.6?'b':h<15.5?'l':'d';

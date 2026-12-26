@@ -6,7 +6,7 @@
    ============================================================ */
 Object.assign(POSE, {
   /** in bed and awake, with the arms on top of the duvet */
-  abed(T, t, r) { T.chest[0] = .13 + sin(t * 1.5) * .025; T.neck[0] = .34; T.head[0] = .02; T.head[1] = sin(t * .22 + r.seed) * .4; T.armL[0] = -.42; T.armR[0] = -.36; T.armL[2] = .16; T.armR[2] = -.16; T.foreL[0] = -.95; T.foreR[0] = -1.05; T.foreL[2] = -.25; T.foreR[2] = .3; T.legL[2] = .05; T.legR[2] = -.05; },
+  abed(T, t, r) { T.chest[0] = .13 + sin(t * 1.5) * .025; T.neck[0] = .34; T.head[0] = .02; T.head[1] = sin(t * .22 + r.seed) * .4; T.armL[0] = -.42; T.armR[0] = -.36; T.armL[2] = .16; T.armR[2] = -.16; T.foreL[0] = -.95; T.foreR[0] = -1.05; T.foreL[2] = -.25; T.foreR[2] = .3; T.legL[2] = .05; T.legR[2] = -.05; T.legL[1] = .42; T.legR[1] = -.42; },
   bedeat(T, t, r) { POSE.abed(T, t, r); const e = Math.max(0, sin(t * 1.7)) ** .7; T.spine[0] = .3; T.chest[0] = .3; T.neck[0] = .3; T.head[0] = .1 + e * .08; T.head[1] = 0; T.armL[0] = -.5; T.foreL[0] = -1.2; T.armR[0] = -.62 - e * .5; T.foreR[0] = -1.15 - e * .95; T.armR[2] = .05 + e * .1; T.foreR[2] = .1; },
   /** a slow walk with a bent back, arms around the body */
   drag(T, t, r) { const p = r.phase, c = cos(p); stride(T, r, p, 1.05, .6, .845 - .012 * cos(p * 2), .24, .035, .45); T.spine[0] = .12; T.chest[0] = .2; T.neck[0] = .08; T.head[0] = .06; T.chest[2] = c * .04; T.root[2] = -c * .03; T.armL[0] = -.3 + c * .06; T.foreL[0] = -1.75; T.armL[2] = -.12; T.armR[0] = -.12 - c * .14; T.foreR[0] = -.45; },
