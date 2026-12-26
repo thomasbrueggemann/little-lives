@@ -414,7 +414,7 @@ const talkPull=(p,q,k)=>talkMore()+(SOCIAL[k].tr?(5-p.pers[SOCIAL[k].tr])*.7:0)+
 
 /* The menu: the groups that fit, the best first, and how risky it looks */
 const talkGroup=k=>{const S=SOCIAL[k],g=S.grp||(S.rom?'love':S.mean?'quarrel':'talk');return g==='love'?'Romantic':TALKGRP[g][0]},TALKCI=Object.fromEntries([...Object.values(TALKGRP),['Romantic','❤️']]);
-const oddsHint=(p,q,k)=>{const S=SOCIAL[k];if(S.mean||S.base>40||!(S.rom||S.touch||S.daring||S.grp==='prank'||S.base<16))return'';const c=clamp((acceptChance(p,q,S,k)+18)/36,0,1);return c>.85?'':c>.5?'could work':c>.15?'risky':'a very bad idea'};
+const oddsHint=(p,q,k)=>{const S=SOCIAL[k];if(S.mean||S.base>40||!(S.rom||S.touch||S.daring||S.grp==='prank'||S.base<16))return'';const c=clamp((acceptChance(p,q,S,k)+18)/36,0,1);return c>.85?'':c<=.5&&hasty(p,q,k)?'too early, give it a day or two':c>.5?'could work':c>.15?'risky':'a very bad idea'};
 /** all that is possible with q as menu entries, sorted; what is not possible says why */
 /** an order of the player goes first: who is chatting to p of his own accord steps back; for the big steps nobody bothers the two for an hour */
 function clearWay(p,q,k){const big=SOCIAL[k]?.status;for(const x of present())if(x!==p&&x!==q&&x._cur?.a.auto&&x._cur.a.key?.startsWith('soc:')&&(p._hold===x||big&&(q._hold===x||[p.first,q.first].includes(x._cur.a.who))))finish(x,true);if(big){for(const x of[p,q])if(x._cur?.a.auto&&!x._hold)finish(x,true);p._res=q._res=G.t+45}}
