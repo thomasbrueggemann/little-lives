@@ -47,8 +47,10 @@ function infect(a,b){const d=(a._mood??30)-(b._mood??30);addN(b,'fun',clamp(d*.0
 /** the end of a talk */
 function talkDone(p,q,S,ok){if(S.status)p._res=q._res=0;if(S.peace)(p._pc||(p._pc={}))[q.id]=G.t;S.after?.(p,q,ok);if(!S.mean)infect(p,q);if(ok&&!S.mean){kept(p,q);kept(q,p)}talkLine(p,S.line?S.line(p,q,ok):ok&&S.yes?.(p,q),S.ic,!ok)}
 function*bothRun(...l){let d=l.map(g=>g.next());try{while(d.some(x=>!x.done)){const dt=yield;d=d.map((x,i)=>x.done?x:l[i].next(dt))}}finally{l.forEach(g=>g.return())}return d.every(x=>x.value!==false)}
+/** whoever gets up from a chair stands where the other one was waiting: that one takes a step aside, or the two are inside each other and look the same way */
+function*stepOff(p,q){if(dist(p,q)<.35){const g=around(q).filter(c=>c[0]!==cellOf(q)[0]||c[1]!==cellOf(q)[1]);if(g.length)yield*goto(p,g)}}
 /** both get up, and stand near each other */
-function*talkUp(p,q){if(q._on){if(q._cur)finish(q,true);release(q)}if(p._on)release(p);if(dist(p,q)>1.35)yield*approach(p,q);p.face=angTo(p,q.x,q.z);if(q.age!=='baby')q.face=angTo(q,p.x,p.z)}
+function*talkUp(p,q){if(q._on){if(q._cur)finish(q,true);release(q)}if(p._on)release(p);yield*stepOff(p,q);if(dist(p,q)>1.35)yield*approach(p,q);p.face=angTo(p,q.x,q.z);if(q.age!=='baby')q.face=angTo(q,p.x,p.z)}
 /** open cells around c within r steps that one can walk to; space: with room on all sides */
 function openNear(c,r,space,out){const l=[];for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const x=c[0]+a,z=c[1]+b;if(x<0||z<0||lvl(z)!==lvl(c[1])||!walkable(x,z)||cost[pi(x,z)]>3||out&&roomAt(x,z)!==0||!out&&roomAt(x,z)!==roomAt(...c))continue;if(space&&![[1,0],[-1,0],[0,1],[0,-1]].every(([i,j])=>walkable(x+i,z+j)&&canStep(x,z,i,j)))continue;l.push([x,z])}return l}
 /** goes out into the open with somebody, or finds room where they are */

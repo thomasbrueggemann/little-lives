@@ -99,7 +99,7 @@ function closeUp(p, v, m, k, first, show) {
 /** babies and carried toddlers: laid down, picked up and put down in passing, and held by the body one sees */
 function kidTo(p, v, dt, S) {
   const c = p._carried, C = c?._r, r = p._r, up = c && p.age === 'toddler', f = c ? [sin(c._f), cos(c._f)] : null, a = c ? (up ? .16 : .2) * C.P.q : 0; let x = p.x, z = p.z, y = p._y, face = p.face;
-  if (c) { x = C.g.position.x + f[0] * a; z = C.g.position.z + f[1] * a; y = up ? C.P.q * .98 : p._y; face = up ? c._f + Math.PI : c._f + Math.PI / 2; } if (p.age === 'baby') { const k = 1.62 - r.P.tall / 2; x += sin(face) * k; z += cos(face) * k; }
+  if (c) { x = C.g.position.x + f[0] * a; z = C.g.position.z + f[1] * a; y = up ? C.P.q * .98 : p._y; face = up ? c._f + Math.PI : c._f + Math.PI / 2; } if (c && !up) { x += f[1] * .055 * C.P.q; z -= f[0] * .055 * C.P.q; } if (p.age === 'baby') { const k = 1.62 - r.P.tall / 2; x += sin(face) * k; z += cos(face) * k; }
   const n = v.kn === undefined || Math.hypot(v.x - x, v.z - z) > 2.4 ? 1 : 1 - Math.exp(-dt * S * (c && v.kn > .98 ? 40 : 6)); v.kn = c ? Math.min(1, (v.c === c ? v.kn || 0 : 0) + dt * S * 1.5) : 0; v.c = c; v.x += (x - v.x) * n; v.z += (z - v.z) * n; v.y = v.y === undefined ? y : v.y + (y - v.y) * n;
   p._f += turnTo(face - p._f) * n; p._show = up ? 'carried' : p._pose; p._sy = up ? v.y - r.P.hip : v.y; r.hop = 0; r.back = 0; v.u = null; v.path = []; r.gy = c && C ? C.gy || 0 : 0; r.g.position.set(v.x, r.gy, v.z); r.g.rotation.y = p._f;
 }
@@ -136,7 +136,7 @@ function bodyTo(p, dt) {
 /* ---------- hands that touch what they use ---------- */
 const _im = new THREE.Matrix4(), _bm = new THREE.Matrix4(), _qa = new THREE.Quaternion(), _qf = new THREE.Quaternion(), _qh = new THREE.Quaternion(), _qi = new THREE.Quaternion(), _qp = new THREE.Quaternion(), XAX = new THREE.Vector3(1, 0, 0), [_w, _d, _k, _u, _fw, _x, _y, _z, _fd, _pn, _g] = Array.from({ length: 11 }, () => new THREE.Vector3());
 /** how a hand is held: where the fingers point and where the palm looks; [towards the middle, up, forward] */
-const HOLD = { down: [[.12, -.12, 1], [0, -1, .05]], in: [[.25, .05, 1], [1, 0, -.2]], up: [[.35, .05, 1], [0, 1, 0]], fwd: [[0, 1, .15], [0, -.15, 1]], face: [[.45, .8, -.1], [.5, 0, -.9]], cup: [[.75, .05, .65], [.65, 0, -.75]], back: [[.85, .3, .3], [.2, 0, -1]], rail: [[.2, .8, .5], [.6, -.3, .7]], ear: [[.05, .85, .5], [1, 0, 0]], fret: [[-.2, .75, .3], [.3, .2, -.9]], akimbo: [[.25, -.55, .75], [1, 0, .1]], cross: [[1, .1, -.3], [.2, 0, -1]], pocket: [[.12, -1, .06], [1, 0, -.25]], clasp: [[.8, -.6, .05], [.1, -.1, -1]] };
+const HOLD = { down: [[.12, -.12, 1], [0, -1, .05]], in: [[.25, .05, 1], [1, 0, -.2]], up: [[.35, .05, 1], [0, 1, 0]], fwd: [[0, 1, .15], [0, -.15, 1]], face: [[.45, .8, -.1], [.5, 0, -.9]], cup: [[.75, .05, .65], [.65, 0, -.75]], back: [[.85, .3, .3], [.2, 0, -1]], rail: [[.2, .8, .5], [.6, -.3, .7]], ear: [[.05, .85, .5], [1, 0, 0]], fret: [[-.2, .75, .3], [.3, .2, -.9]], akimbo: [[.25, -.55, .75], [1, 0, .1]], cross: [[1, .1, -.3], [.2, 0, -1]], pocket: [[.42, -1, 0], [1, .3, -.1]], clasp: [[.8, -.6, .05], [.1, -.1, -1]] };
 const ELBOW = { akimbo: [1, .15, -.45], cross: [1, -.55, .1], pocket: [.45, -.1, -1], clasp: [1, -.25, -.35], in: [.5, -.8, -.45], back: [1, -.15, 0], fwd: [.8, -.7, -.1], ear: [.45, -.6, .7], cup: [.7, -.8, .15], face: [.5, -.8, .3] }; // which way it points
 /** bends one arm so that its palm lies at `to` (world), facing as `how` says */
 function armTo(p, k, to, how, dt, on) {
@@ -152,11 +152,13 @@ function armTo(p, k, to, how, dt, on) {
 /** what the hands of somebody do who stands about: 1 loosely clasped, 2 on the hip, 3 arms crossed, 4 in the pockets, 5 at the chin */
 function idleHands(r, p, body, hd) {
   const P = r.P, q = P.q, t = P.t, h = r.stand, y = v => r.y + v * q, fat = 1 + .1 * Math.max(0, P.bu), bust = P.f ? .025 : 0, pants = !/skirt|kilt/.test(p.look.bottom) && !isDress(p.look), mine = r.side > 0;
-  if (h === 2) { const a = [body(r.side * Math.max(.162 * t * fat, (r.hipW || 0) + .022), y(1.03), .012), 'akimbo']; return mine ? [a, null] : [null, a]; }
-  if (h === 3) return [[body(-.1 * t, y(1.19), (.158 + bust) * t * fat), 'cross'], [body(.105 * t, y(1.165), (.19 + bust) * t * fat), 'cross']];
-  if (h === 4 && pants) return [[body(.108 * t * fat, y(.875), .05 * t), 'pocket'], mine ? [body(-.108 * t * fat, y(.875), .05 * t), 'pocket'] : null];
+  r.b.root.updateWorldMatrix(true, false); const hip = (x, v, z) => new THREE.Vector3(x, v * q - P.hip, z).applyMatrix4(r.b.root.matrixWorld); // the hips shift with the weight, hands on them go along
+  if (h === 2) { const a = [hip(r.side * Math.max(.162 * t * fat, (r.hipW || 0) + .022), 1.03, .012), 'akimbo']; return mine ? [a, null] : [null, a]; }
+  const out = (z, f) => Math.max(z * t * fat, (r.front?.[f] || 0) + z * t - .125 * t); // outside the belly, the coat and the wide skirt
+  if (h === 3) return [[body(-.1 * t, y(1.19), out(.158 + bust, 1)), 'cross'], [body(.105 * t, y(1.165), out(.19 + bust, 1)), 'cross']];
+  if (h === 4 && pants) { const x = (r.seatW || .16 * t * fat) - .034 * t; return [[hip(x, .865, .045 * t), 'pocket'], mine ? [hip(-x, .865, .045 * t), 'pocket'] : null]; } // the wrist outside the cloth, the fingers inside
   if (h === 5) { const a = [hd(-.012 * r.side, -.122, .1), 'face'], b = [body(-r.side * .06 * t, y(1.09), (.15 + bust) * t * fat), 'cross']; return mine ? [b, a] : [a, b]; }
-  return [[body(.028, y(.91), .165 * t * fat), 'clasp'], [body(-.022, y(.895), .18 * t * fat), 'clasp']];
+  return [[hip(.028, .91, out(.165, 0)), 'clasp'], [hip(-.022, .895, out(.18, 0)), 'clasp']];
 }
 /** the hands of somebody who tickles, feeds, washes or plays with a small child */
 function pairHands(p, r, v, n, t, body, hd, L, R) {
@@ -172,8 +174,9 @@ function pairHands(p, r, v, n, t, body, hd, L, R) {
 }
 const lotObjs = () => L.objs; // in grips L is the left hand
 /** finds out what the hands of p are doing in the pose that is shown, and puts them there */
+const HANDSOF = {}; // a movement laid over another one whose hands go on with what they do
 function grips(p, t, dt) {
-  const r = p._r, P = r.P, q = P.q, v = p._v, n = p._show, prop = r.propName, seated = SIT[n] && !v.path.length; let L = null, R = null, lean = 0; if (p.age === 'baby') return;
+  const r = p._r, P = r.P, q = P.q, v = p._v, n = HANDSOF[p._show] || p._show, prop = r.propName, seated = SIT[n] && !v.path.length; let L = null, R = null, lean = 0; if (p.age === 'baby') return;
   const g = r.g.position, cs = cos(p._f), sn = sin(p._f), hy = r.y + P.hip, body = (x, y, z) => new THREE.Vector3(g.x + x * cs + z * sn, y + g.y, g.z - x * sn + z * cs), wag = (h, i) => h[4] ? [sin(t * h[5] + i * 2) * h[4], cos(t * h[5] * 1.3 + i) * h[4] * .6] : [0, 0];
   r.b.head.updateWorldMatrix(true, false); const hd = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(r.H.matrixWorld), o = v.key && p._on?.o.type ? p._on.o : null, ob = (x, y, z) => { const [X, Z] = toWorld(o, x, z); return new THREE.Vector3(X, y, Z); }; r.H.updateMatrix(); r.H.matrixWorld.multiplyMatrices(r.b.head.matrixWorld, r.H.matrix);
   const sip = e => { const a = body(-.1, r.y + 1.12 * q, .27 * q), m = hd(-.012, -.085, .155); return [a.lerp(m, e), 'cup']; }, ch = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(r.b.chest.matrixWorld);
@@ -197,7 +200,7 @@ function grips(p, t, dt) {
   if (n === 'strum') { L = [ch(.36 + sin(t * .8) * .05, .015, .2), 'fret']; R = [ch(-.1, -.14 + sin(t * 9) * .045, .235), 'back']; }
   if (n === 'shake') { const c = ch(0, .02 + sin(t * 13) * .035, .27 * q); L = [c.clone().add(body(.045, 0, 0).sub(body(0, 0, 0))), 'cup']; R = [c.add(body(-.045, 0, 0).sub(body(0, 0, 0))), 'cup']; }
   const br = prop === 'broom' && n === 'sweep' && [body(-.06, r.y + 1.1 * q, .33 * q), body(sin(t * 3.6) * .24, r.y, .82 * q)]; if (br) { L = [br[0].clone().lerp(br[1], .08), 'in']; R = [br[0].clone().lerp(br[1], .34), 'in']; } // both hands on the stick, the brush on the floor
-  const kid = p._busySoc && G.people.find(w => w._carried === p); if (kid && kid.age === 'toddler') { L = [body(.05, .96 * q, .27 * q), 'up']; R = [body(-.04, 1.2 * q, .33 * q), 'back']; } else if (kid || n === 'hold') { L = [body(.17 * q, 1.03 * q, .25), 'up']; R = [body(-.13 * q, 1.0 * q, .23), 'up']; }
+  const kid = p._busySoc && G.people.find(w => w._carried === p); if (kid && kid.age === 'toddler') { L = [body(.05, .96 * q, .27 * q), 'up']; R = [body(-.04, 1.2 * q, .33 * q), 'back']; } else if (kid) { L = [body(.15 * q, .995 * q, .25), 'up']; R = [body(-.215 * q, 1.015 * q, .23), 'up']; } else if (n === 'hold') { L = [body(.17 * q, 1.03 * q, .25), 'up']; R = [body(-.13 * q, 1.0 * q, .23), 'up']; }
   if (v.pr && !v.path.length) [L, R] = pairHands(p, r, v, n, t, body, hd, L, R);
   if (n === 'hug' || n === 'kiss') { const w = v.pr?.[0]; if (w && dist(p, w) < .8) { if (n === 'kiss') { const dy = P.tall - w._r.P.tall; lean = .1 + clamp(dy, 0, .3) * .5; r.b.head.rotation.x += clamp(dy, -.2, .2) * 1.4; } const h = Math.min(1.24 * w._r.P.q, 1.3 * q); L = [body(.1, h + .05, Math.max(.3, Math.hypot(w._r.g.position.x - g.x, w._r.g.position.z - g.z) + .1)), 'back']; R = [body(-.1, h - .1, Math.max(.3, Math.hypot(w._r.g.position.x - g.x, w._r.g.position.z - g.z) + .1)), 'back']; } }
   if (prop === 'plate' && (STEPS[n] || n === 'idle')) L = [body(.12, r.y + 1.03 * q, .31 * q), 'up'];
@@ -217,8 +220,8 @@ function grips(p, t, dt) {
 
 /** a duvet that follows the body under it, from the feet to the chest, with the sheet folded over it */
 function duvet(P, c) {
-  const q = P.q, foot = .8 + P.tall - 1.62, g = new THREE.PlaneGeometry(.88, 1.32, 26, 44); g.rotateX(-Math.PI / 2); g.translate(0, 0, .285); const a = g.attributes.position, K = [[-.3, 0], [-.05, .03], [.02, .19], [.12, .16], [.28, .1], [.49, .13], [.75, .13], [.95, .15], [1.2, .17], [2, .17]];
-  const top = (x, z) => { const u = (foot - z) / q; let k = 1; while (k < K.length - 1 && u > K[k][0]) k++; const e = clamp((u - K[k - 1][0]) / (K[k][0] - K[k - 1][0]), 0, 1), h = lerp(K[k - 1][1], K[k][1], e * e * (3 - 2 * e)), w = (u > .7 ? .3 : .23) * (.3 + .7 * q), hem = clamp((.44 - abs(x)) / .1, 0, 1) * clamp((.945 - z) / .1, 0, 1); return h * Math.exp(-((x / w) ** 4)) * (.55 + .45 * q) + hem * (.035 + .009 * sin(x * 31 + sin(z * 17) * 2) + .008 * sin(z * 23 + x * 9)) - .03 * (1 - hem); };
+  const q = P.q, foot = .8 + P.tall - 1.62, g = new THREE.PlaneGeometry(.88, 1.32, 26, 44); g.rotateX(-Math.PI / 2); g.translate(0, 0, .285); const a = g.attributes.position, K = [[-.3, 0], [-.05, .03], [.02, .2], [.12, .165], [.28, .1], [.49, .13], [.75, .13], [.95, .15], [1.2, .17], [2, .17]];
+  const top = (x, z) => { const u = (foot - z) / q; let k = 1; while (k < K.length - 1 && u > K[k][0]) k++; const e = clamp((u - K[k - 1][0]) / (K[k][0] - K[k - 1][0]), 0, 1), h = lerp(K[k - 1][1], K[k][1], e * e * (3 - 2 * e)), w = (u > .7 ? .3 : .23 + .035 * clamp((.22 - u) / .1, 0, 1)) * (.3 + .7 * q), hem = clamp((.44 - abs(x)) / .1, 0, 1) * clamp((.945 - z) / .1, 0, 1); return h * Math.exp(-((x / w) ** 4)) * (.55 + .45 * q) + hem * (.035 + .009 * sin(x * 31 + sin(z * 17) * 2) + .008 * sin(z * 23 + x * 9)) - .03 * (1 - hem); };
   for (let i = 0; i < a.count; i++) a.setY(i, top(a.getX(i), a.getZ(i))); g.computeVertexNormals();
   const f = new THREE.PlaneGeometry(.86, .19, 26, 4); f.rotateX(-Math.PI / 2); f.translate(0, 0, -.31); const b = f.attributes.position; for (let i = 0; i < b.count; i++) b.setY(i, top(b.getX(i), b.getZ(i)) + (b.getZ(i) > -.22 ? -.01 : .012)); f.computeVertexNormals();
   return [put(g, 'fab:' + c, 0, 0, 0), put(f, 'fab:#fffaf0', 0, 0, 0)];

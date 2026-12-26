@@ -408,7 +408,7 @@ const socialAct = (key, q, auto) => ({ n: `${SOCIAL[key].n}`, ic: SOCIAL[key].ic
 function* doSocial(p, q, key) {
   const S = SOCIAL[key];
   yield* withPerson(p, q, function* () {
-    const sits = key === 'hug' && (q._on && SIT[q._pose] || p._on && SIT[p._pose]) && dist(p, q) < 1.8; if (S.st && !sits) yield* talkUp(p, q); if (S.close || S.pose === 'kneel') { if (q._on && !sits) { if (q._cur) finish(q, true); release(q); q.face = angTo(q, p.x, p.z); } if (!p._on && !sits && dist(p, q) > .75 && S.close) { const d = dist(p, q), k = (d - (S.close ? .42 : .8)) / d; p.x += (q.x - p.x) * k; p.z += (q.z - p.z) * k; p._nudge = 1; } }
+    const sits = key === 'hug' && (q._on && SIT[q._pose] || p._on && SIT[p._pose]) && dist(p, q) < 1.8; if (S.st && !sits) yield* talkUp(p, q); if (S.close || S.pose === 'kneel') { if (q._on && !sits) { if (q._cur) finish(q, true); release(q); yield* stepOff(p, q); q.face = angTo(q, p.x, p.z); } if (!p._on && !sits && dist(p, q) > .75 && S.close) { const d = dist(p, q), k = (d - (S.close ? .42 : .8)) / d; p.x += (q.x - p.x) * k; p.z += (q.z - p.z) * k; p._nudge = 1; } }
     let topic = null; if (key === 'chat') topic = talkTopic(p, q); if (S.item && !(p[S.item] > 0)) { bubble(p, '🤷'); return; }
     const first = !rel(p, q).met; if (first) { rel(p, q).met = rel(q, p).met = 1; ev(p, 'meet'); ev(q, 'meet'); }
     const ok = S.mean ? true : acceptChance(p, q, S, key) + rnd(-18, 18) > 0, my = S.pose || (S.rom ? (key === 'serenade' ? 'sing' : 'flirt') : S.mean ? 'argue' : 'talk'); let n = 0, turn = 0;
@@ -442,6 +442,7 @@ function moveIn(q) {
   if (famNext() >= 8) { note('The house is full: eight people at most', '🏠'); return; } const H = homeOf(q), rest = H ? membersOf(H).filter(o => o !== q) : [], kids = rest.some(grown) ? [] : rest.slice(0, 8 - famNext() - 1), all = [q, ...kids];
   let m = irnd(8, 30) * 100; if (H?.played) { m = rest.length > kids.length ? Math.round(H.st.money * .3) : H.st.money + lotWorth(H.lot) * .6; H.st.money -= rest.length > kids.length ? m : 0; }
   for (const x of all) { x._q = []; if (!atHome(x) && !x._hold && x._cur) finish(x, true); x.hh = true; x.hid = G.home; x.visit = null; if (atHome(x)) { x.away = null; toKerb(x); if (!x._r) freshRig(x); if (G.out && little(x)) x.away = { k: 'home' }; else if (x.age === 'baby') { const cr = L.objs.find(o => isA(o, 'crib') && freeSlot(x, o) >= 0), c = cr ? cellsAround(cr)[0] || [cr.x, cr.z] : insideCell(); x.x = c[0] + .5; x.z = c[1] + .5; if (cr) sitOn(x, cr, 0, 'baby'); else lieAt(x, x.x, x.z, 0, 0); pose(x, 'baby'); } } if (!H?.played) for (const s in x.skills) x.skills[s] = Math.min(x.skills[s], 5); if (big(x)) rollWants(x); }
+  for (const x of all) for (const k of ['twh', 'stray', 'far', 'mate', 'boss']) delete x[k]; // belongs here now, and is no longer somebody from the holidays, a stranger, on the way out for good or there because of a job or a school
   if (H && !membersOf(H).length) G.homes = G.homes.filter(o => o !== H); pay(Math.round(m)); note(`${full(q)} moved in${kids.length ? ' with ' + kids.map(k => k.first).join(' and ') : ''} and brought ${money(m)}`, '📦', q); ui('all');
   playFilm('join', [q]);
 }
@@ -800,7 +801,7 @@ function tickGhost(p, dt) {
 function bury(p, how = 'age') {
   p.away = { k: 'gone' }; if (p._hold) stopAll(p._hold);
   G.tree[p.id] = { id: p.id, first: p.first, last: p.last, g: p.g, age: p.age, look: p.look, parents: p.parents, wed: p.wed, born: p.born, died: day(), nice: p.pers.nice, how }; dropRig(p._r); if (p._cov) peopleG.remove(p._cov); G.people = G.people.filter(q => q !== p); for (const q of G.people) delete q.rel[p.id];
-  const ids = Object.keys(G.tree); if (ids.length > 260) { const keep = new Set(), up = i => { const t = G.tree[i]; if (!t || keep.has(+i)) return; keep.add(+i); t.parents.concat(t.wed).forEach(up); }; for (const q of G.people) q.parents.concat(q.wed).forEach(up); for (const i of ids) if (!keep.has(+i) && !L.objs.some(o => o.who === +i)) delete G.tree[i]; }
+  const ids = Object.keys(G.tree); if (ids.length > 260) { const keep = new Set(), up = i => { const t = G.tree[i]; if (!t || keep.has(+i)) return; keep.add(+i); t.parents.concat(t.wed).forEach(up); }; up(p.id); for (const q of G.people) q.parents.concat(q.wed).forEach(up); for (const i of ids) if (!keep.has(+i) && !L.objs.some(o => o.who === +i)) delete G.tree[i]; }
 }
 const news = (t, ic) => { G.news.unshift({ d: day() + 1, t, ic }); G.news.length = Math.min(G.news.length, 40); };
 
