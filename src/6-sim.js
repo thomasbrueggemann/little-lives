@@ -174,7 +174,7 @@ const angTo = (p, x, z) => Math.atan2(x - p.x, z - p.z);
 const pose = (p, n, pr) => { p._pose = n; if (p._r) setProp(p._r, pr || null); };
 /** let go of furniture and stand next to it */
 function release(p) {
-  const u = p._on; if (u) { if (u.o._u) u.si.forEach(i => { if (u.o._u[i] === p.id) u.o._u[i] = null; }); if (u.exit) { p.x = u.exit[0] + .5; p.z = u.exit[1] + .5; } p._on = null; }
+  const u = p._on; if (u) { if (u.o._u) u.si.forEach(i => { if (u.o._u[i] === p.id) u.o._u[i] = null; }); if (u.exit) { const e = p.age === 'baby' ? babyCell(p, u.exit) : u.exit; p.x = e[0] + .5; p.z = e[1] + .5; } p._on = null; }
   p._y = 0; p._hidden = false; pose(p, p.age === 'baby' ? 'baby' : 'idle');
 }
 function* wait(p, mins, o = {}) {
@@ -203,6 +203,8 @@ function* goto(p, goals, run, near) {
 }
 /** free cells one or two steps away from these */
 const beside = (cells, t) => { const no = new Set(cells.map(c => pi(...c))), g = []; for (const [x, z] of cells) for (let a = -2; a < 3; a++) for (let b = -2; b < 3; b++) { const X = x + a, Z = z + b, i = pi(X, Z); if (walkable(X, Z) && cost[i] < 3 && !no.has(i) && !t.has(i)) { no.add(i); g.push([X, Z]); } } return g; };
+/** where baby b can be put down: tile c, or the next one in the room if another baby lies there already */
+const babyCell = (b, c) => G.people.some(q => q !== b && q.age === 'baby' && !q.away && !q._carried && !q._on?.o.type && Math.floor(q.x) === c[0] && Math.floor(q.z) === c[1]) ? beside([c], taken(b)).filter(e => roomAt(...e) === roomAt(...c)).sort((e, f) => Math.hypot(e[0] - c[0], e[1] - c[1]) - Math.hypot(f[0] - c[0], f[1] - c[1]))[0] || c : c;
 /** step out of the way of whoever wants to stand here */
 const makeRoom = cells => ({ n: 'Make room', ic: '👣', auto: true, gen: function* (p) { const c = [Math.floor(p.x), Math.floor(p.z)], rm = roomAt(...c), t = taken(p); let g = beside(cells || [c], t).filter(q => roomAt(...q) === rm); if (!g.length) g = beside(beside(cells || [c], new Set()), t); let ok = false; if (g.length) try { ok = yield* walkTo(p, g, 0, t); } finally { p._to = null; } if (!ok) p._bad.room = G.t; } });
 /** before standing somewhere for longer: not inside somebody else */
@@ -467,7 +469,7 @@ function* doCare(p, b, key) {
     changeRel(p, b, 6, 3); ev(p, 'care');
   });
 }
-function placeLittle(b, p) { const f = [Math.sin(p.face), Math.cos(p.face)]; if (b._on?.o.type) { const o = b._on.o, s = OBJ[o.type].slots[0]; lieAt(b, ...toWorld(o, 0, b.age === 'baby' ? .03 : .09), s.on[1], (o.r + s.on[3]) * Math.PI / 2); return; } const c = around(p)[0] || [Math.floor(p.x), Math.floor(p.z)]; if (b.age === 'baby') lieAt(b, c[0] + .5, c[1] + .5, 0, 0); else { b.x = c[0] + .5; b.z = c[1] + .5; b._y = 0; } }
+function placeLittle(b, p) { const f = [Math.sin(p.face), Math.cos(p.face)]; if (b._on?.o.type) { const o = b._on.o, s = OBJ[o.type].slots[0]; lieAt(b, ...toWorld(o, 0, b.age === 'baby' ? .03 : .09), s.on[1], (o.r + s.on[3]) * Math.PI / 2); return; } let c = around(p)[0] || [Math.floor(p.x), Math.floor(p.z)]; if (b.age === 'baby') c = babyCell(b, c); if (b.age === 'baby') lieAt(b, c[0] + .5, c[1] + .5, 0, 0); else { b.x = c[0] + .5; b.z = c[1] + .5; b._y = 0; } }
 function socialOptions(p, q) {
   if (little(q)) { if (p.age === 'child' || little(p)) return ['cuddle', 'peek'].map(k => ['care', k]); const o = ['feed', 'change', 'bathe', 'cuddle', 'peek', 'story', 'tuck']; if (q.age === 'toddler') for (const [k, f] of [['talk', 'talks'], ['walk', 'walks'], ['potty', 'potty']]) if (!q[f]) o.push(k); if (q.potty) o.splice(1, 1); return o.map(k => ['care', k]); }
   if (little(p)) return []; const R = rel(p, q), out = []; let rom; // asked once for the whole list
