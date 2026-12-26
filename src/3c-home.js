@@ -357,7 +357,7 @@
  /* ---------- windows and doors in the styles ---------- */
  const pane=(c,vs,hs,t=.03,f=.06)=>[B(.84,.07,.18,c,0,2.03),B(.84,.05,.2,c,0,.8),pm(a=>B(f,1.24,.18,c,a*(.42-f/2),.83)),vs.map(x=>B(t,1.2,.05,c,x,.84)),hs.map(y=>B(.74,t,.05,c,0,y)),B(.74,1.2,.012,glass('#d8eef6',.22),0,.84)];
  const both=f=>[.03,-.03].flatMap(f),knob=(c,y=1.03)=>both(z=>S(.028,c,.72,y,z*1.8)),slab=(c,k=.02)=>B(.79,2.07,.045,c,.395,k),eye=(r,x,y,c,q)=>[at(rot(C(r,.07,c),PI2),x,y,-.035),at(rot(C(r*.78,.076,q||glow('#cfe6ef',.25)),PI2),x,y,-.038)];
- Object.assign(homeParts,{wing:WING,win:{
+ Object.assign(homeParts,{kit:{front,top,stand,crest,four,wire,lie,at,oval},wing:WING,win:{
  co:()=>[pane('paint:#f3ead6',[0],[1.2,1.62],.025),R(1,.045,.34,OAK,0,.785,0,.01)],mo:()=>pane(GUN,[],[],.02,.03),mi:()=>pane('wood:#8a5732',[.12],[],.035,.05),
  gr:()=>[pane('wood:#5e3322',[0],[1.66],.035,.07),pf(a=>['#c9525a','#e0b43a','#4f7fa8','#6d9f5f'].map((q,i)=>B(.075,.3,.02,glass(q,.62),a*(.06+i*.085),1.7)))],st:()=>[pane('plas:#ffffff',[0],[],.05,.08),B(.02,.12,.03,STEEL,.05,1.36,.1)],
  el:()=>[pane('paint:#1f2226',[-.125,.125],[1.14,1.44,1.74],.016,.05),both(z=>B(.84,.015,.008,GOLD,0,2.02,z*3.1))],se:()=>[pane('paint:#4f8fb5',[0],[1.72],.03,.07),R(1,.045,.34,DRIFT,0,.785,0,.01)],wo:()=>pane(IRON,[-.19,0,.19],[1.1,1.4,1.7],.018,.03)},
