@@ -65,7 +65,7 @@ function garageFrame(dt){
 }
 buildHook('syncView',(g,dt,t)=>{if(G&&L&&garageDoors.length)garageFrame(dt);g(dt,t)});
 /** a car may drive through a garage door and through gates, but not through a hedge */
-buildHook('wayOf',(g,t,x,z,r,me)=>{const hid=[];for(const k in L.walls)if(L.walls[k].t===4){hid.push([k,L.walls[k]]);delete L.walls[k]}let o;try{o=g(t,x,z,r,me)}finally{for(const[k,w]of hid)L.walls[k]=w}if(L.fence&&!o.block){const[w]=foot({type:t,r});for(let b=z;b<LD&&!o.block;b++)for(let a=x;a<x+w;a++)if(L.fence[wk('h',a,b+1)]&&!L.fence[wk('h',a,b+1)].g||a>x&&L.fence[wk('v',a,b)]){o.block='wall';break}}return o});
+buildHook('wayOf',(g,t,x,z,r,me)=>{const hid=[];for(const k in L.walls)if(L.walls[k].t===4){hid.push([k,L.walls[k]]);delete L.walls[k]}let o;try{o=g(t,x,z,r,me)}finally{for(const[k,w]of hid)L.walls[k]=w}if(L.fence&&!o.block){const[w]=foot({type:t,r});for(let b=z;b<LD&&!o.block;b++)for(let a=x;a<x+w;a++){const f=a>x&&L.fence[wk('v',a,b)]||fenceShut(wk('h',a,b+1))&&L.fence[wk('h',a,b+1)];if(f){o.block=f.k==='hedgerow'?'hedge':/wall|stone/.test(f.k)?'wall':'fence';break}}}return o});
 
 /* ---------- columns, arches, awnings, a pergola ---------- */
 Object.assign(OBJ,{

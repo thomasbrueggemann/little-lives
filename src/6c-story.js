@@ -98,7 +98,7 @@ function settleTown() {
 /** Elias Quill, who is not a birdbath */
 function quill() {
   const id = G.nid++, clara = fam().find(p => p.first === 'Clara'); G.tree[id] = { id, first: 'Elias', last: 'Quill', g: 'm', age: 'adult', look: fullLook({ skin: 0, hair: 'side part', hairc: 1, eyes: 2, top: 'suit', topc: 7, bottom: 'trousers', botc: 11, fw: .3, jaw: .5, nose: .6, glasses: 1, beard: 4 }), parents: [], wed: [], born: -60, died: -30, nice: 9 }; G.myst.elias = id;
-  const c = [[4, 13], [4, 14], [3, 12], [4, 11]].find(c => canPlace('urn', c[0], c[1], 0)); if (c) L.objs.push({ id: L.nid++, type: 'urn', x: c[0], z: c[1], r: 0, c: 0, name: full(G.tree[id]), who: id });
+  const c = [[4, 13], [4, 14], [3, 12], [4, 11], [2, 13], [1, 13], [1, 11]].find(c => canPlace('urn', c[0], c[1], 0) && !(L.fence && !L.fence[wk('h', c[0], LD)])); /* beside the drive, where the fence is open, not on it */ if (c) L.objs.push({ id: L.nid++, type: 'urn', x: c[0], z: c[1], r: 0, c: 0, name: full(G.tree[id]), who: id });
   clara.mem.push({ day: 0, ic: '💍', tx: 'Was engaged to Elias Quill, twice', good: 1 }, { day: 0, ic: '🕯️', tx: 'Inherited a house and called it a great-aunt', good: 0 }); fam().find(p => p.first === 'Theo').mem.push({ day: 0, ic: '📝', tx: 'Walked out of the office and started a novel', good: 0 }); fam().find(p => p.first === 'Juno')?.mem.push({ day: 0, ic: '👻', tx: 'Met somebody nice in the garden. He is see-through', good: 1 });
 }
 listen('fillDefaults', () => { shots.length = 0; settleTown(); });
@@ -195,7 +195,7 @@ function snapOf(l) {
 }
 /** what a camera sees, 256 by 170, as text. flash: how much brighter than on the screen */
 function expose(c, flash = 1) {
-  const h = heart.visible; heart.visible = false; renderFrame(scene, c, exposure * flash); heart.visible = h; const o = document.createElement('canvas'), W = canvas3d.width, H = canvas3d.height, w = Math.min(W, H * 1.5), k = w / 1.5; o.width = 256; o.height = 170; o.getContext('2d').drawImage(canvas3d, (W - w) / 2, (H - k) / 2, w, k, 0, 0, 256, 170);
+  const h = heart.visible, R = heart.userData.ring, v = R.visible; heart.visible = R.visible = false; renderFrame(scene, c, exposure * flash); heart.visible = h; R.visible = v; const o = document.createElement('canvas'), W = canvas3d.width, H = canvas3d.height, w = Math.min(W, H * 1.5), k = w / 1.5; o.width = 256; o.height = 170; o.getContext('2d').drawImage(canvas3d, (W - w) / 2, (H - k) / 2, w, k, 0, 0, 256, 170);
   let u = o.toDataURL('image/webp', .62); if (!u.startsWith('data:image/webp')) u = o.toDataURL('image/jpeg', .55); return u.length < 26000 ? u : '';
 }
 const allPics = () => G.homes.flatMap(h => h.id === G.home ? G.pics : h.st?.pics || []);

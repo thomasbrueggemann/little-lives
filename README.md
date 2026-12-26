@@ -17,18 +17,19 @@
 
 ## What you can do
 
-- **Create a family** of up to eight people, from babies to elders, with their own looks, personality and life goal. Children take after both parents. Or start with the ready-made Applewoods.
-- **Look after them.** People have eight needs, have wishes and worries, learn skills and remember what happened to them. If life goes badly for too long, they break down. With free will on, they also decide for themselves.
-- **Shape their lives.** Find friends, fall in love, get jealous, marry, have or adopt children, go to school, build a career in one of ten lines of work, throw parties, grow old. Family trees and memories keep track.
-- **Feelings go one way at a time.** Somebody can adore a person who barely notices. For sweets, which you earn by fulfilling wishes, people can be talked into things.
-- **Take care of each other.** Colds, flu and worse go round. Soup, tea, rest and a doctor help.
-- **Go out.** Visit the park, café, market, library, gym and club, alone, with friends or on a date.
+- **Create a family** of up to eight people, from babies to elders, with their own face, build, wardrobe, personality and life goal. Children take after both parents. Or start with the ready-made Applewoods.
+- **Look after them.** People have eight needs, wishes and worries, and they remember what happened to them. If life goes badly for too long, they break down. With free will on, they also decide for themselves.
+- **Get to know them.** Everyone has hobbies that grow and cool down, favourite topics, quirks, tastes and moods that last. Two people with free time rarely do the same thing.
+- **Shape their lives.** Find friends, fall in love, get jealous, marry, have or adopt children, go to school, grow old. A family tree, a diary and a family book keep track of several generations.
+- **Go to work.** Sixteen careers with ten steps each, colleagues with names, small jobs, evening classes, or a shop of your own. Now and then something happens that no training prepared you for.
+- **Cook, garden and celebrate.** More than seventy dishes, vegetable beds, a grill, dinner parties, birthdays, weddings, costume parties and the feast days of the lane.
+- **Go out.** Park, lake, baths, café, restaurant, market, library, gym, two clubs, a fashion shop, a museum, allotments and a fair. Go alone, with friends or on a date, or take a holiday from the station.
+- **Keep animals.** Dogs and cats with a character of their own, tricks to learn and bad habits to lose.
 - **Own a car.** Drive to work and into town, teach a teenager to drive, or restore a rusty classic.
 - **Meet the neighbours.** Eight households have homes, secrets, old feuds and a story that starts when you play them. Your choices are remembered and come back days later.
-- **Look back.** The family book collects pictures of big moments, letters and a chronicle. First kisses, weddings and births get a short film.
-- **Expect surprises.** Burglars, kitchen fires, broken appliances, job decisions and the odd ghost.
-- **Build and furnish** a house on an empty plot, or move into the furnished cottage. Up to three storeys with stairs and balconies, walls, doors, windows, archways, floors, wallpaper and furniture.
-- **Watch the day go by**, with sunlight through the windows, lamps at night, and snow in winter.
+- **Expect surprises.** Burglars, kitchen fires, colds, a visit from the bailiff, ghosts, and odder things that follow rules you can find out. How often the odd things happen is up to you.
+- **Build and furnish.** Up to three storeys, straight and winding stairs, balconies, roofs, fences, garages and swimming pools, and more than four hundred things to buy. Or move into one of 25 finished houses.
+- **Watch the day go by**, with sunlight through the windows, lamps at night, fog, storms, autumn leaves and snow.
 
 ## Controls
 
