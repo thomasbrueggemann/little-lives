@@ -213,7 +213,7 @@ Cats manage = Katzen schaffen das
 The cat climbs down as soon as the ladder arrives = Kaum ist die Leiter da, klettert die Katze herunter
 She does. {q} stays to watch, just in case = Tut sie. {q} bleibt zur Sicherheit
 #: ~knock 25
-Umbrellas = Schirme
+Umbrellas = Regenschirme
 {q} has found an umbrella and is asking everybody. = {q} hat einen Schirm gefunden und fragt überall herum.
 It is ours = Der gehört uns
 Never seen it = Nie gesehen
@@ -264,7 +264,7 @@ The star moves on, a little bent = Der Stern zieht weiter, leicht geknickt
 #: ~knock 32
 A very long hose = Ein sehr langer Schlauch
 {q} needs to run a hose across our front garden for one afternoon. = {q} muss für einen Nachmittag einen Schlauch durch unseren Vorgarten legen.
-Of course = Natürlich
+Of course = Na klar
 Go round = Außen herum
 The roses have had a free drink = Die Rosen haben umsonst getrunken
 {q} goes round, the long way, with feeling = {q} geht außen herum, den langen Weg, mit Gefühl
