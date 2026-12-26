@@ -18,9 +18,9 @@ function roomLook(o){
   if(roomKind(t)==='painting'||ROOMTILT[t]){const a=(o.qt||0)*Math.PI/180,y=1.62,s=Math.sin(a)*y,m=o._m,[cx,cz]=center(o),r=o.r*Math.PI/2;m.rotation.z=a;m.position.set(cx+(o.ox||0)+s*Math.cos(r),.012+objY(o)+y*(1-Math.cos(a)),cz+(o.oz||0)-s*Math.sin(r));}
 }
 const ROOMTILT={poster:1,bigart:1,portrait:1,diploma:1,photos:1},roomGeo={};
-/** the same leaves, hanging; made once for each kind and stage */
+/** the same leaves, hanging; made once for each kind and stage, and for each plant that exists only once */
 function roomWilt(o,n){
-  const k=o.type+(o.c||0),base=objModel(o.type,o.c||0).children,g=roomGeo[k+n]||(roomGeo[k+n]=base.map(m=>{
+  const one=OBJ[o.type].gen,k=one?[o.type,o.c||0,o.sd,o.sz,one==='season'?seasonNow():'','/'].join():o.type+(o.c||0),base=(one?styModel(o.type,o.c||0,o.sd,o.sz):objModel(o.type,o.c||0)).children,g=one&&!n?base.map(m=>m.geometry):roomGeo[k+n]||(roomGeo[k+n]=base.map(m=>{
     if(!n||!m.isMesh||!m.geometry.attributes.color)return m.geometry;const q=m.geometry.clone(),P=q.attributes.position,K=q.attributes.color,rim=ROOMVASE[o.type],hang=o.type==='hangpl';
     for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i),r=K.getX(i),h=K.getY(i),b=K.getZ(i);const green=h>r*1.05&&h>b*1.05,cut=rim&&y>rim+.03;if(!green&&!cut)continue;const d=Math.hypot(x,z);
       if(cut){const u=y-rim;y=rim+u*(n>1?.5:.8)-d*(n>1?.5:.2);const w=1+u*(n>1?1.5:.7);x*=w;z*=w;}else if(hang)y+=(2-y)*(y<1.9?.18*n:0);else{y=Math.max(.05,y-Math.pow(d,1.15)*(n>1?1:.45));x*=1-.1*n;z*=1-.1*n;}
