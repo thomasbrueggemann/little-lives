@@ -116,7 +116,7 @@ Ask {p} and {q} anything about the film. Go on. = Frag {p} und {q} mal nach der 
 #: tw perform-0
 Somebody had brought a tomato. {p} wonders how they knew. = Jemand hatte eine Tomate dabei. {p} fragt sich, woher die das wussten.
 #: tw perform-1
-Polite applause for {p}, ending exactly on time. = Höflicher Applaus für {p}. Er hört genau rechtzeitig auf.
+Polite applause for {p}, ending exactly on time. = Für {p} gibt es höflichen Applaus, der genau rechtzeitig endet.
 #: tw perform-2
 They clapped, and meant it. A hat with {$} went back to {p}. = Es wurde geklatscht, und zwar ernsthaft. Im Hut für {p}: {$}.
 #: tw perform-3
