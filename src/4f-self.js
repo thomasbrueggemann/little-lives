@@ -131,7 +131,7 @@ const SELFSIT = {
   slouch(T, t) { T.legL[0] = T.legR[0] = -1.4; T.shinL[0] = T.shinR[0] = .95; T.footL[0] = T.footR[0] = .1; T.legL[2] = .17; T.legR[2] = -.17; T.spine[0] = -.1; T.chest[0] = -.05; T.head[0] = .1; }, knee(T, t) { const s = Math.max(0, sin(t * 11)); T.footR[0] = -s * .16; T.legR[0] -= s * .035; T.shinR[0] += s * .02; T.chest[0] = .1; },
   /** in a skirt: knees together, one ankle in front of the other */
   ankles(T, t, r) { const L = r.seed > 3; T.legL[2] = -.02; T.legR[2] = .02; T[L ? 'shinL' : 'shinR'][0] = 1.28; T[L ? 'shinR' : 'shinL'][0] = 1.5; T.shinL[2] = -.25; T.shinR[2] = .25; T.footL[0] = T.footR[0] = .08; T.chest[0] = -.03; },
-  tailor(T, t, r) { playLotus(T, r); r.bob = .055 * r.P.q; T.spine[0] = 0; T.chest[0] = -.03; }, // the shins lie on the seat; pointing down they went through every cushion
+  tailor(T, t, r) { playLotus(T, r); r.up = (r.back ? .13 : .06) * r.P.q; T.spine[0] = 0; T.chest[0] = -.03; }, // the shins lie on the seat; pointing down they went through every cushion
 };
 const SELFMOOD = {
   grief(T) { T.head[0] = .3; T.chest[0] += .12; T.spine[0] += .04; T.armL[0] *= .4; T.armR[0] *= .4; }, love(T, t) { T.head[2] += sin(t * 1.1) * .12; T.chest[2] += sin(t * 1.1) * .05; T.head[0] = -.06; }, triumph(T) { T.chest[0] -= .1; T.head[0] = -.12; T.armL[0] *= 1.25; T.armR[0] *= 1.25; }, worn(T, t) { T.head[0] = .22; T.chest[0] += .1; T.armL[0] *= .5; T.armR[0] *= .5; }, sore(T) { T.head[0] = .14; T.chest[0] += .07; T.armL[2] = .2; T.armR[2] = -.2; },
