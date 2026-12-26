@@ -146,7 +146,7 @@ No place at the old school this time. In three days you may try again = Diesmal 
 Got a place at the old school = Einen Platz an der alten Schule bekommen
 The old school on the hill takes {P}. It expects homework = Die alte Schule auf dem Hügel nimmt {P}. Sie erwartet Hausaufgaben
 The old school sends {p} back to the ordinary one = Die alte Schule schickt {p} zurück auf die normale
-Had to leave the old school = Musste die alte Schule verlassen
+Had to leave the old school = Von der alten Schule geflogen
 See {p} get into the old school = {p} an der alten Schule sehen
 {p} cannot get there: {o} = {p} kommt dort nicht hin: {o}
 `);
