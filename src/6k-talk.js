@@ -306,7 +306,7 @@ finally{g.l=g.l.filter(i=>i!==q.id);g.here.delete(q.id);q._mv=null;if(q._nudge){
 /** what somebody in the ring does just now; the ring decides who talks */
 function ringPose(q,g){
 if(g.piano&&q.id===g.by){q._pose='piano';return}const set=(k,v)=>{if(q._mv?.k!==k){q._mv={k,i:0,m:null,t0:k==='g_line'||k==='g_sing'?0:talkT,v};if(q._r)setProp(q._r,MOVE[k].pr?.[0]||null)}if(!q._on)q._pose='tk'},s=byId(g.spk),here=g.here?.has(q.id)||q.id===g.by;if(!here)return;const cx=g.c[0]+.5,cz=g.c[1]+.5,me=q.id===g.spk;
-if(g.k==='line'){q.face=g.sp.f??0;return set('g_line')}if(g.k==='photo'){q.face=me?g.sp.f+Math.PI:g.sp.f;return set(me?'g_shoot':'g_photo')}
+if(g.k==='line'){q.face=g.sp.f??0;return set('g_line')}if(g.k==='photo'){if(g.sp.f!=null)q.face=me?g.sp.f+Math.PI:g.sp.f;return set(me?'g_shoot':'g_photo')}
 if(g.k==='song'){q.face=g.piano?angTo(q,...center(g.piano)):angTo(q,cx,cz);return set('g_sing')}
 if(g.k==='hug'){if(!g.on){q.face=angTo(q,cx,cz);return}if(!q._nudge){q._nudge=1;if(q.id===g.by)g.home=[q.x,q.z]}const l=g.l.filter(i=>i===g.by||g.here?.has(i)),n=l.length,i=l.indexOf(q.id),a=i/n*6.283,r=n<3?.2:.2/Math.sin(Math.PI/n)*.95;q.x=cx+sin(a)*r;q.z=cz+cos(a)*r;q.face=a+Math.PI;set('g_hug');q._mv.v=n>1?[l[(i+n-1)%n],l[(i+1)%n]]:null;return}
 q.face=me?g.k==='joke'?(g.f??=ringMid(g,q)):angTo(q,cx,cz):s&&dist(s,q)>.3?angTo(q,s.x,s.z):angTo(q,cx,cz);
