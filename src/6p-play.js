@@ -63,7 +63,7 @@ const playTables=()=>{const by=new Map();for(const o of L.objs)if(isA(o,'chair')
 const playOk=(k,D)=>(p,o)=>playFits(D.a,p)&&!o.broken&&(!D.out||!hourDark()||p._cur?.a.o===o)&&(k!=='board'||playTables().length>0)&&(k!=='project'||schoolAge(p)||o._g||fam().some(schoolAge));
 /** asks others to join in, those who like it and each other first */
 function playCall(p,o,k,D,only){
-  const T=playHost(o,k)||o,room=D.max-(T._g?.ids.length||1),l=present().filter(q=>q!==p&&playFits(D.a,q)&&playOk(k,D)(q,o)&&(only?q.id===only:playIdle(q)));
+  const T=playHost(o,k)||o,room=D.max-(T._g?.ids.length||1),l=present().filter(q=>q!==p&&playFits(D.a,q)&&playOk(k,D)(q,o)&&!tooRound(q,k,o,!only)&&(only?q.id===only:playIdle(q)));
   const want=q=>PLAYG[k].t[0]*.5+(q.pers.playful-5)*.3+(playFits(D.t[3]||'',q)?3:0)+(p.rel[q.id]?.d||0) / 22-way(p,q)*.08-(q.needs.fun>88?3:0)-(isMad(q,p)||isMad(p,q)?99:0)+rnd(-2,2)+(k==='project'||k==='picbook'?(grown(q)&&!grown(p)?3:0):0);
   for(const[w,q]of l.map(q=>[want(q),q]).sort((a,b)=>b[0]-a[0]).slice(0,room)){
     if(w<(only?-20:1.2)){if(only){bubble(q,'🙅');playSay(p,'nojoin',2,null,{q:q.first});}continue;}
@@ -81,8 +81,9 @@ function*playWatch(p,T,m){
 }
 const playPose=(p,D,o)=>{const n=typeof D.ps==='function'?D.ps(p,o):D.ps;if(p._pose!==n)pose(p,n);};
 function*playGame(p,o,k,x,A){
-  const D=PLAYG[k],alone=x?.[2]===-1,bet=x?.[2]>0&&D.bet===1?x[2]:0,only=x?.[2]<-1?-x[2]:0;let T=playHost(o,k),fresh=0;
-  if(D.sit){if(!T){if(!(yield*use(p,o)))return;yield*wait(p,1.5,{pose:'cook'});const l=playTables().filter(([,c])=>c.filter(s=>openSeat(p,s)>=0).length>1).sort((a,b)=>way(p,a[0])-way(p,b[0]))[0];if(!l)return bubble(p,'🪑');T=l[0];p._gear='carryup';}
+  const D=PLAYG[k],alone=x?.[2]==='me',bet=x?.[2]>0&&D.bet===1?x[2]:0,only=x?.[2]<0?-x[2]:0;let T=playHost(o,k),fresh=0;
+  if(D.sit){if(!T){const f=present().find(q=>q!==p&&q._cur?.a.key===k&&q._cur.a.o===o);if(f)yield*wait(p,60,{pose:'idle',until:()=>(T=playHost(o,k))||f._cur?.a.o!==o});} // somebody is getting the box already, as after loading
+    if(!T){if(!(yield*use(p,o)))return;yield*wait(p,1.5,{pose:'cook'});const l=playTables().filter(([,c])=>c.filter(s=>openSeat(p,s)>=0).length>1).sort((a,b)=>way(p,a[0])-way(p,b[0]))[0];if(!l)return bubble(p,'🪑');T=l[0];p._gear='carryup';}
     try{const c=(playTables().find(l=>l[0]===T)?.[1]||[]).filter(s=>openSeat(p,s)>=0).sort((a,b)=>way(p,a)-way(p,b))[0];if(!c||!(yield*use(p,c,0)))return;}finally{p._gear=null;}}
   else if(k==='charades'){const g=o._g,[cx,cz]=center(o),f=dirOf(o.r),n=g?g.ids.length:0,a=[0,.8,-.8,1.6,-1.6,2.4][n]||0,X=cx+f[0]*(2.3-Math.cos(a)*1.4)+f[1]*Math.sin(a)*1.7,Z=cz+f[1]*(2.3-Math.cos(a)*1.4)-f[0]*Math.sin(a)*1.7;if(!(yield*goto(p,beside([[Math.floor(X),Math.floor(Z)]],taken(p)).filter(c=>roomAt(...c)===roomAt(o.x+f[0],o.z+f[1])),0,1)))return;p._post=0;}
   else{const S=o._sl||(o._sl={});let ok=false;for(let n=0;n<2&&!ok;n++){const i=OBJ[o.type].slots.findIndex((q,i)=>freeSlot(p,o,i)===i&&!(S[i]&&S[i]!==p.id&&byId(S[i])?._cur?.a.o===o));if(i<0)break;S[i]=p.id;ok=yield*use(p,o,i);if(!ok)delete S[i];}if(!ok)return;}
@@ -107,20 +108,24 @@ function playTurn(T,g,D,k,o,A){
   if(D.co!==undefined){if(D.co){o.pr=Math.min(100,(o.pr||0)+D.go*D.co*(.6+lv*.3)*(l.length>1?1.15:1));if(o.pr>=100){o.pr=0;o.dn=(o.dn||0)+1;g.hot=G.t;PLAYEND[k](l,o,g,A);}}if(l.length>1&&chance(.25)){const w=pick(l.filter(w=>w!==q));if(lv<1&&q.pers.nice<4&&chance(.4)){changeRel(w,q,-4,-1);bubble(w,'😠');}else{changeRel(q,w,1.5,.6);changeRel(w,q,1.5,.6);bubble(w,pick(['😄','💬','🙂']));}}}
   else if(g.n>=l.length*D.rd)playOver(T,g,D,k,l,A);
 }
+/** what a visitor has along to lose, once a day: 20 to 80, by how well off they are */
+const playPurse=q=>q.purse?.d===day()?q.purse:(q.purse={d:day(),n:20+Math.round(clamp((homeOf(q)?.st?.money||0) / 9000,0,1)*60)});
 /** somebody has won: applause, bad losers, friends made over it */
 function playOver(T,g,D,k,l,A){
   g.n=0;g.nx=G.t+7;const s=l.slice().sort((a,b)=>g.pt[b.id]-g.pt[a.id]),w=s[0],z=s[s.length-1];for(const i in g.pt)g.pt[i]=0;g.ov=(g.ov||0)+1;if(l.length<2){if(g.ov===1)playSay(w,k,1,A);return;}
   g.hot=G.t;bubble(w,'🏆');w.needs.fun=clamp(w.needs.fun+12);w._smile=G.t+20;bump(w,'won');ev(w,'won');sparkle(w);
   for(const q of l)if(q!==w){const sore=q.pers.nice<4||(q._mood<-10&&q.pers.nice<6);if(sore&&chance(.6)){bubble(q,'😤');changeRel(q,w,-7,-2);if(chance(.12))fury(q,w,3);if(q===z)playSay(q,'sore',0,A,{q:w.first,bad:0});}else{changeRel(q,w,4,1.6);changeRel(w,q,4,1.6);if(chance(.5))bubble(q,pick(['😄','🤝','👏']));}}
-  if(g.bet)for(const q of l)if(q!==w){if(w.hh&&!q.hh)pay(g.bet);else if(!w.hh&&q.hh)pay(-Math.min(g.bet,G.money));if(g.bet>50&&q.pers.nice<6&&chance(.5))changeRel(q,w,-5,-1);}
-  if(D.bet===2&&z.plB!==0){z.plB=Math.max(0,(z.plB??8)-2);w.plB=(w.plB??8)+2;}if(isFriend(w,z))playOnce(w,'fr'+z.id,D.ic,`Won against ${z.first}, stayed friends`);playSay(w,k,g.bet&&w.hh&&!z.hh?4:l.length>2?3:2,A,{q:z.first,$:money(g.bet||0)});
+  let got=0;if(g.bet&&grown(w))for(const q of l)if(q!==w&&grown(q)){ // who is not grown up plays for matches
+    if(w.hh&&!q.hh){const P=playPurse(q),v=Math.min(g.bet,P.n);P.n-=v;got+=v;pay(v);if(v&&!P.n)note(`${q.first} has nothing left to lose today`,'👛',q);}
+    else if(!w.hh&&q.hh){const v=clamp(G.money,0,g.bet);pay(-v);playPurse(w).n+=v;}if(g.bet>50&&q.pers.nice<6&&chance(.5))changeRel(q,w,-5,-1);}
+  if(D.bet===2&&z.plB!==0){z.plB=Math.max(0,(z.plB??8)-2);w.plB=(w.plB??8)+2;}if(isFriend(w,z))playOnce(w,'fr'+z.id,D.ic,`Won against ${z.first}, stayed friends`);playSay(w,k,got&&!z.hh?4:l.length>2?3:2,A,{q:z.first,$:money(g.bet||0)});
 }
 function playCheat(q,l,g,A){
   const e=l.filter(w=>w!==q).find(w=>chance(.12+w.skills.logic*.05));if(!e){bubble(q,'😇');return 6;}bubble(e,'🫵');bubble(q,'😳');g.pt[q.id]=-6;g.hot=G.t;for(const w of l)if(w!==q)changeRel(w,q,-9,-3);if(chance(.35))fury(e,q,5);playOnce(q,'cheat','🃏','Was caught with a card up the sleeve',0);playSay(q,'cheat',0,A,{q:e.first,bad:0});return 0;
 }
 /** who may come along, and for what stakes */
 const playSub=k=>(p,o)=>{
-  const D=PLAYG[k],g=playHost(o,k)?._g;if(g?.ids.length||D.max<2)return;const it=[{n:D.need?'Whoever feels like it':'And see who joins in',ic:D.ic,f:()=>order(playAct(k,o,false,D.n,D.ic,0))}];if(!D.need)it.push({n:'Just me',ic:'🧍',f:()=>order(playAct(k,o,false,D.n,D.ic,-1))});
+  const D=PLAYG[k],g=playHost(o,k)?._g;if(g?.ids.length||D.max<2)return;const it=[{n:D.need?'Whoever feels like it':'And see who joins in',ic:D.ic,f:()=>order(playAct(k,o,false,D.n,D.ic,0))}];if(!D.need)it.push({n:'Just me',ic:'🧍',f:()=>order(playAct(k,o,false,D.n,D.ic,'me'))});
   if(D.bet===1&&grown(p))for(const v of[20,100])if(G.money>=v*3)it.push({n:`For ${money(v)}`,ic:'💵',f:()=>order(playAct(k,o,false,`For ${money(v)}`,'💵',v))});
   for(const q of present())if(q!==p&&playFits(D.a,q)&&(q.hh||q.visit>G.t)&&!q.svc&&!q.ghost&&!asleep(q))it.push({n:`With ${q.first}`,ic:'👤',f:()=>order(playAct(k,o,false,`With ${q.first}`,D.ic,-q.id))});return it.length>1?it.slice(0,10):undefined;
 };
@@ -312,9 +317,9 @@ Object.assign(ACTS,{
   jam:{n:'Make music',ic:'🎶',ad:{fun:34,social:6},v:1,nm:(p,o)=>o.type==='mic'?'Sing':'Make music',ok:(p,o)=>big(p)&&!o.broken,auto:p=>worn(p)?-999:playBand(p).some(q=>q!==p)?4*playOft(p,'jam'):0,gen:function*(p,o,x,A){if(!(yield*use(p,o)))return;playOft(p,'jam',1);const join=playBand(p).length>0;if(!join)playCallBand(p,'jam',1);const s0=G.t;let top=1;yield*playMusic(p,o,stint(A),A,(dt,l)=>{top=Math.max(top,l.length);});if(G.t-s0<12)return;ev(p,'do:jam');const lv=Math.min(4,Math.floor(p.skills[o.type==='mic'?'charisma':'creativity'] / 2.2));if(top>2)playOnce(p,'jam','🎶','Played together until nobody wanted to go to bed');playSay(p,top>1?'jam':'solo',lv,A);}},
   gig:{n:'Play for the guests',ic:'🎤',ad:{fun:10},v:1,ok:(p,o)=>big(p)&&!o.broken&&!G.out&&present().filter(q=>!q.hh&&q.visit>G.t).length>1,auto:p=>p.skills.creativity>2&&isParty(G.event)?5:-99,gen:function*(p,o,x,A){
     if(!(yield*use(p,o)))return;const lead=x?.[2]!==1;if(lead){G.band||={n:pick(['The Late Buses','Four Left Shoes','Wet Paint','The Spare Keys','Cold Soup','The Quiet Neighbours','Lost Luggage','Sunday Trousers']),g:0};playCallBand(p,'gig',1);}let tip=0,c=0,most=1;
-    yield*playMusic(p,o,60,null,(dt,l)=>{if(!lead)return;most=Math.max(most,l.length);if((c+=dt)>12){c=0;const k=playGood(l),gs=present().filter(q=>!q.hh&&!q.svc&&playNear(p,q,12));if(G.event)score(k>3?k*.7:-2);if(k>3)tip+=gs.length*k*1.3;}});if(!lead||!p.hh)return;G.band.g++;const lv=clamp(Math.floor(playGood(playBand(p).concat(p)) / 2.2),0,4);if(tip>0)pay(Math.round(tip));if(G.band.g===1)for(const q of fam())if(q===p||q._cur?.a.key==='gig')remember(q,'🎤',`First concert with ${G.band.n}`,1);ev(p,'do:gig');playSay(p,'gig',lv,null,{x:G.band.n,$:money(Math.round(tip))});
+    yield*playMusic(p,o,60,null,(dt,l)=>{if(!lead)return;most=Math.max(most,l.length);if((c+=dt)>12){c=0;const k=playGood(l),gs=present().filter(q=>!q.hh&&!q.svc&&playNear(p,q,12));if(G.event)score(k>3?k*.7:-2);if(k>3&&grown(p))tip+=gs.length*k*1.3;}});if(!lead||!p.hh)return;G.band.g++;const lv=clamp(Math.floor(playGood(playBand(p).concat(p)) / 2.2),0,4);if(tip>0)pay(Math.round(tip));if(G.band.g===1)for(const q of fam())if(q===p||q._cur?.a.key==='gig')remember(q,'🎤',`First concert with ${G.band.n}`,1);ev(p,'do:gig');if(!grown(p)&&lv>1)note(`${G.band.n} played for the guests and got a lot of applause`,'🎤',p);else playSay(p,'gig',lv,null,{x:G.band.n,$:money(Math.round(tip))});
   }},
-  busker:{n:'Play by the street for coins',ic:'🪙',ad:{fun:6},ok:p=>big(p)&&!G.out&&!hourDark(),auto:p=>p.skills.creativity>4&&G.money<800?4:-99,gen:function*(p,o,x,A){if(!(yield*use(p,o)))return;o._hid=1;let t=0,c=0;try{if(!(yield*goto(p,[[10,LD],[18,LD],[9,LD],[19,LD]])))return;p.face=0;yield*wait(p,90,{pose:PLAYINS[OBJ[o.type].ins],skill:'creativity',rate:.8,r:{fun:.3,social:.3},until:()=>worn(p)||hourDark(),tick:dt=>{if((c+=dt)>15){c=0;const n=Math.round(rnd(2,6)*(1+p.skills.creativity));t+=n;if(p.hh)pay(n);}}});}finally{o._hid=0;}if(t)playSay(p,'street',p.skills.creativity>5?4:t>60?2:0,A,{$:money(t),bad:0});}},
+  busker:{n:'Play by the street for coins',ic:'🪙',ad:{fun:6},ok:p=>grown(p)&&!G.out&&!hourDark(),auto:p=>p.skills.creativity>4&&G.money<800?4:-99,gen:function*(p,o,x,A){if(!(yield*use(p,o)))return;o._hid=1;let t=0,c=0;try{if(!(yield*goto(p,[[10,LD],[18,LD],[9,LD],[19,LD]])))return;p.face=0;yield*wait(p,90,{pose:PLAYINS[OBJ[o.type].ins],skill:'creativity',rate:.8,r:{fun:.3,social:.3},until:()=>worn(p)||hourDark(),tick:dt=>{if((c+=dt)>15){c=0;const n=Math.round(rnd(2,6)*(1+p.skills.creativity));t+=n;if(p.hh)pay(n);}}});}finally{o._hid=0;}if(t)playSay(p,'street',p.skills.creativity>5?4:t>60?2:0,A,{$:money(t),bad:0});}},
 });
 TASTE.jam=p=>(1.6+p.skills.creativity*.3+(typeof hobbyLv==='undefined'?0:hobbyLv(p,'music')*.2))*playOft(p,'jam');
 
@@ -404,7 +409,7 @@ padgame 2 🎮 {p} beat {q}. The pad was at fault, says {q}
 marbles 1 🔮 {p} beat {p} three times
 marbles 2 🔮 {p} won two marbles from {q}, one of them the green one
 hoop 1 🏀 {p} scored six times out of forty and only counts the six
-hoop 2 🏀 {p} beat {q}. Both can no longer lift their arms
+hoop 2 🏀 {p} beat {q}. Neither can lift an arm any more
 football 1 ⚽ {p} scored against an empty goal and celebrated properly
 football 2 ⚽ {p} won against {q}. The flower bed came second to last
 football 3 ⚽ {p} scored the winner. The neighbours have the ball
@@ -460,7 +465,7 @@ micro 2 🍲 Dinner for {p}: hot at the edges, winter in the middle
 whisk 0 🍪 {p} switched the mixer on first and added the flour second
 whisk 2 🍪 {p} baked biscuits. The shape is a cat, or a map
 whisk 4 🍪 {p} baked biscuits so good that they are being counted
-sew 0 🧵 {p} sewed a pair of trousers and the own sleeve to it
+sew 0 🧵 {p} sewed a pair of trousers, and one shirt sleeve to go with them
 sew 1 🧵 {p} is still sewing. {n} per cent are trousers
 sew 2 🧵 {p} sewed three cushions and sold two
 sew 4 🧵 {p} sewed a dress that somebody bought off the ironing board
@@ -476,11 +481,11 @@ pottery 1 🏺 {p} made an ashtray. Nobody smokes
 pottery 2 🏺 {p} made a pot that stands, if one leans it on something
 pottery 4 🏺 {p} made a vase, and it sold before it was dry
 shipkit 0 🤧 {p} sneezed. The mast is somewhere in the carpet
-shipkit 1 ⛵ The ship is {n} per cent finished. {p} is holding the breath
+shipkit 1 ⛵ The ship is {n} per cent finished. {p} is not breathing
 shipkit 4 ⛵ {p} pulled the thread and the sails went up. Nobody spoke for a moment
 chem 0 💥 {p} has lost both eyebrows and one theory
 chem 2 ⚗️ {p} turned something blue. It had been blue before
-chem 3 ⚗️ {p} drank the wrong glass and cleaned the whole house in thoughts
+chem 3 ⚗️ {p} drank the wrong glass and cleaned the whole house, but only in the mind
 chem 4 ⚗️ {p} found a glue that really holds. A firm pays for it, and for the chair
 crystal 0 📻 {p} listened to a very good crackle
 crystal 1 📻 {p} heard a weather report for a sea nobody here lives by
@@ -502,7 +507,7 @@ cuddly 4 🧸 {p} is far too old for {q}. The door was closed
 cuddlysew 2 🪡 {p} sewed the ear back on. {q} did not flinch
 kite 1 🪁 {p}’s kite flew, mostly downwards
 kite 2 🪁 {p}’s kite stood in the sky for a while and looked at the town
-kite 4 🪁 {p}’s kite flew so high that a pigeon asked for the way
+kite 4 🪁 {p}’s kite flew so high that a pigeon asked it the way
 cycle 0 🩹 {p} can almost ride a bicycle. Two plasters and a great deal of will
 cycle 2 🚲 {p} rode three times round the house and saw everything twice
 hoover 0 🧹 {p} vacuumed and found out what the marble bag was for
@@ -551,10 +556,10 @@ solo 4 🎶 {p} played, and outside somebody stood still
 jam 0 🎶 {p} and the others began together. After that it was every man for himself
 jam 2 🎶 {p} and the others played, and at one point it was music
 jam 4 🎶 {p} and the others played as if they had never done anything else
-gig 0 🎤 {x} played. The guests asked for the way home
+gig 0 🎤 {x} played. The guests asked the way home
 gig 2 🎤 {x} played for the guests. The hat brought {$}
 gig 4 🎤 {x} played, and nobody went to the buffet. The hat brought {$}
-street 0 🪙 {p} earned {$} by the street. Part of it was for stopping
-street 2 🪙 {p} earned {$} by the street and one wave from the bus
-street 4 🪙 {p} earned {$} by the street. Somebody missed the bus for it
+street 0 🪙 {p} earned {$} in the street. Part of it was for stopping
+street 2 🪙 {p} earned {$} in the street, and one wave from the bus
+street 4 🪙 {p} earned {$} in the street. Somebody missed the bus for it
 `;

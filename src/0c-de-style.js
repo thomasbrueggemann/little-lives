@@ -31,7 +31,7 @@ Happy birthday! = Alles Gute zum Geburtstag!
 They call {p} {t}. The chair spins, too. = {p} heißt jetzt {t}. Der Stuhl dreht sich auch.
 Linden Park. The ducks run the place, everybody else is a guest. = Der Lindenpark. Hier regieren die Enten, alle anderen sind Gäste.
 The Copper Spoon. The soup is hot, the gossip is hotter. = Das Café Kupferlöffel. Die Suppe ist heiß, der Klatsch ist heißer.
-Penny Market, where nobody has ever bought only what was on the list. = Der Pfennigmarkt. Hier hat noch nie jemand nur das gekauft, was auf dem Zettel stand.
+Halfpenny Market, where nobody has ever bought only what was on the list. = Der Pfennigmarkt. Hier hat noch nie jemand nur das gekauft, was auf dem Zettel stand.
 The Paper Lantern. Please think quietly. = Die Papierlaterne. Bitte leise denken.
 Stretch & Splash. Everybody starts on Monday. = Schwitz & Plantsch. Alle fangen am Montag an.
 The Velvet Radish. Whatever happens, it was the music. = Das Samtradieschen. Was auch passiert, es lag an der Musik.
@@ -107,7 +107,7 @@ Half full = Halb voll
 Half empty = Halb leer
 Nearly empty = Fast leer
 How life is going = Wie das Leben so läuft
-How life is going: wants that come true fill the jar, fears empty it. A full jar makes everything easier = Wie das Leben so läuft: Erfüllte Wünsche füllen das Glas, Ängste leeren es. Mit vollem Glas geht alles leichter
+How life is going: wishes that come true fill the jar, worries empty it. A full jar makes everything easier = Wie das Leben so läuft: Erfüllte Wünsche füllen das Glas, Sorgen leeren es. Mit vollem Glas geht alles leichter
 If this happens, the jar gets emptier = Wenn das passiert, wird das Glas leerer
 
 # ---------- hints ----------
@@ -116,7 +116,7 @@ A fine room, and nobody can get in. Choose Build, then Door, and click a wall. =
 A bed, a toilet, a fridge: civilisation, in that order. You find them under Buy. = Bett, Toilette, Kühlschrank: Zivilisation, in dieser Reihenfolge. Du findest sie unter „Kaufen“.
 Click something in the house, the fridge for example, and choose what {p} should do. You are allowed to be nice about it. = Klick etwas im Haus an, zum Beispiel den Kühlschrank, und bestimme, was {p} tun soll. Du darfst dabei nett sein.
 Too slow? The buttons with two and three arrows make time fly. The pause button stops it, which works nowhere else in life. = Zu langsam? Die Tasten mit zwei und drei Pfeilen lassen die Zeit fliegen. Die Pausetaste hält sie an, das klappt sonst nirgends im Leben.
-Open Wants to see what {p} dreams of. Every want that comes true fills the jar and earns points for rewards. = Unter „Wünsche“ siehst du, wovon {p} träumt. Jeder erfüllte Wunsch füllt das Glas und bringt Punkte für Belohnungen.
+Open Wishes to see what {p} dreams of. Every wish that comes true fills the jar and earns points for rewards. = Unter „Wünsche“ siehst du, wovon {p} träumt. Jeder erfüllte Wunsch füllt das Glas und bringt Punkte für Prämien.
 Click a portrait to meddle in somebody else’s life. The family has more than one. = Klick auf ein Porträt, um dich in ein anderes Leben einzumischen. Die Familie hat mehrere.
 The money will not last for ever. It never does. The computer and the telephone know of jobs. = Das Geld reicht nicht ewig. Tut es nie. Computer und Telefon wissen von Stellen.
 Buy stops the clock and opens the shop. There you can also move or sell what you own. Nobody will ask where the old sofa went. = „Kaufen“ hält die Uhr an und öffnet den Laden. Dort kannst du auch umstellen oder verkaufen, was dir gehört. Niemand wird fragen, wo das alte Sofa geblieben ist.

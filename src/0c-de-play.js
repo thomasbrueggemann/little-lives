@@ -56,7 +56,7 @@ sewing|die Nähmaschine|Hosen gehen lang hinein und kommen kurz heraus.
 massage|der Massagesessel|Sechs Programme. Nummer fünf heißt „Teig“.
 hammock|die Hängematte|Hinein braucht man Talent. Heraus braucht man Glück.
 campfire|die Feuerstelle|Lieder, Äpfel am Stock und Geschichten, die länger werden.
-tripod|die Kamera|Drei, zwei, eins. Jemand blinzelt. Es ist immer derselbe.
+tripod|die Kamera|Drei, zwei, eins. Jemand blinzelt. Es ist immer dieselbe Person.
 photowall|die Schnappschusswand|Zeigt, was die Kamera gesehen hat. Leere Rahmen nennt man modern.
 typewriter|die Schreibmaschine|Hat kein Internet. Genau darum geht es.
 writedesk|der Schreibtisch|Für Briefe. Gute brauchen drei Anläufe, ehrliche nur einen.
@@ -257,7 +257,7 @@ Die Zeitung druckt {p.s} Geschichte, unter dem Wetter
 {p.s} Vase wurde eine Schale, dann ein Teller, dann eine Frage
 {p} hat einen Aschenbecher getöpfert. Hier raucht niemand
 {p} hat einen Topf gedreht, der steht, wenn man ihn anlehnt
-{p} hat eine Vase gedreht, verkauft war sie, bevor sie trocken war
+{p} hat eine Vase gedreht. Verkauft war sie, bevor sie trocken war
 {p} hat geniest. Der Mast ist irgendwo im Teppich
 Das Schiff ist zu {n} Prozent fertig. {p} hält die Luft an
 {p} zieht am Faden, und die Segel gehen hoch. Einen Moment lang sagt niemand etwas
@@ -320,7 +320,7 @@ Die Zeitkapsel ist vergraben. {p} will jetzt schon wissen, was drin ist
 {q} hat alles aufgegessen. {p} traut der Sache nicht ganz
 {p} hat es geschafft, und zwar an der richtigen Stelle! Das ganze Haus weiß es
 {q} hat den Elefanten kennengelernt und ist einverstanden
-{p} hat das Mobile aufgezogen und ist als Erstes eingeschlafen
+{p} hat das Mobile aufgezogen und ist noch vor dem Baby eingeschlafen
 {p} hat das Mobile aufgezogen. Die Sterne drehen sich, ein wenig zu tief gestimmt
 {p} hat drei Bausteine und einen Schuh geliefert
 {p} hat ein Pferd an die Wand gemalt. Geplant war Lebensgröße
@@ -380,7 +380,7 @@ Finished a jigsaw of a thousand pieces = Ein Puzzle mit tausend Teilen fertig be
 Built a volcano with {p}. The ceiling remembers it too = Mit {p} einen Vulkan gebaut. Die Zimmerdecke erinnert sich auch
 Found a friend for life: {t} = Einen Freund fürs Leben gefunden: {t}
 Invented a drink that now has a name = Einen Drink erfunden, der jetzt einen Namen hat
-Had a story printed on page three = Eine Geschichte auf Seite drei gehabt
+Had a story printed on page three = Hatte eine Geschichte auf Seite drei
 Finished a ship inside a bottle, sails and all = Ein Schiff in einer Flasche fertig gebaut, samt Segeln
 Was found last of all = Als Letzter gefunden worden|Als Letzte gefunden worden
 Learned to ride a bicycle. {p} let go without saying so = Rad fahren gelernt. {p} hat losgelassen und nichts gesagt
