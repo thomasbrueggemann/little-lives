@@ -731,6 +731,12 @@ function tickTrip() {
 }
 /** a free spot indoors; at a public place somewhere in its main hall, or on the lawn of the park */
 function insideCell(up) { if (blockDirty) refreshBlock(); const big1 = G.out ? rooms.reduce((m, q, i) => i && q.cells > (rooms[m]?.cells || 0) && m ? i : m || (i ? i : 0), 0) : 0, l = []; for (let z = L.open ? 6 : 0; z < (up ? ROWS : LD); z++) for (let x = 0; x < LW; x++) { const q = roomOf[idx(x, z)]; if ((L.open ? !q : big1 ? q === big1 : q) && walkable(x, z) && cost[pi(x, z)] < 4) l.push([x, z]); } return l.length ? pick(l) : findNearCell({ x: 13, z: LD - 3 }); }
+/** whoever has just arrived goes in with the others, instead of standing at the gate until something comes to mind or somebody starts a conversation there. Any order goes first */
+function lookRound(who) {
+  who = who.filter(p => big(p) && !p.away); if (!G.opts.will || !who.length) return; const far = c => Math.abs(Math.hypot(c[0] - CURB[0], c[1] - LD) - 10); let c = G.out ? insideCell() : doorCell().inn; if (G.out) for (let i = 0; i < 9; i++) { const d = insideCell(); if (far(d) < far(c)) c = d; }
+  const l = []; for (let a = -4; a < 5; a++) for (let b = -4; b < 5; b++) { const x = c[0] + a, z = c[1] + b; if (lvl(z) === lvl(c[1]) && walkable(x, z) && roomAt(x, z) === roomAt(...c) && cost[pi(x, z)] < 3) l.push([x, z, Math.hypot(a, b)]); } l.sort((a, b) => a[2] - b[2]); if (!l.length) l.push(c);
+  who.forEach((p, i) => enqueue(p, { n: 'Look around', ic: '👀', auto: true, key: 'arrive', gen: function* (q) { if (yield* goto(q, l.slice(i * 3, i * 3 + 4).concat([c]).map(([x, z]) => [x, z]))) yield* wait(q, rnd(1, 2.5)); } }));
+}
 function travelNow() {
   const T = G.trip || { to: 'home', ids: [], guests: [] }, home = T.to === 'home', was = G.out; if (!was) G.calls = G.calls.map(again); G.trip = null; G.t += 10; G.food = G._pz = null;
   const who = fam().filter(p => p.away?.k === 'car' || (home && !p.away && !little(p))); for (const p of G.people) if (!p.hh && !p.away) p.away = { k: 'off' }; G.people = G.people.filter(p => !p.ghost || dropRig(p._r));
@@ -739,7 +745,7 @@ function travelNow() {
   changeLot(); if (!home) { fillPlace(); const host = byId(T.ids.find(i => who.some(p => p.id === i))) || who[0]; T.guests.map(byId).forEach((q, i) => { if (!q || (!q.hh && !atHome(q))) return; if (!q.hh) { bring(q, CURB[0] + 2.5 + i); q.z = LD + .5; q.visit = G.t + 420; } });
     if (T.k && host) { const ids = T.guests.length ? T.guests : who.filter(p => p !== host).map(p => p.id); if (ids.length) startEvent(T.k, host, ids, T.k === 'date' ? 240 : 300); } for (const p of who) { ev(p, 'visit', T.to); G.been[T.to] = 1; bump(p, 'trips'); } if (host) G.sel = host.id; }
   else if (G.event && !isParty(G.event)) endEvent(); if (byId(G.sel)?.away) G.sel = fam().find(p => !p.away)?.id ?? G.sel; follow = null; Object.assign(cam, { tx: 13, tz: 13 }); splash(home ? 'Home again' : PLACES[T.to].n, home ? '🏡' : PLACES[T.to].ic); ui('all'); autosave();
-  if (!home) playFilm('trip', who, { pl: T.to, key: T.to });
+  lookRound(who); if (!home) playFilm('trip', who, { pl: T.to, key: T.to });
 }
 /** neighbours who happen to be there, plus somebody behind the counter */
 function fillPlace() {
@@ -933,7 +939,7 @@ function tickPerson(p, dt) {
   if (p._cur?.a.auto && p._q[0] && !p._q[0].auto) finish(p, true); // an order that came while somebody was talking to them
   if (p._cur) { advance(p, dt); return; }
   if (p._q.length) { const a = p._q.shift(); p._cur = { a, it: a.gen(p), t: G.t }; ui('queue'); advance(p, 0); return; }
-  if (p._pose !== 'idle' && !POSE_IDLE[p._pose]) pose(p, 'idle'); p._pose = n.bladder < -65 ? 'desperate' : n.energy < -70 ? 'tired' : n.hunger < -75 ? 'hungry' : 'idle';
+  if (p._pose !== 'idle' && !POSE_IDLE[p._pose]) pose(p, 'idle'); p._pose = n.bladder < -50 ? 'desperate' : n.energy < -70 ? 'tired' : n.hunger < -75 ? 'hungry' : 'idle';
   if (chance(dt * .035)) { const w = Object.keys(NEEDS).reduce((a, b) => n[a] < n[b] ? a : b); if (n[w] < -30) bubble(p, { hunger: '🍔', comfort: '🛋️', bladder: '🚽', hygiene: '🚿', energy: '🛏️', fun: '🎮', social: '👥', room: '🧹' }[w], 1); }
   if (p._idle > .05 && !(p._bad.room > G.t - 30)) { const x = Math.floor(p.x), z = Math.floor(p.z); if (G.people.some(q => q !== p && !q.away && !q._carried && !q._on && (q._to ? q._to[0] === x && q._to[1] === z : (q._cur || q.age === 'baby' || q.id < p.id) && Math.floor(q.x) === x && Math.floor(q.z) === z))) { p._idle = 0; enqueue(p, makeRoom()); return; } }
   if (p._idle > (p.id === G.sel ? 5 : 1) && G.opts.will && big(p) && !(p._bad.bath > G.t - 12) && bathAt(p.x, p.z)) { p._bad.bath = G.t; const a = leaveBath(p); if (a) { enqueue(p, a); return; } }
