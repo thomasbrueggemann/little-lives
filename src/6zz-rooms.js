@@ -147,7 +147,7 @@ const ROOMACT={
 const roomCook=(p,o)=>G.people.find(q=>q!==p&&!q.away&&!q.svc&&q._pose==='cook'&&['dinner','meal','bake','makejam','whisk','serve'].includes(q._cur?.a.key)&&roomSame(q,o)&&Math.hypot(q.x-o.x-.5,q.z-o.z-.5)<4.5);
 const roomCrowd=(p,o)=>present().find(q=>q!==p&&big(q)&&!q.svc&&!asleep(q)&&!q._hold&&roomSame(q,o));
 /** a tile of the rug where one can lie down without a table on the stomach */
-const roomRugSpot=(p,o)=>{const l=cellsOf(o),t=taken(p),f=dirOf(o.r),ok=c=>walkable(...c)&&cost[pi(...c)]<2&&!t.has(pi(...c));return l.filter(c=>ok(c)&&(ok([c[0]+f[0],c[1]+f[1]])||ok([c[0]-f[0],c[1]-f[1]]))).sort((a,b)=>roomMid(o,a)-roomMid(o,b)||Math.hypot(a[0]-p.x,a[1]-p.z)-Math.hypot(b[0]-p.x,b[1]-p.z))[0];},roomMid=(o,c)=>{const[X,Z]=center(o);return Math.round(Math.hypot(c[0]+.5-X,c[1]+.5-Z)*4);};
+const roomRugSpot=(p,o)=>{const l=cellsOf(o),t=new Set([...taken(p),...petAll().filter(q=>petHere(q)&&!q.on).map(q=>pi(Math.floor(q.x),Math.floor(q.z)))]),f=dirOf(o.r),ok=c=>walkable(...c)&&cost[pi(...c)]<2&&!t.has(pi(...c));return l.filter(c=>ok(c)&&(ok([c[0]+f[0],c[1]+f[1]])||ok([c[0]-f[0],c[1]-f[1]]))).sort((a,b)=>roomMid(o,a)-roomMid(o,b)||Math.hypot(a[0]-p.x,a[1]-p.z)-Math.hypot(b[0]-p.x,b[1]-p.z))[0];},roomMid=(o,c)=>{const[X,Z]=center(o);return Math.round(Math.hypot(c[0]+.5-X,c[1]+.5-Z)*4);};
 const roomStopped=o=>G.t-(o.qn??G.t)>1440*6;
 /** a clock that has run down stands still, hands, pendulum, bird and all */
 function roomClock(o){const u=o._m?.userData;if(!u)return;if(roomStopped(o)){if(u.h){u.h0=u.h;u.h=null;}}else if(u.h0){u.h=u.h0;u.h0=null;}}
