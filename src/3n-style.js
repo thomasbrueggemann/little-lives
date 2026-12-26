@@ -2,16 +2,19 @@
    tops and feet of the furniture (3c-home.js), so that they are one family */
 {
   const{front,top,stand,crest,four,wire,lie,at,oval}=homeParts.kit,sh=shade,WH='cer:#fbfaf5',WA='water:#bfe3e6',PANE=mat('#cfe6ee',{roughness:.04,metalness:.55}),GOLD='metal:#dcb75e',PI2=Math.PI/2,N=(n,f)=>Array.from({length:n},(_,i)=>f(i)),pm=f=>[-1,1].map(f);
+  /** rounded with three steps instead of five, and small round things with fewer sides: nobody can tell on a stove */
+  const R=(w,h,d,c,x=0,y=0,z=0,r=.06)=>put(geo(`q${w},${h},${d},${r}`,()=>roundBox(w,h,d,r,3)),c,x,y+h/2,z),cy=(r,h,c,x,y,z,n=12)=>put(geo(['cy',r,h,n].join(),()=>new THREE.CylinderGeometry(r,r,h,n)),c,x,y+h/2,z);
+  const thin=l=>{for(const m of[l].flat(9))m?.traverse?.(q=>{const g=q.geometry,P=g?.parameters;if(g?.type==='SphereGeometry'){const n=q.scale.x<.05?8:14;if(n<P.widthSegments)q.geometry=geo('s'+n,()=>new THREE.SphereGeometry(1,n,n*.7|0))}else if(g?.type==='LatheGeometry'){const w=Math.max(...P.points.map(p=>p.x)),n=w<.045?9:w<.14?14:26;if(n<P.segments)q.geometry=geo('lt'+g.uuid+n,()=>new THREE.LatheGeometry(P.points,n))}});return l};
   /** the side of something that has no doors: w by h, z is the plane it lies on */
-  const wain=(s,w,h,c,x,y,z)=>{const n=Math.round(w/.12),m=Math.max(2,Math.round(h/.14)),b=B(w,h,.02,sh(c,.8),x,y,z-.006);return[b,...{
+  const wain=(s,w,h,c,x,y,z)=>{const n=Math.round(w/.12),m=Math.max(2,Math.round(h/.14)),b=B(w,h,.017,sh(c,s==='co'?.8:.62),x,y,z-.0045);return[b,...{
     co:()=>[N(n,i=>B(w/n-.008,h,.016,sh(c,.96+i%2*.05),x+(i+.5)*w/n-w/2,y,z+.004)),B(w,.045,.026,c,x,y+h-.045,z+.006),B(w,.07,.026,c,x,y,z+.006)],
     mo:()=>[B(w-.01,h-.01,.02,c,x,y+.005,z+.004)],
-    mi:()=>{const k=n*1.5|0;return N(k,i=>B(w/k-.012,h-.02,.02,sh(c,.95+i%3*.05),x+(i+.5)*w/k-w/2,y+.01,z+.006))},
+    mi:()=>{const k=n*1.5|0;return N(k,i=>B(w/k-.012,h-.02,.017,sh(c,.95+i%3*.05),x+(i+.5)*w/k-w/2,y+.01,z+.0075))},
     gr:()=>{const k=Math.max(1,Math.round(w/.6));return[B(w,h,.02,sh(c,.9),x,y,z),h>.2&&N(k,i=>[R(w/k-.1,h-.12,.024,c,x+(i+.5)*w/k-w/2,y+.06,z+.006,.012),R(w/k-.18,h-.2,.02,sh(c,1.18),x+(i+.5)*w/k-w/2,y+.1,z+.016,.01)])]},
     st:()=>N(m,j=>N(Math.round(w/.14),i=>B(w/Math.round(w/.14)-.008,h/m-.008,.014,(i*7+j*5)%6?'cer:#f4f2ec':'cer:'+bare(c),x+(i+.5)*w/Math.round(w/.14)-w/2,y+j*h/m+.004,z+.004))),
     el:()=>[B(w-.004,h,.02,'cer:#efebe4',x,y,z),pm(a=>[B(.012,h-.1,.008,GOLD,x+a*(w/2-.05),y+.05,z+.012),B(w-.1,.012,.008,GOLD,x,a<0?y+.05:y+h-.062,z+.012)])],
-    se:()=>N(m,i=>B(w-.004,h/m-.01,.02,sh(c,.95+i*7%3*.04),x,y+i*h/m+.004,z+.004)),
-    wo:()=>[N(m,i=>B(w-.004,h/m-.006,.02,sh(c,.92+i*5%3*.07),x,y+i*h/m,z+.002)),pm(a=>[B(.045,h,.012,homeS.wo.m,x+a*(w/2-.03),y,z+.014),N(3,i=>B(.016,.016,.012,'metal:#a9b0b5',x+a*(w/2-.03),y+h*(.12+i*.38),z+.022))])],
+    se:()=>N(m,i=>B(w-.004,h/m-.01,.017,sh(c,.95+i*7%3*.04),x,y+i*h/m+.004,z+.0055)),
+    wo:()=>[N(m,i=>B(w-.004,h/m-.006,.017,sh(c,.92+i*5%3*.07),x,y+i*h/m,z+.0035)),pm(a=>[B(.045,h,.012,homeS.wo.m,x+a*(w/2-.03),y,z+.014),N(3,i=>B(.016,.016,.012,'metal:#a9b0b5',x+a*(w/2-.03),y+h*(.12+i*.38),z+.022))])],
   }[s]()]};
   /** a round, an oval or a square mirror over a basin */
   const glassy=(s,c)=>{const S0=homeS[s],k={mi:[.56,.56],se:[.56,.56],gr:[.5,.7],el:[.52,.74]}[s],f=s==='st'?'plas:#f2b84b':s==='se'?'fab:#cdb98a':s==='mi'?S0.w:s==='co'||s==='gr'?c:S0.m;
@@ -34,15 +37,15 @@
         s!=='mo'&&[R(.13,.02,.9,s==='el'?GOLD:s==='st'?'plas:#f2b84b':homeS[s].t,-.02,.632,0,.008),C(.03,.08,glow('#ffe2a0',.7),-.02,.652,.2),R(.09,.03,.13,'paint:'+bare(homeS[s].cl[0]),-.02,.652,-.12,.004)]]},
     Stov(s,c){const m=homeS[s].m,flat=s==='mo'||s==='el',lid='metal:#3a3d42',h=.08;
       return[stand(s,.94,.8,c,-.06),B(.94,.78,.8,c,0,h,-.06),wain(s,.9,.12,c,0,.71,.345),R(.86,.5,.03,s==='st'||s==='mo'?'plas:#2b2d31':s==='wo'?'metal:#8d9298':'cer:'+bare(sh(c,s==='el'||s==='mi'||s==='gr'?1.15:.93)),0,.17,.35,.02),R(.56,.24,.012,'cer:#17181b',0,.26,.368,.02),B(.46,.005,.006,'metal:#a9b0b5',0,.34,.374),lie(.013,.6,m,0,.61,.41),pm(a=>lie(.009,.05,m,a*.27,.61,.385,'z')),
-        [-.32,-.16,.16,.32].map(x=>[at(rot(C(.03,.03,flat?m:WH,0,0,0,.03,12),PI2),x,.77,.365),B(.006,.026,.006,'plas:#c9382f',x,.77,.397)]),at(rot(C(.036,.014,WH,0,0,0,.036,14),PI2),0,.77,.362),B(.002,.024,.004,'plas:#222',0,.77,.38),
-        R(.98,.035,.88,flat?'cer:#17181b':lid,0,.862,-.04,.01),[[-.22,-.22],[.22,-.22],[-.22,.16],[.22,.16]].map(([x,z],i)=>flat?[C(.125,.002,'cer:#3a3d42',x,.897,z,.125,20),C(.115,.0025,'cer:#17181b',x,.897,z,.115,20)]:[C(.12,.014,'metal:#22252a',x,.897,z,.12,16),C(.05,.018,m,x,.897,z,.05,10),N(4,k=>rot(B(.24,.012,.012,'metal:#22252a',x,.915,z),0,k*.785))]),
+        [-.32,-.16,.16,.32].map(x=>[at(rot(cy(.03,.03,flat?m:WH,0,0,0),PI2),x,.77,.365),B(.006,.026,.006,'plas:#c9382f',x,.77,.397)]),at(rot(C(.036,.014,WH,0,0,0,.036,14),PI2),0,.77,.362),B(.002,.024,.004,'plas:#222',0,.77,.38),
+        R(.98,.035,.88,flat?'cer:#17181b':lid,0,.862,-.04,.01),[[-.22,-.22],[.22,-.22],[-.22,.16],[.22,.16]].map(([x,z],i)=>flat?[cy(.125,.002,'cer:#3a3d42',x,.897,z,20),cy(.115,.0025,'cer:#17181b',x,.897,z,20)]:[cy(.12,.014,'metal:#22252a',x,.897,z,18),cy(.05,.018,m,x,.897,z),N(4,k=>rot(B(.24,.012,.012,'metal:#22252a',x,.915,z),0,k*.785))]),
         B(.96,.36,.03,sh(c,.9),0,.89,-.462),wain(s,.96,.36,c,0,.89,-.44),!flat&&[B(.98,.025,.13,homeS[s].t,0,1.25,-.4),N(3,i=>C(.035,.07,'cer:'+bare(homeS[s].cl[i%4]),-.3+i*.12,1.275,-.4,.035,12))],
         C(.115,.12,'cer:'+bare(homeS[s].a),.22,.93,-.22,.115,20),C(.122,.018,'cer:'+bare(homeS[s].a),.22,1.05,-.22,.122,20),S(.018,m,.22,1.08,-.22),pm(a=>lie(.012,.05,m,.22+a*.135,1.01,-.22))]},
     Frid(s,c){const h={co:.09,mo:.06,mi:.2,gr:.13,st:.04,el:.14,se:.07,wo:.12}[s],H=1.84-h,m=homeS[s].m,z=.3;
       return[stand(s,.9,.74,c,-.08),s==='mi'?[R(.92,H,.74,c,0,h,-.08,.11),B(.93,.008,.7,sh(c,.6),0,h+H*.64,-.055),[.2,.72].map(y=>R(.045,.24,.05,m,-.36,h+H*y,.315,.018)),B(.3,.035,.012,m,.16,h+H*.86,.292),R(.94,.03,.03,m,0,h+.05,.285,.01)]:[B(.9,H,.74,c,0,h,-.08),front(s,.88,H*.6,c,0,h+.012,z,1),front(s,.88,H*.38-.03,c,0,h+H*.6+.026,z,1),B(.89,.012,.02,'plas:#22252a',0,h+H*.6+.013,z-.006)],crest(s,.9,.74,c,1.84,-.08),
         s!=='el'&&s!=='mo'&&[B(.12,.15,.006,'paint:#f5d35e',-.2,1.42,z+.03),rot(B(.13,.1,.006,'paint:#fbfaf5',-.03,1.5,z+.028),0,0,.08),B(.03,.03,.012,'plas:#e8604c',-.215,1.55,z+.034),B(.03,.03,.012,'plas:#3fa7d6',-.045,1.58,z+.032)]]},
   };
-  for(const s in homeS)for(const k in MAKE){MODEL[s+k]=c=>MAKE[k](s,c);OBJKIND[s+k]=k==='Frid'&&s==='mi'?'cer':homeS[s].kw}
+  for(const s in homeS)for(const k in MAKE){MODEL[s+k]=c=>thin(MAKE[k](s,c));OBJKIND[s+k]=k==='Frid'&&s==='mi'?'cer':homeS[s].kw}
   /* archways: what stands in the opening. 2.1 high and .8 wide between the posts */
   const post=(c,h=2.1,w=.07)=>pm(a=>B(w,h,.18,c,a*(.465-w/2),0)),rod=c=>lie(.012,.9,c,0,2.02,0),swag=(f,t)=>N(12,i=>{const a=i<6?-1:1,j=i%6;return wire([[a*(.41-j*.062),2.02,(i%2-.5)*.05],[a*(.4-j*.022),1.35,(i%2-.5)*.06],[a*(.395-j*.012),1.02,(i%2-.5)*.04],[a*(.4-j*.026),.03,(i%2-.5)*.06]],.03,sh(f,.92+i%3*.06),12,6)}).concat(pm(a=>R(.13,.05,.12,t,a*.36,1,0,.02)));
   homeParts.arch=Object.fromEntries(Object.entries({

@@ -57,7 +57,7 @@ function syncView(dt, t) {
   for (const p of G.people) if (!p.away && p._r?.prop && LEVEL[p._r.propName]) { const q = p._r.prop; q.parent.updateWorldMatrix(true, false); q.parent.matrixWorld.decompose(_v1, _q1, _v2); q.quaternion.copy(_q1.invert()).multiply(_q2.setFromAxisAngle(_v2.set(0, 1, 0), p._r.g.rotation.y)); }
   for (const o of L.objs) { if (o._m.userData.screen) { const s = o._m.userData.screen, on = G.t - (o.on ?? -99) < .6; s.material = on ? tvOn : tvOff; if (on) tvAny = 1; } if (o.fire) { const [x, z] = center(o); for (let i = 0; i < 2; i++) burst(x + rnd(-.3, .3), .8 + rnd(.3), z + rnd(-.3, .3), 1, ['#ff7a2a', '#ffc04a', '#ff4d1a'], { v: .25, up: 1.8, g: -.5, size: .26, glow: 3.5, life: .55 }); if (chance(.3)) burst(x, 1.6, z, 1, ['#333333'], { v: .3, up: 1.2, g: -.3, size: .4, glow: .2, life: 1.6 }); } if (o.broken && speed && chance(dt * 1.2)) { const [x, z] = center(o); burst(x, .9, z, 2, ['#777777'], { v: .1, up: .6, g: -.1, size: .16, glow: .25, life: 1.3 }); } }
   petSync(dt, t);
-  for (const d of doorLeaves) { const near = petDoor(d) || G.people.some(p => !p.away && Math.hypot(p.x - d.x, p.z - d.z) < 1.05); d.a += ((near ? 1.45 : 0) - d.a) * (1 - Math.exp(-dt * 8 * Math.max(1, speed))); d.leaf.rotation.y = d.a; }
+  for (const d of doorLeaves) { const near = petDoor(d) || G.people.some(p => !p.away && Math.hypot(p.x - d.x, p.z - d.z) < 1.05); d.a += ((near ? 1.45 : 0) - d.a) * (1 - Math.exp(-dt * 8 * Math.max(1, speed))); d.go ? d.go(d.a) : d.leaf.rotation.y = d.a; }
   peopleG.sort(); objG.sort(); peopleG.lift(1); showMarker(selP(), t);
 }
 /** panels that cover much of a small screen push the view up, so that the middle of what can be seen is the middle of the view */
