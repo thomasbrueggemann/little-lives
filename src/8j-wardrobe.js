@@ -118,7 +118,7 @@ function sameClothes() {
    A new outfit is sewn while the game goes on, one piece per picture; when it is ready, its owner turns round once and has it on. */
 let tailorT = -1;
 function sewn(p,k,now) {
-  if (now || !p._r?.tt) return buildRig(fitLook(p,k),p.age,p.g);if (p._sew?.k !== k || p._sew.w !== p._try) p._sew = { k,w: p._try,l: fitLook(p,k) };if (tailorT === frameNo) return null;tailorT = frameNo;const n = needle = { n: 1 };
+  if (now || !p._r?.tt) { p._sew = null;return buildRig(fitLook(p,k),p.age,p.g);} if (p._sew?.k !== k || p._sew.w !== p._try) p._sew = { k,w: p._try,l: fitLook(p,k) };if (tailorT === frameNo) return null;tailorT = frameNo;const n = needle = { n: 1 };
   try { return buildRig(p._sew.l,p.age,p.g);} catch (e) { if (e !== n) throw e;return null;} finally { needle = null;}
 }
 function wearRig(p,r,k,l) {
