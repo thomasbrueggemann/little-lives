@@ -11,7 +11,7 @@
    are doing are running generators: they are written down by name and target
    in "run", and started again from there.
    ============================================================ */
-const SAVE_V = 3, TAB = Math.random().toString(36).slice(2, 8), SLOTS = [1, 2, 3];
+const SAVE_V = 4, TAB = Math.random().toString(36).slice(2, 8), SLOTS = [1, 2, 3];
 let slot = 1;
 /** at: last time everything was safely stored · ok: did the last try work · stamp: the save in the slot that this tab knows about
     stopped: another tab took over · tell: a failure still has to be explained · place: slot chosen for a new family */
@@ -41,7 +41,7 @@ function harmless(v, k) { if (typeof v === 'string') return k === 'u' && !/^data
 const intact = raw => { try { return !!unpack(raw).people; } catch (e) { return false; } };
 
 /* ---------- checking and upgrading ---------- */
-const MIGRATE = { // from version n to n + 1. 3 has storeys, cars and illness: the game before that would throw them away, so it has to refuse
+const MIGRATE = { // from version n to n + 1. 3 has storeys, cars and illness, 4 all the things, places and animals after that: the game before would throw them away, so it has to refuse
   1: d => { d.opts = d.opts || {}; d.bill = d.bill || 0; },
 };
 const SAVE_OPTS = { aging: true, will: true, music: .5, sound: .7, season: 'auto', gfx: 'auto', walls: 'cut' };
@@ -77,7 +77,7 @@ const plain = v => Array.isArray(v) ? v.map(plain) : v && typeof v === 'object' 
 /** the whole game as plain data */
 function snapshot() {
   G.people.forEach(p => { p.crib = p.age === 'baby' && p._on?.o.id || null; }); const d = plain(G), r2 = v => Math.round(v * 100) / 100; d.v = SAVE_V; d.lot = trimLot(d.lot);
-  for (const q of d.people) { const p = byId(q.id); if (p._on?.exit) { q.x = p._on.exit[0] + .5; q.z = p._on.exit[1] + .5; } else if (p._carried && p.age !== 'baby') { q.x = p._carried.x; q.z = p._carried.z; } const st = p._st ? p : p._carried?._st && p._carried; if (st) { const c = footing(st); q.x = c[0] + .5; q.z = c[1] + .5; } }
+  for (const q of d.people) { const p = byId(q.id); if (p._mine) q.look = plain(p._mine); /* not paid for yet */ if (p._on?.exit) { q.x = p._on.exit[0] + .5; q.z = p._on.exit[1] + .5; } else if (p._carried && p.age !== 'baby') { q.x = p._carried.x; q.z = p._carried.z; } const st = p._st ? p : p._carried?._st && p._carried; if (st) { const c = footing(st); q.x = c[0] + .5; q.z = c[1] + .5; } }
   if (tool?.moving) d.lot.objs.push(plain(tool.moving)); // furniture in the hand goes back to where it stood
   const run = d.run = { ui: { cam: [cam.tx, cam.tz, cam.tyaw, cam.tpitch, cam.tdist].map(r2), speed: speed || lastSpeed || 1, mode: mode === 'buy' || mode === 'build' ? mode : 'live', tab, cat: buyCat, follow: follow?.id, lvl: seen }, here: [], nap: [], acts: {}, ask: openQuestions() };
   for (const p of G.people) { if (p.away) continue; if (!p.hh) run.here.push(p.id); if (p._bs) run.nap.push(p.id); const l = [...(p._cur ? [noteAct(p, p._cur.a, 1)] : []), ...(p._q || []).map(a => noteAct(p, a))]; if (l.length) run.acts[p.id] = l; }

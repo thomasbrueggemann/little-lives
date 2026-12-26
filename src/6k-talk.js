@@ -47,8 +47,10 @@ function infect(a,b){const d=(a._mood??30)-(b._mood??30);addN(b,'fun',clamp(d*.0
 /** the end of a talk */
 function talkDone(p,q,S,ok){if(S.status)p._res=q._res=0;if(S.peace)(p._pc||(p._pc={}))[q.id]=G.t;S.after?.(p,q,ok);if(!S.mean)infect(p,q);if(ok&&!S.mean){kept(p,q);kept(q,p)}talkLine(p,S.line?S.line(p,q,ok):ok&&S.yes?.(p,q),S.ic,!ok)}
 function*bothRun(...l){let d=l.map(g=>g.next());try{while(d.some(x=>!x.done)){const dt=yield;d=d.map((x,i)=>x.done?x:l[i].next(dt))}}finally{l.forEach(g=>g.return())}return d.every(x=>x.value!==false)}
+/** whoever gets up from a chair stands where the other one was waiting: that one takes a step aside, or the two are inside each other and look the same way */
+function*stepOff(p,q){if(dist(p,q)<.35){const g=around(q).filter(c=>c[0]!==cellOf(q)[0]||c[1]!==cellOf(q)[1]);if(g.length)yield*goto(p,g)}}
 /** both get up, and stand near each other */
-function*talkUp(p,q){if(q._on){if(q._cur)finish(q,true);release(q)}if(p._on)release(p);if(dist(p,q)>1.35)yield*approach(p,q);p.face=angTo(p,q.x,q.z);if(q.age!=='baby')q.face=angTo(q,p.x,p.z)}
+function*talkUp(p,q){if(q._on){if(q._cur)finish(q,true);release(q)}if(p._on)release(p);yield*stepOff(p,q);if(dist(p,q)>1.35)yield*approach(p,q);p.face=angTo(p,q.x,q.z);if(q.age!=='baby')q.face=angTo(q,p.x,p.z)}
 /** open cells around c within r steps that one can walk to; space: with room on all sides */
 function openNear(c,r,space,out){const l=[];for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const x=c[0]+a,z=c[1]+b;if(x<0||z<0||lvl(z)!==lvl(c[1])||!walkable(x,z)||cost[pi(x,z)]>3||out&&roomAt(x,z)!==0||!out&&roomAt(x,z)!==roomAt(...c))continue;if(space&&![[1,0],[-1,0],[0,1],[0,-1]].every(([i,j])=>walkable(x+i,z+j)&&canStep(x,z,i,j)))continue;l.push([x,z])}return l}
 /** goes out into the open with somebody, or finds room where they are */
@@ -225,7 +227,7 @@ nightstory:bedside('Read a bedtime story','📖','nightstory',(p,q)=>q.age==='ch
 bedtray:bedside('Bring breakfast in bed','🍳','bedtray',(p,q)=>homely(p,q)&&p.hh&&q.hh&&!little(q)&&abed(q)&&!G.out&&hour()>5.5&&hour()<12&&(G.stock>0?1:0),function*(p,q){
 const o=nearest(p,'stove')||nearest(p,'fridge');if(!o||!(yield*use(p,o))||G.stock<1)return;G.stock--;snd('sizzle',o);yield*wait(p,9,{pose:'cook',prop:'pan',skill:'cooking'});p._carry='bedtray';if(!abed(q)||!(yield*goto(p,atPillow(q)))){p._carry=null;addN(p,'hunger',30);return}p.face=angTo(p,q.x,q.z);pose(p,'talk','bedtray');bubble(p,'🍳');babble(p,'soft');yield*wait(p,2);p._carry=null;pose(p,'talk');if(!abed(q))return;const love=canRomance(p,q)&&couple(p,q);addN(q,'hunger',60);addN(q,'comfort',30);q.needs.energy=Math.max(q.needs.energy,60);bubble(q,love?'🥰':'🤩');say2(q,'aww');rel(p,q).last='compliment';shift(p,q,[5,3],[11,6]);recall(q,'🍳',`Breakfast in bed from ${p.first}`,1);if(love)hearts(p,q);if(p.hh)note(pick([`Breakfast in bed for ${q.first}. There will be crumbs until spring`,`${q.first} opens one eye, sees an egg and closes it again, happily`]),'🍳',p);yield*wait(p,3)}),
 };
-for(const k in TUCK)RESUME[k]=(p,id)=>{const q=byId(id);return q&&TUCK[k].gen(q)};
+for(const k in TUCK)RESUME[k]=(p,id)=>{const q=byId(id);if(!q)return null;const a=TUCK[k].gen(q),g=a.gen;a.gen=function*(p){yield*wait(p,4,{until:()=>abed(q)});yield*g(p)};return a}; // the child has to lie down again first
 /* Small people: lessons one can watch, games, and what stays of them
  q.fair 0–200: hours somebody had time for them. fareWell looks at it */
 Object.assign(CARE,{toss:{n:'Toss gently in the air',ic:'🙆',run:(p,b)=>riding(p,b,'toss',9,0,['🙆','🎈','😆'])},plane:{n:'Play aeroplane',ic:'✈️',run:(p,b)=>riding(p,b,'plane',10,0,['✈️','☁️','😆']),tod:1},ride:{n:'Ride on the back',ic:'🐴',run:(p,b)=>riding(p,b,'horse',12,0,['🐴','🏇','😆']),tod:1},carry:{n:'Carry on the shoulders',ic:'🙋',run:(p,b)=>riding(p,b,'shoulders',0,1,['🙋','🌳','😄']),tod:1},
@@ -332,7 +334,7 @@ const l=G.people.filter(q=>q._pose==='siteat'&&q._on&&!q.away&&big(q));if(l.leng
 {const f=POSE.siteat;POSE.siteat=(T,t,r)=>{f(T,t,r);const p=r.who,q=p?._lkT>talkT&&byId(p._lk);if(q&&q!==p){const a=turnTo(Math.atan2(q.x-p.x,q.z-p.z)-p._f);if(abs(a)<2.2){T.head[1]+=clamp(a*.7,-.95,.95);T.head[0]-=.08}}}}
 
 /* Things that wait for somebody */
-const TRAPS={bucket:['A bucket over the door','🪣'],flour:['Flour in the hairdryer','🌬️'],cushion:['The noisy cushion','🛋️']},traps=()=>G.traps||(G.traps=[]);
+const TRAPS={bucket:['A bucket over the door','🪣'],flour:['Flour in the hairdryer','🌬️'],cushion:['The noisy cushion','🛋️']},traps=()=>G.traps||(G.traps=[]);HF.traps=[]; // they hang on doors and lie on chairs of this house
 const trapSpot=(p,k)=>{if(k==='bucket'){const l=[];for(const e in L.walls)if(L.walls[e].t===1){const[a,b]=sides(e);if(roomAt(...a)&&roomAt(...b)&&lvl(a[1])===lvl(p.z)&&!traps().some(t=>t.o===e))l.push([dist(p,{x:a[0],z:a[1]}),e,[a,b].filter(c=>walkable(...c))])}const s=l.filter(x=>x[2].length).sort((a,b)=>a[0]-b[0])[0];return s&&{o:s[1],g:s[2]}}const o=L.objs.filter(o=>(k==='flour'?['mirror','sink','dresser','vanity']:['sofa','armchair','chair','recliner']).some(t=>isA(o,t))&&lvl(o.z)===lvl(p.z)&&!o._u?.some(Boolean)&&!traps().some(t=>t.o===o.id)).sort((a,b)=>dist(p,a)-dist(p,b))[0];return o&&{o:o.id,g:cellsAround(o)}};
 const trapAct=(k,auto)=>({n:TRAPS[k][0],ic:TRAPS[k][1],key:'trap:'+k,auto,save:['trap',k],gen:function*(p){const s=trapSpot(p,k);if(!s||!(yield*goto(p,s.g)))return bubble(p,'🤷');const e=byId(s.o)?null:objById(s.o);if(e)p.face=angTo(p,...center(e));bubble(p,'🤫');yield*wait(p,5,{pose:k==='bucket'?'cook':'crouch'});traps().push({k,o:s.o,by:p.id,d:day()});addN(p,'fun',10);say2(p,'giggle');if(!auto)note({bucket:`The bucket is up. Now ${p.first} only has to remember which door`,flour:`The hairdryer is loaded. ${p.first} is whistling, which is suspicious`,cushion:`The cushion lies in wait. ${p.first} suddenly wants everybody to sit down`}[k],TRAPS[k][1],p)}});
 RESUME.trap=(p,k)=>TRAPS[k]?trapAct(k):null;
