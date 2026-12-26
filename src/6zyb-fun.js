@@ -5,7 +5,6 @@
      fhog, fbat, fnest, ffrog  o.gn stage of the tenants (0..3), o.fd looked after on day */
 PLAYFAR.ftug=1;OBJ.ftug.far=6;const funWarm=()=>WX.hot>.4?2:wxTemp()>19?1.1:.12,funWet=()=>!isWinter()&&wxTemp()>12;
 
-/* --- movements --- */
 Object.assign(POSE,{
   fskate(T,t,r){const g=r.fs||[0,0];playStand(T,.12);r.drop=(.05+g[1]*.12)*r.P.q;T.legL[0]=T.legR[0]=-.35-g[1]*.7;T.shinL[0]=T.shinR[0]=.7+g[1]*1.2;T.legL[2]=.3;T.legR[2]=-.3;T.root[2]=g[0];T.armL[2]=1+g[1]*.7;T.armR[2]=-1-g[1]*.4;T.foreL[0]=T.foreR[0]=-.3;T.chest[0]=.14;T.head[0]=.05;T.head[1]=-Math.sign(g[0]||1)*.3;},
   fpump(T,t,r){const u=r.act,s=u>=0&&u<.62?Math.max(0,sin(t*7)):0;playStand(T,.1);T.spine[0]=.2+s*.35;T.chest[0]=.2;T.head[0]=u>=.62?-.75:.1;if(u>=.62){T.spine[0]=-.08;T.chest[0]=-.1;}playArms(T,-.6,-.4);r.drop=s*.05;},

@@ -13,7 +13,6 @@ const FUNC={
   fdummy:'look,coCloth,📏|chin,-,🤔|shake,-,🩸|flourish,coCloth,✨|groan,coCloth,🧶|show,coCloth',fsoap:'look,coFlask,🫒|wipe,cloth,💦|blow,-,🫧|cheer,-,🧼|groan,-,🫠|wipe,cloth',fpress:'look,coSheet,🔤|wipe,cloth,⚫|chin,coSheet,🧐|cheer,coSheet,📰|groan,coSheet,🙈|show,coSheet',
   fginger:'look,coVeg,🫚|blow,-,👅|nod,-,🙂|flourish,-,👌|groan,-,🧂|wipe,cloth',fbonsai:'chin,-,🤔|look,coGadget,✂️|lean,-,🌿|nod,-,😌|groan,-,🍂|chin',
 };
-/* --- movements --- */
 const funT=p=>p._r?.tt||0;
 Object.assign(POSE,{
   fgrip(T,t,r){playStand(T,.13);T.chest[0]=.2;T.head[0]=.26;const k=sin(t*1.9+r.seed)*.8+sin(t*.7)*.4;T.head[1]=k*.26;T.root[2]=k*.05;T.chest[1]=k*.08;},

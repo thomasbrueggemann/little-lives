@@ -98,7 +98,21 @@ fsoap|die Seifenküche|Lavendel, Olivenöl und ein Warnhinweis.
 fpress|die Handpresse|Druckt alles dreihundertmal, auch den Fehler.
 fginger|der Ingwerbiertopf|Ingwer, Zucker und Geduld. Zu viel Geduld geht auch.
 fweather|die Wetterstation|Weiß, wie das Wetter ist. Wie es wird, musst du sagen.
-fdetect|der Metalldetektor|Findet mit großer Begeisterung Kronkorken und ab und zu etwas anderes.`);
+fdetect|der Metalldetektor|Findet mit großer Begeisterung Kronkorken und ab und zu etwas anderes.
+framp|die Skateboardrampe|Geht auf beiden Seiten hoch. In der Mitte liegt man.
+frocket|die Pumprakete|Wasser, Luft und keinerlei Steuerung.
+fpool|das Planschbecken|Dreißig Zentimeter tief und mittags so warm wie die Kinder.
+fsprink|der Rasensprenger|Gedacht für den Rasen. Den Kindern hat das niemand gesagt.
+ftug|das Tauziehseil|Zwei Enden und eine Wahrheit.
+fhula|die Hula-Hoop-Reifen|Passt allen. Bleibt nicht an allen.
+figloo|das Iglu|Ohne Baugenehmigung errichtet. Bis jemand fragt, ist es weg.
+flemon|der Limonadenstand|Zehn der Becher, zwanzig für Onkel.
+fflea|der Trödeltisch|Was der Dachboden nicht mehr will. Der Dachboden der Nachbarn hat noch Platz.
+fshine|der Schuhputzkasten|Zwei Bürsten, ein Tuch, und von unten lernt man viel über Leute.
+fhog|das Igelhaus|Erdgeschoss, keine Treppen, ab Oktober ruhige Mieter.
+fbat|der Fledermauskasten|Die Mieter schlafen den ganzen Tag, hängen herum und gehen um neun aus.
+fnest|der Nistkasten|Ein Zimmer, runde Tür, Meerblick, wenn man hoch genug fliegt.
+ffrog|der Froschteich|Man füllt Wasser ein und wartet. Das Orchester kommt von selbst.`);
   acts.push(String.raw`fradio|Die Welt anfunken
 fmicro|Kleine Dinge ansehen
 fants|Ameisen beobachten
@@ -110,9 +124,23 @@ fpress|Flugblatt drucken
 fginger|Ingwerbier ansetzen
 fgdrink|Ingwerbier trinken
 fweather|Wetter ablesen
-fdetect|Im Garten nach Metall suchen`);
+fdetect|Im Garten nach Metall suchen
+framp|Rampe fahren
+frocket|Rakete starten
+fpool|Planschen
+fsprink|Durch den Sprenger laufen
+fcastle|Sandburg bauen
+figlo|Im Iglu sitzen
+figloo|Ein Iglu bauen
+ftug|Tauziehen
+fhula|Hula-Hoop machen
+fguest|Leise hineinschauen
+flemon|Limonade verkaufen
+fflea|Trödel verkaufen
+fshine|Schuhe putzen`);
   bad.push(String.raw`fradio|Das Funkgerät brummt nur noch, und auch nur einen Ton|Brummen suchen
-fpress|Die Handpresse hat ihren eigenen Hebelbolzen gefressen|Neuen Bolzen einsetzen`);
+fpress|Die Handpresse hat ihren eigenen Hebelbolzen gefressen|Neuen Bolzen einsetzen
+frocket|Die Rakete liegt nebenan auf dem Dach|Klingeln und Rakete holen`);
   lines.push(String.raw`{p} ruft die Welt. Die Welt besteht aus einem Brummen und dem Föhn von irgendwem
 {p} spricht mit {x} über das Wetter. Es ist dasselbe Wetter
 Nachts kommen die Stimmen von weiter her. {p} hat {x} in der Leitung und will nicht ins Bett
@@ -154,7 +182,46 @@ Das Ingwerbier ist fertig: sechs Flaschen. Man sollte sie nicht zu lange warten 
 {p.s} Ingwerbier geht direkt in die Nase, wie es sich gehört
 {p} hat den ganzen Garten abgesucht und den Garten gefunden
 {p} hat {x} ausgegraben. Bezahlt hat es der Rasen
-{p} hat {x} ausgegraben. Das kommt in den Kasten wie ein Kronjuwel`);
+{p} hat {x} ausgegraben. Das kommt in den Kasten wie ein Kronjuwel
+{p} fährt an. Das Brett macht allein weiter, und zwar sehr gut
+{p} fährt allein auf der Rampe, und den guten Sprung hat niemand gesehen
+{p} schlägt {q} auf der Rampe um einen blauen Fleck
+{p} bleibt einen Moment länger oben, als die Rampe vorgesehen hatte
+{p.s} Rakete fällt um und gießt {p.s} Schuhe
+{p} zählt allein herunter und sagt zweimal null
+{p.s} Rakete fliegt höher als die von {q}. Jetzt suchen beide ihre
+{p} gewinnt den Wettlauf ins All. Das Material liegt in der Hecke
+{p} sitzt im Planschbecken wie ein König mit sehr wenig Land
+{n} Leute im Planschbecken. Das Wasser steht draußen
+{p} hat beide Füße in {q.s} Becken gestellt und gibt sie nicht mehr her
+{p} läuft durch den Sprenger, als wäre es ein Versehen
+Der Sprenger gießt {p} und das Gemüse. Beide wachsen
+{p.s} Burg ist ein Hügel. Am Hügel wird noch gebaut
+{p} hat eine Sandburg gebaut. Sie steht, bis es regnet
+{p} und {q} haben eine Burg gebaut. Für den Graben ist {q} zuständig
+Vier Türme, ein Graben, eine Fahne. {p} nimmt Buchungen an
+{p} und {q} sitzen im Iglu und erzählen sich, wie warm es ist
+{p.s} Seite hat gewonnen. {q} sitzt im Gras und nimmt es dem Gras übel
+{p.s} Seite gewinnt, und die andere legt sich geschlossen hin
+{p.s} Reifen dreht sich einmal und sucht dann den Boden
+{p} lässt den Reifen allein kreisen und zählt laut, mit Aufrunden
+{p.s} Reifen kreist noch, als der von {q} längst liegt
+{p} gewinnt mit dem Reifen und isst dabei einen Apfel
+{p} sagt ihnen Hallo, so laut eine kleine Stimme kann. Jetzt sind sie ausgegangen
+{p} schaut ganz leise hinein. Es wohnt noch niemand da, und geweckt wurde auch keiner
+{p} schaut hinein und sieht {x}
+{p} zeigt {q}: {x}. Vier Minuten lang sagt niemand ein Wort
+{q} trinkt {p.s} Limonade tapfer aus. Der Zucker steht noch in der Küche
+{p} wartet hinter der Limonade. Die Limonade verliert die Hoffnung
+{p} hat {n} Becher Limonade für {$} verkauft und zählt zweimal nach
+{n} Becher, {$}. {p} denkt über eine zweite Straße nach
+{p} hat den ganzen Nachmittag auf die alten Sachen aufgepasst. Es sind noch alle da
+{p} hat {n} alte Sachen für {$} verkauft. Der Dachboden atmet auf
+{n} Sachen weg, {$} in der Dose. {p} würde auch den Tisch verkaufen
+{p} hat {q.s} Schuh geputzt, die Socke und etwas vom Bein
+{p} sitzt am Kasten. Alle tragen Sandalen
+{p} hat {n} Paar Schuhe für {$} poliert. Man könnte sich darin rasieren
+{n} Paar, {$}. Die Leute machen einen Umweg, um an {p} vorbeizukommen`);
   rest.push(String.raw`Go on sewing = Weiternähen
 For myself = Für mich
 For {p} = Für {p}
@@ -242,75 +309,8 @@ Look through the microscope = Durchs Mikroskop schauen
 Sew something to wear = Etwas zum Anziehen nähen
 Look after the bonsai = Bonsai pflegen
 Look for treasure in the garden = Im Garten nach Schätzen suchen
-Look in on the ants = Nach den Ameisen sehen`);
-  things.push(String.raw`framp|die Skateboardrampe|Geht auf beiden Seiten hoch. In der Mitte liegt man.
-frocket|die Pumprakete|Wasser, Luft und keinerlei Steuerung.
-fpool|das Planschbecken|Dreißig Zentimeter tief und mittags so warm wie die Kinder.
-fsprink|der Rasensprenger|Gedacht für den Rasen. Den Kindern hat das niemand gesagt.
-ftug|das Tauziehseil|Zwei Enden und eine Wahrheit.
-fhula|die Hula-Hoop-Reifen|Passt allen. Bleibt nicht an allen.
-figloo|das Iglu|Ohne Baugenehmigung errichtet. Bis jemand fragt, ist es weg.
-flemon|der Limonadenstand|Zehn der Becher, zwanzig für Onkel.
-fflea|der Trödeltisch|Was der Dachboden nicht mehr will. Der Dachboden der Nachbarn hat noch Platz.
-fshine|der Schuhputzkasten|Zwei Bürsten, ein Tuch, und von unten lernt man viel über Leute.
-fhog|das Igelhaus|Erdgeschoss, keine Treppen, ab Oktober ruhige Mieter.
-fbat|der Fledermauskasten|Die Mieter schlafen den ganzen Tag, hängen herum und gehen um neun aus.
-fnest|der Nistkasten|Ein Zimmer, runde Tür, Meerblick, wenn man hoch genug fliegt.
-ffrog|der Froschteich|Man füllt Wasser ein und wartet. Das Orchester kommt von selbst.`);
-  acts.push(String.raw`framp|Rampe fahren
-frocket|Rakete starten
-fpool|Planschen
-fsprink|Durch den Sprenger laufen
-fcastle|Sandburg bauen
-figlo|Im Iglu sitzen
-figloo|Ein Iglu bauen
-ftug|Tauziehen
-fhula|Hula-Hoop machen
-fguest|Leise hineinschauen
-flemon|Limonade verkaufen
-fflea|Trödel verkaufen
-fshine|Schuhe putzen`);
-  bad.push(String.raw`frocket|Die Rakete liegt nebenan auf dem Dach|Klingeln und Rakete holen`);
-  lines.push(String.raw`{p} fährt an. Das Brett macht allein weiter, und zwar sehr gut
-{p} fährt allein auf der Rampe, und den guten Sprung hat niemand gesehen
-{p} schlägt {q} auf der Rampe um einen blauen Fleck
-{p} bleibt einen Moment länger oben, als die Rampe vorgesehen hatte
-{p.s} Rakete fällt um und gießt {p.s} Schuhe
-{p} zählt allein herunter und sagt zweimal null
-{p.s} Rakete fliegt höher als die von {q}. Jetzt suchen beide ihre
-{p} gewinnt den Wettlauf ins All. Das Material liegt in der Hecke
-{p} sitzt im Planschbecken wie ein König mit sehr wenig Land
-{n} Leute im Planschbecken. Das Wasser steht draußen
-{p} hat beide Füße in {q.s} Becken gestellt und gibt sie nicht mehr her
-{p} läuft durch den Sprenger, als wäre es ein Versehen
-Der Sprenger gießt {p} und das Gemüse. Beide wachsen
-{p.s} Burg ist ein Hügel. Am Hügel wird noch gebaut
-{p} hat eine Sandburg gebaut. Sie steht, bis es regnet
-{p} und {q} haben eine Burg gebaut. Für den Graben ist {q} zuständig
-Vier Türme, ein Graben, eine Fahne. {p} nimmt Buchungen an
-{p} und {q} sitzen im Iglu und erzählen sich, wie warm es ist
-{p.s} Seite hat gewonnen. {q} sitzt im Gras und nimmt es dem Gras übel
-{p.s} Seite gewinnt, und die andere legt sich geschlossen hin
-{p.s} Reifen dreht sich einmal und sucht dann den Boden
-{p} lässt den Reifen allein kreisen und zählt laut, mit Aufrunden
-{p.s} Reifen kreist noch, als der von {q} längst liegt
-{p} gewinnt mit dem Reifen und isst dabei einen Apfel
-{p} sagt ihnen Hallo, so laut eine kleine Stimme kann. Jetzt sind sie ausgegangen
-{p} schaut ganz leise hinein. Es wohnt noch niemand da, und geweckt wurde auch keiner
-{p} schaut hinein und sieht {x}
-{p} zeigt {q}: {x}. Vier Minuten lang sagt niemand ein Wort
-{q} trinkt {p.s} Limonade tapfer aus. Der Zucker steht noch in der Küche
-{p} wartet hinter der Limonade. Die Limonade verliert die Hoffnung
-{p} hat {n} Becher Limonade für {$} verkauft und zählt zweimal nach
-{n} Becher, {$}. {p} denkt über eine zweite Straße nach
-{p} hat den ganzen Nachmittag auf die alten Sachen aufgepasst. Es sind noch alle da
-{p} hat {n} alte Sachen für {$} verkauft. Der Dachboden atmet auf
-{n} Sachen weg, {$} in der Dose. {p} würde auch den Tisch verkaufen
-{p} hat {q.s} Schuh geputzt, die Socke und etwas vom Bein
-{p} sitzt am Kasten. Alle tragen Sandalen
-{p} hat {n} Paar Schuhe für {$} poliert. Man könnte sich darin rasieren
-{n} Paar, {$}. Die Leute machen einen Umweg, um an {p} vorbeizukommen`);
-  rest.push(String.raw`{p}’s rocket went {n} metres up. That is the record of the house = {p.s} Rakete ist {n} Meter hoch geflogen. Das ist Hausrekord
+Look in on the ants = Nach den Ameisen sehen
+{p}’s rocket went {n} metres up. That is the record of the house = {p.s} Rakete ist {n} Meter hoch geflogen. Das ist Hausrekord
 {p}’s rocket lies on the roof next door. {t} = {p.s} Rakete liegt nebenan auf dem Dach. {t}
 It is the third this year = Es ist die dritte in diesem Jahr
 Somebody has to ring there now = Jetzt muss da jemand klingeln

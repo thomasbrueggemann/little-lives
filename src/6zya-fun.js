@@ -12,7 +12,6 @@ const FUNSLIDE=[['a biscuit crumb','🍪'],['the leg of a fly','🪰'],['an onio
 const FUNFIND=[['a bottle cap','🥫',0],['another bottle cap','🥫',0],['a bent spoon','🥄',2],['a toy car, slightly run over','🚗',4],['a belt buckle','🪢',6],['a key to nothing','🗝️',3],['a coin with somebody’s nose on it','🪙',35],['a watch that is right twice a day','⌚',45],['a silver thimble','🧵',60],['a tin with a letter in it','✉️',20],['an old medal','🎖️',90],['a small gold bird','🐦',220]];
 const FUNPAPER=['Cat Found, Cat Unimpressed','Council Discusses Bench Until Dark','Man Paints Fence, Fence Wins','Local Marrow Too Big for Door','Bus Arrives on Time, Nobody Ready','Who Keeps Ringing at Number Four?','Choir Seeks Tenor, Any Tenor','Lost: One Glove. Found: Another'],FUNMIS=['Mayor Opens New Ditch','Fresh Fish Sings Every Friday','Public Bathing in Soup','Dogs Must Be Carried, Owners on a Lead'];
 
-/* --- movements --- */
 Object.assign(POSE,{
   fpeep(T,t,r){sitLegs(T);T.spine[0]=.24;T.chest[0]=.34;T.head[0]=-.06;T.head[1]=-.06;playArms(T);r.bob=0;},
   fnote(T,t,r){playStand(T,.06);T.head[0]=sin(t*.5)>.2?-.02:.34;T.chest[0]=.05;playArms(T,-.7,-1.2);},

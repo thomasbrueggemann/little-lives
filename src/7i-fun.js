@@ -1,8 +1,6 @@
-/* More to do, part 6: how it sounds. FUNSND says for a movement
-     act  what is heard at the height of a turn
-     beat [how fast, what, how often, how loud] in time with the body
-     then [at least, at most, what, how loud] now and then; a star is the voice of the person
-   and FUNAT the same as then for a thing somebody is busy at */
+/* More to do, part 6: how it sounds. FUNSND by movement: act at the height of a turn,
+   beat [how fast, what, how often, how loud] in time with the body, then [at least, at most,
+   what, how loud] now and then (* = own voice). FUNAT: the same as then, by thing */
 const FUNSND={
   fgrip:{then:[.55,.6,'fwhirr',1]},fstep:{beat:[5.4,'thud1',1,.5],then:[1.4,4,'blip',.7]},fgrab:{act:'piece'},fbowl:{act:'froll'},fpup:{then:[2,5,'*ooh',.6]},fwand:{act:'whizz1',then:[6,14,'*hum',.4]},
   fpump:{act:'fpump1'},fsplash:{then:[3,8,'*giggle',.6]},fhop:{then:[2.5,6,'*giggle',.7]},ftug:{then:[2,5,'*ooh',.8]},fbrush:{beat:[13,'fbrush1',.5,.6]},fpull:{beat:[1.5,'clonk',1,.5]},fsnip:{then:[1.6,4,'fsnip1',1]},fstir:{then:[1.1,1.3,'slosh',.6]},fsell:{then:[8,18,'*ooh',.6]},fnote:{then:[1.4,3.5,'scribble',.8]},fpin:{then:[2,5,'piece',.7]},
