@@ -225,7 +225,7 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
 
   /* ---------- in the background ---------- */
   /** once a week a line in the chronicle: the titles of what was told */
-  const chapter = () => { const n = ++G.tl.ch, seen = [], T = TALES().chap.l, l = G.tl.log.filter(e => e.t > G.t - 10080 && PLOTS[e.k] && !PLOTS[e.k].card && !seen.includes(e.k) && seen.push(e.k)).sort((a, b) => talesKind(b.k)[0] - talesKind(a.k)[0]).slice(0, 3).sort((a, b) => a.t - b.t); chronicle('📖', talesFill(T[l.length], [], { n, t: l[0]?.n, u: l[1]?.n, v: l[2]?.n })); note(talesFill(T[4], [], { n }), '📖'); };
+  const chapter = () => { const n = ++G.tl.ch, seen = [], T = TALES().chap.l, l = G.tl.log.filter(e => e.t > G.t - 10110 && e.t < G.t - 30 && PLOTS[e.k] && !PLOTS[e.k].card && !seen.includes(e.k) && seen.push(e.k)).sort((a, b) => talesKind(b.k)[0] - talesKind(a.k)[0]).slice(0, 3).sort((a, b) => a.t - b.t); chronicle('📖', talesFill(T[l.length], [], { n, t: l[0]?.n, u: l[1]?.n, v: l[2]?.n })); note(talesFill(T[4], [], { n }), '📖'); };
   /** something stands at the door, or somebody remembers a day long ago */
   const gift = () => {
     const l = home(p => grown(p) && !asleep(p)).flatMap(p => p.mem.filter(m => m.day && m.day < day() - 24 && !m.k).map(m => [p, m])), T = TALES(); if (l.length && chance(.5)) { const [p, m] = pick(l); note(talesFill(T.mem.l[m.good ? irnd(0, 1) : 2], [p], { t: m.tx }), m.ic, p); lift1(p, m.good ? 6 : -3); bubble(p, m.ic); return 1; }
