@@ -882,7 +882,7 @@ const TITLES = [[0, 'Newcomers'], [6, 'Locals'], [14, 'Known faces'], [22, 'Pill
 function checkGoals() {
   for (const p of fam()) if (p.job && !p.job.pt && p.job.level === 9) { const l = G.st.tops || (G.st.tops = []); if (!l.includes(p.job.t)) l.push(p.job.t); }
   for (const p of fam()) ev(p, G.money + (G.bank?.save || 0) >= 20000 && 'worth');
-  for (const [k, t, ic, v, f] of GOALS) { if (G.goals[k]) continue; let ok; try { ok = f(); } catch (e) { console.error('goal ' + k, e); } if (!ok) continue; const was = townTitle(); G.goals[k] = day() + 1; pay(v); for (const p of fam()) if (big(p)) p.aspPts += v; note(`Goal reached: ${t}. +${money(v)} and ${v} points each`, ic); snd('goal'); if (townTitle() !== was) { const o = Object.values(OBJ).find(o => o.hon === goalN()); note(`The street calls you ${townTitle().toLowerCase()} now${o ? `. New under Buy, Career: ${o.n}` : ''}`, '🏘️'); } }
+  for (const [k, t, ic, v, f] of GOALS) { if (G.goals[k]) continue; let ok; try { ok = f(); } catch (e) { console.error('goal ' + k, e); } if (!ok) continue; const was = townTitle(), gift = Math.round(v / 10) * 5; G.goals[k] = day() + 1; pay(gift); for (const p of fam()) if (big(p)) p.aspPts += v; note(`Goal reached: ${t}. +${money(gift)} and ${v} points each`, ic); snd('goal'); if (townTitle() !== was) { const o = Object.values(OBJ).find(o => o.hon === goalN()); note(`The street calls you ${townTitle().toLowerCase()} now${o ? `. New under Buy, Career: ${o.n}` : ''}`, '🏘️'); } }
 }
 const PHONE = {
   pizza: { n: 'Order pizza ($30)', ic: '🍕', ok: () => G.money >= 30 && !G.out && !G.pizza, f: p => { pay(-30); G.pizza = G.t + 25; note('Pizza is on its way', '🍕', p); } },
@@ -994,7 +994,7 @@ function hourly(H) {
 const FLAT = { version: 1 };
 function newGame(family, houseKind) {
   clearWorld(); G = { v: 1, nid: 1, fam: family.name, money: 0, t: 8 * 60, people: [], opts: { aging: true, will: true, music: .5, sound: .7, season: 'auto', gfx: 'auto', walls: 'cut', ...(window.prefs || {}), aging: true, will: true }, bill: 0, sel: null, home: 1 };
-  L = G.lot = (HOUSES[houseKind] || HOUSES.cottage)(family.members); G.money = { empty: 24000, tall: 1500 }[houseKind] || 6500;
+  L = G.lot = (HOUSES[houseKind] || HOUSES.cottage)(family.members); G.money = { empty: 24000, tall: 1500 }[houseKind] || 3500;
   const kids = []; family.members.forEach((m, i) => { const p = mkPerson({ ...m, last: m.last || family.name, hh: true }); kids.push(p); G.people.push(p); });
   kids.forEach((a, i) => kids.forEach((b, j) => { if (j <= i) return; const am = family.members[i], bm = family.members[j]; let k = am.rel?.[j] || autoRel(a, b); const old = STAGES.indexOf(a.age) - STAGES.indexOf(b.age); if (k === 'partner' ? !(grown(a) && grown(b)) : k === 'parent' ? old < 0 : k === 'child' && old > 0) k = autoRel(a, b); if (k === 'partner') { rel(a, b).s = rel(b, a).s = 'married'; } else if (k === 'parent') { setKin(a, b, 'child', 'parent'); b.parents.push(a.id); } else if (k === 'child') { setKin(a, b, 'parent', 'child'); a.parents.push(b.id); } else if (k === 'sibling') setKin(a, b, 'sibling'); const v = { partner: [70, 60], parent: [55, 50], child: [55, 50], sibling: [40, 35], friend: [45, 35] }[k] || [20, 10]; for (const R of [rel(a, b), rel(b, a)]) { R.d = v[0]; R.l = v[1]; R.met = 1; } if (k === 'partner') { a.kissed.push(b.id); b.kissed.push(a.id); } }));
   fillDefaults(G);

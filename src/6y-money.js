@@ -11,7 +11,7 @@ const LIVING = { baby: 40, toddler: 40, child: 70, teen: 85, adult: 110, elder: 
 function houseBill() {
   const l = fam(), lot = lotWorth(homeLot()); let house = 40 + lot * .021 + l.length * 15, live = l.reduce((s, p) => s + LIVING[p.age], 0);
   const pens = l.reduce((s, p) => s + (p.pension && (p.age === 'elder' || !p.job) ? p.pension * 3 : 0), 0), E = G.earn + pens, tax = .45 * Math.max(0, G.earn + pens - 500) + .2 * Math.max(0, G.earn + pens - 1500);
-  const most = Math.max(60, E * .55 + G.money * .03), k = Math.min(1, most / (house + live + tax)); G.earn = 0;
+  const most = Math.max(60, (house + live) * .4, E * .7 + G.money * .06), k = Math.min(1, most / (house + live + tax)); G.earn = 0;
   return { house: Math.round(house * k), live: Math.round(live * k), tax: Math.round(tax * k), eased: k < 1 };
 }
 /** three days after the reminder something is added */
