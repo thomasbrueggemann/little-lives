@@ -41,7 +41,7 @@ That could have gone better. {p} is now an elder = Das hätte besser laufen kön
 Grew up well = Glücklich älter geworden
 Grew up badly = Unglücklich älter geworden
 Grow up well = Glücklich älter werden
-{p} growing up badly = {p} wird unglücklich groß
+{p} growing up badly = {p} wird unglücklich älter
 
 # ---------- wants and fears ----------
 Fall for somebody = Sich verknallen
