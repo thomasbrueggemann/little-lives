@@ -34,7 +34,7 @@ buildHook('meshObj',(g,o)=>{const m=g(o);o._wm=null;roomLook(o);return m;});
 let roomNight=0,roomUp=new Set();
 const roomFlame=t=>t==='candle'||t==='candelab',roomLit=o=>OBJ[o.type].light&&(OBJ[o.type].cat==='light'||roomFlame(o.type))&&!OBJ[o.type].fire;
 /** is this lamp out? In the evening they go on by themselves; candles only burn for somebody, and when the whole house sleeps it is dark */
-function roomDark(o){if(o.qs===0)return true;if(o.qs===1)return false;const r=roomOfO(o);if(roomFlame(o.type))return!(o.ql>G.t)&&!roomUp.has(r);return roomNight&&!roomUp.has(r)&&o.type!=='nightlight';}
+function roomDark(o){if(o.qs===0)return true;if(o.qs===1)return false;const r=roomOfO(o);if(!r)return false;if(roomFlame(o.type))return!(o.ql>G.t)&&!roomUp.has(r);return roomNight&&!roomUp.has(r)&&o.type!=='nightlight';}
 buildHook('candleLit',(g,o)=>!G||G.out?g(o):o.qs===0||(OBJ[o.type].warm&&!roomFlame(o.type)?false:g(o)||roomDark(o)));
 {const sw=(l,v)=>{for(const o of l)if(v==null)delete o.qs;else o.qs=v;snd('switch',l[0]&&{x:l[0].x,z:l[0].z});};
 ACTS.lampsw={n:'The light',ic:'💡',ok:()=>!G.out&&(hourDark()||hour()>16),*gen(){},to(p,o){
