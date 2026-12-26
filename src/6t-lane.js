@@ -116,7 +116,7 @@ function laneBackAsk(p,q,e){G.owe=G.owe.filter(x=>x!==e);const ok=chance(.45+q.p
 OBJ.laneforks={n:'Forks in the lawn',d1:'One can eat in the garden now.',w:1,d:1,env:-4,p:0,cols:['#c9d2d6'],layer:'item',acts:['lanepull'],sys:1};
 MODEL.laneforks=()=>[0,1,2,3,4,5,6,7,8].flatMap(i=>{const x=(i%3-1)*.3,z=(Math.floor(i / 3)- 1)*.3;return[B(.012,.17,.006,STEEL,x,0,z),B(.05,.012,.006,STEEL,x,.17,z),...[-.021,0,.021].map(a=>B(.007,.07,.005,STEEL,x+a,.18,z))];});
 function laneForks(){
-  const S=G.lv,q=S.mad&&byId(S.mad[0]);if(!S.mad||day()<S.mad[1]||G.out||G.trip)return;S.mad=null;if(!q||q.hh||!atHome(q))return;let n=0;S.fork=q.id;
+  const S=G.lv,q=S.mad&&byId(S.mad[0]);if(!S.mad||day()<S.mad[1]||G.out||G.trip)return;S.mad=null;if(!q||q.hh||!atHome(q)||S.forkD>day()-16)return;let n=0;S.fork=q.id;S.forkD=day();
   for(let i=0;i<60&&n<3;i++){const x=irnd(1,LW-2),z=irnd(LD-7,LD-2);if(!roomAt(x,z)&&walkable(x,z)&&!L.objs.some(o=>o.x===x&&o.z===z)){addObj('laneforks',x,z);n++;}}if(n){feel(q,fam()[0],6);note(`Forks are standing in our lawn, in neat rows. Across the road ${q.first} is watering something that is not thirsty`,'🍴',q);}
 }
 ACTS.lanepull={n:'Pull out the forks',ic:'🍴',ad:{room:8},auto:p=>big(p)?3+p.pers.neat*.8:-99,ok:big,gen:function*(p,o){if(!(yield*goto(p,cellsAround(o)))||!L.objs.includes(o))return;p.face=angTo(p,o.x+.5,o.z+.5);yield*wait(p,12,{pose:'tend',r:{fun:.4},tick:dt=>{if(chance(dt*.3))bubble(p,pick(['🍴','😤','😆']));},until:()=>!L.objs.includes(o)});if(!L.objs.includes(o))return;removeObj(o);snd('drop',p);if(L.objs.some(o=>o.type==='laneforks'))return;const q=byId(G.lv.fork),n=irnd(25,29);if(q&&p.hh){const t=`${p.first} has pulled out ${n} forks. One of them had a name on it: ${q.first}`;note(t,'🍴',p);remember(p,'🍴',t,0);}}};
