@@ -118,7 +118,7 @@ const ROOMACT={
 
   /* rugs */
   lierug:{n:'Lie on the rug',ic:'☁️',on:['rug'],ok:(p,o)=>big(p)&&!!roomRugSpot(p,o),ad:{comfort:14,fun:14},auto:p=>worn(p)?-99:0,taste:p=>(p.age==='elder'?.2:p.age==='adult'?1.1:2.6)*(1.5-p.pers.neat*.07),oft:2,
-    *gen(p,o,x,A){const c=roomRugSpot(p,o);if(!c||!(yield*goto(p,[c])))return;hopIn(p,c[0],c[1],o.r*Math.PI/2);const s0=G.t;try{yield*wait(p,A?.auto?18:35,{pose:'ruglie',r:{comfort:1,fun:.9,energy:.04},until:()=>enough(p,s0),tick:dt=>{if(chance(dt*.06))bubble(p,pick(['☁️','🎶','🕸️','💭','🐇']));}});}finally{release(p);}roomSay(p,'lierug',o.qd>5?0:2,A,{bad:0});if(o.qd>5)bubble(p,'🤧');}},
+    *gen(p,o,x,A){const c=roomRugSpot(p,o);if(!c||!(yield*goto(p,[c])))return;hopIn(p,c[0],c[1],o.r*Math.PI/2);{const[X,Z]=center(o),f=dirOf(o.r),e=clamp((X-p.x)*f[0]+(Z-p.z)*f[1],-.5,.5);p.x+=f[0]*e;p.z+=f[1]*e;}const s0=G.t;try{yield*wait(p,A?.auto?18:35,{pose:'ruglie',r:{comfort:1,fun:.9,energy:.04},until:()=>enough(p,s0),tick:dt=>{if(chance(dt*.06))bubble(p,pick(['☁️','🎶','🕸️','💭','🐇']));}});}finally{release(p);}roomSay(p,'lierug',o.qd>5?0:2,A,{bad:0});if(o.qd>5)bubble(p,'🤧');}},
   beatrug:{n:'Beat the rug outside',ic:'💨',on:['rug'],ok:(p,o)=>roomGrown(p)&&roomOfO(o)>0&&(o.qd||0)>1&&!hourDark()&&!raining()&&!snowing(),ready:o=>(o.qd||0)>5&&roomOfO(o)>0&&!hourDark()&&!raining()&&!snowing(),w:(p,o)=>p.pers.neat>4?p.pers.neat*.6+Math.min(3,o.qd*.2):0,
     *gen(p,o,x,A){if(!(yield*goto(p,cellsOf(o).concat(cellsAround(o)))))return noWay(p,o);yield*wait(p,1.5,{pose:'crouch'});const c=lawnCell(p,1);if(!c)return bubble(p,'🤷');o._hid=1;const big1=(o.qd||0)>9;p._walkas='carryup';p._gear='rugroll';let n=0,bar=null;
       try{if(!(yield*goto(p,[c])))return;p._walkas=p._gear=null;p.face=0;bar=roomHang(o,p);yield*wait(p,9,{pose:'beatrug',skill:'body',rate:.6,r:{fun:.5},tick:dt=>{n-=dt;if(n<0){n=.75;roomDust(p.x+.1,1.05,p.z+.5,5);snd('thud1',p);}}});
@@ -129,7 +129,7 @@ const ROOMACT={
   windclock:{n:'Wind the clock',ic:'🕰️',on:['gclock','cuckoo'],ok:(p,o)=>roomGrown(p)&&G.t-(o.qn??0)>1440,ready:o=>G.t-(o.qn??G.t)>1440*4.5,w:(p,o)=>(p.age==='elder'?3:0)+p.pers.neat*.5+(roomStopped(o)?2:0),
     *by(p,o,x,z){const s=roomStopped(o);snd('ratch',p);yield*wait(p,3,{pose:'reach',tick:dt=>{if(chance(dt*1.2))snd('ratch',p);}});o.qn=G.t;roomClock(o);roomSay(p,'windclock',s?3:2,p._cur?.a);}},
   battery:{n:'Change the battery',ic:'🔋',on:['smoke'],ok:(p,o)=>roomGrown(p)&&G.t-(o.qb??G.t)>1440*9&&G.money>=4,ready:o=>G.t-(o.qb??G.t)>1440*14,w:p=>9,*by(p,o,x,z){yield*wait(p,4,{pose:'reach',skill:'mechanical'});pay(-4);o.qb=G.t;snd('ding',p);bubble(p,'🔋');roomSay(p,'battery',2,p._cur?.a);}},
-  hat:{n:'Put a hat on it',ic:'🎩',on:Object.keys(ROOMHEAD),v:1,ok:(p,o)=>big(p)&&!o.qh,ready:o=>!o.qh&&(G.hatN||0)<G.t,w:p=>p.pers.playful>6?p.pers.playful*.55+(p.age==='child'?2:0):0,
+  hat:{n:'Put a hat on it',ic:'🎩',on:Object.keys(ROOMHEAD),v:1,ok:(p,o)=>big(p)&&!!ROOMHEAD[o.type]&&!o.qh,ready:o=>ROOMHEAD[o.type]&&!o.qh&&(G.hatN||0)<G.t,w:p=>p.pers.playful>6?p.pers.playful*.55+(p.age==='child'?2:0):0,
     *by(p,o,x,z){yield*wait(p,2.5,{pose:'reach'});o.qh=irnd(1,ROOMHATS.length);o.qhd=day();G.hatN=G.t+1440*3;bubble(p,'😄');p.needs.fun=clamp(p.needs.fun+9);for(const q of present())if(q!==p&&big(q)&&!asleep(q)&&roomSame(q,p)){const y=q.pers.playful+q.pers.nice>9;bubble(q,y?'😂':'🙄');q.needs.fun=clamp(q.needs.fun+(y?7:0));changeRel(q,p,y?2:-1,.4);}roomSay(p,'hat',2,p._cur?.a);}},
   unhat:{n:'Take the hat off again',ic:'🎩',on:Object.keys(ROOMHEAD),ok:(p,o)=>big(p)&&!!o.qh,ready:o=>o.qh&&day()-(o.qhd||0)>1,w:p=>p.pers.neat>6&&p.pers.playful<6?6:0,*by(p,o,x,z){yield*wait(p,1.8,{pose:'reach'});o.qh=0;bubble(p,'😌');}},
   feedfish:{n:'Feed the fish',ic:'🐟',on:['goldfish'],ok:(p,o)=>big(p),ready:o=>(o.qf||0)<2&&o.qfd!==day()||o.qfd===day()&&chance(.1),w:p=>3+p.pers.nice*.3+(p.age==='child'?3:0),
@@ -147,7 +147,7 @@ const ROOMACT={
 const roomCook=(p,o)=>G.people.find(q=>q!==p&&!q.away&&!q.svc&&q._pose==='cook'&&['dinner','meal','bake','makejam','whisk','serve'].includes(q._cur?.a.key)&&roomSame(q,o)&&Math.hypot(q.x-o.x-.5,q.z-o.z-.5)<4.5);
 const roomCrowd=(p,o)=>present().find(q=>q!==p&&big(q)&&!q.svc&&!asleep(q)&&!q._hold&&roomSame(q,o));
 /** a tile of the rug where one can lie down without a table on the stomach */
-const roomRugSpot=(p,o)=>{const l=cellsOf(o),t=taken(p),f=dirOf(o.r),ok=c=>walkable(...c)&&cost[pi(...c)]<2&&!t.has(pi(...c));return l.filter(c=>ok(c)&&(ok([c[0]+f[0],c[1]+f[1]])||ok([c[0]-f[0],c[1]-f[1]]))).sort((a,b)=>Math.hypot(a[0]-p.x,a[1]-p.z)-Math.hypot(b[0]-p.x,b[1]-p.z))[0];};
+const roomRugSpot=(p,o)=>{const l=cellsOf(o),t=taken(p),f=dirOf(o.r),ok=c=>walkable(...c)&&cost[pi(...c)]<2&&!t.has(pi(...c));return l.filter(c=>ok(c)&&(ok([c[0]+f[0],c[1]+f[1]])||ok([c[0]-f[0],c[1]-f[1]]))).sort((a,b)=>roomMid(o,a)-roomMid(o,b)||Math.hypot(a[0]-p.x,a[1]-p.z)-Math.hypot(b[0]-p.x,b[1]-p.z))[0];},roomMid=(o,c)=>{const[X,Z]=center(o);return Math.round(Math.hypot(c[0]+.5-X,c[1]+.5-Z)*4);};
 const roomStopped=o=>G.t-(o.qn??G.t)>1440*6;
 /** a clock that has run down stands still, hands, pendulum, bird and all */
 function roomClock(o){const u=o._m?.userData;if(!u)return;if(roomStopped(o)){if(u.h){u.h0=u.h;u.h=null;}}else if(u.h0){u.h=u.h0;u.h0=null;}}
