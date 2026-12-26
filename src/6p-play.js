@@ -304,10 +304,10 @@ const playPals=p=>towns().filter(q=>p.rel[q.id]?.met&&!q.dead&&big(q)).sort((a,b
 Object.assign(TASTE,{hide:p=>p.age==='child'?3.5:1.4,kite:playTaste(2,'active',.2,'c'),cycle:p=>p.age==='child'?(p.bike<100?4.5:3.2):1.4+(p.pers.active-5)*.3,crayons:playTaste(3.4,'active',-.2),pushcart:()=>5,photo:playTaste(.8,'outgoing',.15),letter:p=>1.2+(5-p.pers.outgoing)*.2});
 
 /* ---------- music together: everybody who plays on this floor plays in the same piece ---------- */
-const PLAYINS={violin:'violins',dbass:'bassist',accordion:'squeeze',trumpet:'blow',mic:'croon',synth:'keys'},playIns=q=>{const a=q._cur?.a,o=q._use;return PLAYINS[q._pose]||!a?.o?null:['jam','gig','busker'].includes(a.key)&&Object.values(PLAYINS).includes(q._pose)?OBJ[a.o.type].ins:q._pose==='piano'?'piano':q._pose==='strum'?'guitar':q._pose==='drum'?'drums':null;};
+const PLAYINS={violin:'violins',dbass:'bassist',accordion:'squeeze',trumpet:'blow',mic:'croon',synth:'keys',fharp:'fharp',fpads:'fpads'},playIns=q=>{const a=q._cur?.a,o=q._use;return PLAYINS[q._pose]||!a?.o?null:['jam','gig','busker'].includes(a.key)&&Object.values(PLAYINS).includes(q._pose)?OBJ[a.o.type].ins:q._pose==='piano'?'piano':q._pose==='strum'?'guitar':q._pose==='drum'?'drums':null;};
 const playBand=p=>present().filter(q=>playIns(q)&&(q===p||playNear(p,q,11))),playGood=l=>l.reduce((s,q)=>s+q.skills.creativity,0) / l.length+Math.min(2,(l.length-1)*.6);
 function*playMusic(p,o,m,A,each){
-  const n=OBJ[o.type].ins,big1=n==='mic'||n==='synth';if(!big1)o._hid=1;let c=0;const s0=G.t;
+  const n=OBJ[o.type].ins,big1=n==='mic'||n==='synth'||OBJ[o.type].big;if(!big1)o._hid=1;let c=0;const s0=G.t;
   try{yield*wait(p,m,{pose:PLAYINS[n],skill:n==='mic'?'charisma':'creativity',rate:.9,r:{fun:.7},tick:dt=>{
     const l=playBand(p);if(l.length>1){p.needs.social=clamp(p.needs.social+.7*dt);p.needs.fun=clamp(p.needs.fun+.3*dt);for(const q of l)if(q!==p){const R=rel(p,q);R.met=1;R.d=clamp(R.d+.06*dt);}}if((c+=dt)>12){c=0;const k=playGood(l);for(const q of present())if(big(q)&&!l.includes(q)&&playNear(p,q,8)&&!asleep(q)){q.needs.fun=clamp(q.needs.fun+(k-2.5)*.8);if(chance(.35))bubble(q,k>5?'👏':k>2.5?'🎶':'🙉');if(k>5&&!q._cur&&!q._on)pose(q,'clap');}if(chance(.3))bubble(p,'🎵');}
     each?.(dt,l);},until:()=>worn(p)||o.broken||A?.auto&&enough(p,s0)});}finally{o._hid=0;}
