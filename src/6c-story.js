@@ -113,8 +113,9 @@ const on = (x, step, days) => { x.nx = 1; x.s = step; x.t = G.t + days * 1440; }
 const monday = () => { let d = Math.floor(G.t / 1440 + .8); while ((d + 5) % 7) d++; return d + .37 - G.t / 1440; };
 function letterFrom(from, t) { G.post.unshift({ d: day() + 1, f: from, t, n: 1 }); G.post.length = Math.min(G.post.length, 24); note(from ? `A letter from ${from} is in the mailbox` : 'A letter without a sender is in the mailbox', '📬'); }
 /** the generation of a person, counted from those who were there at the start; ancestors nobody has met do not count */
-const bloodline = p => 1 + Math.max(0, ...p.parents.map(info).filter(q => q && !(q.died < 0)).map(bloodline));
-function chronicle(ic, t) { if (G.chron.some(e => e.t === t && e.d > day() - 40)) return; G.chron.unshift({ d: day() + 1, ic, t, g: Math.max(1, ...fam().filter(grown).map(bloodline)) }); G.chron.length = Math.min(G.chron.length, 120); }
+/** how many generations after those who moved in here first. Whoever is born into two of them belongs to the older one */
+const bloodline = (p, n = 0) => G.st.root?.includes(p.id) ? 1 : 1 + Math.min(...p.parents.map(i => info(i)).filter(q => q && n < 9).map(q => bloodline(q, n + 1)));
+function chronicle(ic, t) { if (G.chron.some(e => e.t === t && e.d > day() - 40)) return; G.chron.unshift({ d: day() + 1, ic, t, g: Math.max(G.chron[0]?.g || 1, ...fam().filter(grown).map(p => bloodline(p)).filter(isFinite)) }); G.chron.length = Math.min(G.chron.length, 120); }
 /** somebody has told us a piece of the riddle */
 function clue(k, by) { const M = G.myst; if (!M || M.c[k] || M.end) return false; M.c[k] = day() + 1; const n = Object.keys(M.c).length; note(by ? `${by.first} knows something about the night of the fair. It is in the family book` : 'Something about the night of the fair. It is in the family book', '🧩', by); snd('want'); if (n === 1) chronicle('🧩', 'Heard of Ambrose Fennel for the first time'); return true; }
 /** Otto Brown takes off the moustache. how: 'home' he goes back to Odile, 'own' he stays where he is, under his own name */
