@@ -167,7 +167,7 @@ function*playSolo(p,o,x,A,k){
   const D=PLAYS[k],au=A?.auto;if(D.tub){const t=nearest(p,'tub');if(!t||!(yield*use(p,o)))return;yield*wait(p,1.5,{pose:'cook'});if(!(yield*use(p,t)))return;}else if(D.at||!OBJ[o.type].slots?.length){if(!(yield*goto(p,cellsAround(o))))return;p.face=angTo(p,...center(o));p._use=o;}else if(!(yield*use(p,o)))return;
   if(D.stock&&!G.out&&!A?.paid){if(G.stock<D.stock)return;G.stock-=D.stock;if(A)A.paid=1;}if(D.hide)o._hid=1;if(D.gear)p._gear=D.gear;const s0=G.t,lv=playLv(p,D.sk,D.e),z=(D.pro?stint({auto:au}):D.m);let end=0;p._act=-99;p._stop=0;
   try{yield*wait(p,z,{pose:D.ps,prop:D.pr,skill:D.sk,rate:.8,r:D.r,tick:dt=>{PLAYEACH[k]?.(p,o,dt,lv,G.t-s0);if(D.pro&&(o.pr=(o.pr||0)+dt*D.pro*(.6+p.skills[D.sk]*.09))>=100){o.pr=0;end=1;}},until:()=>end||p._stop||worn(p)&&z>12||!L.objs.includes(o)||!D.pro&&z>20&&p.needs.fun>97&&G.t-s0>25});}finally{o._hid=0;p._gear=null;}
-  if(au&&G.t-s0<3&&!end)p._bad[o.id]=G.t;else playOft(p,k,1);
+  if(!L.objs.includes(o))return;if(au&&G.t-s0<3&&!end)p._bad[o.id]=G.t;else playOft(p,k,1);
   if(!D.pro||end)PLAYFIN[k]?.(p,o,lv,A,x);else if(p.hh&&!au)playSay(p,k,1,A,{n:Math.round(o.pr)});ev(p,'do:'+k);if(!D.pro||end)if(PLAYFIN[k]===undefined)playSay(p,k,lv,A);if(D.bad)playBreak(p,o,D.bad,A);
 }
 for(const k in PLAYS){const D=PLAYS[k];ACTS[k]={n:D.n,ic:D.ic,ad:D.ad,v:1,auto:(p,o)=>worn(p)?-999:D.auto?D.auto(p,o):0,ok:(p,o)=>playFits(D.a,p)&&!o.broken&&(!D.out||!hourDark())&&(!D.ok||D.ok(p,o)),gen:(p,o,x,A)=>playSolo(p,o,x,A,k)};const T0=playTaste(...D.t);TASTE[k]=p=>T0(p)*playOft(p,k);if(D.on)OBJ[D.on].acts.push(k);}
