@@ -207,9 +207,9 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
   /** the secrets of a ready household come in the evening, when everybody is back from work and school */
   const secret = () => { for (const k in PLOTS) if (PLOTS[k].sec && G.plot.done[k] == null && !running(k)) { const who = PLOTS[k].if(); if (who) return startPlot(k, who); } };
   storyTime = function (H) {
-    const P = G.plot, S = G.tl; if (G.out || G.trip || G.event || modal || $('#pie') || H < 9 || H > 20 || !home(p => big(p) && !asleep(p)).length || fam().some(p => p._dying)) return;
-    const here = x => { const l = x.who.map(byId).filter(p => p?.hh); return G.t > x.t + (PLOTS[x.k].own ? 720 : 2880) ? !l[0]?.away : !l.some(p => p.away); };
-    const W = sky(); let own = P.next && (H > 16 && !W.hush && G.t > (S.log[0]?.t || 0) + 240 && secret() || G.t > (S.log[0]?.t || 0) + 480 && P.on.find(x => PLOTS[x.k].own && G.t > x.t && here(x))); if (!own && P.next && (G.t < P.next || H < 19 && chance(.55))) return;
+    const P = G.plot, S = G.tl; if (G.out || G.trip || G.event || modal || film || filmQ.some(q => G.t - q.t < 30) || $('#pie') || H < 9 || H > 20 || !home(p => big(p) && !asleep(p)).length || fam().some(p => p._dying)) return;
+    const here = x => { if (x.v.eve) return false; const l = x.who.map(byId).filter(p => p?.hh); return G.t > x.t + (PLOTS[x.k].own ? 720 : 2880) ? !l[0]?.away : !l.some(p => p.away); };
+    const W = sky(); let own = P.next && (H > 16 && !W.hush && G.t > (S.log[0]?.t || 0) + 240 && secret() || G.t > (S.log[0]?.t || 0) + 480 && P.on.find(x => (PLOTS[x.k].own || PLOTS[x.k].first) && G.t > x.t && here(x))); if (!own && P.next && (G.t < P.next || H < 19 && chance(.55))) return;
     if (!P.next) { P.next = G.t + (ownTale() ? 0 : 900); P.fresh = Math.max(P.fresh, G.t + 1000); S.card = G.t + 2600; if (P.next > G.t) return; }
     const due = P.on.filter(x => G.t >= x.t && here(x) && (!W.hush || x.v.heir || PLOTS[x.k].own || talesKind(x.k)[1] > 0)).sort((a, b) => a.t - b.t);
     /** what the player has just done is answered before older threads go on, but never twice in a row */

@@ -3,7 +3,7 @@
 
    HOUSES gets one plan per household of LANE: the usual house, less some
    things and more of others. PLOTS holds the stories, one after the other:
-     w: weight · again: days until it may come back · own: the household's own story, comes first · dead: the cast may include people from the family tree
+     w: weight · again: days until it may come back · own: the household's own story, comes first · dead: the cast may include people from the family tree · first: goes before everybody else’s
      if: returns the people it is about, or null
      s:  the steps. Each gets the people and the running plot x (x.v: what it has to remember) and returns
          { ic, t: title, tx: text, who: faces, o: [[button, what happens, may it be pressed?], …] }
@@ -326,6 +326,28 @@ Object.assign(PLOTS, {
       ['Leave it as it is', () => { mem(a, '☎️', `Kept ${t.first}’s voice on the machine`, 1); for (const p of bigs()) lift1(p, 5); return 'Once a week somebody in the family calls from the kitchen, too. Nobody talks about it. The telephone bill does.'; }],
       ['Record a new one, together', () => { for (const p of bigs()) { lift1(p, 8); p.needs.social = clamp(p.needs.social + 15); } mem(a, '☎️', 'Recorded a new message, with everybody', 1); return `It takes eleven attempts. In the last one somebody laughs in the background, and for a moment they all think that it was ${t.first}. They keep that one.`; }]] }),
   ] },
+  /* two who have parted, and the child of both: [the child, one, the other] */
+  photo: { w: 0, first: 1, again: 4, tl: [2, 0, 'child'], if: () => null, s: [
+    ([k, a, b], x) => { for (const q of [a, b]) if (!q.hh) comes(q); return { ic: '🖼️', t: 'The holiday photo', tx: `${k.first} has taken the holiday photo off the wall. In it ${a.first} and ${b.first} are laughing at something outside the picture. ${k.first} would like to know whether it goes back up.`, o: [
+      ['Hang it up again', () => { x.h = ''; on(x, 1, 3); feel(k, a, 8, 5); feel(k, b, 8, 5); lift1(k, 12); mem(k, '🖼️', 'The holiday photo went back on the wall', 1); return `“It did happen,” says ${a.first}. “It was a very good ice cream,” says ${b.first}. ${k.first} straightens the frame twice, although it is straight.`; }],
+      [`Say together that it is not ${k.first}’s fault`, () => { x.h = ''; on(x, 1, 3); feel(k, a, 6, 8); feel(k, b, 6, 8); lift1(k, 16); mem(k, '🫂', 'Was told by both that it was nobody’s fault', 1); return `${a.first} says it and ${b.first} says it, and it is the first thing they have agreed on all week. ${k.first} nods. At bedtime ${k.first} asks again, to be on the safe side. The answer has not changed.`; }],
+      ['Say that there is no time for that now', () => { x.h = ''; on(x, 1, 3); feel(k, a, -8, -6); feel(k, b, -8, -6); lift1(k, -12); mem(k, '🖼️', 'Asked about the holiday photo, and nobody had time', 0); return `Later ${k.first} does not ask any more. The nail is still in the wall. Everybody who walks past looks at it, and nobody says a word about the nail.`; }]] }; },
+    ([k, a, b]) => partnerOf(a) === b ? null : ({ ic: '✉️', t: 'In two copies', tx: `The school has rung. ${k.first} has asked for every letter in two copies, “one for each, so that nobody has to ask the other”. It has been done. The secretary says that she had to look out of the window for a moment.`, o: [
+      ['Read the next one together, all three', () => { if (!b.hh) comes(b); feel(k, a, 8, 8); feel(k, b, 8, 8); feel(a, b, 6, 0); lift1(k, 14); mem(k, '✉️', `${a.first} and ${b.first} still came to everything together`, 1); chronicle('✉️', `${a.first} and ${b.first} are no longer a couple, but still ${k.first}’s parents`); return `It is about head lice. They read it to the end, all three at one table, and ${b.first} does the voice of the headmaster. The second copy becomes an aeroplane.`; }],
+      ['Let the grown-ups do the asking from now on', () => { feel(k, a, 6, 5); lift1(k, 10); if (k.grade != null) k.grade = clamp(k.grade + 5, 0, 100); mem(k, '✉️', 'Did not have to be the postman', 1); chronicle('✉️', `${a.first} and ${b.first} talk to each other again, about the important things`); return `“That is our job,” says ${a.first}. “You have homework.” ${k.first} has never been so pleased about homework, and does not let it show.`; }],
+      [`Be glad that ${k.first} is so sensible`, () => { feel(k, a, -4, -8); feel(k, b, -4, -8); lift1(k, -10); mem(k, '✉️', `Carried the news from ${a.first} to ${b.first} and back`, 0); chronicle('✉️', `${k.first} is the postman between ${a.first} and ${b.first} now`); return `${k.first} is very sensible. ${k.first} knows who pays for the shoes, who has not rung back and what must not be mentioned at dinner. It is a lot to carry, for somebody with a school bag.`; }]] }),
+  ] },
+  /* the child of somebody who has died: [the child, the dead one, whoever is left] */
+  plate: { w: 0, first: 1, again: 4, dead: 1, tl: [2, 0, 'loss'], if: () => null, s: [
+    ([k, t, s], x) => ({ ic: '🍽️', t: 'One plate too many', tx: `${k.first} has laid the table, and there is one plate too many. ${k.first} has noticed it, too, and is still holding it. It is the one with the chip, the one ${t.first} always took.`, o: [
+      ['Leave it where it always was', () => { x.h = ''; on(x, 1, 3); lift1(k, 10); mem(k, '🍽️', `Laid the table for ${t.first} a while longer`, 1); return `The place stays empty, and nobody says that it is empty. Towards the end of the meal ${k.first} tells it what happened at school.`; }],
+      ['Hold on to the plate together', () => { x.h = ''; on(x, 1, 3); feel(k, s, 12, 12); lift1(k, 14); lift1(s, 8); mem(k, '🍽️', `Cried with ${s.first} over a plate`, 1); return `${s.first} takes the other side of it. They stand like that until the soup is cold. Then they warm it up again, and ${k.first} eats two helpings.`; }],
+      ['Put it away quickly', () => { x.h = ''; on(x, 1, 3); feel(k, s, -6, -4); lift1(k, -12); mem(k, '🍽️', `${t.first}’s plate was put away too quickly`, 0); return `The cupboard door closes a little too loudly. ${k.first} eats what is there and asks to be excused. The next day ${k.first} does not want to lay the table.`; }]] }),
+    ([k, t, s]) => ({ ic: '📓', t: 'So that it does not get lost', tx: `${k.first} is afraid of forgetting how ${t.first} laughed. There is an exercise book for it now. So far it says: “Loud. Then quiet. Then loud again.”`, o: [
+      ['Fill the book together', () => { feel(k, s, 10, 10); lift1(k, 14); lift1(s, 10); learn(k, 'creativity', 20, 1.5); mem(k, '📓', `Wrote down everything about ${t.first}`, 1); chronicle('📓', `${k.first} and ${s.first} filled a book about ${t.first}`); return `${s.first} knows the thing with the keys, the song in the car and what ${t.first} really thought of the neighbours. After eleven pages they both have a stitch in the side.`; }],
+      ['Read it out by the stone', () => { lift1(k, 14); mem(k, '📓', `Reads to ${t.first} now and then`, 1); chronicle('📓', `${k.first} read to ${t.first}, by the stone`); return `${k.first} sits down in front of it and reads, with all the loud bits. A blackbird stays for the first two pages. ${t.first}, says ${k.first}, would have stayed for all of them.`; }, () => L.objs.some(o => o.type === 'urn' && o.who === t.id)],
+      ['Say that nobody forgets such things', () => { lift1(k, -10); mem(k, '📓', `Was afraid of forgetting ${t.first}, and was alone with it`, 0); chronicle('📓', `${k.first} put the book about ${t.first} away`); return `${k.first} closes the book. One day somebody asks what colour ${t.first}’s eyes were, and ${k.first} needs a moment. It is only a moment. ${k.first} is cross about it for years.`; }]] }),
+  ] },
   /* a friend asks for a small favour */
   parcel: { w: 1.2, again: 14, if: () => { for (const a of bigger(grown)) { const b = townie(q => grown(q) && isFriend(a, q)); if (b) return [a, b]; } return null; }, s: [
     ([a, b], x) => { comes(b); return { ic: '📦', t: 'A small favour', tx: `${b.first} asks whether a parcel may stand in the hall until Thursday. The parcel is ticking. “It is a clock,” says ${b.first}, a little too fast.`, o: [
@@ -451,6 +473,36 @@ Object.assign(PLOTS, {
       ['Hand over what is left', () => { pay(-Math.min(1500, Math.max(0, G.money))); G.myst.box = 'back'; if (m) feel(a, m, 8, 4); mem(a, '🧰', 'Handed in the cash box, a little late', 1); return '“Late, but dry,” Mina writes into the report. The lane finds out only that the money is back. She leaves the rest out. She has a great deal of practice in leaving things out.'; }, afford(100)],
       ['“It is the humidity”', () => { if (luck(a, .4)) { mem(a, '💧', 'Blamed the weather, successfully', 0); return 'Mina looks up. It is raining, by chance. She closes her notebook. “A damp spring,” she says. It is November, but she lets it pass.'; } pay(-Math.min(2400, Math.max(0, G.money))); for (const q of towns()) if (knows(a, q)) feel(a, q, -12, -4); mem(a, '🚓', 'Was led through the lane, dripping', 0); wag(`${a.first} had the cash box. The very small towels were not towels`); return 'It costs $2,400, with the fine. The whole lane is standing at the window, for the way to the station leads past every house. One would not have thought how many houses there are.'; }]] }; },
   ] },
+});
+/* ---------- the children, when their parents part or when one of them dies ----------
+   k.sad, for about four days: d: a death (1) or a parting (0) · who: the parents it is about · t: since when · n: how often somebody has sat down with them · l: the last time. photo and plate start here, not by chance */
+const UNDER = ['toddler', 'child', 'teen'], sadKids = l => fam().filter(k => UNDER.includes(k.age) && l.every(i => k.parents.includes(i)));
+/** parents who live under one roof and are no longer a couple: one of them might go */
+const apart = p => { const l = fam().filter(q => p.parents.includes(q.id)); return UNDER.includes(p.age) && l.length > 1 && partnerOf(l[0]) !== l[1] ? l : []; };
+FEARS.push(['gone', q => `${q} moving out`, '🧳', 2500, p => names(apart(p))]);
+/** somebody big who has time for the child: a parent first, taking turns when there are two */
+const comforter = k => { const l = fam().filter(q => q !== k && big(q) && !q.away && !asleep(q) && !q._hold && !q._dying), w = q => (k.parents.includes(q.id) ? 4 : 0) + (grown(q) ? 2 : 0) + (k.sad.who[k.sad.n % k.sad.who.length] === q.id ? 1 : 0); return l.sort((a, b) => w(b) - w(a))[0]; };
+/** the worry of those days: that the other one dies, too, or that one of the two moves out */
+function dread(k) {
+  const d = k.sad.d, q = d ? fam().find(q => k.parents.includes(q.id)) || fam().find(q => q !== k && grown(q)) : pick(apart(k)), F = q && FEARS.find(f => f[0] === (d ? 'died' : 'gone')); if (!F || !k.fears || k.fears.some(f => f.k === F[0])) return;
+  if (k.fears.length > 2) k.fears.pop(); k.fears.push({ k: F[0], a: q.id, tx: F[1](q.first), ic: F[2], pt: F[3] }); ui('wants');
+}
+function sadden(k, d, who) {
+  k.sad = { d, who, t: day(), n: 0 }; k.needs.fun = clamp(k.needs.fun - 50); k.needs.social = clamp(k.needs.social - 35); if (!big(k)) return; selfMood(k, 'grief', d ? 3 : 2); dread(k);
+  const key = d ? 'plate' : 'photo', s = d && [...fam()].sort((a, b) => k.parents.includes(b.id) - k.parents.includes(a.id) || grown(b) - grown(a)).find(q => q !== k && (grown(q) || q.age === 'teen')); if (running(key) || d && !s) return; startPlot(key, d ? [k.id, who[0], s.id] : [k.id, ...who], G.t + 900).h = '';
+}
+listen('breakUp', (_, a, b) => { for (const k of sadKids([a.id, b.id])) { remember(k, '💔', `${a.first} and ${b.first} parted`, 0); sadden(k, 0, [a.id, b.id]); } });
+listen('bury', (_, p) => { for (const k of sadKids([p.id])) { remember(k, '🕯️', `${p.first} passed away`, 0); sadden(k, 1, [p.id]); } });
+listen('moveOut', (h, ids) => { if (h) for (const k of fam()) for (const i of ids) if (UNDER.includes(k.age) && k.parents.includes(i) && !byId(i)?.hh) { ev(k, 'gone', i); remember(k, '🧳', `${byId(i).first} moved out`, 0, 1); } });
+listen('rollWants', (_, p) => { if (p.sad && p.hh && big(p)) dread(p); });
+listen('hourly', () => {
+  const H = Math.floor(hour()); for (const k of fam()) {
+    const s = k.sad; if (!s) continue; const [a, b] = s.who.map(byId); if (!s.d && a && b && partnerOf(a) === b) { delete k.sad; lift1(k, 14); mem(k, '💞', `${a.first} and ${b.first} found each other again`, 1); continue; }
+    if (s.n > 3 || day() > s.t + 5 || !UNDER.includes(k.age)) { delete k.sad; continue; }
+    if (H === 8 && day() > s.t) { const n = 40 - 7 * (day() - s.t); k.needs.fun = clamp(k.needs.fun - n); k.needs.social = clamp(k.needs.social - n); if (big(k)) selfMood(k, 'grief', .6); }
+    if (H < 15 || H > 20 || s.l === day() || G.out || G.trip || k.away || asleep(k) || k._hold || k._carried) continue; const q = comforter(k); if (!q || q._q.some(a => !a.auto) || q._cur && !q._cur.a.auto) continue;
+    s.l = day(); if (!big(k)) { s.n++; enqueue(q, careAct('cuddle', k)); continue; } const c = SOCIAL.comfort; enqueue(q, socialAct(c && c.ok(q, k) ? 'comfort' : 'hug', k, true)); if (!s.n++) note(s.d ? `${k.first} and ${q.first} talk about ${info(s.who[0]).first}, quietly at first and then not so quietly` : `${k.first} asks ${q.first} whether it was about the wet towels. It was not about the towels`, s.d ? '🕯️' : '💬', k);
+  }
 });
 /** the pond gives something back, once somebody has begun to wonder */
 listen('ev', (_, p, k) => { if (k === 'do:fish' && p.hh && G.out?.pl === 'park' && grown(p) && !G.myst.box && !G.myst.end && Object.keys(G.myst.c).length > 1 && !running('box') && chance(.4)) { G.myst.box = 'up'; const x = startPlot('box', [p]); tellPlot(x); } });
