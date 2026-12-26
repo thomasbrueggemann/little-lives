@@ -279,7 +279,7 @@ RESUME.tantrum=()=>tantrumAct();
 let rings=[]; // two groups at once are enough for a house
 const ringBusy=()=>(rings=rings.filter(g=>g.w===G&&g.end>G.t)).length>1;
 const RINGS={chat:['Gather for a chat','💬',34,1.15],joke:['Tell everybody a joke','🎤',13,1.5],cheers:['Raise a glass together','🥂',12,1.05],line:['Get everybody to dance','🪩',24,1.6],song:['Sing together','🎼',20,1.3],photo:['Take a group photo','📸',9,0],hug:['Hug everybody at once','🫂',9,.5]};
-const ringFolk=(p,k)=>present().filter(q=>q!==p&&big(q)&&!q.svc&&!q.ghost&&(q.hh||q.visit)&&!asleep(q)&&!offNow(q)&&!q._hold&&!q._busySoc&&!q._st&&lvl(q.z)===lvl(p.z)&&dist(p,q)<15&&(!q._cur||q._cur.a.auto&&!/^ring/.test(q._cur.a.key)&&!['pee','eatserved','eat'].includes(q._cur.a.key)||k==='photo'&&q._cur.a.auto!==false)&&!isMad(q,p)&&Math.min(q.needs.bladder,q.needs.hunger)>-45&&(k!=='hug'||homely(p,q))).sort((a,b)=>dist(a,p)-dist(b,p)).slice(0,k==='photo'||k==='line'||k==='joke'?7:5);
+const ringFolk=(p,k)=>present().filter(q=>q!==p&&big(q)&&!q.svc&&!q.ghost&&(q.hh||q.visit)&&!asleep(q)&&!offNow(q)&&!atStove(q)&&!q._hold&&!q._busySoc&&!q._st&&lvl(q.z)===lvl(p.z)&&dist(p,q)<15&&(!q._cur||q._cur.a.auto&&!/^ring/.test(q._cur.a.key)&&!['pee','eatserved','eat'].includes(q._cur.a.key)||k==='photo'&&q._cur.a.auto!==false)&&!isMad(q,p)&&Math.min(q.needs.bladder,q.needs.hunger)>-45&&(k!=='hug'||homely(p,q))).sort((a,b)=>dist(a,p)-dist(b,p)).slice(0,k==='photo'||k==='line'||k==='joke'?7:5);
 /** places for n people round c, or in rows; facing: where they look */
 function ringSpots(k,c,n,p){
 if(k==='photo'||k==='line'){const l=[];for(const[dx,dz]of k==='photo'?[[0,1],[1,0],[0,-1],[-1,0]]:[[0,1],[1,0]]){const s=[];for(let row=0;row<3;row++)for(const a of[0,1,-1,2,-2]){const f=(k==='photo'?2.6:0)+row*1.1,x=Math.floor(c[0]+.5+dx*f+dz*a),z=Math.floor(c[1]+.5+dz*f+dx*a);if(walkable(x,z)&&cost[pi(x,z)]<4&&roomAt(x,z)===roomAt(...c)&&!s.some(e=>e[0]===x&&e[1]===z)&&!(x===c[0]&&z===c[1]))s.push([x,z]);if(s.length>=n)break}if(s.length>l.length){l.length=0;l.push(...s);l.f=k==='photo'?Math.atan2(-dx,-dz):Math.atan2(dx,dz)}if(l.length>=n)break}return l}
@@ -393,7 +393,7 @@ return null
 }}
 /** now and then somebody gathers the others */
 function ringIdea(){
-if(ringBusy()||G.ringD===Math.floor(G.t/(G.event?90:720))||G.trip||!G.opts.will)return;const l=present().filter(q=>big(q)&&!q.svc&&!q.ghost&&!asleep(q)&&!q._hold&&(!q._cur||q._cur.a.auto)&&!q._q.length);if(l.length<3)return;const p=drawOne(l.filter(q=>q.hh),q=>.1+Math.max(0,trait(q,'outgoing'))*2);if(!p)return;const n=ringFolk(p,'chat').length;if(n<2||!chance(G.event?.5:.2))return;G.ringD=Math.floor(G.t/(G.event?90:720));if(p._cur)finish(p,true);
+if(ringBusy()||G.ringD===Math.floor(G.t/(G.event?90:720))||G.trip||!G.opts.will)return;const l=present().filter(q=>big(q)&&!q.svc&&!q.ghost&&!asleep(q)&&!q._hold&&!atStove(q)&&(!q._cur||q._cur.a.auto)&&!q._q.length);if(l.length<3)return;const p=drawOne(l.filter(q=>q.hh),q=>.1+Math.max(0,trait(q,'outgoing'))*2);if(!p)return;const n=ringFolk(p,'chat').length;if(n<2||!chance(G.event?.5:.2))return;G.ringD=Math.floor(G.t/(G.event?90:720));if(p._cur)finish(p,true);
 const E=G.event&&isParty(G.event),sad=mourning();enqueue(p,ringAct(drawOne(Object.keys(RINGS),k=>k==='photo'?(E?.5:.1)+(p.asp==='family'?.2:0):sad?k==='hug'||k==='chat'?1:0:k==='chat'?1:k==='joke'?.3+Math.max(0,trait(p,'playful')):k==='line'?(E?1.2:.15)+(musicOn(p)?.8:0):k==='song'?L.objs.some(o=>isA(o,'piano'))?.7:.1:k==='cheers'?E?.8:.1:p.asp==='family'?.4:.1),true))
 }
 
