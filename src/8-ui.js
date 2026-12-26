@@ -237,7 +237,12 @@ function drawStoreys() { const n = G && mode !== 'title' && mode !== 'cas' && L 
 window.onStoreys = drawStoreys;
 /** buying and building take the roof off for as long as they last */
 /** a chess table in front of the door costs a day's wages: say it when the shopping is done, not when the lift is waiting */
-function shutIn() { if (!G || G.out || G.trip) return; const p = present().find(p => p.hh && big(p) && !p._hold && !findPath(...(p._on?.exit || footing(p)), [CURB])); if (p) note(`${p.first} cannot get out to the street any more. Something is in the way`, '🚧', p, 1); }
+function shutIn() {
+  if (!G || G.out || G.trip) return; const out = p => findPath(...(p._on?.exit || footing(p)), [CURB]), p = present().find(p => p.hh && big(p) && !p._hold && !out(p)); if (!p) return;
+  const all = L.objs, o = all.slice(-60).reverse().find(o => { L.objs = all.filter(x => x !== o); refreshBlock(); return out(p); }); L.objs = all; refreshBlock(); // which one is it? The youngest whose absence opens the way
+  note(o ? `${p.first} cannot get out to the street any more. In the way: ${OBJ[o.type].n}` : `${p.first} cannot get out to the street any more. Something is in the way`, '🚧', p, 1);
+}
+listen('hourly', (_, H) => { if ((H === 5 || H === 17) && mode === 'live') shutIn(); }); // still shut in: say it again before the lift comes, not after
 function setMode(m) {
   if ((m === 'buy' || m === 'build') && (G?.out || G?.trip)) { note('Buying and building only work at home', '🏠'); return; }
   plotGrid.visible = m === 'buy' || m === 'build'; setTimeout(drawToolbar, 0);
