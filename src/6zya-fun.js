@@ -82,8 +82,8 @@ PLAYEND.fants=(l,o,g,A)=>{o.fd=day();const n=o.an??(o.an=20);for(const w of l)ne
 PLAYTURN.fants=(q,o,lv,l,g)=>{bubble(q,pick(['🐜','🐜','🍪','🚧','👀']));};
 
 /* --- looking for metal: over the whole garden, then into the case --- */
-ACTS.fdetect={n:'Search the garden for metal',ic:'🔎',sk:'logic',ad:{fun:34},v:0,ok:(p,o)=>big(p)&&!o.broken&&!hourDark()&&WX.rain<.4&&o.sd!==day(),auto:p=>worn(p)?-99:0,gen:function*(p,o,x,A){
-  if(!(yield*use(p,o)))return;yield*wait(p,2,{pose:'cook'});o._out=1;let got=0,best=null;const lv=playLv(p,'logic',.2),F=o.fi||(o.fi=[]);
+ACTS.fdetect={n:'Search the garden for metal',ic:'🔎',sk:'logic',ad:{fun:34},v:0,ok:(p,o)=>big(p)&&!o.broken&&!hourDark()&&WX.rain<.4&&o.sd!==day()&&(!o._out||p._cur?.a.o===o),auto:p=>worn(p)?-99:0,gen:function*(p,o,x,A){
+  if(!(yield*use(p,o)))return;yield*wait(p,2,{pose:'cook'});if(o._out||o.sd===day())return void bubble(p,'🤷');o._out=1;let got=0,best=null;const lv=playLv(p,'logic',.2),F=o.fi||(o.fi=[]);
   try{yield*playRoam(p,'fsweepd',A?.auto?3:5,playGarden,0,function*(i){
     needs1(p,'fun',4);learn(p,'logic',3);if(!chance(.45+lv*.1))return;snd('ding',p);bubble(p,'❗');p._gear=p._walkas=null;yield*wait(p,6,{pose:'dig',r:{hygiene:-.8},tick:dt=>{if(chance(dt*4))burst(p.x+sin(p.face)*.5,.1,p.z+cos(p.face)*.5,2,['#6b4a30','#8a6a44'],{v:.7,up:1.3,size:.06,g:5,life:.6});}});
     const k=clamp(Math.floor(rnd(0,3+lv*1.8)+(chance(.12)?3:0)),0,11),X=FUNFIND[k];got++;bubble(p,X[1]);if(!best||X[2]>best[2])best=[...X,k];if(!F.includes(k))F.push(k);p._gear=p._walkas='fsweepd';});}
