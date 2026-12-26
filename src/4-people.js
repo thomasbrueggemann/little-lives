@@ -714,8 +714,8 @@ const PROPS = {
 };
 const propCache = {};
 function setProp(r, name) {
-  if (r.propName === name) return; if (r.prop) { r.prop.parent.remove(r.prop); r.prop = null; } r.propName = name; if (!name) return;
-  const [m, hand, pos, ro] = PROPS[name](); const g = new THREE.Group(); g.add(m); if (ro) m.rotation.set(...ro); const bk = propCache[name] || (propCache[name] = bake(g)); const c = bk.clone(); c.position.set(...pos);
+  if (r.propName === name) return; if (r.prop) { r.prop.parent.remove(r.prop); r.prop = null; } r.propName = name; r.ph = ''; if (!name) return;
+  const [m, hand, pos, ro] = PROPS[name](); r.ph = hand; const g = new THREE.Group(); g.add(m); if (ro) m.rotation.set(...ro); const bk = propCache[name] || (propCache[name] = bake(g)); const c = bk.clone(); c.position.set(...pos);
   if (hand === 'both') { if (name === 'book') c.position.z *= .35 + .65 * r.P.q; r.b.chest.add(c); } else r.b['hand' + hand].add(c); r.prop = c;
 }
 

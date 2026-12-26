@@ -78,6 +78,8 @@
    WHAT IS EXPENSIVE: almost nothing, all of it runs on a few numbers per person (about 3 µs). A hand
      at a place costs more than an arm in degrees (1 µs), them.* most. Weights are only worked out
      when somebody starts something new. More than 30 m from the camera only gaits and ways of standing are left.
+     Names of the form x:… are for everyday phrases that fit many poses (p: standing, s: and l: sitting,
+     w: walking, t: talking, i: a moment): a hand that carries something takes no part in them.
    RULES: nothing here may write to G or to p except p._… ; no Math.random (use c.r()), so that a
      game goes the same way whether somebody looks or not. Calm wins: gaps of idle phrases are long on purpose.
    ============================================================ */
@@ -116,9 +118,9 @@ const Motion = (() => {
   const F = { L: [0, 0, 0, 0, 0], R: [0, 0, 0, 0, 0] }, O = { L: [0, 0, 0, 0, 0], R: [0, 0, 0, 0, 0] }, still = () => { for (const k of LR) F[k].fill(0); return F; };
   const op = (H, k) => { const l = H[k], n = H['n' + k]++; return l[n] || (l[n] = { o: [0, 0, 0] }); };
   function playOn(T, r, a, legs) {
-    const D = a.D, q = r.P.q, H = r.hn;
+    const D = a.D, q = r.P.q, H = r.hn, full = D.n[1] !== ':' || a.prop ? '' : r.kid ? 'both' : r.ph;
     for (const c of D.tr) {
-      if ((c.kd === 'l') !== legs) continue; let w = value(c, a.u, D.len) * a.g; if (w < .002) continue; if ((a.up || r.sat && !/^[sl]/.test(D.n)) && (c.kd === 'h' || c.kd === 'p' || c.p === 'tilt')) continue; const sd = a.mir ? FLIP[c.sd] : c.sd, s = SG[sd], m = a.mir ? -1 : 1, z = a.amp;
+      if ((c.kd === 'l') !== legs) continue; let w = value(c, a.u, D.len) * a.g; if (w < .002) continue; if ((a.up || r.sat && !/^[sl]/.test(D.n)) && (c.kd === 'h' || c.kd === 'p' || c.p === 'tilt')) continue; const sd = a.mir ? FLIP[c.sd] : c.sd; if (full && (full === 'both' || full === sd) && 'aiwg'.includes(c.kd)) continue; const s = SG[sd], m = a.mir ? -1 : 1, z = a.amp;
       switch (c.kd) {
         case 'c': { const x = V[0] * z, y = V[1] * z * m, l = -V[2] * z * m; if (c.p === 'body') { to3(T.spine, x * .45, y * .45, l * .45, w, c.add); to3(T.chest, x * .55, y * .55, l * .55, w, c.add); } else if (c.p === 'head') { to3(T.neck, x * .3, y * .3, l * .3, w, c.add); to3(T.head, x * .7, y * .7, l * .7, w, c.add); if (!c.add) r.mh = Math.max(r.mh, w); } else to3(T.root, x, y, l, w, c.add); break; }
         case 'a': { to3(T['arm' + sd], -V[0] * z, -s * V[2], s * V[1] * z, w, c.add); to3(T['fore' + sd], -V[3], -s * V[4], 0, w, c.add); if (!c.add) { const h = op(H, sd); h.fk = 1; h.w = w; } break; }
@@ -224,7 +226,7 @@ const Motion = (() => {
   /** who somebody is, for the weights */
   function whoIs(p, M, o) {
     const r = p._r, n = p.needs, l = p.look, x = p._on ? p.x : r.g.position.x, z = p._on ? p.z : r.g.position.z, out = !roomAt(Math.floor(p.x), Math.floor(p.z)), a = p.age;
-    return { p, o, r: () => rnd01(M), pers: p.pers || { neat: 5, outgoing: 5, active: 5, playful: 5, nice: 5 }, age: a, kid: a === 'child' || a === 'toddler', old: a === 'elder', teen: a === 'teen', f: p.g === 'f', feel: M.feel, energy: n?.energy ?? 50, fun: n?.fun ?? 50, hunger: n?.hunger ?? 50, social: n?.social ?? 50, hygiene: n?.hygiene ?? 50, skill: k => p.skills?.[k] || 0, preg: l.preg || 0, skirt: r.skirt, long: LONGHAIR.includes(l.hair) || l.hair === 'ponytail', glasses: l.glasses > 0 && l.glasses < 5, beard: l.beard > 1, out, cold: out && isWinter(), rain: out && (WX?.rain || 0) > .1, near: G.people.filter(q => q !== p && !q.away && !q._on === !p._on && Math.hypot(q.x - x, q.z - z) < 4).length, on: p._on ? asT(p._on.o) : '', soft: p._on && SOFT[p._on.o.type] || 0, table: p._on && !!p._v?.tb, act: p._cur?.a.key || '', hour: hour() };
+    return { p, o, r: () => rnd01(M), pers: p.pers || { neat: 5, outgoing: 5, active: 5, playful: 5, nice: 5 }, age: a, kid: a === 'child' || a === 'toddler', old: a === 'elder', teen: a === 'teen', f: p.g === 'f', feel: M.feel, energy: n?.energy ?? 50, fun: n?.fun ?? 50, hunger: n?.hunger ?? 50, social: n?.social ?? 50, hygiene: n?.hygiene ?? 50, skill: k => p.skills?.[k] || 0, preg: (l.preg || 0) / 2, skirt: r.skirt, long: LONGHAIR.includes(l.hair) || l.hair === 'ponytail', glasses: l.glasses > 0 && l.glasses < 5, beard: l.beard > 1, out, cold: out && isWinter(), rain: out && (WX?.rain || 0) > .1, near: G.people.filter(q => q !== p && !q.away && !q._on === !p._on && Math.hypot(q.x - x, q.z - z) < 4).length, on: p._on ? asT(p._on.o) : '', soft: p._on && SOFT[p._on.o.type] || 0, table: p._on && !!p._v?.tb, act: p._cur?.a.key || '', hour: hour() };
   }
   /** one of these, by weight; not what came last, and rarely what somebody near is doing */
   function choose(p, M, tab, c) {
@@ -262,7 +264,7 @@ const Motion = (() => {
 
   /** called by animate() after the pose: T is what the pose wants, everything here changes it. y: height of what is stood on */
   function run(T, r, name, y) {
-    const p = r.who, H = (r.sat = SIT[name], r.hn) || (r.hn = { L: [], R: [], nL: 0, nR: 0 }), du = r.du; r.mh = H.nL = H.nR = 0; let M = null; if (!r.gs) { r.gk = 1; r.grip.L.fill(0); r.grip.R.fill(0); }
+    const p = r.who, H = (r.sat = SIT[name], r.hn) || (r.hn = { L: [], R: [], nL: 0, nR: 0 }), du = r.du; r.mh = H.nL = H.nR = 0; let M = null; if (!r.gs) { r.gk = 1; r.grip.L.fill(0); r.grip.R.fill(0); } if (r.ph) { const g = r.propName === 'plate' ? .12 : r.ph === 'both' ? .3 : .72; for (const k of LR) if (r.ph === k || r.ph === 'both') r.grip[k].fill(g); }
     if (p && G && p.pers && !p.ghost && p.age !== 'baby' && !(film?.F.pose && film.l?.includes(p))) { const g = r.g.position, c = camera.position, d = (c.x - g.x) ** 2 + (c.z - wzOf(g.z)) ** 2; r.far = d > (r.far ? 28 : 31) ** 2; M = direct(p, r, name, du, r.far); }
     for (const k of LR) O[k].fill(0); if (M) for (const a of M.l) playOn(T, r, a, false); r.rate = 11 + (M?.act ? 14 * M.act.g : 0);
     // legs that the pose has bent itself stay as they are
@@ -290,7 +292,7 @@ const Motion = (() => {
     rest: s => { const o = C.p._on?.o; if (!o?.type || OBJ[o.type].bare || !['armchair', 'sofa', 'recliner'].includes(asT(o))) return PLACE.thigh(s); side(o, s * 9); C.v.addScaledVector(C.f, .16); C.v.y = C.g.y + .665; return 'down'; }, back: s => { const o = C.p._on?.o; if (!o?.type || !side(o, s * .47 * C.q)) return PLACE.rest(s); C.v.addScaledVector(C.f, -.34); C.v.y = C.hy + .43 * C.q; return 'sofa'; }, table: s => { C.v.set(C.g.x + C.f.x * .42 + C.f.z * s * .17, C.g.y + .775, C.g.z + C.f.z * .42 - C.f.x * s * .17); return 'down'; },
     thing: s => { const b = s > 0 ? C.bL : C.bR, o = s > 0 ? C.bR : C.bL; if (b) { C.v.copy(b[0]); return b[1]; } if (o) { const d = (o[0].x - C.g.x) * C.f.z - (o[0].z - C.g.z) * C.f.x; C.v.copy(o[0]); C.v.x -= 2 * d * C.f.z; C.v.z += 2 * d * C.f.x; return o[1]; } return PLACE.front(s); },
   };
-  Object.assign(HOLD, { cover: [[.95, .4, .05], [.15, 0, -1]], behind: [[.75, -.6, 0], [.1, .1, -1]], small: [[.8, -.45, -.1], [0, .1, 1]], sofa: [[-1, -.15, -.1], [0, -1, .1]], side: [[.05, -1, .15], [1, 0, 0]] }); Object.assign(ELBOW, { cover: [.8, -.75, .1], behind: [1, -.1, -.5], small: [1, -.05, -.45], sofa: [.5, -.8, -.3], side: [.8, 0, -.6] });
+  Object.assign(HOLD, { cover: [[.95, .4, .05], [.15, 0, -1]], behind: [[.75, -.6, 0], [.1, .1, -1]], small: [[.8, -.45, -.1], [0, .1, 1]], lean: [[-.15, 1, .1], [.7, 0, -.4]], sofa: [[-1, -.15, -.1], [0, -1, .1]], side: [[.05, -1, .15], [1, 0, 0]] }); Object.assign(ELBOW, { cover: [.8, -.75, .1], behind: [1, -.1, -.5], small: [1, -.05, -.45], sofa: [.5, -.8, -.3], lean: [.35, -1, .25], side: [.8, 0, -.6] });
   /** C.v = beside p on a seat, l metres to the left, but no further than its arms; true if it does not come to that */
   const side = (o, l) => { const [x, z] = center(o), g = C.g, h = Math.max(...foot(o)) / 2 - .14, m = (g.x - x) * C.f.z - (g.z - z) * C.f.x, k = clamp(m + l, -h, h) - m; C.v.set(g.x + C.f.z * k, 0, g.z - C.f.x * k); return Math.abs(k - l) < .02; };
   /** a point on top of the leg of side s: k = 0 at the hip, 1 at the knee */
