@@ -139,6 +139,17 @@ function bodyTo(p, dt) {
   p._f += turnTo(face - p._f) * (1 - Math.exp(-dt * 10 * Math.max(1, speed))); r.g.position.set(v.x, 0, v.z); r.g.rotation.y = p._f;
 }
 
+/** whoever stands about, sits, eats or walks by now and then turns the head to somebody near for a moment, sooner to one who moves or talks */
+const HEED = { idle: 1.1, sit: 1.1, siteat: .8, slump: .9, walk: .75 };
+function heed(p, dt) {
+  const r = p._r, H = r.heed || (r.heed = { t: rnd(1, 5), w: 0, x: 0, y: 0, q: null }); if (!speed) return; const max = p._busySoc || p._hold || p.age === 'baby' || film?.l?.includes(p) ? 0 : HEED[(p._show || '').replace(/^co:\w+:/, '')] || 0, g = r.g.position;
+  const to = q => { const h = q._r.g.position, dx = h.x - g.x, dz = h.z - g.z; return [turnTo(Math.atan2(dx, dz) - p._f), Math.hypot(dx, dz)]; }, sees = q => q !== p && !q.away && q._r && q._r.g.visible && !LIE[q._show] && !q._carried;
+  if ((H.t -= dt) < 0) { let best = 0; const was = H.q; H.q = null; if (!was && max) for (const q of G.people) if (sees(q)) { const [a, d] = to(q); if (d < .5 || d > 4 || Math.abs(a) > max + .25) continue; const k = (STEPS[q._pose] || q._pose === 'tk' || q._pose === 'talk' ? 2.5 : 1) / (.6 + d) * rnd(.6, 1); if (k > best) { best = k; H.q = q; } } H.t = H.q ? rnd(1.2, 3.2) : rnd(2, 7); }
+  if (H.q && (!max || !sees(H.q))) H.q = null; let on = 0;
+  if (H.q) { const [a, d] = to(H.q), R = H.q._r; if (Math.abs(a) < max + .5) { on = 1; const k = 1 - Math.exp(-dt * 6), y = clamp(a, -max, max), x = clamp(Math.atan2(r.y + r.P.tall - R.y - R.P.tall, Math.max(.5, d)), -.35, .4); if (H.w < .05) { H.y = y; H.x = x; } else { H.y += (y - H.y) * k; H.x += (x - H.x) * k; } } }
+  H.w += (on - H.w) * (1 - Math.exp(-dt * (max ? 4.5 : 9)));
+}
+
 /* ---------- hands that touch what they use ---------- */
 const _im = new THREE.Matrix4(), _bm = new THREE.Matrix4(), _qa = new THREE.Quaternion(), _qf = new THREE.Quaternion(), _qh = new THREE.Quaternion(), _qi = new THREE.Quaternion(), _qp = new THREE.Quaternion(), XAX = new THREE.Vector3(1, 0, 0), [_w, _d, _k, _u, _fw, _x, _y, _z, _fd, _pn, _g] = Array.from({ length: 11 }, () => new THREE.Vector3());
 /** how a hand is held: where the fingers point and where the palm looks; [towards the middle, up, forward] */

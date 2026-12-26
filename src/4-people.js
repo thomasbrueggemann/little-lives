@@ -804,6 +804,7 @@ function animate(r, name, t, dt, y = 0) {
   if (r.clear && !SIT[name] && !LIE[name]) for (const [K, s] of [['L', 1], ['R', -1]]) { const A = T0['arm' + K], tl = T0.root[2] + T0.chest[2], a = s * (A[2] + tl); if (Math.abs(A[0]) < .5 && a < r.clear) A[2] += s * (r.clear - a); } // hanging arms clear coats and wide skirts
   if (r.back) { T0.spine[0] -= r.back; T0.head[0] += r.back * .7; } if (r.lean) { T0.spine[0] += r.lean * .6; T0.chest[0] = r.lean * .4; T0.head[0] -= r.lean * .35; }
   if (r.elder && !LIE[name]) { T0.chest[0] += .1; T0.head[0] -= .08; }
+  if (r.heed?.w > .01) { const H = r.heed, w = H.w; T0.neck[1] += H.y * .25 * w; T0.head[1] += (H.y * .75 - T0.head[1]) * w; T0.head[2] *= 1 - w; T0.head[0] += (clamp(H.x - T0.spine[0] - T0.chest[0] - T0.neck[0], -.45, .45) - T0.head[0]) * w * .85; }
   const k = 1 - Math.exp(-dt * 11), P = r.P, g = r.gw = r.gait ? Math.min(1, (r.gw || 0) + dt * 5) : 0, kl = k + (1 - k) * g; r.gait = 0; // walking legs follow their feet exactly
   for (const n of BONES) { const c = r.cur[n], a = T0[n], b = r.b[n], q = LEGB[n] ? kl : k; for (let i = 0; i < 3; i++) c[i] += (a[i] - c[i]) * q; b.rotation.set(c[0], c[1], c[2]); }
   if (r.seats) { const up = n => clamp((-r.cur[n][0] - .55) / .85, 0, 1), v = Math.round((up('legL') + up('legR')) * 12) / 24; for (const m of r.seats) if (v !== (m.userData.v || 0)) seatCloth(m, v); }
