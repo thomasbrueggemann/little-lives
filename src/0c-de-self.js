@@ -15,7 +15,7 @@ Loves to talk about = Redet gern über
 Cannot hear about = Will nichts hören über
 In the morning = Am Morgen
 Before going to bed = Vor dem Schlafen
-Favourite dish = Leibgericht
+Favourite dish = Lieblingsessen
 Favourite song = Lieblingslied
 Favourite colour = Lieblingsfarbe
 Own seat = Stammplatz
@@ -353,5 +353,5 @@ Has a laugh you can hear in the street = Lacht bis auf die Straße
 Nobody else has to know what was funny = Was so lustig war, muss niemand wissen
 Waves at strangers = Winkt Fremden zu
 Most of them wave back = Die meisten winken zurück
-Favourite dish for dinner. A good day = Leibgericht zum Abendessen. Ein guter Tag
+Favourite dish for dinner. A good day = Abends gab es das Lieblingsessen. Ein guter Tag
 `);

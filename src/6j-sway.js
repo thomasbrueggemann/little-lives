@@ -75,7 +75,7 @@ const swayAct = (p, q, k, r, auto) => ({ n: 'Talk into something', ic: '🍬', w
 RESUME.sway = (p, i, k, j) => { const q = byId(i), r = j ? byId(j) : null; return q && !q.away && SWAY[k] && (!SWAY[k].to || r && !r.away) ? swayAct(p, q, k, r) : null; };
 /** the branch in the menu on another person: only what makes sense now, with its price */
 function swayMenu(p, q) {
-  if (little(p) || !big(q) || p.away || asleep(q)) return []; const have = p.sw || 0, it = (k, r) => { const S = SWAY[k]; return { n: `${r ? r.first : S.n} (${S.$} 🍬)`, ic: r ? S.ic : have < S.$ ? '🔒' : S.ic, f: () => { if (have < S.$) { snd('deny'); note(`${p.first} has ${have} of ${S.$} sweets for that. Wants with a 🍬 bring some`, '🍬', p); return; } order(swayAct(p, q, k, r)); } }; };
+  if (little(p) || !big(q) || p.away || asleep(q)) return []; const have = p.sw || 0, it = (k, r) => { const S = SWAY[k]; return { n: `${r ? r.first : S.n} (${S.$} 🍬)`, ic: r ? S.ic : have < S.$ ? '🔒' : S.ic, f: () => { if (have < S.$) { snd('deny'); note(`${p.first} has ${have} of ${S.$} sweets for that. Wishes with a 🍬 bring some`, '🍬', p); return; } order(swayAct(p, q, k, r)); } }; };
   const l = []; for (const k in SWAY) { if (!SWAY[k].to) { if (swayOk(p, q, k)) l.push(it(k)); continue; } const w = about(p, q).filter(r => swayOk(p, q, k, r)); if (w.length) l.push({ n: SWAY[k].n, ic: SWAY[k].ic, sub: w.slice(0, 12).map(r => it(k, r)) }); }
   return l.length ? [{ n: `Talk into… (${have} 🍬)`, ic: '🍬', sub: l }] : [];
 }
@@ -95,6 +95,6 @@ listen('hourly', (_, H) => {
 /** the bag next to the jar: as many sweets as one has, and room for more */
 function sweetBag(p) {
   const [, max, name] = bagOf(p), n = p.sw || 0, C = ['#e8604c', '#4aa3d8', '#f2b134', '#6bbf73', '#b06ac0', '#ef8a4c'], dot = Array.from({ length: max }, (_, i) => `<circle cx="${9 + i % 4 * 9.2 + (i >> 2) % 2 * 1.5}" cy="${39 - (i >> 2) * 8.6}" r="4.1" fill="${i < n ? C[(i * 5) % 6] : 'none'}" stroke="${i < n ? '#fff' : '#cdbb9a'}" stroke-width="1.2"${i < n ? '' : ' stroke-dasharray="2 2"'}/>`).join('');
-  const e = el('div', 'bag', `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 8l4 4 4-4 4 4 4-4 4 4 4-4 4 4 4-4 4 4 4-4v36q0 3-3 3H7q-3 0-3-3z" fill="#fff6e3" stroke="#d9486b" stroke-width="2" stroke-linejoin="round"/>${dot}</svg><div><b>${n}/${max}</b><small>${name}</small></div>`); e.title = 'Sweet talk: pay with sweets to talk other people into things. Click somebody and choose “Talk into…”. Wants with a 🍬 bring more, friends and a good job make the bag bigger'; return e;
+  const e = el('div', 'bag', `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 8l4 4 4-4 4 4 4-4 4 4 4-4 4 4 4-4 4 4 4-4v36q0 3-3 3H7q-3 0-3-3z" fill="#fff6e3" stroke="#d9486b" stroke-width="2" stroke-linejoin="round"/>${dot}</svg><div><b>${n}/${max}</b><small>${name}</small></div>`); e.title = 'Sweet talk: pay with sweets to talk other people into things. Click somebody and choose “Talk into…”. Wishes with a 🍬 bring more, friends and a good job make the bag bigger'; return e;
 }
 WANTS.push(['sway', () => 'Talk somebody into something', '🍬', 700, { popularity: 3, fortune: 2, growup: 2, pleasure: 1, romance: 1 }, p => (p.sw || 0) > 2 ? [null] : []]);

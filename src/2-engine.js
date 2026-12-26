@@ -274,7 +274,7 @@ function fx(m, o = {}) {
         vec3 wN=inverseTransformDirection(normal,viewMatrix); vec4 rm=vec4(0.);
         if(vWP.x>-1.&&vWP.z>-1.&&vWP.x<${LW}.+1.&&vWP.z<${LD}.+1.) rm=${baked ? `texture2D(uRoom,(vWP.xz+1.+vec2(0.,lvAt()*${LD + 2}.))/${ROOMV})` : 'roomAt(wN)'};
         gRoom=floor(rm.r*255.+.5); gIn=step(.5,gRoom)*step(vWP.y-lvAt()*2.8,2.605);
-        if(uSnow*uSn>.003){ vec3 gN=inverseTransformDirection(geometryNormal,viewMatrix); float lie=uSn>1.?smoothstep(1.8-uSn,2.2-uSn,vn(vWP*1.3)*.65+vn(vWP*4.7)*.35):uSn,sn=uSnow*kSnow*smoothstep(.25,.7,gN.y+.2*(vn(vWP*3.)-.5))*(1.-gIn)*bareUnder(); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.78,.83)*(.93+.1*vn(vWP*.9)),sn*=lie); kWhite=sn; roughnessFactor=mix(roughnessFactor,.85,sn); metalnessFactor*=1.-sn; kLeaf*=1.-sn; normal=normalize(mix(normal,geometryNormal,sn*.7)); wN=inverseTransformDirection(normal,viewMatrix); }`)
+        if(uSnow*uSn>.003){ vec3 gN=inverseTransformDirection(geometryNormal,viewMatrix); float lie=uSn>1.?smoothstep(1.8-uSn,2.2-uSn,vn(vWP*1.3)*.65+vn(vWP*4.7)*.35):uSn,sn=uSnow*kSnow*smoothstep(.25,.7,gN.y+.2*(vn(vWP*3.)-.5))*(1.-gIn)*bareUnder(); float dr=vn(vec3(vWP.xz*.45,3.))*.72+vn(vec3(vWP.xz*1.6,5.))*.28; diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.60,.68,.80),vec3(.80,.825,.85),smoothstep(.22,.68,dr)),sn*=lie); kWhite=sn; roughnessFactor=mix(roughnessFactor,.85,sn); metalnessFactor*=1.-sn; kLeaf*=1.-sn; normal=bumpN(normalize(mix(normal,geometryNormal,sn*.7)),dr*.26*sn,.35); /* drifts */ wN=inverseTransformDirection(normal,viewMatrix); }`)
       .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin
         .replace('getPointLightInfo( pointLight, geometry, directLight );', 'getPointLightInfo( pointLight, geometry, directLight ); directLight.color*=lampMask(uLR[ i ]);'))
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
@@ -321,15 +321,18 @@ scene.add(sun, sun.target);
 scene.fog = new THREE.Fog('#cfe3ee', 60, 250);
 const lampLights = Array.from({ length: NLAMPS }, () => { const l = new THREE.PointLight('#ffc98a', 0, 8.5, 1.5); scene.add(l); return l; });
 
-const SKYKEYS = [ // hour, top, horizon, ground, sun colour, sun power, outdoor, indoor, exposure
+const SKYKEYS = [ // hour, top, horizon, ground, sun colour, sun power, outdoor, indoor, exposure. A low sun hardly reaches the lawn, so mornings and evenings get more of both
   [0, '#13224a', '#2b3f69', '#171e2b', '#a6bdf4', .46, 1.5, '#2e3a5e', 1.25],
-  [5, '#1c2f5e', '#4a5a86', '#1b222e', '#adc0f4', .42, 1.35, '#3a4668', 1.2],
-  [6.3, '#4f75b4', '#f3bd9a', '#524f46', '#ffbf90', 1.1, 1.1, '#b9a99c', 1.2],
-  [8, '#3d86da', '#d2e6f2', '#6f7a5c', '#ffe3bd', 2.3, .95, '#e6dccf', 1],
+  [5, '#1c2f5e', '#4a5a86', '#1b222e', '#adc0f4', .42, 1.5, '#3a4668', 1.2],
+  [5.7, '#33508c', '#c58f97', '#34343c', '#ffb29a', .6, 2.2, '#6a6478', 1.24],
+  [6.4, '#4f75b4', '#f7bf98', '#665c4c', '#ffbe88', 2.3, 1.75, '#c4b09e', 1.2],
+  [8, '#3d86da', '#d2e6f2', '#6f7a5c', '#ffe3bd', 2.5, 1, '#e6dccf', 1],
   [12.5, '#2f7de0', '#cbe3f6', '#76805f', '#fff3df', 2.75, .95, '#efe7dc', .95],
-  [17, '#3c82d6', '#dfe3dd', '#74795a', '#ffe0b0', 2.4, .95, '#ecdfce', 1],
-  [19.2, '#4e6aa8', '#fbb488', '#5a544a', '#ffb27e', 1.45, 1.1, '#bda392', 1.24],
-  [20.6, '#2a4078', '#8d7f94', '#2b3038', '#b9c2ee', .42, 1.3, '#4f506e', 1.22],
+  [17, '#3c82d6', '#dfe3dd', '#74795a', '#ffe0b0', 2.55, .98, '#ecdfce', 1],
+  [18.5, '#4678bf', '#fbd2a2', '#80754f', '#ffc27c', 3.1, 1.25, '#e2c8aa', 1.06],
+  [19.4, '#4b66a6', '#fdaf80', '#6b5a4c', '#ff9f5e', 2.9, 1.7, '#c9a48c', 1.18],
+  [20.15, '#3f5494', '#d18c99', '#40394a', '#ff9d86', .7, 2.6, '#83707c', 1.27],
+  [20.9, '#2a4078', '#6f73a0', '#2b3038', '#b9c2ee', .42, 1.95, '#4f506e', 1.25],
   [22, '#152550', '#2f4470', '#181f2c', '#a6bdf4', .46, 1.5, '#323d61', 1.25],
   [24, '#13224a', '#2b3f69', '#171e2b', '#a6bdf4', .46, 1.5, '#2e3a5e', 1.25],
 ];
