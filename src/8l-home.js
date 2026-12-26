@@ -1,6 +1,6 @@
 /* ============================================================
    The home: things on tables, under the ceiling and at the window, clocks, photographs,
-   wear, taste, the houses of new neighbours, and the catalogue
+   wear, taste and the houses of new neighbours
    ============================================================ */
 
 /* ---------- where things go: 'top' stands on a table, 'ceil' hangs under the ceiling, 'win' at a window ---------- */
@@ -159,28 +159,3 @@ function homeGlad(s){for(const p of present())if(p.hh&&!little(p)&&p._gl!==day()
  const up=toolUp;toolUp=function(px,py,sh,at){if(tool?.k!=='furnish'){const t=tool?.k==='place'&&!tool.moving&&tool.t,n=L.objs.length;up(px,py,sh,at);if(t&&L.objs.length>n){homeSaw(t);homeGlad(OBJ[t].sty);if(OBJ[t].sty)for(const p of fam())if(big(p))ev(p,'style',OBJ[t].sty);if(homeX[t]&&OBJ[t].p>=1000)for(const p of fam())if(big(p)&&!p.mem?.some(m=>m.tx?.startsWith(OBJ[t].n)))remember(p,'🛋️',`${OBJ[t].n} moved in`,1);}return;}hoverTool(px,py,at);const r=tool.g&&roomAt(...tool.g);if(r)homeFurnish(r);else snd('deny');};
  const tb=drawToolbar;drawToolbar=function(){tb();if(tool?.k==='furnish'&&homeDid&&undoStack.length===homeDid[1]){const e=btn(icon.right+'<span>Another idea</span>',()=>{const[r]=homeDid;undo();homeWish.seed+=7;homeFurnish(r);});$('#tbar').prepend(e);}};
 }
-
-/* ---------- the catalogue: search, styles, order, seen lately ---------- */
-const homeShop={q:'',s:'',o:0,big:0,seen:[]};
-function homeSaw(t){const l=homeShop.seen;homeShop.seen=[t,...l.filter(x=>x!==t)].slice(0,24);}
-/** what the catalogue shows on shelf k: 8f-cards asks here */
-function homeSift(k,l){
- const{q,s,o,seen}=homeShop,all=Object.keys(OBJ).filter(t=>!OBJ[t].sys),w=q.trim().toLowerCase(),P=t=>OBJ[t].asp||OBJ[t].p;if(w)l=all.filter(t=>{const d=OBJ[t],n=d.sty?homeS[d.sty].n:'';return[d.n,Lang.t(d.n),n,Lang.t(n)].join(' ').toLowerCase().includes(w);});else if(k==='all')l=all.filter(t=>OBJ[t].p&&!OBJ[t].asp&&!OBJ[t].job&&!OBJ[t].hon);else if(k==='seen')return seen.filter(t=>OBJ[t]&&(!s||OBJ[t].sty===s));
- if(s)l=l.filter(t=>OBJ[t].sty===s);return l.sort((a,b)=>o===2?homeKeys.indexOf(OBJ[a].sty)-homeKeys.indexOf(OBJ[b].sty)||P(a)-P(b):o?P(b)-P(a):P(a)-P(b));
-}
-/** pictures are made one after the other, and only for what can be seen */
-const homeEye=(()=>{const todo=new Map();let on=0;const go=()=>{const e=todo.keys().next().value;if(!e){on=0;return;}const f=todo.get(e);todo.delete(e);if(e.isConnected)e.src=f();setTimeout(go,6);},io=new IntersectionObserver(l=>{for(const x of l)if(x.isIntersecting&&x.target._f){todo.set(x.target,x.target._f);x.target._f=null;io.unobserve(x.target);if(!on){on=1;setTimeout(go,0);}}},{rootMargin:'0px 200px'});return(e,f)=>{e._f=f;io.observe(e);};})();
-const HOMEMARK={Hunger:'🍽️',Comfort:'🛋️',Energy:'💤',Hygiene:'🧼',Bladder:'🚽',Fun:'🎈',Social:'💬',Looks:'✨'};
-{
- const bar=el('div');bar.id='homebar';const inp=el('input');inp.type='search';inp.placeholder='Search';inp.setAttribute('aria-label','Search the catalogue');let wait=0;inp.oninput=()=>{clearTimeout(wait);wait=setTimeout(()=>{homeShop.q=inp.value;drawCatalog();},160);};inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){inp.value=homeShop.q='';inp.blur();drawCatalog();}};
- const sty=el('div','hsty'),all=[['','∗','All styles'],...homeKeys.map(k=>[k,homeS[k].ic,homeS[k].n])].map(([k,ic,n])=>{const e=btn(ic,()=>{homeShop.s=homeShop.s===k?'':k;drawCatalog();});e.title=n;e.setAttribute('aria-label',n);e.dataset.s=k;sty.append(e);return e;});
- const ord=btn('',()=>{homeShop.o=(homeShop.o+1)%3;$('#goods').scrollLeft=0;$('#goods')._key='';drawCatalog();}),tall=btn(icon.up,()=>{homeShop.big ^=1;document.body.classList.toggle('hbig',!!homeShop.big);measureHud();drawCatalog();}),fur=btn('🛋️ <span>Furnish a room</span>',homeAsk,'hfur'),find=btn('🔎',()=>{const on=$('#shop').classList.toggle('hfind');if(on)inp.focus();else{inp.value=homeShop.q=homeShop.s='';drawCatalog();}},'hglass');tall.title='Larger catalogue';tall.setAttribute('aria-label','Larger catalogue');find.title='Search';find.setAttribute('aria-label','Search the catalogue');
- const pic=el('select','hpick');pic.setAttribute('aria-label','Shelf');pic.onchange=()=>{buyCat=pic.value;$('#goods').scrollLeft=0;drawCatalog();};bar.append(inp,sty,ord,fur,tall);$('#goods').after(bar);
- const dc=drawCatalog;drawCatalog=function(){
- const k=tool?.k,look=mode==='build'&&(k==='floor'||k==='paper'),dw=mode==='build'&&(k==='door'||k==='window');if(!homeShop.q&&buyCat==='seen'&&!homeShop.seen.length)buyCat=Object.keys(shelves())[0];dc();bar.hidden=!(mode==='buy'||look);fur.hidden=mode!=='buy';ord.hidden=tall.hidden=false;all.forEach(e=>e.classList.toggle('on',e.dataset.s===homeShop.s));ord.textContent=['Cheap first','Dear first','By style'][homeShop.o];if(!bar.hidden)$('#cats').prepend(find);if(mode==='buy'){const S=shelves();pic.innerHTML='';for(const x in S){const e=el('option','',S[x]);e.value=x;pic.append(e);}pic.value=buyCat;find.after(pic);}
- const g=$('#goods');if(mode==='buy'){for(const e of g.children){const d=OBJ[e.dataset.t];if(!d)continue;const m=marksOf(e.dataset.t).slice(0,2).map(([n,v])=>HOMEMARK[n]?HOMEMARK[n]+v:'').join(' ');e.append(el('i','hmk',`${m}<span>${(d.cols||[]).slice(0,4).map(c=>`<u style="background:${c}"></u>`).join('')}</span>`));if(d.sty)e.append(el('em','hst',homeS[d.sty].ic));}if(!g.children.length)g.append(el('p','hint',homeShop.q?'Nothing by that name. The shop is sorry, but not very.':'Nothing of that style on this shelf.'));}
- if(look){const S=k==='floor'?FLOORS:PAPERS,ids=Object.keys(S),w=homeShop.q.trim().toLowerCase(),s=homeShop.s,l=[...g.children].map((e,i)=>[e,ids[i]]);for(const[e,id]of l){if(!id)continue;const d=S[id],q=e.querySelector('.sw'),m=el('img','hsw');m.alt='';q.replaceWith(m);homeEye(m,()=>homeSwatch(id,k==='paper'));if(s&&d[5]!==s||w&&![d[0],Lang.t(d[0])].join(' ').toLowerCase().includes(w))e.remove();}l.filter(([e,id])=>id&&e.isConnected).sort((a,b)=>homeShop.o===2?homeKeys.indexOf(S[a[1]][5])-homeKeys.indexOf(S[b[1]][5]):(S[a[1]][1]-S[b[1]][1])*(homeShop.o?-1:1)).forEach(([e])=>g.append(e));}
- if(dw){g.innerHTML='';for(const s of['',...homeKeys]){const im=el('img'),e=btn(`<b>${s?homeS[s].n:'Plain and white'}</b><small>${money(OPENING[k][1])}</small>`,()=>{tool.s=s||undefined;drawCatalog();},'good'+((tool.s||'')===s?' on':''));im.alt='';e.prepend(im);g.append(e);homeEye(im,()=>thumbs['hd'+k+s]||=snap(k==='door'?s?homeLeaf(s,1).translateX(-.395):G3(doorLeaf('paint:#2f7f78').translateX(-.395)):s?homeWin(s):winModel(),k==='door'?[1,1.4,2.6]:[.6,1.6,2],[0,k==='door'?1.04:1.42,0]));}}
- };
-}
-const homeSeen=()=>({all:'Everything',...(homeShop.seen.length?{seen:'Seen lately'}:{})});
