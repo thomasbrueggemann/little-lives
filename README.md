@@ -17,10 +17,10 @@
 
 ## What you can do
 
-- **Create a family** of up to eight people, from babies to elders, with their own looks, personality and aspiration. Children take after both parents. Or start with the ready-made Applewoods.
-- **Look after them.** People have eight needs, get wants and fears, learn skills and remember what happened to them. If life goes badly for too long, they break down. With free will on, they also decide for themselves.
+- **Create a family** of up to eight people, from babies to elders, with their own looks, personality and life goal. Children take after both parents. Or start with the ready-made Applewoods.
+- **Look after them.** People have eight needs, have wishes and worries, learn skills and remember what happened to them. If life goes badly for too long, they break down. With free will on, they also decide for themselves.
 - **Shape their lives.** Find friends, fall in love, get jealous, marry, have or adopt children, go to school, build a career in one of ten lines of work, throw parties, grow old. Family trees and memories keep track.
-- **Feelings go one way at a time.** Somebody can adore a person who barely notices. For sweets, which you earn by fulfilling wants, people can be talked into things.
+- **Feelings go one way at a time.** Somebody can adore a person who barely notices. For sweets, which you earn by fulfilling wishes, people can be talked into things.
 - **Take care of each other.** Colds, flu and worse go round. Soup, tea, rest and a doctor help.
 - **Go out.** Visit the park, café, market, library, gym and club, alone, with friends or on a date.
 - **Own a car.** Drive to work and into town, teach a teenager to drive, or restore a rusty classic.

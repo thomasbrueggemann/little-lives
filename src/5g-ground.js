@@ -5,19 +5,23 @@ const GROUNDS={
   cobble:['Cobblestones',7,'stone','#8f8d88','#6d6b67'],herring:['Brick path',7,'stone','#b5664b','#94503a'],boards:['Terrace boards',9,'wood','#b3875a','#99714a'],flowers:['Flower bed',12,'stone','#5d4231','#48321f'],meadow:['Wild meadow',5,'stone','#6f9140','#587a35'],
 };
 buildHide(FLOORS,GROUNDS);
+/** lighter and darker by place, so that two metres of pattern are not seen again and again */
+const GROUNDTINT='{ float wt=vn(vec3(vWP.xz*.5,7.))*.6+vn(vec3(vWP.xz*1.7,3.))*.4; diffuseColor.rgb*=(.74+.52*wt)*mix(vec3(1.),vec3(1.05,1.,.93),smoothstep(.3,.7,vn(vec3(vWP.xz*.8,12.)))); }';
+/** every cobble its own shade: five rows a metre, every second one half a stone further */
+const COBBLETINT='{ float cr=floor(vWP.z*5.),cs=h31(vec3(cr*3.17,floor(vWP.x*5.-.5*mod(cr,2.))*7.31,1.)); diffuseColor.rgb*=mix(1.,.82+.36*cs,smoothstep(.7,.2,max(fwidth(vWP.x),fwidth(vWP.z))*5.)); }';
 buildHook('floorMat',(g,id)=>{
   if(!GROUNDS[id])return g(id);if(texMat['f'+id])return texMat['f'+id];const[,,,a,b]=GROUNDS[id],T=1024;let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;
   return texMat['f'+id]=pbr(T,T,(x,hx)=>{
     const dots=(n,d,cs,lo=90)=>{for(let i=0;i<n;i++){const X=r()*T,Y=r()*T,q=d*(.5+r()),g2=lo+r()*(255-lo)|0;x.fillStyle=roofHex(cs[i%cs.length],.75+r()*.5);hx.fillStyle=`rgb(${g2},${g2},${g2})`;for(const o of[x,hx]){o.beginPath();o.ellipse(X,Y,q,q*(.6+r()*.4),r()*3,0,7);o.fill()}}},block=(X,Y,W,D,c,q)=>{for(const[ox,oy]of[[0,0],[-T,0],[0,-T],[-T,-T]])for(const o of[x,hx]){o.fillStyle=o===x?c:'#e6e6e6';o.beginPath();o.roundRect(X+ox,Y+oy,W,D,q);o.fill()}};
     inkBox(x,b,0,0,T,T);inkBox(hx,'#555',0,0,T,T);
-    if(id==='gravel')dots(9000,9,[a,b,'#d9d4c8','#8f887b']);if(id==='sand'){inkBox(x,a,0,0,T,T);dots(9000,3,[a,b,'#f0dfb8'],170);for(let i=0;i<40;i++){x.strokeStyle='rgba(140,105,50,.10)';x.lineWidth=5;x.beginPath();const y=i*26;x.moveTo(0,y);for(let k=0;k<=T;k+=32)x.lineTo(k,y+Math.sin(k/T*12.566+i*.4)*8);x.stroke()}}
+    if(id==='gravel')dots(9000,9,[a,b,'#d9d4c8','#8f887b']);if(id==='sand'){inkBox(x,a,0,0,T,T);dots(9000,3,[a,b,'#f0dfb8'],170);for(let i=0;i<40;i++){x.strokeStyle='rgba(140,105,50,.04)';x.lineWidth=5;x.beginPath();const y=i*26;x.moveTo(0,y);for(let k=0;k<=T;k+=32)x.lineTo(k,y+Math.sin(k/T*12.566+i*.4)*8);x.stroke()}}
     if(id==='bark')for(let i=0;i<5200;i++){x.save();hx.save();const X=r()*T,Y=r()*T,t=r()*3,w=16+r()*34,g2=70+r()*185|0;for(const o of[x,hx]){o.translate(X,Y);o.rotate(t);inkBox(o,o===x?roofHex(i%3?a:b,.65+r()*.7):`rgb(${g2},${g2},${g2})`,-w/2,-6,w,12)}x.restore();hx.restore()}
-    if(id==='cobble')for(let j=0;j<10;j++)for(let i=0;i<10;i++){const w=T/10,e=5+r()*5;block(i*w+(j%2?w/2:0)+e,j*w+e,w-2*e,w-2*e,roofHex(a,.72+r()*.5),26)}
+    if(id==='cobble')for(let j=0;j<10;j++)for(let i=0;i<10;i++){const w=T/10,e=5+r()*5;block(i*w+(j%2?w/2:0)+e,j*w+e,w-2*e,w-2*e,roofHex(a,.98+r()*.06),26)}
     if(id==='herring')for(let i=-1;i<9;i++)for(let j=0;j<8;j++){const u=128;if(((i-j)%4+4)%4===0)block(i*u+4,j*u+4,2*u-8,u-8,roofHex(a,.78+r()*.4),6);if(((i-j)%4+4)%4===3)block(i*u+4,j*u+4,u-8,2*u-8,roofHex(a,.78+r()*.4),6)}
     if(id==='boards')for(let j=0;j<14;j++){const h=T/14;inkBox(x,'#3c2a1b',0,j*h,T,h);inkBox(hx,'#111',0,j*h,T,h);block(0,j*h+4,T,h-8,roofHex(a,.84+r()*.3),0);for(let k=0;k<40;k++){inkBox(x,'rgba(70,40,15,.12)',r()*T,j*h+6+r()*(h-14),60+r()*200,2)}for(const X of[30,542]){x.fillStyle='#5b5348';x.beginPath();x.arc(X,(j+.5)*h,5,0,7);x.fill()}}
     if(id==='slabs'){dots(7000,9,[b,'#7b9a4a','#4f6e33'],40);for(const[X,Y,W,D]of[[40,50,430,400],[560,30,400,440],[60,560,400,410],[540,570,440,390]]){block(X,Y,W,D,roofHex(a,.9+r()*.2),60)}dots(900,3,[a,'#8d877a'],190)}
     if(id==='flowers')dots(6000,9,[a,b,'#6b4d38'],60);if(id==='meadow')dots(9000,10,[a,b,'#93ac55','#56752f'],80);
-  },.95,{gravel:.05,sand:.008,bark:.05,cobble:.05,slabs:.04,herring:.02,boards:.02}[id]||.03);
+  },.95,{gravel:.05,sand:.008,bark:.05,cobble:.05,slabs:.04,herring:.02,boards:.02}[id]||.03,undefined,GROUNDTINT+(id==='cobble'?COBBLETINT:''));
 });
 /** what blooms on one tile, in three variants */
 const BLOOMS=[['#e85d75','#f7f3ea','#f2b84b'],['#8661b0','#f2a0b5','#f7f3ea'],['#e8604c','#f5d35e','#5c86ad']];
