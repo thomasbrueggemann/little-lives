@@ -262,11 +262,12 @@ function seatCells(p, o, s) {
 }
 /** walk to an object and take a place at it */
 /** remembers that a thing cannot be reached, and says so when the player asked for it */
-function noWay(p, o) { p._bad[o.id] = G.t; if (p.hh && p._cur && !p._cur.a.auto && !p._abort && L.objs.includes(o)) note(`${p.first} cannot get there: ${OBJ[o.type].n}`, '🚧', p); return false; }
+function noWay(p, o) { p._bad[o.id] = G.t; if (p.hh && p._cur && !p._cur.a.auto && !p._abort && L.objs.includes(o)) { const by = !G.out && standsBetween(p, o); note(`${p.first} cannot get there: ${OBJ[o.type].n}${by?.length ? '. ' + thingInWay(by[0].type) : ''}`, '🚧', p); } return false; }
 function* use(p, o, only) {
   if (!L.objs.includes(o)) return false; let si = freeSlot(p, o, only); if (si < 0) { bubble(p, '⏳'); yield* ownSpot(p); const told = p.hh && p._cur && !p._cur.a.auto; let w = 0; while (si < 0 && w < (told ? 45 : 15)) { w += yield; if (!p._on) pose(p, 'idle'); si = freeSlot(p, o, only); } if (si < 0) { if (told && L.objs.includes(o)) note(`${p.first} gave up waiting: ${OBJ[o.type].n}`, '⏳', p); return false; } }
   const s = OBJ[o.type].slots[si];
-  if (s.at) { if (!(yield* goto(p, [standCell(o, s)], p._rush))) return noWay(p, o); if (!L.objs.includes(o)) return false; if (!isBy(p, o)) return yield* use(p, o, only); if (freeSlot(p, o, si) < 0) { yield* goto(p, around(p)); return yield* use(p, o, only); } const [cx, cz] = center(o); p.face = angTo(p, cx, cz); p._use = o; return true; }
+  if (s.at) { let c = [standCell(o, s)]; if (s === OBJ[o.type].slots.find(q => q.at) && !findPath(...startCell(p), c)) { const l = cellsAround(o).filter(q => findPath(...startCell(p), [q])); if (l.length) c = l; } /* the tile in front is free but shut in: then from the side */
+    if (!(yield* goto(p, c, p._rush))) return noWay(p, o); if (!L.objs.includes(o)) return false; if (!isBy(p, o)) return yield* use(p, o, only); if (freeSlot(p, o, si) < 0) { yield* goto(p, around(p)); return yield* use(p, o, only); } const [cx, cz] = center(o); p.face = angTo(p, cx, cz); p._use = o; return true; }
   const c = SIT[s.on[4]] && o.type !== 'tub' && o.type !== 'hottub' || s.on[4] === 'shower' ? seatCells(p, o, s) : cellsAround(o); if (!(yield* goto(p, c, p._rush))) return noWay(p, o);
   if (L.objs.includes(o) && !isBy(p, o)) return yield* use(p, o, only);
   if (!L.objs.includes(o) || (slotUsed(o, si) && (si = freeSlot(p, o, only)) < 0)) return false; sitOn(p, o, si); yield* wait(p, .3); return true;
@@ -525,7 +526,7 @@ const rested = (p, A) => p.needs.energy > 97 && !(A?.auto && bedtime(p));
 const lineOf = (p, n) => n === 'hunger' ? (G.out ? 70 : mealtime() ? 62 : 30) : n === 'bladder' ? (bedtime(p) ? 50 : 25) : n === 'hygiene' ? (hour() > 6 && hour() < 9.5 ? 60 : 25) : 101;
 const hungry = () => fam().filter(q => !q.away && q.age !== 'baby' && !asleep(q) && q.needs.hunger < 65);
 /** food for everybody is on the stove or on the counter */
-const supperSoon = p => (G.food?.n > 0 && G.t < G.food.until) || present().some(q => q !== p && q.hh && ['dinner', 'grill'].includes(q._cur?.a.key));
+const supperSoon = p => (G.food?.n > 0 && G.t < G.food.until && !!findPath(...startCell(p), G.food.at)) || present().some(q => q !== p && q.hh && ['dinner', 'grill'].includes(q._cur?.a.key));
 /** is it time to cook for the whole house, and is p the one to do it? */
 function cookForAll(p) {
   if (supperSoon(p)) return -99; const l = hungry(), kid = l.some(q => q !== p && (q.age === 'child' || q.age === 'toddler')); if (l.length < 2 && !kid) return -99;
@@ -561,7 +562,7 @@ function decide(p) {
     if (q._hold || q._busySoc || offNow(q) || atStove(q) || partnerOf(p) !== q && ['pee', 'shower', 'bath'].includes(q._cur?.a.key) || !talkWorth(p, q, near, c)) continue; const o = socialOptions(p, q).filter(([, k]) => { const S = SOCIAL[k]; if (S.status || S.split || S.item || S.if && p.hh || letBe(q, S)) return false; if (isMad(p, q)) return S.peace ? chance(.3) : S.mean && !(p._spat > G.t - 180); if (S.mean) return p.pers.nice < 5 && (q._mad > G.t - 200 || rel(p, q).d < 0 || chance(.05 * (5 - p.pers.nice))); if (S.rom) return (partnerOf(p) === q) || (!partnerOf(p) && !partnerOf(q) && chance(p.asp === 'romance' ? .5 : .16)); return true; });
     if (!o.length) continue; const [, k] = talkPick(p, q, o), S = SOCIAL[k]; let s = talkPull(p, q, k) + 42 * pull(p.needs.social) + 3.5 + (S.tr ? (p.pers[S.tr] - 5) : 0) + (partnerOf(p) === q && S.rom ? 3 : 0) + (S.fun || 0) * .4 * pull(p.needs.fun); if (com && !S.mean && (q.id === E.host || E.ids.includes(q.id))) s += 3; if (isMad(p, q)) { s = 12; } if (acceptChance(p, q, S, k) < -5 && !S.mean) s *= .15; if (!E && !vis && q.hh && p.needs.social > 0) s *= clamp((G.t - (p._soc ?? -99)) / 75, .1, 1); c.push([s * near * bentSoc(p, q) * talkLuck, socialAct(k, q, true)]);
   }
-  if (G.food?.n > 0 && G.t < G.food.until && p.needs.hunger < (mealtime() ? 65 : 45) && !(p._bad.eatserved > G.t - 40)) c.push([40 + 80 * pull(p.needs.hunger), { n: 'Eat', ic: '🍽️', auto: true, key: 'eatserved', gen: grabFood }]);
+  if (G.food?.n > 0 && G.t < G.food.until && p.needs.hunger < (mealtime() ? 65 : 45) && !(p._bad.eatserved > G.t - 40) && findPath(...startCell(p), G.food.at)) c.push([40 + 80 * pull(p.needs.hunger), { n: 'Eat', ic: '🍽️', auto: true, key: 'eatserved', gen: grabFood }]);
   petWill(p, c);
   ownWill(p, c); whimCap(p, c); c.sort((a, b) => b[0] - a[0]); const t = c[0]; if (!t || t[0] < 3) return null; const w = whimDue(p, c) || whimPick(c), r = w[1] || objAct(w[2], w[3], true); p._did = [r.key, ...(p._did || []).filter(k => k !== r.key)].slice(0, 5); return r;
 }
@@ -739,7 +740,7 @@ function tickTrip() {
   if (wait && G.t < T.t + 50) return false; if (!T.ids.some(i => byId(i)?.away?.k === 'car')) { G.trip = null; if (T.paid) pay(T.paid); note('Nobody got into the car', '🚗'); return false; } travelNow(); return true;
 }
 /** a free spot indoors; at a public place somewhere in its main hall, or on the lawn of the park */
-function insideCell(up) { if (blockDirty) refreshBlock(); const big1 = G.out ? rooms.reduce((m, q, i) => i && q.cells > (rooms[m]?.cells || 0) && m ? i : m || (i ? i : 0), 0) : 0, l = []; for (let z = L.open ? 6 : 0; z < (up ? ROWS : LD); z++) for (let x = 0; x < LW; x++) { const q = roomOf[idx(x, z)]; if ((L.open ? !q : big1 ? q === big1 : q) && walkable(x, z) && cost[pi(x, z)] < 4) l.push([x, z]); } return l.length ? pick(l) : findNearCell({ x: 13, z: LD - 3 }); }
+function insideCell(up) { if (blockDirty) refreshBlock(); const big1 = G.out ? rooms.reduce((m, q, i) => i && q.cells > (rooms[m]?.cells || 0) && m ? i : m || (i ? i : 0), 0) : 0, l = []; for (let z = L.open ? 6 : 0; z < (up ? ROWS : LD); z++) for (let x = 0; x < LW; x++) { const q = roomOf[idx(x, z)]; if ((L.open ? !q : big1 ? q === big1 : q) && walkable(x, z) && cost[pi(x, z)] < 4) l.push([x, z]); } const s = pocket(...CURB, 1e6), f = l.filter(c => s.has(c.join())); return l.length ? pick(f.length ? f : l) : findNearCell({ x: 13, z: LD - 3 }); } // never into a room without a door
 /** whoever has just arrived goes in with the others, instead of standing at the gate until something comes to mind or somebody starts a conversation there. Any order goes first */
 function lookRound(who) {
   who = who.filter(p => big(p) && !p.away); if (!G.opts.will || !who.length) return; const far = c => Math.abs(Math.hypot(c[0] - CURB[0], c[1] - LD) - 10); let c = G.out ? insideCell() : doorCell().inn; if (G.out) for (let i = 0; i < 9; i++) { const d = insideCell(); if (far(d) < far(c)) c = d; }
@@ -980,7 +981,8 @@ const LACKS = [
 /** says once a day what a home still needs, when somebody feels it */
 function hints(H) {
   const said = G._hint || (G._hint = {}), tell = (k, t, ic, p) => { if (said[k] !== day()) { said[k] = day(); note(t, ic, p); } }, here = fam().filter(p => !p.away && big(p));
-  for (const [n, v, l, t, ic] of LACKS) { const p = here.find(p => p.needs[n] < v && (p._on || cost[pi(Math.floor(p.x), Math.floor(p.z))] >= 0)); /* nobody finds a way from the middle of a staircase */ if (!p) continue; const u = L.objs.filter(o => l.some(t => isA(o, t))); if (!u.length) tell(n, t, ic, p); else if (!u.some(o => p._on?.o === o || findPath(...(p._on?.exit || p._on?.o.type && cellsAround(p._on.o)[0] || [Math.floor(p.x), Math.floor(p.z)]), cellsAround(o)))) tell(n, `${p.first} cannot get to the ${thing(u[0].type)}. Something is in the way`, '🚧', p); }
+  for (const [n, v, l, t, ic] of LACKS) { const p = here.find(p => p.needs[n] < v && (p._on || cost[pi(Math.floor(p.x), Math.floor(p.z))] >= 0)); /* nobody finds a way from the middle of a staircase */ if (!p) continue; const u = L.objs.filter(o => l.some(t => isA(o, t))); if (!u.length) tell(n, t, ic, p); }
+  lostWays(H);
   const beds = L.objs.filter(o => isA(o, 'bed1') || isA(o, 'bed2')).reduce((s, o) => s + OBJ[o.type].slots.length, 0); if (H === 20 && beds && beds < fam().filter(big).length && !(said.beds > day() - 4)) tell('beds', 'There are not enough beds for everybody. You will find more under Buy, Bedroom', '🛏️');
   if (H === 11 && !has('phone').length && !has('computer').length) tell('phone', 'Jobs, friends and pizza come by telephone. You will find one under Buy, Electronics', '📞');
 }
