@@ -26,7 +26,7 @@ const likesDish=(p,i)=>{const t=tasteOf(p),f=FOOD[i];return i===t.f?2.6:i===t.h?
 const dishName=i=>{const F=G.fst?.fam;return F?.i===i?`${FOOD[i].R[0]} à la ${F.by}`:FOOD[i].R[0];};
 const dishWord=q=>q<1?'burnt':q<2.2?'edible':q<6?'':q<9?'very good':'splendid',dishTold=(i,q)=>dishWord(q)?`${dishName(i)}, ${dishWord(q)}`:dishName(i);
 const canDish=(p,i)=>FOOD[i].R[2]<=p.skills.cooking +(G.fst?.fam?.i===i&&G.fst.fam.k.includes(p.id)?2:0),dishSeason=i=>FOOD[i].S===seasonNow();
-const cropFor=i=>{const k=FOOD[i].crop,c=FG().crop,l=k==='berry'?Object.keys(BUSH).concat('strawberry'):[k];return k&&l.find(k=>c[k]>=1);};
+const cropFor=i=>{const k=FOOD[i].crop,c=G.out?.own!=null?{}:FG().crop,l=k==='berry'?Object.keys(BUSH).concat('strawberry'):[k];return k&&l.find(k=>c[k]>=1);};
 /** portions of groceries it takes; what comes from the garden saves two */
 const dishCost=(i,all)=>Math.max(1,(all?FOOD[i].$:Math.ceil(FOOD[i].$ / 3))-(cropFor(i)?all?2:1:0));
 const mealOf=(h=hour())=>h<10.6?'b':h<15.5?'l':'d';
@@ -234,7 +234,7 @@ const OUTDO={
   sunbathe:{n:'Lie in the sun',ic:'😎',ok:()=>wxTemp()>=21&&WX.rain<.05&&WX.cloud<.5&&hour()>9.5&&hour()<18.5,w:p=>5.4-p.pers.active*.5 +(p.age==='teen'?1:0),*gen(p){
     const c=lawnCell(p,1);if(!c||!(yield*goto(p,[c])))return;const o=addObj('towel',...c,0,irnd(0,2));hopIn(p,...c,0);const s=G.t;try{yield*wait(p,60,{pose:'sunlie',r:{comfort:.9,fun:.6,energy:.05,hygiene:-.1},tick:dt=>{if(chance(dt*.04))bubble(p,pick(['😎','☀️','😌']));},until:()=>WX.rain>.1||p.needs.comfort>97&&p.needs.fun>95});}finally{if(L.objs.includes(o))removeObj(o);}release(p);if(G.t-s>40&&WX.hot>.5&&chance(.3)){needs1(p,'comfort',-25);if(sayOnce('red',9))note(`${p.first} has fallen asleep in the sun and now goes well with the letter box`,'🦞',p);}else if(G.t-s>30)ev(p,'sun');}},
 };
-const foeFor=p=>present().filter(q=>q!==p&&big(q)&&(q.hh||q.visit)&&freeNow(q)&&(!q._cur||q._cur.a.auto)&&!dueSoon(q)&&q.needs.energy>-20&&dist(p,q)<16&&rel(p,q).d>0).sort((a,b)=>youngish(b)+ b.pers.playful*.4+rnd(3)- youngish(a)- a.pers.playful*.4-rnd(3))[0];
+const foeFor=p=>present().filter(q=>q!==p&&big(q)&&!bellyOf(q)&&(q.hh||q.visit)&&freeNow(q)&&(!q._cur||q._cur.a.auto)&&!dueSoon(q)&&q.needs.energy>-20&&dist(p,q)<16&&rel(p,q).d>0).sort((a,b)=>youngish(b)+ b.pers.playful*.4+rnd(3)- youngish(a)- a.pers.playful*.4-rnd(3))[0];
 const outdoAct=(k,auto)=>({n:OUTDO[k].n,ic:OUTDO[k].ic,key:'outdo:' + k,auto,save:['outdo',k],gen:OUTDO[k].gen});RESUME.outdo=(p,k)=>{wxKeep();return OUTDO[k]?.ok(p)?outdoAct(k):null;};
 ACTS.heapjump={n:'Jump into the leaves',ic:'🍁',ad:{fun:30},v:1,auto:p=>youngish(p)+ p.pers.playful*.4-4,ok:big,*gen(p,o){if(!(yield*goto(p,cellsAround(o),1)))return;p.face=angTo(p,o.x+.5,o.z+.5);yield*wait(p,1,{pose:'cheer'});if(!L.objs.includes(o))return;const c=['#c9772a','#b8471d','#d9a53a','#8f5a22'];burst(o.x+.5,.5,o.z+.5,60,c,{v:1.6,up:2.2,size:.09,g:1.6,life:1.8});snd('rustle',p);hopIn(p,o.x,o.z,p.face);yield*wait(p,7,{pose:'angel',r:{fun:4,hygiene:-1},tick:dt=>{if(chance(dt*4))burst(o.x+.5,.4,o.z+.5,1,c,{v:1,up:1.4,size:.08,g:1.5,life:1.4});}});release(p);ev(p,'leaves');bubble(p,'🍁');if(L.objs.includes(o)&&chance(.45)){removeObj(o);wxG().l=Math.min(1,wxG().l+.12);}}};
 const outdoMenu=p=>big(p)&&!p.away?(l=>l.length?[{n:'Enjoy the weather',ic:WXK[WX.k]?.ic||'🌤️',sub:l.map(k=>({n:OUTDO[k].n,ic:OUTDO[k].ic,f:()=>order(outdoAct(k))}))}]:[])(Object.keys(OUTDO).filter(k=>OUTDO[k].ok(p))):[];
@@ -262,7 +262,7 @@ function hatFor(p){
   return E.hat==='mask'?p._wear==='guise'?guiseOf(p)[1]||null:null:p._r?.look1?.hat?null:E.hat;
 }
 const partied=(E,p)=>p.id===E.host||E.ids.includes(p.id)||p.hh;
-const GUISES=[['long coat:11/trousers:11/boots:11///cape:13','witch'],['waistcoat:0:9/corduroys:24/boots:11/neckerchief:2','pirate'],['turtleneck:11/slim jeans:11/boots:11//cat ears:11'],['chef jacket:9/trousers:11/smart:11/neckerchief:0/chef hat:9'],['tunic:13/trousers:24/boots:24/pendant/paper crown:2/cape:0'],['shirt:1:9/jeans:12/boots:24/neckerchief:0/cowboy hat:24'],['sleep suit:24//slippers:24//antlers:24'],['tee:2/dungarees:12/boots:24//hard hat:2/safety vest'],['ballet dress:8//ballerinas:8//tiara'],['trench coat:15/trousers:24/brogues:24//fedora:24'],['wetsuit:11//flip-flops//swimming cap:0'],['pyjama top:5/pyjama trousers:5/slippers:0//night cap:0']];
+const GUISES=[['long coat:11/trousers:11/boots:11///cape:13','witch'],['waistcoat:0:9/corduroys:24/boots:11/neckerchief:2','pirate'],['turtleneck:11/slim jeans:11/boots:11//cat ears:11'],['chef jacket:9/trousers:11/smart:11/neckerchief:0/chef hat:9'],['tunic:13/trousers:24/boots:24/pendant/paper crown:2/cape:0'],['shirt:1:9/jeans:12/boots:24/neckerchief:0/cowboy hat:24'],['sleep suit:24//slippers:24//antlers:24'],['dungarees:12:2//boots:24//hard hat:2/safety vest'],['ballet dress:8//ballerinas:8//tiara'],['trench coat:15/trousers:24/brogues:24//fedora:24'],['wetsuit:11//flip-flops//swimming cap:0'],['pyjama top:5/pyjama trousers:5/slippers:0//night cap:0']];
 const guiseOf=p=>{const l=GUISES.filter(g=>forAge(g[0].split(/[/:]/)[0],p.age));return l[(p.id+day())%l.length];};
 /** what the masks, the rain, the sun and the stove ask for; everything else is up to 8j-wardrobe.js */
 function feastFit(p){
