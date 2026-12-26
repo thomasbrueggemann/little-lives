@@ -133,7 +133,7 @@ Let’s live = Los geht’s
 Welcome home = Willkommen zu Hause
 Living = Leben
 Click furniture or people to see what is possible. Click the ground to walk there. Orders line up top left; click one to cancel. = Klick auf Möbel oder Leute, um zu sehen, was geht. Klick auf den Boden, um hinzulaufen. Aufträge stehen oben links Schlange. Klick einen an, wenn du ihn doch nicht willst.
-Fill <b>needs</b>, chase <b>wishes</b>, dodge <b>worries</b>. Wishes earn points for magical <b>rewards</b>. = Behalt das <b>Befinden</b> im Auge, erfülle <b>Wünsche</b>, mach einen Bogen um <b>Sorgen</b>. Wünsche bringen Punkte für magische <b>Prämien</b>.
+Fill <b>needs</b>, chase <b>wishes</b>, dodge <b>worries</b>. Wishes earn points for magical <b>rewards</b>. = Kümmere dich um <b>Bedürfnisse</b>, erfülle <b>Wünsche</b>, mach einen Bogen um <b>Sorgen</b>. Wünsche bringen Punkte für magische <b>Prämien</b>.
 Find a job at the computer or phone. Skills, friends and a good mood bring promotions. = Einen Job findest du am Computer oder am Telefon. Befördert wird, wer etwas kann, Freunde hat und gut gelaunt ist.
 Camera = Kamera
 Drag to move, scroll to zoom, right-drag or <kbd>Q</kbd> <kbd>E</kbd> to turn. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> also moves. = Ziehen verschiebt die Ansicht, Scrollen zoomt, Ziehen mit rechts oder <kbd>Q</kbd> <kbd>E</kbd> dreht. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> geht auch.
@@ -220,7 +220,7 @@ More… = Mehr …
 Buying and building only work at home = Kaufen und Bauen geht nur zu Hause
 
 # ---------- the panel ----------
-Needs = Befinden
+Needs = Bedürfnisse
 Wishes = Wünsche
 People = Leute
 Skills = Können
@@ -1676,7 +1676,7 @@ Very fast (3) = Sehr schnell (3)
 👆 You are in charge = 👆 Du hast das Sagen
 Click furniture or people to see what is possible, or the ground to walk there. Click an order top left to cancel it. = Klick auf Möbel oder Leute, um zu sehen, was geht, oder auf den Boden, um hinzulaufen. Klick oben links auf einen Auftrag, um ihn abzubrechen.
 ⭐ Needs and wishes = ⭐ Bedürfnisse und Wünsche
-Keep the <b>needs</b> green and make <b>wishes</b> come true. Wishes earn points for magical <b>rewards</b>. = Halte das <b>Befinden</b> im grünen Bereich und lass <b>Wünsche</b> wahr werden. Das bringt Punkte für magische <b>Prämien</b>.
+Keep the <b>needs</b> green and make <b>wishes</b> come true. Wishes earn points for magical <b>rewards</b>. = Halte die <b>Bedürfnisse</b> im grünen Bereich und lass <b>Wünsche</b> wahr werden. Das bringt Punkte für magische <b>Prämien</b>.
 💡 No need to study = 💡 Pauken musst du nicht
 Small hints show you around, one step at a time. The game saves by itself. = Kleine Tipps führen dich Schritt für Schritt herum. Das Spiel speichert von allein.
 Tell me more = Mehr erfahren

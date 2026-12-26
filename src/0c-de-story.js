@@ -53,7 +53,7 @@ The crowd sang for the carrot. They wanted the carrot to take the penalty. The c
 You were chased by the other team’s rabbit. = Der Hase der Gegner hat dich gejagt.
 The experiment has begun to answer questions. = Das Experiment beantwortet neuerdings Fragen.
 Ask it about your salary = Nach deinem Gehalt fragen
-It thought about it and then wrote a very good letter to your boss. = Es dachte nach und schrieb dann einen sehr guten Brief an deinen Chef.
+It thought about it and then wrote a very good letter to your boss. = Es dachte nach und schrieb dann einen sehr guten Brief an die Chefetage.
 It knew a great deal about your salary, and laughed. = Es wusste eine Menge über dein Gehalt und hat gelacht.
 An anonymous call: the statue in the park is going to be stolen tonight. Again. = Ein anonymer Anruf: Heute Nacht wird die Statue im Park gestohlen. Schon wieder.
 Hide inside it = Sich darin verstecken
