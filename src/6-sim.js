@@ -73,8 +73,10 @@ function mood(p) {
 
 /* ---------- skills ---------- */
 const skillTime = l => 55 + l * 42;
+/** nobody asked for it: what somebody in the family does of their own accord keeps the house going, what the player orders gets people somewhere */
+const drifting = p => p.hh && !!p._cur?.a.auto;
 function learn(p, s, dt, rate = 1) {
-  if (p.skills[s] >= 10) return; const was = Math.floor(p.skills[s]); rate *= (L.sk?.[s] || 1) * (p.capT > G.t ? 2 : 1);
+  if (p.skills[s] >= 10) return; const was = Math.floor(p.skills[s]); rate *= (drifting(p) ? .5 : p.hh ? 1.2 : 1) * (L.sk?.[s] || 1) * (p.capT > G.t ? 2 : 1);
   p.skills[s] = Math.min(10, p.skills[s] + dt * rate * (p._mood > 40 ? 1.3 : p._mood < -10 ? .6 : 1) * (little(p) ? .5 : 1) / skillTime(was));
   if (Math.floor(p.skills[s]) > was) { const v = Math.floor(p.skills[s]); if (!p.hh) return; note(`${p.first} reached ${SKILLS[s]} level ${v}`, '🎓', p); snd('skill'); sparkle(p); ev(p, 'skill', s); if (s === 'cooking') { const R = RECIPES.find(q => q[2] === v); if (R) note(`New recipe: ${R[0]}`, R[1], p); } if (v === 10) remember(p, '🎓', `Mastered ${SKILLS[s]}`, 1); }
 }
@@ -441,7 +443,7 @@ function* doSocial(p, q, key) {
     const rp = rel(p, q), same = rp.last === key && G.t - rp.lt < 120 ? .45 : 1; rp.last = key; rp.lt = G.t; let [d, l] = ok ? S.up : S.down; const prevKiss = p.kissed.includes(q.id);
     if (topic) { const f = talkedAbout(p, q, topic, ok); d += f; if (f > 4) l += 1; }
     if (key === 'ask' && ok) { const u = q.int.filter(k => !(rp.k || '').includes(k)); if (u.length) { const k = pick(u); learnTopic(p, q, k); if (p.int.includes(k)) d += 4; } }
-    if (S.item) p[S.item]--; if (key === 'advice' && ok) { q.aspS = clamp(q.aspS + 12); for (const n of ['fun', 'social']) q.needs[n] = clamp(q.needs[n] + 12); } changeRel(p, q, d * same, l * same); learn(p, 'charisma', 5, .5); talkDone(p, q, S, ok);
+    if (S.item) p[S.item]--; if (key === 'advice' && ok) { q.aspS = clamp(q.aspS + 12); for (const n of ['fun', 'social']) q.needs[n] = clamp(q.needs[n] + 12); } { const own = d > 0 && !(p.hh && q.hh) && (p.hh || q.hh) && (!p.hh || drifting(p)) ? .5 : 1; changeRel(p, q, d * same * own, l * same * own); } learn(p, 'charisma', 5, .5); talkDone(p, q, S, ok);
     if (ok) { ev(p, 'soc:' + key, q.id); ev(q, 'soc:' + key, p.id); } else if (S.rom) ev(p, 'reject');
     if (ok && key === 'kiss' && !prevKiss) { p.kissed.push(q.id); q.kissed.push(p.id); if (p.hh) remember(p, '💋', `First kiss with ${q.first}`, 1); if (q.hh) remember(q, '💋', `First kiss with ${p.first}`, 1); ev(p, 'firstkiss'); note(`${p.first} and ${q.first} shared their first kiss`, '💋', p); }
     if (ok && S.rom) { hearts(p, q); caught(p, q); } if (ok && key === 'sorry') calmDown(q, p); if (S.mean && !isMad(q, p) && rel(q, p).d < -45 && chance(.6 - q.pers.nice * .05)) fury(q, p, 10);
@@ -596,14 +598,14 @@ function dailyRoutine(p) {
   if (sch && missed('wDay', 'back', 8)) { p.back = D; p.grade = clamp(p.grade - 10, 0, 100); note(`${p.first} skipped school`, '🎒', p, 1); }
 }
 const needFor = lv => ({ a: [0, 1, 1, 2, 4, 4, 5, 7, 7, 8][lv], b: [0, 0, 1, 1, 2, 3, 4, 5, 6, 7][lv], fr: [0, 0, 0, 1, 2, 2, 3, 4, 4, 5][lv] });
-const topLevel = p => p.job.pt ? 2 : 9;
+const topLevel = p => p.job.pt ? 2 : 9, workMark = p => p.job.pt ? 60 : 50 + Math.max(2, p.job.level) * 5; // how good the work has to be for the next step
 function jobReady(p) { const J = JOBS[p.job.t], n = needFor(p.job.level + 1); return n.a != null && Math.floor(p.skills[J.sk[0]]) >= n.a && Math.floor(p.skills[J.sk[1]]) >= n.b && friendsOf(p).length >= n.fr; }
 function fire(p) { const J = JOBS[p.job.t]; note(`${p.first} was let go from ${J.n}`, '📉', p, 1); remember(p, '📉', `Lost the job as ${J.t[p.job.level]}`, 0); ev(p, 'fired'); p.job = null; }
 function comeHome(p) {
   const k = p.away.k, car = p.away._c; p.away = null; p[k === 'work' ? 'jBack' : 'back'] = day(); toKerb(p); if (!p._r) freshRig(p, 1); release(p); outOf(p, car); if (G.out) p.away = { k: 'home' }; const n = p.needs, low = (a, v) => n[a] = clamp(n[a] - v);
   if (k === 'work' && p.job) {
-    const J = JOBS[p.job.t], m = p._mood; low('energy', 32); low('hunger', 38); low('fun', 26); low('comfort', 22); low('hygiene', 24); n.bladder = clamp(n.bladder - 20, -40, 100); n.social = clamp(n.social + 26); p.job.perf = clamp(p.job.perf + clamp(m * .45 + 8, -25, 45), -100, 120); p.vac = Math.min(9, (p.vac || 0) + .25); const wage = jobPay(p); pay(wage); bump(p, 'earned', wage); if (wage >= 500) ev(p, 'earn'); let t = `${p.first} earned ${money(wage)}`;
-    if (p.job.perf >= 60 && p.job.level < topLevel(p) && jobReady(p)) { t = promote(p); if (!p.away) enqueue(p, { n: 'Celebrate', ic: '🎉', auto: true, gen: function* (a) { yield* wait(a, 5, { pose: 'cheer' }); } }); } else if (p.job.perf <= -100) return fire(p); note(workTold(p, t), J.ic, p);
+    const J = JOBS[p.job.t], m = p._mood; low('energy', 32); low('hunger', 38); low('fun', 26); low('comfort', 22); low('hygiene', 24); n.bladder = clamp(n.bladder - 20, -40, 100); n.social = clamp(n.social + 26); p.job.perf = clamp(p.job.perf + (m > 0 ? m * .15 : Math.max(-25, m * .45)), -100, 120); p.vac = Math.min(9, (p.vac || 0) + .25); const wage = jobPay(p); pay(wage); bump(p, 'earned', wage); if (wage >= 500) ev(p, 'earn'); let t = `${p.first} earned ${money(wage)}`;
+    if (p.job.perf >= workMark(p) && p.job.level < topLevel(p) && jobReady(p)) { t = promote(p); if (!p.away) enqueue(p, { n: 'Celebrate', ic: '🎉', auto: true, gen: function* (a) { yield* wait(a, 5, { pose: 'cheer' }); } }); } else if (p.job.perf <= -100) return fire(p); note(workTold(p, t), J.ic, p);
     if (chance(.24)) chanceCard(p);
   } else if (k === 'school') {
     low('energy', 22); low('hunger', 32); low('fun', 18); n.bladder = clamp(n.bladder - 15, -30, 100); n.social = clamp(n.social + 35); const g = p.grade; p.grade = clamp(p.grade + (p.hw ? p.priv ? -14 : -11 : 9) + p._mood * .05, 0, 100); schoolDay(p); if (letter(p.grade) !== letter(g)) { note(`${p.first}’s grade is now ${letter(p.grade)}`, '📝', p, p.grade < g); ev(p, p.grade > g ? 'grade' : 'badgrade'); if (p.grade > 90) { pay(100); remember(p, '🅰️', 'Straight As', 1); } } p.hw = true; note(schTold(p, `${p.first} is home with homework`), '🎒', p); if (chance(.3) && !G.out) { const q = pick(towns().filter(q => q.age === p.age && atHome(q))); if (q) { invite(q, 'came home from school with ' + p.first); q.x = p.x + 1; } }

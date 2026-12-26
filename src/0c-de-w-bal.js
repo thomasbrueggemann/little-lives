@@ -14,6 +14,7 @@ Ask {p} in all the same = {p} trotzdem hereinbitten
 {p} has a baby. There are eight in that house already, so the cot stands at the grandparents’ by the sea = {p} hat ein Baby bekommen. Im Haus wohnen schon acht, also steht das Bettchen bei den Großeltern am Meer
 too early, give it a day or two = zu früh, lieber noch ein, zwei Tage warten
 {p} cannot get out to the street any more. Something is in the way = {p} kommt nicht mehr auf die Straße. Etwas steht im Weg
+What you ask somebody to do is learned twice as fast as what they pick up by the way. = Was du jemandem aufträgst, lernt sich doppelt so schnell wie das, was nebenbei hängen bleibt.
 Two bedrooms, furnished, ready to live in. $3,500 left over. = Zwei Schlafzimmer, möbliert, sofort bezugsfertig. 3.500 $ bleiben übrig.
 {p} and the alarm clock = {p} und der Wecker
 {p} earns {$} a day as {T}. A pension would be {$} a day, for life, and nobody has to get up for it. = {p} verdient als {T} {$} am Tag. Die Rente wären {$} am Tag, lebenslang, und dafür muss niemand aufstehen.
