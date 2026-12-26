@@ -6,7 +6,7 @@ DE_MORE.push(String.raw`
 #: tw sweet-2
 {p} asked the trolley to stay a moment longer. = {p} hat den Wagen gebeten, noch kurz zu bleiben.
 #: tw floss-0
-A gust of wind, and {p} wears the candyfloss now. = Ein Windstoß, und {p} trägt die Zuckerwatte jetzt.
+A gust of wind, and {p} wears the candyfloss now. = Ein Windstoß, und jetzt hat {p} die Zuckerwatte an.
 #: tw floss-1
 {p} has eaten a pink cloud and wants to know what the others are for. = {p} hat eine rosa Wolke gegessen und fragt, wozu die anderen da sind.
 #: tw floss-2
@@ -78,7 +78,7 @@ The parcel from the tailor is here. {p} looks like somebody with a plan. = Das P
 #: tw suit-1
 The parcel from the tailor is here, and {p} no longer needs a mirror. The street does that. = Das Paket aus der Schneiderei ist da, und {p} braucht keinen Spiegel mehr. Das macht die Straße.
 #: tw slide-1
-{p} went down feet first, dignity second. = {p} kam mit den Füßen zuerst unten an, die Würde folgte.
+{p} went down feet first, dignity second. = {p} kam mit den Füßen zuerst unten an, die Würde kam etwas später.
 #: tw slide-2
 {p} has gone down three times and denies having enjoyed it. = {p} ist dreimal gerutscht und bestreitet, dass es Spaß gemacht hat.
 #: tw slide-3
@@ -88,7 +88,7 @@ Ninety degrees and nobody says a word. {p} calls it a holiday. = Neunzig Grad, u
 #: tw sauna-2
 {p} left as a new person. The old one is a puddle on the bench. = {p} kam als neuer Mensch heraus. Der alte ist eine Pfütze auf der Bank.
 #: tw saunabet-0
-{p} went first. {q} looks like a tomato, but a victorious one. = {p} ist zuerst gegangen. {q} sieht aus wie eine Tomate, aber eine siegreiche.
+{p} went first. {q} looks like a tomato, but a victorious one. = {p} musste zuerst raus. {q} sieht aus wie eine Tomate, aber wie eine siegreiche.
 #: tw saunabet-2
 {p} stayed longest, and will tell it from now on without being asked. = {p} hat am längsten durchgehalten und wird das ab jetzt ungefragt erzählen.
 #: tw badge-0
@@ -146,7 +146,7 @@ Plop. = Plopp.
 #: tw skim-1
 Once. {p} says it was the stone. = Einmal. {p} sagt, es lag am Stein.
 #: tw skim-2
-{n} times. The record is {m}, held by {r}. = {n}-mal. Der Rekord liegt bei {m}, gehalten von {r}.
+{n} times. The record is {m}, held by {r}. = {n}-mal. Der Rekord liegt bei {m} und gehört {r}.
 #: tw skim-3
 {n} times! {p} holds the record now. The fish have moved. = {n}-mal! {p} hält jetzt den Rekord. Die Fische sind umgezogen.
 #: tw roast-0
@@ -212,7 +212,7 @@ DING! {p} put the hammer down very slowly, so that all could watch. = DING! {p} 
 #: tw fortune-1
 “Something round will make you happy.” {p} thinks of cake. = „Etwas Rundes wird dir Glück bringen.“ {p} denkt an Kuchen.
 #: tw fortune-2
-“I see an initial, and it belongs to {q}.” {p} sees {q} everywhere now. = „Ich sehe einen Namen, und zwar {q}.“ {p} sieht {q} jetzt überall.
+“I see an initial, and it belongs to {q}.” {p} sees {q} everywhere now. = „Ich sehe einen Namen. Er lautet {q}.“ {p} sieht {q} jetzt überall.
 #: tw fortune-3
 “Tomorrow is a good day, provided that you get up.” = „Morgen wird ein guter Tag, vorausgesetzt, du stehst auf.“
 #: tw fortune-4
@@ -228,7 +228,7 @@ DING! {p} put the hammer down very slowly, so that all could watch. = DING! {p} 
 #: tw pumpweigh-2
 {n} kilos! The cup goes to {p}, and the pumpkin becomes soup for forty. = {n} Kilo! Der Pokal geht an {p}, und aus dem Kürbis wird Suppe für vierzig.
 #: tw shed-1
-{p} repaired a watering can and spoke to nobody. A perfect hour. = {p} hat eine Gießkanne repariert und mit niemandem gesprochen. Eine perfekte Stunde.
+{p} repaired a watering can and spoke to nobody. A perfect hour. = {p} hat eine Gießkanne repariert und mit niemandem gesprochen. Eine vollkommene Stunde.
 #: tw shed-2
 Nobody knows what {p} does in there. There was hammering. = Niemand weiß, was {p} da drin macht. Es wurde gehämmert.
 #: tw shed-3
@@ -280,7 +280,7 @@ Morning. The skeleton kept quiet about everything. = Morgen. Das Skelett hat dic
 #: tw spot-3
 All eight engines are in the notebook. {p} was invited to pull the whistle. = Alle acht Loks stehen im Heft. {p} durfte an der Pfeife ziehen.
 #: tw farewell-1
-{p} waved until the train was a dot. {p} knew nobody in it. = {p} hat gewinkt, bis der Zug ein Punkt war. Gekannt hat {p} darin niemanden.
+{p} waved until the train was a dot. {p} knew nobody in it. = {p} hat gewinkt, bis der Zug ein Punkt war. Drin saß niemand, den {p} kannte.
 #: tw farewell-2
 Somebody waved back. That is enough for a day. = Jemand hat zurückgewinkt. Das reicht für einen Tag.
 #: tw suitcase-0
@@ -348,11 +348,11 @@ The soup is ill now, too. {$}. = Jetzt ist auch die Suppe krank. {$}.
 #: tw job-soup-1
 Forty plates came back empty. {$} for {p}. = Vierzig Teller kamen leer zurück. {$} für {p}.
 #: tw signing-1
-“For {p},” writes the author, “who asked where the ideas come from.” = „Für {p}“, steht vorn im Buch, „mit der Frage, woher die Ideen kommen.“
+“For {p},” writes the author, “who asked where the ideas come from.” = „Für {p}“, steht jetzt vorn im Buch, „wegen der Frage, woher die Ideen kommen.“
 #: tw signing-2
 {p} said something clever and thought of it only at the door. = {p} hat etwas Kluges gesagt. Leider erst an der Tür.
 #: tw signing-3
-Two authors at one table. {p} was asked for a signature, too. = Zwei, die schreiben, an einem Tisch. Auch {p} wurde um eine Unterschrift gebeten.
+Two authors at one table. {p} was asked for a signature, too. = Zwei vom Fach an einem Tisch. Auch {p} wurde um eine Unterschrift gebeten.
 #: tw reading-0
 {p} read chapter one. The third row left before chapter two. = {p} hat Kapitel eins gelesen. Reihe drei ging vor Kapitel zwei.
 #: tw reading-2
@@ -460,7 +460,7 @@ An evening at The Patient Oyster where everything was right, even the bill: {$}.
 #: tw lost-0
 {q} was here a moment ago. {q} is not here now. = {q} war gerade noch da. {q} ist jetzt nicht da.
 #: tw lost-1
-{q} is back, on the shoulders of a stranger, and the only calm person of all. = {q} ist wieder da, auf fremden Schultern, und als Einziges von allen ganz ruhig.
+{q} is back, on the shoulders of a stranger, and the only calm person of all. = {q} ist wieder da, auf fremden Schultern, und {q?als Einziger|als Einzige} von allen ganz ruhig.
 #: tw lost-2
 “I was never lost,” says {q}. “You were.” = „Ich war nie weg“, sagt {q}. „Ihr wart weg.“
 #: tw lost-3
@@ -472,7 +472,7 @@ Nobody goes home without {q}. = Ohne {q} geht hier niemand nach Hause.
 #: tw plan-2
 Everything on the list is done. In this family that has never happened before. = Alles auf der Liste ist erledigt. Das gab es in dieser Familie noch nie.
 #: tw car-0
-{q} is crossing the line on the back seat. There is a line. It has always been there. = {q} ragt auf der Rückbank über die Grenze. Es gibt eine Grenze. Es gab sie immer.
+{q} is crossing the line on the back seat. There is a line. It has always been there. = {q} sitzt auf der Rückbank über der Grenze. Es gibt da eine Grenze. Es gab sie schon immer.
 #: tw car-sing-0
 {p} started too high, and all of them had to follow. = {p} hat zu hoch angefangen, und alle mussten hinterher.
 #: tw car-sing-1
@@ -500,9 +500,9 @@ It worked. {p} is surprised as well. = Es hat gewirkt. {p} ist selbst überrasch
 #: tw meet-mate-0
 {q}, from work, without the work face. {p} nearly did not know who it was. = {q} von der Arbeit, ohne Arbeitsgesicht. {p} hat zweimal hinsehen müssen.
 #: tw meet-mate-1
-{p} and {q} promised not to talk about work. It lasted a minute. = {p} und {q} wollten nicht über die Arbeit reden. Es hielt eine Minute.
+{p} and {q} promised not to talk about work. It lasted a minute. = {p} und {q} wollten nicht über die Arbeit reden. Das hielt eine Minute.
 #: tw meet-mate-2
-{q} from work owns a hat like that. {p} will never be able to unsee it. = {q} von der Arbeit besitzt so einen Hut. {p} wird das nie wieder los.
+{q} from work owns a hat like that. {p} will never be able to unsee it. = {q} von der Arbeit besitzt so einen Hut. Das Bild wird {p} nicht mehr los.
 #: tw meet-mate-3
 “Nice here,” says {q}. “Nice here,” says {p}. On Monday they will talk about it. = „Schön hier“, sagt {q}. „Schön hier“, sagt {p}. Am Montag werden sie darüber reden.
 #: tw meet-pal-0
@@ -546,7 +546,7 @@ The music was so loud that {p} and {q} had to stand very close. = Die Musik war 
 #: tw date-station
 Every train could have been theirs. {p} and {q} missed all of them on purpose. = Jeder Zug hätte ihrer sein können. {p} und {q} haben alle absichtlich verpasst.
 #: tw hike-0
-Blisters, fog, and a sign that said “Summit” and lied. = Blasen, Nebel und ein Schild, auf dem „Gipfel“ stand und das gelogen hat.
+Blisters, fog, and a sign that said “Summit” and lied. = Blasen, Nebel und ein Schild mit der Aufschrift „Gipfel“. Es hat gelogen.
 #: tw hike-1
 Half way up there was a bench. {p} stayed for the view of the bench. = Auf halber Höhe stand eine Bank. {p} ist geblieben, wegen der Aussicht auf die Bank.
 #: tw hike-2
@@ -570,7 +570,7 @@ A full bucket. {p} and the cow are both proud. = Ein voller Eimer. {p} und die K
 #: tw cowtalk-1
 {p} told the cow everything. It chewed and passed no judgement. = {p} hat der Kuh alles erzählt. Sie hat gekaut und nicht geurteilt.
 #: tw cowtalk-2
-The cow knows a good deal now. It will not talk. = Die Kuh weiß jetzt einiges. Sie wird nicht reden.
+The cow knows a good deal now. It will not talk. = Die Kuh weiß jetzt einiges. Sie hält dicht.
 #: tw cowtalk-3
 {p} asked for advice. The cow recommended grass. = {p} hat um Rat gefragt. Die Kuh empfiehlt Gras.
 #: tw bustour-1
@@ -584,7 +584,7 @@ A horse. {p} asked twice. It is a horse. = Ein Pferd. {p} hat zweimal gefragt. E
 #: tw sitfor-1
 It is {p}, seen by somebody in a hurry. It gets a place on the wall at home. = Es ist {p}, gesehen von jemandem in Eile. Zu Hause kommt es an die Wand.
 #: tw sitfor-2
-It is {p}, and somehow more so. It gets a place on the wall at home. = Es ist {p}, nur irgendwie noch mehr. Zu Hause kommt es an die Wand.
+It is {p}, and somehow more so. It gets a place on the wall at home. = Es ist {p}, nur irgendwie noch mehr {p}. Zu Hause kommt es an die Wand.
 #: tw lookout-1
 {p} found the hotel, the window, and the towel on the wrong hook. = {p} hat das Hotel gefunden, das Fenster und das Handtuch am falschen Haken.
 #: tw lookout-2
@@ -641,12 +641,12 @@ Home again. Everything is smaller than before and smells of home. = Wieder dahei
 #: tw home-2
 Home again, and the garden is greener than before. That hurts a little. = Wieder daheim, und der Garten ist grüner als vorher. Das tut ein bisschen weh.
 #: tw pen-1
-Dear {p}, I am home again and nobody here believes me about the cow. Write and tell them. Yours, {q} = Hallo {p}, ich bin wieder zu Hause, und niemand glaubt mir die Sache mit der Kuh. Schreib es ihnen. Es grüßt {q}
-Dear {p}, there is still sand in my shoes. I leave it in. Yours, {q} = Hallo {p}, in meinen Schuhen ist noch Sand. Ich lasse ihn drin. Es grüßt {q}
+Dear {p}, I am home again and nobody here believes me about the cow. Write and tell them. Yours, {q} = {p?Lieber|Liebe} {p}, ich bin wieder zu Hause, und niemand glaubt mir die Sache mit der Kuh. Schreib es ihnen. Es grüßt {q}
+Dear {p}, there is still sand in my shoes. I leave it in. Yours, {q} = {p?Lieber|Liebe} {p}, in meinen Schuhen ist noch Sand. Ich lasse ihn drin. Es grüßt {q}
 #: tw pen-2
-Dear {p}, I have hung your postcard over the sink. The sink is happier. Yours, {q} = Hallo {p}, deine Karte hängt jetzt über der Spüle. Der Spüle geht es besser. Es grüßt {q}
+Dear {p}, I have hung your postcard over the sink. The sink is happier. Yours, {q} = {p?Lieber|Liebe} {p}, deine Karte hängt jetzt über der Spüle. Der Spüle geht es besser. Es grüßt {q}
 #: tw pen-3
-Dear {p}, I may be passing your street soon, quite by accident, with a cake. Yours, {q} = Hallo {p}, ich komme demnächst an eurer Straße vorbei, ganz zufällig, mit Kuchen. Es grüßt {q}
+Dear {p}, I may be passing your street soon, quite by accident, with a cake. Yours, {q} = {p?Lieber|Liebe} {p}, ich komme demnächst an eurer Straße vorbei, ganz zufällig, mit Kuchen. Es grüßt {q}
 #: tw pen-4
 {q} from the holidays is standing at the door, by accident, with a cake. = {q} aus dem Urlaub steht vor der Tür, ganz zufällig, mit Kuchen.
 #: tw adv-bay
@@ -654,7 +654,7 @@ A seal is lying on {p}’s towel. It looks as if it had booked. = Auf dem Handtu
 #: tw adv-bay-10
 {p} asked politely. The seal turned over, and that was the answer. = {p} hat höflich gefragt. Der Seehund hat sich umgedreht, und das war die Antwort.
 #: tw adv-bay-11
-{p} asked, the seal moved up a little, and the afternoon was shared. = {p} hat gefragt, der Seehund ist gerückt, und der Nachmittag wurde geteilt.
+{p} asked, the seal moved up a little, and the afternoon was shared. = {p} hat gefragt, der Seehund ist gerückt, und so wurde es ein gemeinsamer Nachmittag.
 #: tw adv-bay-20
 The next bay belongs to gulls. They have it in writing, by the look of it. = Die nächste Bucht gehört den Möwen. So wie sie schauen, haben sie es schriftlich.
 #: tw adv-bay-21
@@ -674,7 +674,7 @@ All streets look alike, and {p} has the map upside down. It is getting dark. = A
 #: tw adv-brell-10
 The smell led to a hospital kitchen. The soup was good, though. = Der Geruch führte in eine Krankenhausküche. Die Suppe war aber gut.
 #: tw adv-brell-11
-Behind the smell was a kitchen, a long table and room for some more. = Hinter dem Geruch waren eine Küche, ein langer Tisch und noch Plätze frei.
+Behind the smell was a kitchen, a long table and room for some more. = Der Geruch kam aus einer Küche mit einem langen Tisch, und es war noch Platz.
 #: tw adv-brell-20
 Eleven people, eleven directions, all of them friendly. = Elf Leute, elf Richtungen, alle freundlich.
 #: tw adv-brell-21
@@ -901,9 +901,9 @@ Sweat in the sauna = In der Sauna schwitzen
 Who stays in longest? = Wer hält am längsten durch?
 Swim for a badge = Fürs Abzeichen schwimmen
 Earn a swimming badge = Ein Schwimmabzeichen machen
-Has the bronze heron, sewn on crooked = Hat den Reiher in Bronze, schief angenäht
-Has the silver heron = Hat den Reiher in Silber
-Has the golden heron. The water parts by itself now = Hat den goldenen Reiher. Das Wasser teilt sich jetzt von allein
+Has the bronze heron, sewn on crooked = Den Reiher in Bronze, schief angenäht
+Has the silver heron = Den Reiher in Silber
+Has the golden heron. The water parts by itself now = Den goldenen Reiher. Das Wasser teilt sich jetzt von allein
 The badge has to wait. The water was wetter than expected = Das Abzeichen muss warten. Das Wasser war nasser als gedacht
 Watch the film = Den Film ansehen
 See a film on the big screen = Einen Film auf der großen Leinwand sehen
@@ -918,8 +918,8 @@ A dance = Ein Tanz
 Go on stage = Auf die Bühne gehen
 Stand on a stage = Auf einer Bühne stehen
 Applaud = Klatschen
-Stood on the stage of The Moth & Candle, to applause = Stand in der Motte & Kerze auf der Bühne, mit Applaus
-Stood on a stage. Knows now how long two minutes are = Stand auf einer Bühne. Weiß jetzt, wie lang zwei Minuten sind
+Stood on the stage of The Moth & Candle, to applause = In der Motte & Kerze auf der Bühne gestanden, mit Applaus
+Stood on a stage. Knows now how long two minutes are = Auf einer Bühne gestanden. Weiß jetzt, wie lang zwei Minuten sind
 Ask who is on next = Fragen, wer als Nächstes dran ist
 Take the rowing boat = Mit dem Ruderboot fahren
 Row a boat out onto the water = Aufs Wasser hinausrudern
@@ -930,13 +930,13 @@ Swim out to the buoy = Zur Boje schwimmen
 Slide about on the ice = Übers Eis schlittern
 Skim stones = Steine hüpfen lassen
 the heron = Reiher
-Skimmed a stone {n} times = Hat einen Stein {n}-mal hüpfen lassen
+Skimmed a stone {n} times = Einen Stein {n}-mal hüpfen lassen
 Hold something into the fire = Etwas ins Feuer halten
 Tell a story by the fire = Am Feuer eine Geschichte erzählen
 Tell a story by a campfire = Am Lagerfeuer eine Geschichte erzählen
 Listen to the story = Der Geschichte zuhören
 Build a sandcastle = Eine Sandburg bauen
-Built a castle of sand with four towers = Hat eine Sandburg mit vier Türmen gebaut
+Built a castle of sand with four towers = Eine Sandburg mit vier Türmen gebaut
 Lie in the sun = In der Sonne liegen
 Watch the sea together = Zusammen aufs Meer schauen
 Look for crabs = Krabben suchen
@@ -944,14 +944,14 @@ Ride the big wheel = Riesenrad fahren
 Ride the roundabout = Karussell fahren
 Throw rings = Ringe werfen
 Win a teddy at the fair = Auf der Kirmes einen Teddy gewinnen
-Won a teddy at the fair, on try number {n} = Hat auf der Kirmes einen Teddy gewonnen, beim Versuch {n}
+Won a teddy at the fair, on try number {n} = Auf der Kirmes einen Teddy gewonnen, beim Versuch {n}
 Hit the high striker = Den Lukas hauen
-Rang the bell of the high striker = Hat beim Hau-den-Lukas die Glocke getroffen
+Rang the bell of the high striker = Beim Hau-den-Lukas die Glocke getroffen
 Have your fortune told = Sich wahrsagen lassen
 Feed the pumpkin = Den Kürbis düngen
 Grow a giant pumpkin = Einen Riesenkürbis ziehen
 Enter the weighing = Zum Wiegen anmelden
-Won the pumpkin weighing of Cabbage Row = Hat das Kürbiswiegen der Kohlgasse gewonnen
+Won the pumpkin weighing of Cabbage Row = Das Kürbiswiegen der Kohlgasse gewonnen
 {q} has the heaviest pumpkin of Cabbage Row = {q} hat den schwersten Kürbis der Kohlgasse
 Potter about in the shed = In der Laube werkeln
 Look after the bees = Nach den Bienen sehen
@@ -960,18 +960,18 @@ Turn the compost = Den Kompost umsetzen
 Look at it properly = In Ruhe betrachten
 Touch it = Anfassen
 Rush over = Herbeieilen
-Set off the alarm in the museum = Hat im Museum den Alarm ausgelöst
+Set off the alarm in the museum = Im Museum den Alarm ausgelöst
 Hide until the museum closes = Sich bis nach Schluss verstecken
 Spend a night in the museum = Eine Nacht im Museum verbringen
 Take the guided tour = Eine Führung mitmachen
 Follow the tour = Der Führung folgen
 Explain it = Erklären
 Watch the trains = Zügen zusehen
-Has seen every engine of the Branch Line = Hat jede Lok der Nebenstrecke gesehen
+Has seen every engine of the Branch Line = Jede Lok der Bimmelbahn gesehen
 Wave at a departing train = Einem Zug nachwinken
 Buy a lost suitcase, unopened = Einen verlorenen Koffer kaufen, ungeöffnet
 Open somebody else’s suitcase = Einen fremden Koffer aufmachen
-Found four hundred dollars in a stranger’s suitcase = Hat vierhundert Dollar in einem fremden Koffer gefunden
+Found four hundred dollars in a stranger’s suitcase = Vierhundert Dollar in einem fremden Koffer gefunden
 Sit in the photo booth = In den Fotoautomaten setzen
 {p} and {q} in the photo booth = {p} und {q} im Fotoautomaten
 {p} in the photo booth = {p} im Fotoautomaten
@@ -981,15 +981,15 @@ Fly a kite in the park = Im Park einen Drachen steigen lassen
 Read the notice board = Das Schwarze Brett lesen
 Meet the author = Signieren lassen
 Read from your own book = Aus dem eigenen Buch lesen
-Read aloud in the library, from a book of their own = Hat in der Bibliothek aus dem eigenen Buch gelesen
+Read aloud in the library, from a book of their own = In der Bibliothek aus dem eigenen Buch gelesen
 Have a massage = Sich massieren lassen
 Sing for everybody = Für alle singen
 Sing in front of strangers = Vor Fremden singen
 Dance along = Mittanzen
-Sang so well that somebody dropped a tray = Hat so gut gesungen, dass jemand ein Tablett fallen ließ
+Sang so well that somebody dropped a tray = So gut gesungen, dass jemand ein Tablett fallen ließ
 Hike up the mountain = Auf den Berg wandern
 Stand on top of a mountain = Auf einem Gipfel stehen
-Stood on top of a mountain and could not see the house from there = Stand auf einem Gipfel und konnte von dort das Haus nicht sehen
+Stood on top of a mountain and could not see the house from there = Auf einem Gipfel gestanden und von dort das Haus nicht gesehen
 Go skiing = Ski fahren
 Blow the long horn = Alphorn blasen
 Milk the cow = Die Kuh melken
@@ -1016,7 +1016,7 @@ a little tower = ein kleiner Turm
 The present was exactly right: {t} = Das Geschenk war genau richtig: {t}
 The present was a mistake: {t} = Das Geschenk war ein Fehlgriff: {t}
 Rummage among old things = Im Trödel stöbern
-Bought something old with a story = Hat etwas Altes mit Geschichte gekauft
+Bought something old with a story = Etwas Altes mit Geschichte gekauft
 Ask for a table = Um einen Tisch bitten
 Dine = Speisen
 Dine at The Patient Oyster = In der Geduldigen Auster essen
@@ -1031,8 +1031,8 @@ A night in the museum = Eine Nacht im Museum
 Caught in the museum at night, behind a skeleton = Nachts im Museum erwischt, hinter einem Skelett
 Keep still = Stillhalten
 Look for the child = Nach dem Kind suchen
-Got lost, and was found again before it got interesting = Ging verloren und wurde gefunden, bevor es spannend wurde
-Lost {q} for half an hour. The longest half hour so far = Hat {q} eine halbe Stunde lang verloren. Die längste halbe Stunde bisher
+Got lost, and was found again before it got interesting = Verloren gegangen und wiedergefunden worden, bevor es spannend wurde
+Lost {q} for half an hour. The longest half hour so far = {q} eine halbe Stunde lang verloren. Die längste halbe Stunde bisher
 Family day = Familientag
 🎒 Family day = 🎒 Familientag
 The family day ended in four corners = Der Familientag endete in vier Ecken
@@ -1052,11 +1052,11 @@ Holidays in Brell, seen from the top of a bus = Urlaub in Brell, vom Oberdeck au
 See six places in town = Sechs Orte in der Stadt sehen
 See every place in town = Jeden Ort in der Stadt sehen
 Come home from a holiday = Aus dem Urlaub zurückkommen
-See every engine of the Branch Line = Jede Lok der Nebenstrecke sehen
+See every engine of the Branch Line = Jede Lok der Bimmelbahn sehen
 The Green Aunt = Die Grüne Tante
 Copper Kate = Kupferkathi
 Number Nine = Nummer Neun
-The Late Baron = Der Späte Baron
+The Late Baron = Der Verspätete Baron
 Whistling Otto = Pfeifender Otto
 The Night Kettle = Der Nachtkessel
 Little Thunder = Kleiner Donner
@@ -1171,7 +1171,7 @@ Smile and promise = Lächeln und versprechen
 Look at {q} = {q} ansehen
 Put everything back = Alles zurücklegen
 A note on the board = Ein Zettel am Brett
-Do it (about {$}) = Machen (etwa {$})
+Do it (about {$}) = Übernehmen (etwa {$})
 Leave it hanging = Hängen lassen
 Offer {$} = {$} bieten
 Walk away = Weggehen

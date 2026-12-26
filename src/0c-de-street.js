@@ -29,7 +29,7 @@ They married the idea of this house before anything else. = In dieses Haus haben
 Both wanted the window seat, so they found a house with two. = Beide wollten den Fensterplatz, also suchten sie ein Haus mit zwei.
 The last neighbours knew their timetable by heart. = Die alten Nachbarn kannten ihren Tagesablauf auswendig.
 #: ~stout_sea
-The sea is calling, and it can be heard from the new kitchen, if one opens the tap. = Das Meer ruft, und man hört es in der neuen Küche, wenn man den Hahn aufdreht.
+The sea is calling, and it can be heard from the new kitchen, if one opens the tap. = Das Meer ruft. In der neuen Küche hört man es sogar, wenn man den Hahn aufdreht.
 A boat came up for sale, and it floats, mostly. = Ein Boot stand zum Verkauf, und es schwimmt, größtenteils.
 The doctor recommended salt air, and nobody argued. = Der Arzt hat Seeluft empfohlen, und niemand hat widersprochen.
 A lighthouse needs keepers, and they can keep very well. = Ein Leuchtturm sucht Wärter, und warten können sie gut.
@@ -39,17 +39,17 @@ Somebody was promoted to a branch nobody has heard of. = Jemand wurde in eine Fi
 A firm wants somebody who can count spoons, full time. = Eine Firma sucht jemanden, der Löffel zählen kann, ganztags.
 The commute had started to have its own commute. = Der Arbeitsweg hatte inzwischen selbst einen Arbeitsweg.
 #: ~stout_gran
-A grandmother with eleven rooms and one cat has asked for company. = Eine Oma mit elf Zimmern und einer Katze hat um Gesellschaft gebeten.
+A grandmother with eleven rooms and one cat has asked for company. = Eine Großmutter mit elf Zimmern und einer Katze wünscht sich Gesellschaft.
 An uncle cannot manage the stairs any more, and they can. = Ein Onkel schafft die Treppe nicht mehr, sie schon.
 The family farm needs hands, and these are some. = Der Hof der Familie braucht Hände, und hier sind welche.
 A sister has had twins and is not sleeping. Help is coming. = Die Schwester hat Zwillinge und schläft nicht. Hilfe ist unterwegs.
 #: ~stout_quiet
-It was too quiet here. Nobody had noticed. = Hier war es zu ruhig. Niemand hatte es bemerkt.
+It was too quiet here. Nobody had noticed. = Hier war es zu ruhig. Es hatte nur niemand bemerkt.
 The city has a night bus, and somebody wants to take it. = In der Stadt fährt ein Nachtbus, und jemand will damit fahren.
-They had done everything on this lane, twice. = Sie hatten in dieser Straße alles erledigt, zweimal.
+They had done everything on this lane, twice. = In dieser Straße hatten sie schon alles gesehen, und zwar zweimal.
 The hills are calling, at some volume. = Die Berge rufen, und zwar ziemlich laut.
 #: ~stout_inherit
-There is a mill to be inherited. It does not turn, but it has a view. = Eine Mühle wurde vererbt. Sie dreht sich nicht, hat aber Aussicht.
+There is a mill to be inherited. It does not turn, but it has a view. = Es gibt eine Mühle zu erben. Sie dreht sich nicht, hat aber Aussicht.
 An inheritance came in: a flat above a sweet shop. = Es gab etwas zu erben: eine Wohnung über einem Süßwarenladen.
 A cousin left them a house, with all the doors sticking. = Ein Vetter hat ihnen ein Haus vermacht, alle Türen klemmen.
 An aunt’s orchard cannot pick itself. = Der Obstgarten der Tante pflückt sich nicht von allein.
@@ -69,7 +69,7 @@ Love, apparently, and it lives two hundred kilometres away. = Anscheinend die Li
 #: ~stkin
 A daughter has a spare room and a very good kettle. = Die Tochter hat ein Gästezimmer und einen sehr guten Wasserkocher.
 The knees voted for a flat on the ground floor near the family. = Die Knie haben für eine Erdgeschosswohnung bei der Familie gestimmt.
-A son insisted, for the third Christmas in a row. = Der Sohn hat darauf bestanden, zum dritten Mal an Weihnachten.
+A son insisted, for the third Christmas in a row. = Der Sohn hat darauf bestanden, das dritte Weihnachten in Folge.
 A warmer place, and grandchildren who do not yet know the old jokes. = Ein wärmerer Ort, und Enkel, die die alten Witze noch nicht kennen.
 An old friend runs a house with a porch and a chair free. = Ein alter Freund hat ein Haus mit Veranda und einem freien Stuhl.
 A sister and a sunny balcony, and cards every evening. = Eine Schwester, ein sonniger Balkon und jeden Abend Karten.
@@ -78,7 +78,7 @@ It turned out that the world is mostly the same, only without the soup. = Die We
 The money ran out just as the homesickness came in. = Das Geld ging genau dann aus, als das Heimweh kam.
 There is a job closer to home after all. = Näher an daheim fand sich dann doch eine Stelle.
 Somebody missed their own bed, and said so. = Jemand hat das eigene Bett vermisst und es auch gesagt.
-The course finished, and there was nowhere else to put the diploma. = Der Kurs war vorbei, und das Zeugnis musste irgendwo hin.
+The course finished, and there was nowhere else to put the diploma. = Der Kurs war vorbei, und das Diplom musste irgendwo hin.
 #: ~stwhy
 Because there was an empty room and it was getting on everybody’s nerves. = Weil ein Zimmer leer stand und das allen auf die Nerven ging.
 Because the first one needed somebody to blame. = Weil das erste Kind jemanden braucht, dem es die Schuld geben kann.
@@ -104,8 +104,8 @@ It was time, and the saucepans were labelled. = Es war so weit, die Töpfe waren
 A parcel for next door = Ein Paket für nebenan
 {q} has a parcel for somebody who is not in, and it is ticking. = {q} hat ein Paket für jemanden, der nicht da ist, und es tickt.
 Take it in = Annehmen
-Not our job = Nicht unser Fach
-It is a metronome. The owner is very grateful = Es ist ein Metronom. Man ist sehr dankbar
+Not our job = Geht uns nichts an
+It is a metronome. The owner is very grateful = Es ist ein Metronom. Nebenan ist man sehr dankbar
 {q} carries it on, at arm’s length = {q} trägt es weiter, mit ausgestrecktem Arm
 #: ~knock 10
 The ball = Der Ball
@@ -155,21 +155,21 @@ Too many courgettes = Zu viele Zucchini
 Take the lot = Alle nehmen
 Take one = Eine nehmen
 There will be courgettes until spring = Bis zum Frühling gibt es Zucchini
-{q} leaves one and a look = {q} lässt eine da und einen Blick
+{q} leaves one and a look = {q} lässt eine da und einen vielsagenden Blick
 #: ~knock 17
 The fuse = Die Sicherung
-{q}’s lights have gone out and the soup is half cooked in the dark. = Bei {q} ist das Licht weg und die Suppe halb gar im Dunkeln.
+{q}’s lights have gone out and the soup is half cooked in the dark. = Bei {q} ist das Licht ausgefallen, und im Dunkeln steht eine halb gare Suppe.
 Go and look = Nachsehen
 Lend a candle = Eine Kerze leihen
 It was the toaster. The toaster will not be asked again = Es war der Toaster. Er wird nicht mehr gefragt
-{q} eats by candlelight and calls it a dinner party = {q} isst bei Kerzenschein und nennt es eine Einladung
+{q} eats by candlelight and calls it a dinner party = {q} isst bei Kerzenschein und nennt es ein Festessen
 #: ~knock 18
 A survey = Eine Umfrage
 {q} is asking the whole lane whether the moon looks smaller lately. = {q} fragt die ganze Straße, ob der Mond neuerdings kleiner aussieht.
 Give it some thought = Nachdenken
 Say no = Nein sagen
 {q} writes down “possibly”, and underlines it = {q} notiert „womöglich“ und unterstreicht es
-{q} counts that as one for no and looks relieved = {q} zählt ein Nein und wirkt erleichtert
+{q} counts that as one for no and looks relieved = {q} verbucht das als Nein und wirkt erleichtert
 #: ~knock 19
 A poem = Ein Gedicht
 {q} has written a poem about the lane and needs one listener. = {q} hat ein Gedicht über die Straße geschrieben und braucht ein Publikum.
@@ -213,7 +213,7 @@ Cats manage = Katzen schaffen das
 The cat climbs down as soon as the ladder arrives = Kaum ist die Leiter da, klettert die Katze herunter
 She does. {q} stays to watch, just in case = Tut sie. {q} bleibt zur Sicherheit
 #: ~knock 25
-Umbrellas = Schirme
+Umbrellas = Regenschirme
 {q} has found an umbrella and is asking everybody. = {q} hat einen Schirm gefunden und fragt überall herum.
 It is ours = Der gehört uns
 Never seen it = Nie gesehen
@@ -222,7 +222,7 @@ Never seen it = Nie gesehen
 #: ~knock 26
 A map = Eine Karte
 {q} is making a map of the lane and needs the name of our tree. = {q} zeichnet eine Karte der Straße und braucht den Namen unseres Baums.
-Name it = Ihm einen geben
+Name it = Den Baum taufen
 It has none = Er hat keinen
 It is called Gerald now, and it is in ink = Er heißt jetzt Gerhard, mit Tinte
 {q} draws a tree with a question mark = {q} zeichnet einen Baum mit Fragezeichen
@@ -231,7 +231,7 @@ Chess by post = Schach auf der Schwelle
 {q} has a chess board with one move made and wants the next one. = {q} bringt ein Schachbrett mit einem gemachten Zug und will den nächsten.
 Make a move = Ziehen
 No time = Keine Zeit
-{q} frowns at it all the way home = {q} runzelt darüber den ganzen Heimweg die Stirn
+{q} frowns at it all the way home = {q} grübelt den ganzen Heimweg darüber
 {q} says the bishop can wait = {q} sagt, der Läufer kann warten
 #: ~knock 28
 Jam jars = Marmeladengläser
@@ -252,7 +252,7 @@ Gardening advice = Gartenrat
 {q}’s tomato plant has gone yellow and looks at {q} reproachfully. = Die Tomate von {q} ist gelb und schaut vorwurfsvoll.
 Have a look = Ansehen
 Try talking to it = Gut zureden
-More water, less singing. {q} agrees to half = Mehr Wasser, weniger Gesang. {q} gibt zur Hälfte nach
+More water, less singing. {q} agrees to half = Mehr Wasser, weniger Gesang. {q} ist zur Hälfte einverstanden
 {q} is already on the way, rehearsing = {q} ist schon unterwegs und probt
 #: ~knock 31
 Lost child of the moon = Der Stern
@@ -264,10 +264,10 @@ The star moves on, a little bent = Der Stern zieht weiter, leicht geknickt
 #: ~knock 32
 A very long hose = Ein sehr langer Schlauch
 {q} needs to run a hose across our front garden for one afternoon. = {q} muss für einen Nachmittag einen Schlauch durch unseren Vorgarten legen.
-Of course = Natürlich
+Of course = Na klar
 Go round = Außen herum
 The roses have had a free drink = Die Rosen haben umsonst getrunken
-{q} goes round, the long way, with feeling = {q} geht außen herum, den langen Weg, mit Gefühl
+{q} goes round, the long way, with feeling = {q} geht außen herum, und zwar demonstrativ
 #: ~knock 33
 Recipes = Rezepte
 {q} is collecting one recipe from every house for a book of eleven pages. = {q} sammelt aus jedem Haus ein Rezept für ein Büchlein von elf Seiten.
