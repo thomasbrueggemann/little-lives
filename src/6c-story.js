@@ -173,7 +173,7 @@ WANTS.push(['soc:old', q => `Talk with ${q} about old times`, '📜', 500, { fam
 const SORE = { '🔥': 'fire', '💦': 'accident', '😵': 'faint', '💔': 'breakup', '📉': 'fired', '🎭': 'burgled', '👻': 'haunted', '🥀': 'baddate' }, SWEET = { '🎉': 'party', '🌹': 'date', '🧺': 'outing', '📈': 'promo', '📚': 'do:read', '☄️': 'do:stargaze', '🤝': 'friend' };
 listen('rollWants', (_, p) => {
   if (!p.hh) return; const late = m => m.day > day() - 12, bad = p.mem.find(m => !m.good && SORE[m.ic] && late(m)), good = p.mem.find(m => m.good && SWEET[m.ic] && late(m));
-  if (bad && chance(.6)) { const F = FEARS.find(f => f[0] === SORE[bad.ic]), l = F?.[4](p) || [], old = p.fears.find(f => f.k === F?.[0]); if (l.length) { const a = pick(l), f = old || { k: F[0], a, tx: F[1](labelArg(a)), ic: F[2] }; f.pt = Math.round(F[3] * 1.4 / 100) * 100; if (!old) { p.fears.pop(); p.fears.push(f); } } }
+  if (bad && chance(.6)) { const F = FEARS.find(f => f[0] === SORE[bad.ic]), l = F?.[4](p) || [], old = p.fears.find(f => f.k === F?.[0]); if (l.length && !(p.faced?.[F[0]] > day() - 12)) { const a = pick(l), f = old || { k: F[0], a, tx: F[1](labelArg(a)), ic: F[2] }; f.pt = Math.round(F[3] * 1.4 / 100) * 100; if (!old) { p.fears.pop(); p.fears.push(f); } } }
   if (good && chance(.35)) { const W = WANTS.find(w => w[0] === SWEET[good.ic]), l = W?.[5](p) || [], i = p.wants.findIndex(w => !w.lock); if (l.length && i >= 0 && !p.wants.some(w => w.k === W[0]) && p.wd?.[W[0]] !== day()) { const a = pick(l); p.wants[i] = { k: W[0], a, tx: W[1](labelArg(a)), ic: W[2], pt: typeof W[3] === 'function' ? W[3](p, a) : W[3] }; } }
 });
 

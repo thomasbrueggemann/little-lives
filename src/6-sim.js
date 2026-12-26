@@ -156,7 +156,7 @@ function newWant(p) {
 function rollWants(p) {
   if (!p.wants.length && !p.lifeDone) for (let i = 0; i < 2 && lifeWant(p)?.f(p); i++) p.lw++; // a dream for life is something that has not happened yet
   p.wants = p.wants.filter(w => w.lock); for (const k in p.wd) if (p.wd[k] !== day()) delete p.wd[k]; for (const k in p.hot) if (G.t - p.hot[k] > 1440) delete p.hot[k]; while (p.wants.length < 4) { const w = newWant(p); if (!w) break; p.wants.push(w); }
-  p.fears = FEARS.map(([k, tx, ic, pt, args]) => { const l = args(p) || []; if (!l.length) return null; const a = pick(l); return [rnd() * (DREAD[k]?.(p) ?? 1), { k, a, tx: tx(labelArg(a)), ic, pt }]; }).filter(Boolean).sort((x, y) => y[0] - x[0]).slice(0, 3).map(f => f[1]); ui('wants');
+  p.fears = FEARS.map(([k, tx, ic, pt, args]) => { if (p.faced?.[k] > day() - 12) return null; const l = args(p) || []; if (!l.length) return null; const a = pick(l); return [rnd() * (DREAD[k]?.(p) ?? 1), { k, a, tx: tx(labelArg(a)), ic, pt }]; }).filter(Boolean).sort((x, y) => y[0] - x[0]).slice(0, 3).map(f => f[1]); ui('wants');
 }
 const lifeWant = p => LIFEWANTS[p.asp]?.[p.lw % 3];
 /** something happened to p: fulfil wants, trigger fears */
@@ -165,7 +165,7 @@ function ev(p, k, a = null) {
   for (const w of [...p.wants]) if (w.k === k && (w.a == null || w.a === a)) {
     p._at = p.wants.indexOf(w); p.wants.splice(p._at, 1); p.aspPts += w.pt; p.wantsDone++; p.aspS = clamp(p.aspS + w.pt / 55); (p.wd || (p.wd = {}))[k] = day(); if (G.event && (p.id === G.event.host || G.event.ids.includes(p.id))) score(6); wantCard(p, w, 1) || note(`${p.first}: ${w.tx}. +${w.pt.toLocaleString('en-US')} points`, w.ic, p); float(p, '★ ' + w.pt, '#e8b429'); snd('want'); sparkle(p, ['#ffe28a', '#fff3c4', ASPS[p.asp].c]); const n = newWant(p); if (n) p.wants.push(n); ui('wants');
   }
-  for (const f of [...p.fears]) if (f.k === k && (f.a == null || f.a === a)) { p.fears.splice(p.fears.indexOf(f), 1); p.aspPts = Math.max(0, p.aspPts - f.pt); p.aspS = clamp(p.aspS - f.pt / 45); wantCard(p, f, 0) || note(`${p.first}’s worry came true: ${f.tx}. −${f.pt.toLocaleString('en-US')} points`, f.ic, p, 1); snd('fear'); ui('wants'); }
+  for (const f of [...p.fears]) if (f.k === k && (f.a == null || f.a === a)) { p.fears.splice(p.fears.indexOf(f), 1); (p.faced || (p.faced = {}))[k] = day(); /* what has just happened frightens nobody for a while */ p.aspPts = Math.max(0, p.aspPts - f.pt); p.aspS = clamp(p.aspS - f.pt / 45); wantCard(p, f, 0) || note(`${p.first}’s worry came true: ${f.tx}. −${f.pt.toLocaleString('en-US')} points`, f.ic, p, 1); snd('fear'); ui('wants'); }
   const lw = lifeWant(p); if (lw && !p.lifeDone && lw.f(p)) { p.lifeDone = true; p.aspPts += 15000; p.aspS = 100; remember(p, '👑', `Life wish: ${lw.t}`, 1); note(`${p.first} fulfilled a life wish: ${lw.t}. +15,000 points`, '👑', p); snd('fanfare'); }
 }
 
@@ -952,7 +952,7 @@ const LACKS = [
 /** says once a day what a home still needs, when somebody feels it */
 function hints(H) {
   const said = G._hint || (G._hint = {}), tell = (k, t, ic, p) => { if (said[k] !== day()) { said[k] = day(); note(t, ic, p); } }, here = fam().filter(p => !p.away && big(p));
-  for (const [n, v, l, t, ic] of LACKS) { const p = here.find(p => p.needs[n] < v); if (!p) continue; const u = L.objs.filter(o => l.some(t => isA(o, t))); if (!u.length) tell(n, t, ic, p); else if (!u.some(o => p._on?.o === o || findPath(...(p._on?.exit || [Math.floor(p.x), Math.floor(p.z)]), cellsAround(o)))) tell(n, `${p.first} cannot get to the ${thing(u[0].type)}. Something is in the way`, '🚧', p); }
+  for (const [n, v, l, t, ic] of LACKS) { const p = here.find(p => p.needs[n] < v); if (!p) continue; const u = L.objs.filter(o => l.some(t => isA(o, t))); if (!u.length) tell(n, t, ic, p); else if (!u.some(o => p._on?.o === o || findPath(...(p._on?.exit || p._on?.o.type && cellsAround(p._on.o)[0] || [Math.floor(p.x), Math.floor(p.z)]), cellsAround(o)))) tell(n, `${p.first} cannot get to the ${thing(u[0].type)}. Something is in the way`, '🚧', p); }
   const beds = L.objs.filter(o => isA(o, 'bed1') || isA(o, 'bed2')).reduce((s, o) => s + OBJ[o.type].slots.length, 0); if (H === 20 && beds && beds < fam().filter(big).length) tell('beds', 'There are not enough beds for everybody. You will find more under Buy, Bedroom', '🛏️');
   if (H === 11 && !has('phone').length && !has('computer').length) tell('phone', 'Jobs, friends and pizza come by telephone. You will find one under Buy, Electronics', '📞');
 }
