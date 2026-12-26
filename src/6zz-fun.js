@@ -1,7 +1,5 @@
-/* ============================================================
-   More to do, part 5: everything from 6zy-fun.js to 6zyd-fun.js is entered in the lists of the
-   game: activities, taste, hobbies, whims, courses, lines
-   ============================================================ */
+/* More to do, part 5: everything from 6zy-fun.js to 6zyd-fun.js is entered in the lists of the
+   game: activities, taste, hobbies, whims, courses, lines */
 {
   playTx('x');for(const r of FUNTX.join('\n').split('\n')){const m=/^(\w+) (\d) (.+)$/.exec(r);if(m)((playTxs[m[1]]||={})[m[2]]||=[]).push(m[3]);}
   const soc=ACTS.cards.auto,wh={sport:'sport',music:'music',art:'art',words:'words',games:'games',tinker:'tinker',science:'science',nature:'nature',screen:'screen',cook:'cook',style:'style',collect:'collect'};
@@ -19,5 +17,5 @@
     TASTE[k]=p=>ta(p)*(D.ts?D.ts(p):1)*playOft(p,k);if(D.on)for(const t of[D.on].flat())OBJ[t].acts=[...OBJ[t].acts,k];
   }
   for(const T of[FUNG,FUNS])for(const k in T){const h=T[k].hob;if(!h)continue;HOBBY_OF[k]=h;WHIMKIND[k]=wh[h];if(T[k].out)WHIMOUT.add(k);if(T[k].call)CALLOF[k]=h;}
-  for(const k in FUNC){COURSE[k]=FUNC[k];coWrap(k);if(FUNC[k].tx)playTxs['co_'+k]=Object.fromEntries(FUNC[k].tx.map((s,i)=>[i,[ACTS[k].ic+' '+s]]));}
+  for(const k in FUNC){const D=FUNS[k],[open,a,b,hit,miss,end]=FUNC[k].split('|').map(s=>s.split(',').map(v=>v==='-'?null:v)),E=PLAYEACH[k];COURSE[k]={m:D.pro?60:D.m,sk:D.sk,base:[D.ps],open,mid:[a,b],hit,miss,end,lv:p=>p._plv};PLAYEACH[k]=(p,o,dt,lv,t)=>{p._plv=lv;E?.(p,o,dt,lv,t);};coWrap(k);}
 }

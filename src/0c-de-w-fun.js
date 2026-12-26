@@ -8,12 +8,11 @@ fskit|die Kegelbahn|Vier Meter lang. Das Wohnzimmer hat die Kündigung bekommen.
 fmagic|die Zauberbühne|Nichts im Hut, nichts im Ärmel und ein Kaninchen, das es besser weiß.
 fkar|die Karaokebox|Kennt jedes Lied. Kann keines davon wieder vergessen.
 fharp|die Harfe|Siebenundvierzig Saiten. Sechsundvierzig davon sind gestimmt.
-fpads|die Trommelpads|Mit Kopfhörern hört es nur der Stock darunter.
 fdance|die Tanzmatte|Sie zeigt, wo die Füße hinsollen. Die Füße sehen das anders.
 fpuppet|das Kasperltheater|Zwei Akte, ein Krokodil, keine zweite Besetzung.
 fpaint|der Fingerfarbentisch|Zehn Pinsel, die man immer dabeihat. Vier davon werden wieder sauber.
-fpic|das Fingerbild|Eine Kuh, ein Sonnenuntergang oder die Familie. Der Künstler ist gerade einen Keks holen.`],
-  acts = [String.raw`fslot|Autorennen fahren
+fpic|das Fingerbild|Eine Kuh, ein Sonnenuntergang oder die Familie. Der Künstler ist gerade einen Keks holen.`];
+  const acts = [String.raw`fslot|Autorennen fahren
 fdance|Auf der Matte tanzen
 fkar|Karaoke singen
 ftower|Wackelturm spielen
@@ -21,13 +20,11 @@ fskit|Kegeln
 fpuppet|Kasperltheater spielen
 fpaint|Mit den Fingern malen
 fmagic|Zaubern üben
-fharp|Harfe spielen
-fpads|Einen Groove üben`],
-  bad = [String.raw`fslot|Die Rennbahn hat keinen Strom mehr, und zwar in der Kurve, die jeder unterschätzt|Schienen putzen
+fharp|Harfe spielen`];
+  const bad = [String.raw`fslot|Die Rennbahn hat keinen Strom mehr, und zwar in der Kurve, die jeder unterschätzt|Schienen putzen
 fdance|Der linke Pfeil der Tanzmatte hat dem Druck nachgegeben|Linken Pfeil reparieren
-fkar|Die Karaokebox spielt nur noch das Vorspiel, immer wieder|Über das Vorspiel hinauskommen
-fpads|Ein Trommelpad klingt neuerdings wie eine Ente|Ente ausbauen`],
-  lines = [String.raw`{p.s} Auto hält die Kurve für einen Vorschlag und findet sich unter dem Sofa wieder
+fkar|Die Karaokebox spielt nur noch das Vorspiel, immer wieder|Über das Vorspiel hinauskommen`];
+  const lines = [String.raw`{p.s} Auto hält die Kurve für einen Vorschlag und findet sich unter dem Sofa wieder
 {p} fährt allein gegen sich selbst und wird Zweiter|{p} fährt allein gegen sich selbst und wird Zweite
 {p} schlägt {q} um eine Kühlerhaube
 {p} hat einen fünften Pfeil erfunden. Die Matte erkennt ihn nicht an
@@ -61,13 +58,8 @@ Aus {p.s} Ärmel fällt die Münze, dann fallen die Karten, dann ein Ei
 {p} spielt immer dieselben acht Takte und kommt bis zum siebten
 {p} spielt Harfe, und nebenan hören zwei auf zu streiten
 {p} fährt am Schluss mit beiden Händen über alle Saiten. Es bedeutet nichts, und alle seufzen
-{p} hat auf einer Hochzeit Harfe gespielt: {$} und ein Stück Torte im Koffer
-{p} hält den Takt, bis man ihn braucht
-{p} trommelt mit Kopfhörern. Im Zimmer hört man zwei Stöcke und jemanden atmen
-{p} hat einen Groove gefunden und legt ihn nicht mehr weg
-{p} trommelt etwas, zu dem die ganze Straße gehen könnte
-{p} verliert einen Stock, fängt ihn auf der Zwei und wird immer sagen, das war Absicht`],
-  rest = [String.raw`Join in = Mitmachen
+{p} hat auf einer Hochzeit Harfe gespielt: {$} und ein Stück Torte im Koffer`];
+  const rest = [String.raw`Join in = Mitmachen
 Watch = Zuschauen
 Track record by {p}: one lap in {n} seconds = Bahnrekord von {p}: eine Runde in {n} Sekunden
 {p} has the high score on the dance mat: {n} points = {p} hält den Rekord auf der Tanzmatte: {n} Punkte
@@ -79,7 +71,7 @@ Saw {p} do all the voices = {p} alle Stimmen spielen sehen
 Painted with {p} and went to town with a green thumb = Mit {p} gemalt und mit grünem Daumen einkaufen gegangen
 Found out where the rabbit is before it is there = Herausgefunden, wo das Kaninchen ist, bevor es da ist
 Played the harp at a wedding and was asked to come to the next one = Auf einer Hochzeit Harfe gespielt und gleich für die nächste gebucht worden
-{p} can do it now: {t} = {p} kann es jetzt: {t}
+Now {p} can do {t} = {p} kann jetzt etwas Neues: {t}
 the coin behind the ear = die Münze hinter dem Ohr
 the knot that is none = der Knoten, der keiner ist
 the card that was yours = die Karte, die deine war
@@ -162,7 +154,7 @@ Das Ingwerbier ist fertig: sechs Flaschen. Man sollte sie nicht zu lange warten 
 {p.s} Ingwerbier geht direkt in die Nase, wie es sich gehört
 {p} hat den ganzen Garten abgesucht und den Garten gefunden
 {p} hat {x} ausgegraben. Bezahlt hat es der Rasen
-{p} hat {x} ausgegraben und legt es in den Kasten wie ein Kronjuwel`);
+{p} hat {x} ausgegraben. Das kommt in den Kasten wie ein Kronjuwel`);
   rest.push(String.raw`Go on sewing = Weiternähen
 For myself = Für mich
 For {p} = Für {p}
@@ -178,7 +170,7 @@ Filled a room with foam and walked out of it as a snowman = Ein Zimmer mit Schau
 Had three hundred leaflets printed and one letter wrong = Dreihundert Flugblätter gedruckt und einen Buchstaben falsch
 “{t}”, says {p}’s leaflet. It has never sold better = „{t}“ steht auf {p.s} Flugblatt. So gut hat es sich noch nie verkauft
 “{t}”. {p}’s leaflet is on every doorstep = „{t}“. {p.s} Flugblatt liegt vor jeder Tür
-{p}’s forecast for tomorrow: {t} = {p.s} Vorhersage für morgen: {t}
+{p} reads the sky and says {t} for tomorrow = {p} liest den Himmel und sagt für morgen: {t}
 Dug up a ring that belonged to {p} = Einen Ring ausgegraben, der {p} gehört
 {p} has dug up a ring. {q} lost it years ago and has blamed the magpie ever since = {p} hat einen Ring ausgegraben. {q} hat ihn vor Jahren verloren und seitdem die Elster verdächtigt
 Dug up twelve things and knows a story for each = Zwölf Dinge ausgegraben und kennt zu jedem eine Geschichte
@@ -251,6 +243,130 @@ Sew something to wear = Etwas zum Anziehen nähen
 Look after the bonsai = Bonsai pflegen
 Look for treasure in the garden = Im Garten nach Schätzen suchen
 Look in on the ants = Nach den Ameisen sehen`);
+  things.push(String.raw`framp|die Skateboardrampe|Geht auf beiden Seiten hoch. In der Mitte liegt man.
+frocket|die Pumprakete|Wasser, Luft und keinerlei Steuerung.
+fpool|das Planschbecken|Dreißig Zentimeter tief und mittags so warm wie die Kinder.
+fsprink|der Rasensprenger|Gedacht für den Rasen. Den Kindern hat das niemand gesagt.
+ftug|das Tauziehseil|Zwei Enden und eine Wahrheit.
+fhula|die Hula-Hoop-Reifen|Passt allen. Bleibt nicht an allen.
+figloo|das Iglu|Ohne Baugenehmigung errichtet. Bis jemand fragt, ist es weg.
+flemon|der Limonadenstand|Zehn der Becher, zwanzig für Onkel.
+fflea|der Trödeltisch|Was der Dachboden nicht mehr will. Der Dachboden der Nachbarn hat noch Platz.
+fshine|der Schuhputzkasten|Zwei Bürsten, ein Tuch, und von unten lernt man viel über Leute.
+fhog|das Igelhaus|Erdgeschoss, keine Treppen, ab Oktober ruhige Mieter.
+fbat|der Fledermauskasten|Die Mieter schlafen den ganzen Tag, hängen herum und gehen um neun aus.
+fnest|der Nistkasten|Ein Zimmer, runde Tür, Meerblick, wenn man hoch genug fliegt.
+ffrog|der Froschteich|Man füllt Wasser ein und wartet. Das Orchester kommt von selbst.`);
+  acts.push(String.raw`framp|Rampe fahren
+frocket|Rakete starten
+fpool|Planschen
+fsprink|Durch den Sprenger laufen
+fcastle|Sandburg bauen
+figlo|Im Iglu sitzen
+figloo|Ein Iglu bauen
+ftug|Tauziehen
+fhula|Hula-Hoop machen
+fguest|Leise hineinschauen
+flemon|Limonade verkaufen
+fflea|Trödel verkaufen
+fshine|Schuhe putzen`);
+  bad.push(String.raw`frocket|Die Rakete liegt nebenan auf dem Dach|Klingeln und Rakete holen`);
+  lines.push(String.raw`{p} fährt an. Das Brett macht allein weiter, und zwar sehr gut
+{p} fährt allein auf der Rampe, und den guten Sprung hat niemand gesehen
+{p} schlägt {q} auf der Rampe um einen blauen Fleck
+{p} bleibt einen Moment länger oben, als die Rampe vorgesehen hatte
+{p.s} Rakete fällt um und gießt {p.s} Schuhe
+{p} zählt allein herunter und sagt zweimal null
+{p.s} Rakete fliegt höher als die von {q}. Jetzt suchen beide ihre
+{p} gewinnt den Wettlauf ins All. Das Material liegt in der Hecke
+{p} sitzt im Planschbecken wie ein König mit sehr wenig Land
+{n} Leute im Planschbecken. Das Wasser steht draußen
+{p} hat beide Füße in {q.s} Becken gestellt und gibt sie nicht mehr her
+{p} läuft durch den Sprenger, als wäre es ein Versehen
+Der Sprenger gießt {p} und das Gemüse. Beide wachsen
+{p.s} Burg ist ein Hügel. Am Hügel wird noch gebaut
+{p} hat eine Sandburg gebaut. Sie steht, bis es regnet
+{p} und {q} haben eine Burg gebaut. Für den Graben ist {q} zuständig
+Vier Türme, ein Graben, eine Fahne. {p} nimmt Buchungen an
+{p} und {q} sitzen im Iglu und erzählen sich, wie warm es ist
+{p.s} Seite hat gewonnen. {q} sitzt im Gras und nimmt es dem Gras übel
+{p.s} Seite gewinnt, und die andere legt sich geschlossen hin
+{p.s} Reifen dreht sich einmal und sucht dann den Boden
+{p} lässt den Reifen allein kreisen und zählt laut, mit Aufrunden
+{p.s} Reifen kreist noch, als der von {q} längst liegt
+{p} gewinnt mit dem Reifen und isst dabei einen Apfel
+{p} sagt ihnen Hallo, so laut eine kleine Stimme kann. Jetzt sind sie ausgegangen
+{p} schaut ganz leise hinein. Es wohnt noch niemand da, und geweckt wurde auch keiner
+{p} schaut hinein und sieht {x}
+{p} zeigt {q}: {x}. Vier Minuten lang sagt niemand ein Wort
+{q} trinkt {p.s} Limonade tapfer aus. Der Zucker steht noch in der Küche
+{p} wartet hinter der Limonade. Die Limonade verliert die Hoffnung
+{p} hat {n} Becher Limonade für {$} verkauft und zählt zweimal nach
+{n} Becher, {$}. {p} denkt über eine zweite Straße nach
+{p} hat den ganzen Nachmittag auf die alten Sachen aufgepasst. Es sind noch alle da
+{p} hat {n} alte Sachen für {$} verkauft. Der Dachboden atmet auf
+{n} Sachen weg, {$} in der Dose. {p} würde auch den Tisch verkaufen
+{p} hat {q.s} Schuh geputzt, die Socke und etwas vom Bein
+{p} sitzt am Kasten. Alle tragen Sandalen
+{p} hat {n} Paar Schuhe für {$} poliert. Man könnte sich darin rasieren
+{n} Paar, {$}. Die Leute machen einen Umweg, um an {p} vorbeizukommen`);
+  rest.push(String.raw`{p}’s rocket went {n} metres up. That is the record of the house = {p.s} Rakete ist {n} Meter hoch geflogen. Das ist Hausrekord
+{p}’s rocket lies on the roof next door. {t} = {p.s} Rakete liegt nebenan auf dem Dach. {t}
+It is the third this year = Es ist die dritte in diesem Jahr
+Somebody has to ring there now = Jetzt muss da jemand klingeln
+{p} keeps the hoop up for {n} rounds without looking down = {p} hält den Reifen {n} Runden lang oben, ohne hinzusehen
+{p} pays {$} for the ugly vase. Nobody dares to laugh until the gate has closed = {p} zahlt {$} für die hässliche Vase. Gelacht wird erst, als das Gartentor zu ist
+Buy something = Etwas kaufen
+Turned round once in the air above the ramp and came down on the board = Über der Rampe einmal in der Luft gedreht und auf dem Brett gelandet
+Built a sandcastle with four towers, a moat and a tenant = Eine Sandburg mit vier Türmen, Graben und Mieter gebaut
+Sold eight cups of lemonade in one day and felt like a company = An einem Tag acht Becher Limonade verkauft und sich wie eine Firma gefühlt
+Shone sixteen shoes in one day and recognises people by them = An einem Tag sechzehn Schuhe geputzt und Leute daran wiedererkannt
+Sold the whole attic and bought some of it back = Den ganzen Dachboden verkauft und einen Teil zurückgekauft
+The rain has moved into the sandcastle and taken it along = Der Regen ist in die Sandburg eingezogen und hat sie mitgenommen
+The igloo is a puddle now. It was a good puddle, as houses go = Das Iglu ist jetzt eine Pfütze. Für ein Haus eine gute Pfütze
+Built an igloo with help and lived in it until supper = Mit Hilfe ein Iglu gebaut und bis zum Abendessen darin gewohnt
+Built an igloo alone and lived in it until supper = Allein ein Iglu gebaut und bis zum Abendessen darin gewohnt
+{p} and {q} have built an igloo. There is already a rule about shoes = {p} und {q} haben ein Iglu gebaut. Es gibt schon eine Regel wegen der Schuhe
+{p} has built an igloo and is not at home for anybody = {p} hat ein Iglu gebaut und ist für niemanden zu Hause
+nobody at home = niemanden
+a hedgehog who snores = einen Igel, der schnarcht
+two hedgehogs who avoid each other = zwei Igel, die sich aus dem Weg gehen
+a hedgehog with young as big as chestnuts = eine Igelin mit Jungen, groß wie Kastanien
+a bat, upside down = eine Fledermaus, kopfüber
+five bats in a row = fünf Fledermäuse in einer Reihe
+a whole nursery, upside down = eine ganze Kinderstube, kopfüber
+a tit with a straw in its beak = eine Meise mit einem Halm im Schnabel
+five eggs and a stern look = fünf Eier und einen strengen Blick
+five open beaks = fünf offene Schnäbel
+only water, and that is quite still = nur Wasser, und das ist ganz still
+a cloud of spawn = eine Wolke Laich
+two hundred tadpoles and no plan = zweihundert Kaulquappen und keinen Plan
+frogs on every stone = Frösche auf jedem Stein
+A hedgehog has moved in under the leaves. It brought its own = Unter dem Laub ist ein Igel eingezogen. Eigenes Laub hat er mitgebracht
+The hedgehog has company now. One hears them at supper = Der Igel hat jetzt Gesellschaft. Beim Abendessen hört man sie
+There are small hedgehogs in the hedgehog house, still quite soft = Im Igelhaus gibt es kleine Igel, noch ganz weich
+The young hedgehogs have left, one after the other and without a word = Die jungen Igel sind gegangen, einer nach dem anderen und ohne ein Wort
+Something has moved into the bat box. It only comes out when nobody can see it = In den Fledermauskasten ist etwas eingezogen. Es kommt nur heraus, wenn man es nicht sieht
+There are five bats in the box now. The mosquitoes are thinking of leaving = Im Kasten sind jetzt fünf Fledermäuse. Die Mücken denken ans Wegziehen
+The bats have young. They are the size of a thumb and hold on tight = Die Fledermäuse haben Junge. Sie sind daumengroß und halten sich gut fest
+The young bats fly by themselves now, mostly around things = Die jungen Fledermäuse fliegen jetzt selbst, meistens um Sachen herum
+A pair of tits has looked at the nest box twice and taken it = Ein Meisenpaar hat den Nistkasten zweimal besichtigt und genommen
+There are eggs in the nest box. The father stands about and looks important = Im Nistkasten liegen Eier. Der Vater steht herum und sieht wichtig aus
+The eggs in the nest box have hatched, and now everybody is hungry = Im Nistkasten ist geschlüpft worden, und jetzt haben alle Hunger
+The young tits have flown. One of them needed to be talked to for a long time = Die jungen Meisen sind ausgeflogen. Einer musste man lange zureden
+There is something like tapioca in the frog pond. It is looking at us = Im Froschteich schwimmt etwas wie Grießbrei. Es schaut uns an
+The frog pond is full of tadpoles. They have no idea what is coming = Der Froschteich ist voller Kaulquappen. Sie ahnen nicht, was kommt
+The first frogs sit on the edge of the pond and rehearse = Die ersten Frösche sitzen am Teichrand und proben
+The frogs have set out. A few have stayed for the acoustics = Die Frösche sind losgezogen. Ein paar sind wegen der Akustik geblieben
+Saw three hedgehogs no bigger than chestnuts = Drei Igel gesehen, nicht größer als Kastanien
+Stood in the garden at dusk and heard the young bats set out = In der Dämmerung im Garten gestanden und die jungen Fledermäuse losfliegen gehört
+Was there when the smallest tit let go of the edge = Dabei gewesen, als die kleinste Meise den Rand losließ
+Sat by the pond until the frogs forgot about it and began = So lange am Teich gesessen, bis die Frösche es vergaßen und anfingen
+Send up the rocket = Rakete steigen lassen
+Clear out the attic and sell it = Dachboden ausräumen und verkaufen
+Earn something with shoes = Mit Schuhen etwas verdienen
+Pull at the same rope = An einem Strang ziehen
+See who has moved into the garden = Nachsehen, wer im Garten eingezogen ist`);
   const rows = (l, f) => l.join('\n').split('\n').map(r => f(...r.split('|')));
   DE_MORE.push({ toString: () => {
     const tx = FUNTX.join('\n').split('\n').filter(l => /^\w+ \d /.test(l)).map(l => l.replace(/^\w+ \d \S+ /, '').replaceAll('{x}', '{t}')), de = lines.join('\n').replaceAll('{x}', '{t}').split('\n');
