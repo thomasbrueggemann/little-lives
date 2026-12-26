@@ -99,3 +99,7 @@ Was afraid of forgetting {p}, and was alone with it = Hatte Angst, {p} zu verges
 {p} put the book about {q} away = {p} hat das Heft über {q} weggelegt
 {p} closes the book. One day somebody asks what colour {q}’s eyes were, and {p} needs a moment. It is only a moment. {p} is cross about it for years. = {p} klappt das Heft zu. Eines Tages fragt jemand, welche Farbe die Augen von {q} hatten, und {p} braucht einen Moment. Es ist nur ein Moment. {p} ärgert sich noch jahrelang darüber.
 `);
+DE_MORE.push(String.raw`
+Eight o’clock = Acht Uhr
+Imani puts the invitation into the notebook, between two pages that are still empty. = Imani legt die Einladung ins Notizbuch, zwischen zwei Seiten, die noch leer sind.
+`);
