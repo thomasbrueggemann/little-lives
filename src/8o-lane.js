@@ -57,7 +57,7 @@ function lanePlay(k,l,start,acts){
 const laneAdd=(s,k,x,z,r=0)=>{const m=typeof k==='string'?laneMesh(k):k;m.position.set(x,0,z);m.rotation.y=r;peopleG.add(m);s.things.push(m);return m;};
 /* the words of the scenes; dt is time on the lane in minutes */
 function*laneGo1(a,x,z,v=1.5,pose='walk',prop){
-  if(prop!==undefined)a._prop=prop;a._pose=pose;const q=a._r.P.q;let D=Math.hypot(x-a.x,z-a.z);while(D>.02){const dt=yield,st=Math.min(D,v*(.45+.55*q)*dt);a.face=Math.atan2(x-a.x,z-a.z);a.x +=(x-a.x) / D*st;a.z +=(z-a.z) / D*st;a._r.phase +=st*4.3 / q;D=Math.hypot(x-a.x,z-a.z);}a._pose='idle';
+  if(prop!==undefined)a._prop=prop;a._pose=pose;const q=a._r.P.q;let D=Math.hypot(x-a.x,z-a.z);while(D>.02){const dt=yield,st=Math.min(D,v*(.45+.55*q)*dt);a.face=Math.atan2(x-a.x,z-a.z);a.x +=(x-a.x) / D*st;a.z +=(z-a.z) / D*st;a._r.phase +=st*4.3 / q*(a._r.gk||1);D=Math.hypot(x-a.x,z-a.z);}a._pose='idle';
 }
 function*laneDo1(a,pose,n,o={}){if(o.prop!==undefined)a._prop=o.prop;a._pose=pose;if(o.at)a.face=Math.atan2(o.at.x-a.x,o.at.z-a.z);if(o.face!==undefined)a.face=o.face;let k=rnd(2);while(n>0){const dt=yield;n -=dt;if(o.bub&&(k -=dt)<0){k=rnd(3,5.5);laneBub(a,pick(o.bub));}o.tick?.(dt);}}
 const laneWait=function*(f,max=40,a,pose){if(a)a._pose=pose||'idle';while(!f()&&max>0)max -=yield;};
