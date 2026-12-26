@@ -675,7 +675,7 @@ const EVENTS = {
   wedding: { n: 'Wedding', ic: '💒', w: ['The wedding was a disaster', 'A stiff sort of wedding', 'A lovely wedding', 'A dream of a wedding', 'The wedding of the decade'] },
 };
 const evLevel = s => s < 15 ? 0 : s < 40 ? 1 : s < 62 ? 2 : s < 85 ? 3 : 4, isParty = E => E && !['date', 'outing', 'famday', 'school', 'boss'].includes(E.k);
-function startEvent(k, host, ids, mins, inv = []) { G.event = { k, host: host.id, ids, inv, s: 30, end: G.t + mins, last: G.t }; ui('all'); }
+function startEvent(k, host, ids, mins, inv = []) { G.event = { k, host: host.id, ids, inv, s: 30, end: G.t + mins, last: G.t }; if (isParty(G.event)) for (const q of towns()) if (!q.away && q.visit && big(q) && !ids.includes(q.id)) { ids.push(q.id); q.visit = Math.max(q.visit, G.event.end + 20); } ui('all'); } // whoever is here already is a guest, too
 function score(v) { const E = G.event; if (!E) return; const was = evLevel(E.s); E.s = clamp(E.s + v * (v > 0 ? 1 - E.s / 150 : 1), 0, 100); if (v > 0) E.last = G.t; const l = evLevel(E.s); if (l > was && l > 1) { snd('want'); const h = byId(E.host); if (h && !h.away) float(h, '♥'.repeat(l), '#d9486b'); } }
 function endEvent() {
   const E = G.event; if (!E) return; G.event = null; const host = byId(E.host), l = evLevel(E.s), D = EVENTS[E.k], gs = E.ids.map(byId).filter(Boolean); if (!host || (!gs.length && !isParty(E))) { ui('all'); return; }
