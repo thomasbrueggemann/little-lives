@@ -29,7 +29,7 @@ They married the idea of this house before anything else. = In dieses Haus haben
 Both wanted the window seat, so they found a house with two. = Beide wollten den Fensterplatz, also suchten sie ein Haus mit zwei.
 The last neighbours knew their timetable by heart. = Die alten Nachbarn kannten ihren Tagesablauf auswendig.
 #: ~stout_sea
-The sea is calling, and it can be heard from the new kitchen, if one opens the tap. = Das Meer ruft, und man hört es in der neuen Küche, wenn man den Hahn aufdreht.
+The sea is calling, and it can be heard from the new kitchen, if one opens the tap. = Das Meer ruft. In der neuen Küche hört man es sogar, wenn man den Hahn aufdreht.
 A boat came up for sale, and it floats, mostly. = Ein Boot stand zum Verkauf, und es schwimmt, größtenteils.
 The doctor recommended salt air, and nobody argued. = Der Arzt hat Seeluft empfohlen, und niemand hat widersprochen.
 A lighthouse needs keepers, and they can keep very well. = Ein Leuchtturm sucht Wärter, und warten können sie gut.
@@ -39,17 +39,17 @@ Somebody was promoted to a branch nobody has heard of. = Jemand wurde in eine Fi
 A firm wants somebody who can count spoons, full time. = Eine Firma sucht jemanden, der Löffel zählen kann, ganztags.
 The commute had started to have its own commute. = Der Arbeitsweg hatte inzwischen selbst einen Arbeitsweg.
 #: ~stout_gran
-A grandmother with eleven rooms and one cat has asked for company. = Eine Oma mit elf Zimmern und einer Katze hat um Gesellschaft gebeten.
+A grandmother with eleven rooms and one cat has asked for company. = Eine Großmutter mit elf Zimmern und einer Katze wünscht sich Gesellschaft.
 An uncle cannot manage the stairs any more, and they can. = Ein Onkel schafft die Treppe nicht mehr, sie schon.
 The family farm needs hands, and these are some. = Der Hof der Familie braucht Hände, und hier sind welche.
 A sister has had twins and is not sleeping. Help is coming. = Die Schwester hat Zwillinge und schläft nicht. Hilfe ist unterwegs.
 #: ~stout_quiet
-It was too quiet here. Nobody had noticed. = Hier war es zu ruhig. Niemand hatte es bemerkt.
+It was too quiet here. Nobody had noticed. = Hier war es zu ruhig. Es hatte nur niemand bemerkt.
 The city has a night bus, and somebody wants to take it. = In der Stadt fährt ein Nachtbus, und jemand will damit fahren.
 They had done everything on this lane, twice. = Sie hatten in dieser Straße alles erledigt, zweimal.
 The hills are calling, at some volume. = Die Berge rufen, und zwar ziemlich laut.
 #: ~stout_inherit
-There is a mill to be inherited. It does not turn, but it has a view. = Eine Mühle wurde vererbt. Sie dreht sich nicht, hat aber Aussicht.
+There is a mill to be inherited. It does not turn, but it has a view. = Es gibt eine Mühle zu erben. Sie dreht sich nicht, hat aber Aussicht.
 An inheritance came in: a flat above a sweet shop. = Es gab etwas zu erben: eine Wohnung über einem Süßwarenladen.
 A cousin left them a house, with all the doors sticking. = Ein Vetter hat ihnen ein Haus vermacht, alle Türen klemmen.
 An aunt’s orchard cannot pick itself. = Der Obstgarten der Tante pflückt sich nicht von allein.
