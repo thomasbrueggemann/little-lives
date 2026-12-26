@@ -26,7 +26,7 @@ const THIN = { s: [.021,.036,.0145],h: [.0105,.021,.0072] };
 let thinLeft = 0;
 /** copy n (1 to 3) of a shape; made when it is first needed, a few per frame, until then the full one */
 function thinned(m,g,n) {
-  if (!n || g.index.count < 2400) return g;const l = g._thin || (g._thin = []);if (l[n]) return l[n];if (thinLeft <= 0) return l[1] || l[2] || g;thinLeft -= g.index.count;
+  if (!n || g.index.count < 2400 || g.userData.own) return g; /* one figure's own seated cloth changes all the time */ const l = g._thin || (g._thin = []);if (l[n]) return l[n];if (thinLeft <= 0) return l[1] || l[2] || g;thinLeft -= g.index.count;
   l[n] = thinShape(g,THIN[m.isSkinnedMesh ? 's' : 'h'][n - 1]);if (!g._th) { g._th = 1;g.addEventListener('dispose',() => { g._thin?.forEach(q => q.dispose());g._thin = null;g._th = 0;});} return l[n];
 }
 {
@@ -41,7 +41,7 @@ function thinned(m,g,n) {
     }
   };
   const um = sun.shadow.updateMatrices;sun.shadow.updateMatrices = function (l) { for (const g of rigs) show(g,g.userData.far ? 2 : 1);return um.call(this,l);};
-  scene.onAfterRender = (_,s,c) => { if (c === camera) for (const g of rigs) eachMesh(g,m => { m.geometry = m._full;if (m._tiny) m.visible = true;});};
+  scene.onAfterRender = () => { /* after every camera: the shadows of a photo thin them out, too */ for (const g of rigs) eachMesh(g,m => { m.geometry = m._full;if (m._tiny) m.visible = true;});};
 }
 
 /* ---------- patterns ----------
@@ -107,8 +107,8 @@ const TOPS2 = {
   'safety top': { id: 12,n: 14,o: .017,loose: .7,sl: 1,so: .01,hem: .88,nk: .07,p: 70,s: 'odd',a: 'tg' },
   'football shirt': { id: 1,n: 15,o: .0135,loose: .75,sl: .4,so: .016,hem: .88,nk: .072,p: 55,s: 'sporty',a: 'bctg' },
   'track top': { id: 12,n: 5,x: 2,o: .016,loose: .6,sl: 1,so: .01,hem: .905,nk: .064,nd: .008,col: 'stand',p: 75,s: 'sporty',a: 'bctg' },
-  'sports top': { id: 7,n: 16,o: .0075,loose: .1,hem: 1.04,nk: .088,nd: -.018,hole: .066,p: 40,s: 'sporty',a: 'tg',f: 1 },
-  'rash vest': { id: 12,n: 25,o: .009,loose: .1,sl: .5,so: .002,hem: .905,nk: .064,p: 50,s: 'sporty',a: 'bctg' },
+  'sports top': { id: 7,n: 16,o: .0075,loose: .1,hem: 1.04,nk: .088,nd: -.018,nape: 1.432,hole: .066,p: 40,s: 'sporty',a: 'tg',f: 1 },
+  'rash vest': { id: 12,n: 25,o: .009,loose: .1,sl: .5,so: .002,hem: .905,nk: .064,nape: 1.452,p: 50,s: 'sporty',a: 'bctg' },
   blouse: { id: 12,n: 17,o: .0135,loose: .6,sl: 1,so: .006,puff: .016,hem: .9,nk: .062,nd: .008,col: 'round',colc: 'topc2',p: 85,s: 'romantic',a: 'ctg',f: 1 },
   'off-shoulder top': { id: 12,n: 18,o: .011,loose: .35,sl: .42,so: .016,hem: .92,nk: .142,nd: -.045,p: 70,s: 'romantic',a: 'tg',f: 1 },
   'crop top': { id: 12,n: 0,o: .0125,loose: .35,sl: .3,so: .012,hem: 1.02,nk: .086,nd: -.008,p: 45,s: 'colourful',a: 'tg',f: 1 },
@@ -123,7 +123,7 @@ const TOPS2 = {
   overall: { id: 12,n: 31,o: .017,loose: .7,sl: 1,so: .011,nk: .062,nd: .01,hem: .9,legs: [.02,.095,.008,.014],col: 'shirt',p: 90,s: 'odd',a: 'bctg',one: 1 },
   jumpsuit: { id: 14,n: 33,o: .01,loose: .2,nk: .092,nd: -.02,hole: .062,hem: .9,legs: [.016,.1,.034,.007],p: 160,s: 'smart',a: 'tg',f: 1,one: 1 },
   'sleep suit': { id: 13,n: 34,o: .018,loose: .8,sl: 1,so: .013,hem: .9,hood: 1,nk: .064,legs: [.023,.075,.004,.016],p: 65,s: 'cosy odd',a: 'bctg',one: 1 },
-  wetsuit: { id: 14,n: 25,x: 1,o: .0055,loose: 0,sl: 1,so: .001,nk: .058,nd: .01,hem: .9,legs: [.0055,.11,0,.005],p: 150,s: 'sporty',a: 'ctg',one: 1 },
+  wetsuit: { id: 14,n: 25,x: 1,o: .0055,loose: 0,sl: 1,so: .001,nk: .058,nd: .01,nape: 1.462,hem: .9,legs: [.0055,.11,0,.005],p: 150,s: 'sporty',a: 'ctg',one: 1 },
   // dresses
   'shift dress': { id: 15,n: 40,o: .011,loose: .5,hem: .54,nk: .078,hole: .058,cone: [.98,.54,.118,.165,.002,5,.8,.98],p: 90,s: 'plain colourful',a: 'ctg',f: 1,one: 1 },
   'shirt dress': { id: 15,n: 41,o: .012,loose: .3,sl: .36,so: .01,hem: .5,nk: .06,nd: .012,cone: [1.05,.5,.1,.215,.01,9,.84,1.055],col: 'shirt',p: 110,s: 'plain smart',a: 'ctg',f: 1,one: 1 },
@@ -184,7 +184,8 @@ function sewTop(P,F,c,k) {
     if (y < 1.0*q && !lg) d = smin(d,F.leg(x,y,z) + (c.cone ? .11*sstep(.8*q,.62*q,y) : 0)*t - (o + .002)*t,.05*t);
     if (lg && y < 1.1*q) { d = smin(d,legO(x,y,z),.03*t);d = smax(d,lg[1]*q - .03 - y,.006);}
     if (c.cone && y < MX(ytop,1.0)*q + .06) { const s = sstep(sy0*q,sy1*q,y),r = r0 + (r1 - r0)*s + old*(1 - s*.6),R1 = (c.thin ? r : smax(smax(r,hipR(P,y),.02),thighR(P,y),.04))*t + wav*t*s*SN(Math.atan2(x,z)*wn + Math.PI/2);const cn = (HY(x*.92,(z + .013*t)/dep) - R1)*.75 + .55*MX(0,y - .9*q);d = smin(d,MX(cn,y - MX(ytop,1.0)*q),.05*t);}
-    if (sl) { const al = along(x,y),e = c.quilt ? c.quilt[0]*t*(AB(SN(al/q*c.quilt[1])) - .3) : 0,pf = c.puff ? c.puff*sstep(.3,.82,al/full)*sstep(1.0,.93,al/full) : 0;d = smin(d,smax(F.sleeve(x,y,z) - (o*.8 + (so + pf)*sstep(.02*q,.12*q,al))*t - e,al - sl - .03,.006),hr*t);}
+    if (sl) { const al = along(x,y),e = c.quilt ? c.quilt[0]*t*(AB(SN(al/q*c.quilt[1])) - .3) : 0,pf = c.puff ? c.puff*sstep(.3,.82,al/full)*sstep(1.0,.93,al/full) : 0;d = smin(d,smax(F.sleeve(x,y,z) - (o*.8 + (so + pf)*sstep(.02*q,.12*q,al))*t - e,al - sl - sleeveEnd(d,t),.006),hr*t);}
+    if (c.nape && y > 1.3*q) d = MN(d,smin(F.torso(x,y,z),F.neck(x,y,z),.04*t) - o*t); // a tight top follows the root of the neck, or the skin looks out
     if (c.roll) d = smin(d,smax(F.neck(x,y,z) - .01*t,y - 1.5*q,.008),.02*t);
     if (!lg && !c.cone && hem < .89) d = fallOf(P,o,hem)(d,x,y,z);
     if (!lg) d = smax(d,hem*q - .03 - y,.006);
@@ -193,8 +194,8 @@ function sewTop(P,F,c,k) {
   };
   const keep = (x,y,z) => {
     let k = y - (lg ? lg[1] : hem)*q;
-    if (sl) { const al = along(x,y);if (al > sl - .05) { const a = F.sleeve(x,y,z);if (a < (o + so + (c.puff || 0) + .02)*t && a < F.torso(x,y,z) - .002) k = MN(k,sl - al); }}
-    if (c.roll) k = MN(k,1.474*q - y);if (c.cutTop) k = MN(k,(c.cutTop - .012*CS(MN(1,AB(x)/(.09*t))*3.1))*q - y);
+    if (sl) { const al = along(x,y);if (al > sl - .05) { const a = F.sleeve(x,y,z);const off = o + so + (c.puff || 0);if (a < (off + .02)*t && MX(a - off*t + .002,.0095*t) < drape(T1(x,y,z),x,y,z,c.cone ? L1*.5 : L1) - o*t) k = MN(k,sl - al); }}
+    if (c.nape) k = MN(k,c.nape*q - y + MX(0,z - .02*t)*2);if (c.roll) k = MN(k,1.474*q - y);if (c.cutTop) k = MN(k,(c.cutTop - .012*CS(MN(1,AB(x)/(.09*t))*3.1))*q - y);
     if (c.hood) k = MN(k,sdE(x,y - 1.49*q,z - .012,(nk || .066)*t,.085*t,.068*t)); else if (nk) k = MN(k,sdE(x,y - (1.47 + nd)*q,z - .02,nk*t,.075*t,nk*1.05*t));
     if (c.hole) k = MN(k,sdE(AB(x) - P.shx - .012*t,y - P.shy + .02*q,z,c.hole*t,.085*t,.12*t));
     if (c.open) { const [v0,sp,g,sp2 = 0] = c.open,ax = AB(x);const v = g === undefined ? MX(ax - MX(0,y - v0*q)*sp,v0*q - y) : ax - g*t - MX(0,y - v0*q)*sp - MX(0,.98*q - y)*sp2;k = MN(k,MX(v,.02 - z));}
@@ -207,7 +208,8 @@ function sewTop(P,F,c,k) {
   clothFns = (P,F,top,bottom) => {
     const c = TOPS2[top],b = BOTTOMS2[bottom],K = was(P,F,c ? null : top,b ? null : bottom),{ q,t } = P;
     if (c && top !== 'none') {
-      const T1 = F.torsoOf(.3);Object.assign(K,{ top: sewTop(P,F,c,top),dress: !!(c.one && c.cone),id: c.id,ct: ct(c,P),nk: c.nk || .07,nd: (c.nd || 0)*q,y0: c.legs ? .05 : c.hem - .06,wd: c.cone ? c.gown ? .1 : .05 : c.quilt ? .02 : 0,skin: c.legs ? '' : c.cone ? c.gown || c.hem < .5 ? 'gown' : 'flap' : '',over: c.hood ? 1 : c.coat ? 2 : 0,colc: c.colc,cut: c,fine: c.coat || c.bare ? 1.14 : c.cone ? 1.0 : .88 });
+      const T1 = F.torsoOf(.3);Object.assign(K,{ top: sewTop(P,F,c,top),dress: !!(c.one && c.cone),id: c.id,ct: ct(c,P),nk: c.nk || .07,nd: (c.nd || 0)*q,y0: c.legs ? .05 : c.hem - .06,wd: c.cone ? c.gown ? .1 : .05 : c.quilt ? .02 : 0,skin: c.legs ? '' : c.cone ? (c.gown || c.hem < .5 ? 'gown' : c.sl ? 'flap' : 'skirt') + (c.one ? '' : '+') : '', // without sleeves nothing beside the hips belongs to the arm
+        over: c.hood ? 1 : c.coat ? 2 : 0,colc: c.colc,cut: c,fine: c.coat || c.bare ? 1.14 : c.cone ? 1.0 : .88 });
       K.collar = c.col ? COLLARS[c.col](P) : null;K.ck = c.col;if (c.one) K.bottom = null;if (c.under) { K.under = c.under;K.sy = (c.uy || c.hem) - .02;const uy = c.uy ?? c.hem + .015;K.shirt = cutCloth((x,y,z) => MX(T1(x,y,z) - .008*t,uy*q - y,.008 - z,AB(x) - .1*t),(x,y,z) => sdE(x,y - 1.485*q,z - .012,(P.nr + (c.under === 1 ? .012 : .004))*t,.06*t,(P.nr + (c.under === 1 ? .018 : .008))*t));}
     }
     if (b && !(c && c.one)) {
@@ -222,16 +224,19 @@ function sewTop(P,F,c,k) {
       const th = c ? c.one ? 9 : c.hem : { tee: .9,'long sleeve': .905,hoodie: .89,suit: .83,dress: 9,shirt: .845,polo: .9,tank: .9,jacket: .93,turtleneck: .905 }[top] ?? 9,m = K.bottom,wt = (th + .048)*q;
       if (th < .945) K.bottom = cutCloth((x,y,z) => m.solid(x,y,z) + .004*t*sstep((th + .005)*q,(th + .025)*q,y),(x,y,z) => MN(m.keep(x,y,z),wt - y));
     }
+    if (c?.open?.[2] !== undefined && K.bottom?.solid && !K.skirt) { const m = K.bottom,h = c.hem*q;K.bottom = cutCloth((x,y,z) => m.solid(x,y,z) + .016*t*sstep(.0,-.05*t,z)*sstep(h + .04*q,h + .2*q,y),m.keep); } // under an open coat the seat of the trousers stays behind it
     if (bottom === 'none') K.bottom = null;
     if (top === 'none') { K.top = null;K.cut = c;} return K;
   };
   // long skirts follow the knee as well, and a sleeve that hangs beside a skirt stays with the arm
   const sk = skin;skin = (g,P,mode) => {
-    if (mode !== 'gown' && mode !== 'flap') return sk(g,P,mode);sk(g,P,'');const A = g.attributes.position.array,si = g.attributes.skinIndex.array,sw = g.attributes.skinWeight.array,{ q,t } = P;
+    const coat = mode && mode.endsWith('+');if (coat) mode = mode.slice(0,-1); // a coat stays close to each trouser leg; a skirt is one sheet from knee to knee, or it folds through itself at every step
+    if (mode !== 'gown' && mode !== 'flap' && mode !== 'skirt') return sk(g,P,mode);sk(g,P,'');const A = g.attributes.position.array,si = g.attributes.skinIndex.array,sw = g.attributes.skinWeight.array,{ q,t } = P;
     for (let i = 0,n = A.length/3;i < n;i++) {
-      const x = A[i*3],y = A[i*3 + 1];if (y >= 1.0*q || y > .82*q && AB(x) > (P.shx + (P.shy - y)*Math.tan(APOSE) + .08*t)/2 + .012*t) continue;
-      const o = i*4,s = sstep(1.0*q,.8*q,y),w = mode === 'gown' ? .09 + .05*sstep(.6*q,.2*q,y) : .09,l = sstep(-w*P.w,w*P.w,x),k = mode === 'gown' ? sstep(.56*q,.42*q,y)*.9 : 0;
-      if (y > .8*q || !k) { si[o] = BI.root;sw[o] = 1 - s;si[o + 1] = BI.legL;sw[o + 1] = s*l;si[o + 2] = BI.legR;sw[o + 2] = s*(1 - l);si[o + 3] = 0;sw[o + 3] = 0;} else { si[o] = BI.legL;sw[o] = l*(1 - k);si[o + 1] = BI.shinL;sw[o + 1] = l*k;si[o + 2] = BI.legR;sw[o + 2] = (1 - l)*(1 - k);si[o + 3] = BI.shinR;sw[o + 3] = (1 - l)*k;}
+      const x = A[i*3],y = A[i*3 + 1],o = i*4;if (mode !== 'skirt' && y < 1.0*q && y > .82*q && AB(x) > (P.shx + (P.shy - y)*Math.tan(APOSE) + .08*t)/2 + .012*t) continue;
+      let sp = 0,rt = 0;for (let c = 0;c < 4;c++) { const b = si[o + c],v = sw[o + c];if (b === BI.spine) sp += v;else if (b === BI.root) rt += v;else if (y >= 1.0*q && (b === BI.legL || b === BI.legR)) si[o + c] = BI.root; } if (y >= 1.0*q) continue; // above the hips no leg pulls at the cloth, and the spine lets go of it little by little
+      sp = sp/(sp + rt || 1);const s = sstep(1.0*q,.8*q,y),w = coat ? .09 : mode === 'gown' ? .18 + .05*sstep(.6*q,.2*q,y) : .17,l = sstep(-w*P.w,w*P.w,x),k = mode === 'gown' ? sstep(.56*q,.42*q,y)*.9 : 0;
+      if (y > .8*q || !k) { si[o] = BI.root;sw[o] = (1 - s)*(1 - sp);si[o + 1] = BI.legL;sw[o + 1] = s*l;si[o + 2] = BI.legR;sw[o + 2] = s*(1 - l);si[o + 3] = BI.spine;sw[o + 3] = (1 - s)*sp;} else { si[o] = BI.legL;sw[o] = l*(1 - k);si[o + 1] = BI.shinL;sw[o + 1] = l*k;si[o + 2] = BI.legR;sw[o + 2] = (1 - l)*(1 - k);si[o + 3] = BI.shinR;sw[o + 3] = (1 - l)*k;}
     }
     return g;
   };
@@ -245,12 +250,13 @@ const SHOE2 = {},shoeMat = (P,c,k,c2 = '#efe9dc') => wearMat(P,c,41,k,c2,0,0,[.0
   const F3 = shoeF(3),mesh = (k,f,top = .06,h = .0066) => geo('footwear' + k,() => meshSDF(f,[-.075,-.1,-.105],[.075,top,.175],h));
   /** a flat sole under a bare foot */
   const sole = (x,y,z,o,up,dn = .086) => smax(smax(F3(x,y,z) - o,-dn - y,.003),y + up,.003);
+  const Fc = (x,y,z) => smin(F3(x,y,z),sdE(x - .006,y + .073,z - .09,.038,.0135,.053),.008); // closed in front: leather over the toes, not over every one of them
   const heelY = z => -.086 + .027*sstep(.05,-.045,z);
   const open = (k,f,top) => ({ feet,add,P,smk,shc }) => { add(feet('bare',shoeGeo(3,0)),smk);add(feet('open',mesh(k,f,top)),shoeMat(P,shc,k));};
-  SHOE2[4] = open(4,(x,y,z) => smax(smax(F3(x,y,z) - .0042,-.086 - y,.003),y + .05 - .016*sstep(.0,-.05,z) - .01*sstep(.075,.115,z),.004));
+  SHOE2[4] = open(4,(x,y,z) => smax(smax(Fc(x,y,z) - .0042,-.086 - y,.003),y + .05 - .016*sstep(.0,-.05,z) - .01*sstep(.075,.115,z),.004));
   SHOE2[5] = ({ feet,add,P,smk,shc }) => {
     add(feet('bare',geo('heelfoot',() => meshSDF((x,y,z) => smax(smax(F3(x,y,z),heelY(z) + .003 - y,.005),y - .04,.005),[-.07,-.1,-.1],[.07,.07,.17],.0068))),smk);
-    add(feet('open',mesh(5,(x,y,z) => { let d = smax(smax(F3(x,y,z) - .0042,heelY(z) - y,.003),y + .046 - .016*sstep(.0,-.05,z) - .004*sstep(.075,.115,z),.004);return smin(d,sdC(x,y,z,0,-.066,-.052,0,-.08,-.054,.013,.0085),.006);})),shoeMat(P,shc,5));
+    add(feet('open',mesh(5,(x,y,z) => { let d = smax(smax(Fc(x,y,z) - .0042,heelY(z) - y,.003),y + .046 - .016*sstep(.0,-.05,z) - .004*sstep(.075,.115,z),.004);return smin(d,sdC(x,y,z,0,-.066,-.052,0,-.08,-.054,.013,.0085),.006);})),shoeMat(P,shc,5));
   };
   SHOE2[6] = open(6,(x,y,z) => { const s = F3(x,y,z);let d = sole(x,y,z,.005,.07);const st = MN(AB(z - .072) - .01,AB(z - .028) - .007,MX(AB(y + .008 + z*.15) - .006,z - .03));return smin(d,MX(s - .0045,-s - .004,st,-.075 - y),.003);});
   SHOE2[7] = open(7,(x,y,z) => { const s = F3(x,y,z),d = sole(x,y,z,.006,.071),v = AB(AB(x) - .034*sstep(.085,.02,z)) - .0045;return smin(d,MX(s - .005,-s - .004,v,-.02 - z + .0,z - .09,-.078 - y),.003);});
@@ -267,7 +273,7 @@ const WEAR_CUT = `if(uNk.z>.5||g>40.5){ float x=uNk.z,hy=uCt.x,sl=uCt.y,ex=uCt.z
   float arm2=top?arm:0.; vec3 W=vec3(.93,.91,.86);
   if(g>10.5&&g<16.&&sl>.0&&x!=22.) cuff=ln(al-sl+.026*q,.001,px)*arm;
   if(g>10.5&&g<16.&&hy>0.&&x<30.) hem=ln((y-hy-.022)*q,.001,px)*(1.-arm);
-  if(x<2.5&&x>.5){ float kx=mix(an*.13,aw,arm),ky=mix(p.y,al,arm);
+  if(x<2.5&&x>.5){ float kx=mix(an*(x>1.5||ex<.5?.13037:.1347),aw,arm),ky=mix(p.y,al,arm);
     if(x>1.5||ex<.5){ float kf=det(.009,px),k2=mix(.64,abs(sin(kx*349.)),kf); C*=.965+.055*k2; }
     else { float c1=fract(kx*13.+.5)-.5,on=smoothstep(.27,.23,abs(c1)); float w1=sin(ky*150.),tw1=smoothstep(.1,.02,abs(c1-.1*w1)),tw2=smoothstep(.1,.02,abs(c1+.1*w1)); float cb=max(tw1,tw2)*on; H+=cb*.0042-ln(abs(c1)-.25,.012,px*13.)*.002; C*=.86+.17*cb*on+.08*(1.-on)*mix(.64,abs(sin(kx*640.)),det(.0049,px)); }
     if(x>1.5){ rib=max(step(y,hy+.045),step(full-.05*q,al)*arm); if(fr){ float eg=ax-.012*t-max(0.,y-1.2)*q*.34; rib=max(rib,smoothstep(.022*t,.02*t,eg)*(1.-arm)); float by=mod((y-.93)*q,.062*q)-.031*q; float bt=length(vec2(p.x-.022*t,by)); C=mix(C,vec3(.4,.25,.14),smoothstep(.0062*t+px,.0062*t-px,bt)*step(y,1.2)); H+=smoothstep(.0075*t,.004*t,bt)*.002*step(y,1.2); } } }
@@ -299,29 +305,29 @@ const WEAR_CUT = `if(uNk.z>.5||g>40.5){ float x=uNk.z,hy=uCt.x,sl=uCt.y,ex=uCt.z
   else if(x<25.5&&x>24.5){ rg=.45; float sd=smoothstep(px,-px,abs(p.z+.01*t)-.024*t)*step(.085*t,ax)*(1.-arm)*step(.62,y); sd=max(sd,arm*smoothstep(px,-px,abs(p.z)-.013*t)); C=mix(C,uC2,sd); seam=max(seam,ln(1.-sd-.5,.2,.1)*.0); if(ex>.5) zp=ln(p.x,.0022*t,px)*step(.95,y)*step(y,1.42)*(fr?0.:1.); if(ex>.5&&y<.95){ float s2=smoothstep(px,-px,abs(p.z)-.016*t)*step(.1*t,ax); C=mix(C,uC2,s2); } }
   else if(x<30.5&&x>29.5){ float bib=fr?max(max((y-1.27)*q,ax-(.075+max(0.,1.1-y)*.55)*t),0.-9.):max((y-1.1)*q,-9.); float sp=ax-.055*t; float str=max(abs(sp-(fr?0.:(y-1.25)*.12))-.013*t,1.08-y); float dn=1.-smoothstep(-px,px,min(bib,y>1.07?str:9.)); if(y<1.02) dn=1.; dn*=1.-arm; vec3 sh=K/max(diffuse,vec3(.02))*uC2; if(dn<.5){ C=uC2*(.94+.08*ff); if(mod(y*q*26.,2.)<1.) C*=.0+.86; } H+=dn*.003; seam=max(seam*dn,ln(min(bib,y>1.07?str:9.),.0014,px)*(1.-arm)*step(1.02,y)); if(fr){ vec2 pk=vec2(p.x,(y-1.18)*q); float pd=max(abs(pk.x)-.04*t,abs(pk.y)-.036*t); seam=max(seam,ln(pd,.0011,px)); float bt=length(vec2(ax-.055*t,(y-1.245)*q)); C=mix(C,vec3(.8,.66,.34),smoothstep(.0085*t+px,.0085*t-px,bt)); } }
   else if(x<31.5&&x>30.5){ if(fr){ zp=ln(p.x,.0024*t,px)*step(.9,y)*step(y,1.43)*(1.-arm); vec2 pk=vec2(ax-.075*t,(y-1.26)*q); float pd=max(abs(pk.x)-.034*t,abs(pk.y)-.034*t); seam=max(seam,ln(pd,.0011,px)); H+=smoothstep(.001,-.001,pd)*.0015; } float bl=ln((y-1.035)*q,.014*t,px)*(1.-arm); C*=1.-.18*bl; H+=bl*.002; C=mix(C,uC2,step(sl-.035*q,al)*arm); float kn=max(abs(y-.49)-.045,-p.z*9.); seam=max(seam,ln(max(abs(y-.49)*q-.05*q,.0),.0012,px)*step(0.,p.z)); }
-  else if(x<32.5&&x>31.5){ float v=ax-(y-1.12)*.42*q-.008*t; float ves=fr?step(0.,v):1.; ves*=(1.-arm)*step(ax,uS.x+.004*t+(1.385-y)*.1*q)*step(y,1.4); float e=fr?abs(v):9.; vec3 sh=uC2*(.95+.06*ff); C=mix(sh,C,ves); H+=ves*.0035; seam=max(seam*(1.-ves*.6),ln(e,.0013,px)*step(1.12,y)*(1.-arm)); if(ves<.5&&fr){ float cb=length(vec2(p.x,mod((y-1.4)*q,.05*q)-.025*q)); C=mix(C,C*.62,smoothstep(.0045*t+px,.0045*t-px,cb)*(1.-arm)); } if(fr&&ves>.5){ float bt=length(vec2(p.x-.0*t,mod((y-1.12)*q,.045*q)-.0225*q)); C=mix(C,C*.35+.02,smoothstep(.0058*t+px,.0058*t-px,bt)*step(y,1.12)); seam=max(seam,ln(p.x+.012*t,.0011,px)*step(y,1.12)); vec2 pk=vec2(ax-.075*t,(y-1.0)*q); seam=max(seam,ln(max(abs(pk.x)-.03*t,abs(pk.y)-.004*t),.001,px)); } }
+  else if(x<32.5&&x>31.5){ float v=ax-(y-1.12)*.42*q-.008*t; float ves=fr?step(0.,v):1.; ves*=(1.-arm)*max(step(y,1.12),smoothstep(px,-px,ax-uS.x-.004*t-(1.385-y)*.1*q))*step(y,1.4); float e=fr?abs(v):9.; vec3 sh=uC2*(.95+.06*ff); C=mix(sh,C,ves); H+=ves*.0035; seam=max(seam*(1.-ves*.6),ln(e,.0013,px)*step(1.12,y)*(1.-arm)); if(ves<.5&&fr){ float cb=length(vec2(p.x,mod((y-1.4)*q,.05*q)-.025*q)); C=mix(C,C*.62,smoothstep(.0045*t+px,.0045*t-px,cb)*(1.-arm)); } if(fr&&ves>.5){ float bt=length(vec2(p.x-.0*t,mod((y-1.12)*q,.045*q)-.0225*q)); C=mix(C,C*.35+.02,smoothstep(.0058*t+px,.0058*t-px,bt)*step(y,1.12)); seam=max(seam,ln(p.x+.012*t,.0011,px)*step(y,1.12)); vec2 pk=vec2(ax-.075*t,(y-1.0)*q); seam=max(seam,ln(max(abs(pk.x)-.03*t,abs(pk.y)-.004*t),.001,px)); } }
   else if(x<33.5&&x>32.5){ rg=.6; float bl=smoothstep(.014*t+px,.014*t-px,abs((y-1.05)*q)); C=mix(C,uC2,bl); H+=bl*.003; }
   else if(x<34.5&&x>33.5){ float n2=mix(.5,vn(p*300.),det(.0033,px)); C*=.88+.2*n2; H+=n2*.001*fine; if(fr){ float tm=length(vec2(p.x/(.085*t),(y-1.1)/.135)); C=mix(C,uC2,smoothstep(1.02,.98,tm)); zp=ln(p.x,.002*t,px)*step(1.22,y)*step(y,1.38); } rib=max(rib,max(step(sl-.035*q,al)*arm,step(y,.115))); }
   else if(x<52.5&&x>39.5){ float bw=0.;
-    H+=smoothstep(1.02,.8,y)*vn(vec3(an*7.,p.y*3.,2.))*.01; hem=ln((y-hy-.022)*q,.0011,px);
+    H+=smoothstep(1.02,.8,y)*vn(rnd3(an,7.,p.y*3.,2.))*.01; hem=ln((y-hy-.022)*q,.0011,px);
     if(x<40.5){ float ed=smoothstep(.012*t+px,.012*t-px,nd); C=mix(C,uC2,ed); C=mix(C,uC2,step(y,hy+.045)); }
     else if(x<41.5){ if(fr){ float pl=ax-.013*t; seam=max(seam,ln(pl,.0009,px)*step(y,1.43)); float cb=length(vec2(p.x,mod((y-1.4)*q,.07*q)-.035*q)); C=mix(C,uC2,smoothstep(.0058*t+px,.0058*t-px,cb)*step(y,1.42)); vec2 pk=vec2(ax-.075*t,(y-1.265)*q); seam=max(seam,ln(max(abs(pk.x)-.03*t,abs(pk.y)-.033*t),.001,px)); } bw=1.; }
     else if(x<42.5){ if(fr){ float dl=p.x-.075*t+(1.055-y)*.1*q; seam=max(seam,ln(dl-.02*sin(y*9.)*t,.0014,px)*step(y,1.05)); float e2=ln((p.x+(y-1.1)*.46*q),.0014,px)*step(1.05,y)*step(y,1.18); seam=max(seam,e2); } bw=1.; }
-    else if(x<43.5){ float kf=det(.009,px),k2=mix(.64,abs(sin(mix(an*.13,aw,arm)*349.)),kf); C*=.955+.07*k2; rib=max(max(step(1.415,y)*(1.-arm),step(y,hy+.045)),step(full-.05*q,al)*arm); }
+    else if(x<43.5){ float kf=det(.009,px),k2=mix(.64,abs(sin(mix(an*.13037,aw,arm)*349.)),kf); C*=.955+.07*k2; rib=max(max(step(1.415,y)*(1.-arm),step(y,hy+.045)),step(full-.05*q,al)*arm); }
     else if(x<44.5){ float pn=ax-.078*t-max(0.,1.12-y)*q*.9; float bib=max((y-(fr?1.27:1.24))*q,y>1.09?pn:-1.); float str=max(abs(ax-.056*t)-.012*t,1.1-y); float dr=1.-smoothstep(-px,px,min(bib,str)); if(y<1.06) dr=1.; dr*=1.-arm; vec3 sh=uC2*(.95+.07*ff); C=mix(sh,C,dr); H+=dr*.003; seam=max(seam*dr,ln(min(bib,str),.0013,px)*step(1.06,y)*(1.-arm)); rib=max(rib,(1.-dr)*step(sl-.035*q,al)*arm); if(fr){ float bt=length(vec2(ax-.056*t,(y-1.25)*q)); C=mix(C,vec3(.93,.9,.82),smoothstep(.0085*t+px,.0085*t-px,bt)); vec2 pk=vec2(ax-.11*t,(y-.86)*q); seam=max(seam,ln(max(abs(pk.x)-.036*t,abs(pk.y)-.036*t),.0011,px)); } }
-    else if(x<45.5){ bw=2.; rib=max(rib,step(sl-.022*q,al)*arm); float nt=vn(vec3(an*34.,p.y*3.,1.)); C=mix(C,mix(C,vec3(1.),.35),smoothstep(1.04,.9,y)*(.35+.3*nt)); C=mix(C,uC2,step(y,hy+.03)*.9); }
+    else if(x<45.5){ bw=2.; rib=max(rib,step(sl-.022*q,al)*arm); float nt=vn(rnd3(an,34.,p.y*3.,1.)); C=mix(C,mix(C,vec3(1.),.35),smoothstep(1.04,.9,y)*(.35+.3*nt)); C=mix(C,uC2,step(y,hy+.03)*.9); }
     else if(x<46.5){ rg=.5; float gl=step(.93,vn(p*520.)); C+=gl*fine*.35*(uC2*.5+.3); H+=vn(p*260.)*.0006; }
     else if(x<47.5){ bw=1.; C=mix(C,uC2,max(0.,ln((y-hy-.1)*q,.006*t,px))); C=mix(C,uC2,max(0.,ln((y-hy-.14)*q,.0025*t,px))); }
-    else if(x<48.5){ rg=.5; float gl=step(.9,vn(p*480.)); C+=gl*fine*.3*(uC2*.4+.35)*smoothstep(.55,1.2,y); H+=smoothstep(1.02,.6,y)*vn(vec3(an*9.,p.y*2.,6.))*.012; float bl=smoothstep(.012*t+px,.012*t-px,abs((y-1.06)*q)); C=mix(C,uC2,bl*.85); rg=mix(rg,.25,bl); }
+    else if(x<48.5){ rg=.5; float gl=step(.9,vn(p*480.)); C+=gl*fine*.3*(uC2*.4+.35)*smoothstep(.55,1.2,y); H+=smoothstep(1.02,.6,y)*vn(rnd3(an,9.,p.y*2.,6.))*.012; float bl=smoothstep(.012*t+px,.012*t-px,abs((y-1.06)*q)); C=mix(C,uC2,bl*.85); rg=mix(rg,.25,bl); }
     else if(x<49.5){ rg=.55; vec2 lc=vec2(mix(an*.16,aw,arm),mix(p.y,al,arm))/t; vec2 c1=fract(lc*26.)-.5; float l1=max(ln(length(c1)-.3,.06,px*26.),ln(length(abs(c1)-.5)-.22,.06,px*26.)); float lz=max(arm,step(1.3,y)); C*=1.-.16*lz*(1.-l1)*near; H+=lz*l1*.0012; lz=step(y,hy+.09); C*=1.-.13*lz*(1.-l1)*near; float bl=smoothstep(.016*t+px,.016*t-px,abs((y-1.04)*q)); C=mix(C,uC2,bl*.9); H+=bl*.003; hem=0.; }
-    else if(x<50.5){ float ed=smoothstep(.016*t+px,.016*t-px,nd+.004*t*abs(sin(an*46.))); C=mix(C,uC2,ed); C=mix(C,uC2,step(y,hy+.022)); seam=max(seam,ln((y-1.22)*q,.0014,px)*(1.-arm)); H+=smoothstep(1.24,1.1,y)*vn(vec3(an*16.,p.y*2.,3.))*.006; }
-    else if(x<51.5){ rg=.35; if(y<1.0){ float nt=vn(vec3(an*44.,length(p.xz)*30.,1.)); C=mix(C,mix(C,vec3(1.),.45),.6+.3*nt); rg=.9; } bw=1.; hem=0.; }
+    else if(x<50.5){ float ed=smoothstep(.016*t+px,.016*t-px,nd+.004*t*abs(sin(an*46.))); C=mix(C,uC2,ed); C=mix(C,uC2,step(y,hy+.022)); seam=max(seam,ln((y-1.22)*q,.0014,px)*(1.-arm)); H+=smoothstep(1.24,1.1,y)*vn(rnd3(an,16.,p.y*2.,3.))*.006; }
+    else if(x<51.5){ rg=.35; if(y<1.0){ float nt=vn(rnd3(an,44.,length(p.xz)*30.,1.)); C=mix(C,mix(C,vec3(1.),.45),.6+.3*nt); rg=.9; } bw=1.; hem=0.; }
     else { float n2=vn(p*420.); C*=.86+.2*n2; H+=n2*.0012*near; rg=.97; C=mix(C,uC2,max(step(abs(y-hy-.06),.012),step(abs(y-hy-.09),.004))); seam=max(seam,ln((y-1.2)*q,.0014,px)); hem=0.; }
     if(bw>.5){ float w2=bw>1.5?.024:.013; float bl=smoothstep(w2*t+px,w2*t-px,abs((y-1.055)*q))*(1.-arm); C=mix(C,uC2,bl); H+=bl*.0028; if(bw>1.5&&!fr){ vec2 k=vec2(ax,(y-1.05)*q); float kn=smoothstep(px,-px,length(k-vec2(.036*t,.004))-.03*t+abs(k.y)*.2); kn=max(kn,smoothstep(px,-px,abs(ax-.018*t-(1.05-y)*.12)-.012*t)*step(.8,y)*step(y,1.05)); C=mix(C,uC2*.94,kn); H+=kn*.004; } } }
   else if(x<76.5&&x>59.5){
     if(x<61.5){ if(x>60.5) rg=.78; float bl=smoothstep(.0125*t+px,.0125*t-px,abs((y-.972)*q)); C=mix(C,K*(x>60.5?.8:.92),bl); }
     else if(x<62.5){ float bl=smoothstep(.0125*t+px,.0125*t-px,abs((y-.972)*q)); C=mix(C,K*.9,bl); H+=vn(vec3(ax*46.,p.y*2.,p.z*30.))*.006*smoothstep(.9,.5,y); }
-    else if(x<63.5){ vec2 pk=vec2(p.z,(y-.6)*q); float pd=max(abs(pk.x)-.04*t,abs(pk.y)-.055*t); float on=step(.115*t,ax); seam=max(seam,ln(pd,.0013,px)*on); float fl=max(abs(pk.x)-.042*t,abs(pk.y-.043*t)-.013*t); seam=max(seam,ln(fl,.0013,px)*on); H+=smoothstep(.001,-.002,min(pd,fl))*.005*on; hem=ln((y-.118)*q,.001,px); }
+    else if(x<63.5){ vec2 pk=vec2(p.z,(y-.6)*q); float pd=max(abs(pk.x)-.04*t,abs(pk.y)-.055*t); float on=step(.115*t,ax); seam=max(seam,ln(pd,.0013,px)*on); float fl=max(abs(pk.x)-.042*t,abs(pk.y-.043*t)-.013*t); seam=max(seam,ln(fl,.0013,px)*on); H+=smoothstep(max(.0025,px*2.),-max(.0025,px*2.),min(pd,fl))*.002*on; hem=ln((y-.118)*q,.001,px); }
     else if(x<64.5) hem=ln((y-hy-.292)*q,.001,px);
     else if(x<65.5){ float cr=sin(atan(ax-.092*t,p.z)*46.)*det(.0095,px); C*=.86+.16*cr; H+=cr*.001; float bl=smoothstep(.0125*t+px,.0125*t-px,abs((y-.972)*q)); C=mix(C,K*.9,bl); }
     else if(x<66.5){ rg=.3; C*=.85+.25*ff; }
@@ -332,7 +338,7 @@ const WEAR_CUT = `if(uNk.z>.5||g>40.5){ float x=uNk.z,hy=uCt.x,sl=uCt.y,ex=uCt.z
     else if(x<71.5){ hem=ln((y-.712)*q,.0011,px); seam=max(seam,ln((y-.945)*q,.0011,px)); }
     else if(x<73.5){ float w=fract(an*(x<72.5?26.:30.)/6.2832+.25); w=mix(.5,smoothstep(0.,.8,w)*(1.-smoothstep(.8,1.,w)),det(.03,px)); C*=.82+.24*w; H+=w*.0035; if(x>72.5&&fr){ float ap=ax-.075*t; C*=mix(1.,1.12,smoothstep(px,-px,ap)); seam=max(seam,ln(p.x-.075*t,.0016,px)); float pn=length(vec2(p.x-.058*t,(y-.68)*q)); C=mix(C,vec3(.82,.68,.36),ln(pn-.012*t,.0022*t,px)); } hem=ln((y-hy-.02)*q,.001,px); }
     else if(x<74.5){ hem=ln((y-hy-.02)*q,.0012,px); seam=max(seam,ln((y-.52)*q,.0012,px)); C=mix(C,uC2,ln((y-hy-.05)*q,.004*t,px)); }
-    else if(x<75.5){ float nt=vn(vec3(an*40.,p.y*3.,1.)); C=mix(C,mix(C,vec3(1.),.45),.35+.4*nt); H+=nt*.004; rg=.95; C=mix(C,uC2,step(.955,y)); hem=0.; }
+    else if(x<75.5){ float nt=vn(rnd3(an,40.,p.y*3.,1.)); C=mix(C,mix(C,vec3(1.),.45),.35+.4*nt); H+=nt*.004; rg=.95; C=mix(C,uC2,step(.955,y)); hem=0.; }
     else { if(fr){ seam=max(seam,ln(p.x+.016*t,.0012,px)); float bt=length(vec2(p.x,mod((y-.95)*q,.066*q)-.033*q)); C=mix(C,vec3(.72,.55,.3),smoothstep(.0072*t+px,.0072*t-px,bt)); } hem=ln((y-hy-.02)*q,.001,px); } }
   if(zp>0.){ float tt=.55+.45*step(.5,fract(p.y*260.)); C=mix(C,vec3(.6,.61,.63)*mix(.8,tt,det(.0038,px)),zp); rg=mix(rg,.35,zp); H-=zp*.001; }
   if(g>40.5&&g<41.5){ float lx=(ax-uS.x)/t,lz=p.z/t,ly=(p.y-uS.y)/(uS.y/.086); C=K; H=ff*.004; rg=.55;
@@ -365,7 +371,7 @@ function plait3(pts,r,n0) { const n = Math.round(n0*1.45),at = u => { const k = 
   Object.assign(HAIR2,{
     undercut: t => { const fl = [.034,-.02,.02,0],c = t.cap({ side: .0022,top: .012,y0: .045,fl,amp: .001,rag: .004 });return t.out(c,fl,{ add: t.sweep([[[30,64,.004],[-10,56,.019],[-62,42,.006]],[[32,80,.004],[-40,74,.021],[-86,46,.006]],[[28,52,.004],[0,44,.015],[-38,34,.005]],[[120,84,.004],[-120,78,.018],[-112,48,.006]]],.0175,.005),k: .014,tip: [.4,0] });},
     'slicked back': t => { const fl = [1,0,0,1],c = t.cap({ side: .009,top: .017,lift: .003,fl,amp: .0008,nape: -.086,er: .027,rag: .002,ramp: .046 });return t.out(c,fl,cap2);},
-    mohawk: t => { const c = t.cap({ side: .0012,top: .0026,fl: t.A2,amp: .0005,rag: .003 }),fin = (x,y,z) => { if (AB(x) > .04) return AB(x) - .02;const a = Math.atan2(z + .016,y - .03),h = .022 + .036*nz2(a*13 + 3,.5)*sstep(-1.7,-.9,a) + .012*(1 - AB(nz2(a*31,x*60)*2 - 1)),s = t.S0(x,y,z),d = smax(s - h,AB(x) - .017 + .0125*clamp(s/h,0,1) - .003*(nz2(y*120 + z*90,x*200) - .5),.004);return smax(d,.064 - y - .9*MX(0,-z),.004);},c2 = { ...c,f: (x,y,z) => smin(c.f(x,y,z),fin(x,y,z),.004),hem: (x,y,z) => fin(x,y,z) < .004 ? .024 - AB(x) : MN(c.hem(x,y,z),.006) };return t.out(c2,t.A2,{ hi: [.13,.21,.13],lo: [-.13,-.1,-.18],paint: .75,tip: [.22,0],h: .007 });},
+    mohawk: t => { const c = t.cap({ side: .0012,top: .0026,fl: t.A2,amp: .0005,rag: .003 }),fin = (x,y,z) => { if (AB(x) > .04) return AB(x) - .02;const a = Math.atan2(z + .016,y - .03),h = .022 + .036*nz2(a*13 + 3,.5)*sstep(-1.7,-.9,a) + .012*(1 - AB(nz2(a*31,x*60)*2 - 1)),s = t.S0(x,y,z),d = smax(s - h,AB(x) - .017 + .0125*clamp(s/h,0,1) - .003*(nz2(y*120 + z*90,x*200) - .5),.004);return smax(d,.064 - y - .9*MX(0,-z),.004);},c2 = { ...c,f: (x,y,z) => smin(c.f(x,y,z),fin(x,y,z),.004),hem: (x,y,z) => fin(x,y,z) < .012 ? .03 : MN(c.hem(x,y,z),.006) };return t.out(c2,t.A2,{ hi: [.13,.21,.13],lo: [-.13,-.1,-.18],paint: .75,tip: [.22,0],h: .007 });},
     cornrows: t => { const fl = t.back,c = t.cap({ side: .006,top: .008,fl,amp: 0,lift: .001,rag: .002,nape: -.07 });return t.out(c,fl,{ f: (x,y,z) => { const a = Math.atan2(x,y - .02)*6.5,r = AB(SN(a));return c.f(x,y,z) - .0042*Math.sqrt(r) + .0012*SN(z*380 + (Math.floor(a/Math.PI) & 1)*3.1) + .0022;},tip: [.25,0],paint: .8,h: .0052 });},
     locs: t => { const c = t.cap({ side: .012,top: .02,fl: t.mess,amp: 0,er: 0,nape: -.05,rag: 0 }),L2 = [];for (let i = 0;i < 7;i++) { const w = (i - 3)*14;L2.push(lock(t.O(w,44,.002),t.O(w*1.5,80 - AB(w)*.2,.013),t.O(180 - w*1.6,40,.008),.0082,.0055,6));} for (let i = 0;i < 26;i++) { const az = 48 + i*(264/25),el = 40 + 30*(i % 3)/2,a = t.O(az,el,.002),b = t.O(az,-4,.017),l = -.1 - .035*hash1(i + 3) - (AB(az - 180) < 90 ? .035 : 0);L2.push(lock(a,[b[0]*1.04,.008,b[2]*1.04],[b[0]*(.96 + .1*hash1(i + 9)),l,b[2]*1.0 - .006],.0092,.005,6));}
       const all = (x,y,z) => { if (y > .11) return 9;const k = ((Math.atan2(x,z + .016)*57.3 + 360) % 360 - 48)/10.56,n = Math.round(k);let d = 9;for (let i = 0;i < 7;i++) d = MN(d,L2[i](x,y,z));for (let i = MX(0,n - 2);i <= MN(25,n + 2);i++) d = smin(d,L2[i + 7](x,y,z),.0025);return d;};return t.out(c,t.mess,{ add: [all],k: .003,lo: [-.14,-.19,-.17],hi: [.14,.17,.13],edge: () => .03,tip: [.3,0],h: .0062,paint: .9 });},
@@ -523,7 +529,7 @@ const HATS = {
   'hair band': { id: 65,open: 1,f: c => (x,y,z) => smax(MN(c.S(x,y,z) - .008,c.hair(x,y,z) - .0035),MX(AB(z - .012 + .1*(y - .1)) - .0065,-.004 - y),.004),a: 'bctge',k: 'h',g: 1,p: 5 },
   bow: { id: 65,open: 1,f: c => { const o = c.at(38,52,0),b = [o[0],o[1],o[2]];return (x,y,z) => { const X = x - b[0],Y = y - b[1],Z = z - b[2],ca = CS(.5),sa = SN(.5),u = X*ca - Y*sa,v = X*sa + Y*ca,au = AB(u);return MN(sdE(au - .024,v,Z,.02,.017 - .006*sstep(.03,.006,au),.0095) + .0012*SN(v*500),sdS(u,v,Z,.0085));};},a: 'bctg',k: 'h',g: 1,p: 6,h: .0044 },
   'flower in the hair': { id: 68,open: 1,core: 1,f: c => { const o = c.at(74,24,.003);return (x,y,z) => { const X = z - o[2],Y = y - o[1],Z = x - o[0],a = Math.atan2(X,Y),r = HY(X,Y),pr = .021 + .0065*CS(a*5);return MN(smax(r - pr,AB(Z - .004 - r*.25) - .0035,.003),sdS(X,Y,Z - .007,.0068));};},a: 'bctge',k: 'h',g: 1,p: 4,h: .0042 },
-  'flower crown': { id: 68,open: 1,f: c => { const L2 = Array.from({ length: 13 },(_,i) => { const a = i*27.7,o = c.at(a,44 + 13*CS(a*Math.PI/180),.002);return [...o,i % 3 ? .0125 : .0165];});return (x,y,z) => { let d = 9;for (const [a,b,e,r] of L2) { const q = HY(x - a,y - b,z - e);if (q - r < d) d = q - r*(.9 + .16*SN((x - a)*520 + 1)*SN((y - b)*520)*SN((z - e)*520 + 2));} return MN(d,smax(MN(c.S(x,y,z) - .007,c.hair(x,y,z) - .003),AB(y - .068 - .2*z) - .0035,.003));};},a: 'bctge',k: 'h',g: 1,p: 18,h: .0052 },
+  'flower crown': { id: 68,open: 1,f: c => { const L2 = Array.from({ length: 13 },(_,i) => { const a = i*27.7,o = c.at(a,24 + 13*CS(a*Math.PI/180),.002);return [...o,i % 3 ? .0125 : .0165];});return (x,y,z) => { let d = 9;for (const [a,b,e,r] of L2) { const q = HY(x - a,y - b,z - e);if (q - r < d) d = q - r*(.9 + .16*SN((x - a)*520 + 1)*SN((y - b)*520)*SN((z - e)*520 + 2));} return MN(d,smax(MN(c.S(x,y,z) - .007,c.hair(x,y,z) - .003),AB(y - .072 - .2*z) - .0035,.003));};},a: 'bctge',k: 'h',g: 1,p: 18,h: .0052 },
   tiara: { id: 66,open: 1,f: c => (x,y,z) => { const a = Math.atan2(x,z),sc = .011 + .017*Math.exp(-((x/.022) ** 2)) + .005*AB(SN(a*9));return smax(MX(AB(MN(c.S(x,y,z) - .01,c.hair(x,y,z) - .004)) - .0034,y - .078 - .1*MX(0,.09 - z) - sc),MX(.072 + .1*MX(0,.09 - z) - y,.012 - z),.002);},a: 'bctg',k: 'p',g: 1,p: 60,h: .0042 },
   headphones: { id: 65,open: 1,band: [-.05,.035,0],f: c => (x,y,z) => { const ax = AB(x);return MN(smax(AB(MN(c.S(x,y,z) - .012,c.hair(x,y,z) - .006)) - .0035,MX(AB(z + .012) - .0095,.03 - y),.003),smax(sdE(ax - .094*c.W,y + .002,z + .01,.017,.034,.031),.08*c.W - ax,.004));},a: 'ctge',k: 'x',p: 45,h: .0056 },
   'cat ears': { id: 64,open: 1,band: [.15,.3,0],f: c => (x,y,z) => { const ax = AB(x),u = clamp((y - .1)/.06,0,1),e = MX(AB(ax - .046 - .01*u) - .024*(1 - u),AB(z + .002) - .0045 - .003*(1 - u),.1 - y)*.8;return MN(smax(MN(c.S(x,y,z) - .008,c.hair(x,y,z) - .0035),MX(AB(z - .002) - .005,.01 - y),.003),e);},a: 'bctg',k: 'x',p: 8,h: .005 },
@@ -583,7 +589,7 @@ function trimmings(c) {
   if (nk) {
     const nkc = CLOTH[l.neckc ?? 1],nk2 = CLOTH[l.neckc2 ?? 9],mt = metalMat(l.metal ? 1 : 0),G = (n,f) => shape('neck' + n + key,f);
     if (nk === 1) add(G(nk,() => { const R0 = MX(P.nr + .03,.082)*t,fw = (x,y,z) => { const a = Math.atan2(x,z);let e = 1;for (const [Y,r,k] of [[1.418,.026,0],[1.452,.023,1.4]]) e = smin(e,HY(HY(x,(z + .01*t)/1.05) - R0 + k*.002,y - Y*q + z*.22) - r*t - .0022*SN(a*11 + y*160),.012*t);const s = Sf(x,y,z),en = (X,w,y0) => smax(AB(s - .01*t) - .0088*t,MX(AB(x - X*t) - w*t,y - 1.41*q,y0*q - y,.02 - z),.008);return smin(e,MN(en(.034,.03,1.1),en(-.03,.027,1.17)),.012*t);};return chest(meshSDF(fw,[-.17*t,1.08*q,-.17*t],[.17*t,1.53*q,.24*t],.0088*MX(.7,t)));}),wearMat({ q: 1,t: 1,shx: 0 },nkc,61,l.neckd || 0,nk2,.08,0,[0,0,0,0],[0,0,0,0,9]));
-    if (nk === 2) add(G(nk,() => chest(meshSDF((x,y,z) => { const s = Sf(x,y,z),ya = y/q + z*.25/q;return MN(smax(AB(s - .004*t) - .0045*t,MX(ya - 1.452,1.405 - ya - .42*MX(0,.075*t - AB(x))/q*sstep(0,.05,z)),.004),sdE(x,y - 1.418*q,z + .078*t,.016*t,.012*t,.012*t));},[-.14*t,1.33*q,-.14*t],[.14*t,1.5*q,.16*t],.0062*MX(.7,t)))),wearMat({ q: 1,t: 1,shx: 0 },nkc,68,l.neckd || 0,nk2,.08,0,[0,0,0,0],[0,0,0,0,9]));
+    if (nk === 2) add(G(nk,() => chest(meshSDF((x,y,z) => { const s = Sf(x,y,z),ya = y/q + z*.25/q;return MN(smax(AB(s - .001*t) - .0088*t,MX((ya - 1.452)*q,MN(MX(HY(x,z + .012*t) - (P.nr + .05)*t,1.385*q - y),MX(1.4*q - y - .55*(.08*t - AB(x)),AB(x) - .08*t,-z))),.004),sdE(x,y - 1.418*q,z + .078*t,.016*t,.012*t,.012*t));},[-.14*t,1.33*q,-.14*t],[.14*t,1.5*q,.16*t],.0062*MX(.7,t)))),wearMat({ q: 1,t: 1,shx: 0 },nkc,68,l.neckd || 0,nk2,.08,0,[0,0,0,0],[0,0,0,0,9]));
     if (nk === 3) { const o = add(G(nk,() => { const L2 = [];loop(1.375,38).forEach(p => L2.push([new THREE.SphereGeometry(.0068*t,8,6),M4(p[0] + p[3]*.005*t,p[1],p[2] + p[4]*.005*t),BI.chest]));return joinRigid(L2);}),softMat('#f3ece0',.2));o._tiny = 1;}
     if (nk === 4 || nk === 5 || nk === 9 || nk === 10 || nk === 8) {
       const o = add(G(nk,() => { const L2 = [],ribbon = nk > 8;if (nk === 5) { L2.push([tubeOn(bnd(Array.from({ length: 41 },(_,i) => lay((i/40 - .5)*6.2832,1.468*q - .01*q*CS((i/40 - .5)*6.2832)))),.0044*t,60),I4,BI.chest]);} else if (nk === 8) L2.push([tubeOn(bnd(loop(1.3)),.0045*t,80),I4,BI.chest]);else L2.push([tubeOn(bnd(loop(nk === 4 ? 1.345 : 1.25)),(ribbon ? .0052 : .0013)*MX(.7,t),70),I4,BI.chest]);return joinRigid(L2);}),nk === 5 ? softMat(nkc,.6) : nk > 7 ? softMat(nk === 8 ? '#39424c' : nkc,.6) : mt);o._tiny = 1;
@@ -592,14 +598,14 @@ function trimmings(c) {
     if (nk === 6) add(G(nk,() => { const e = lay(0,1.405*q);return chest(meshSDF((x,y,z) => { const ax = AB(x)/t,Y = (y - 1.405*q)/t,Z = (z - e[2] - .006*t)/t;return MN(sdE(ax - .026,Y,Z,.023,.017 - .008*sstep(.026,.004,ax),.0085),sdE(ax,Y,Z - .002,.0085,.0095,.0085))*t;},[-.06*t,1.37*q,e[2] - .02*t],[.06*t,1.44*q,e[2] + .03*t],.0046*MX(.7,t)));}),softMat(nkc,.4));
     if (nk === 7) add(G(nk,() => { const e7 = lay(0,1.412*q)[2];return chest(meshSDF((x,y,z) => { const Y = y/q,w = (.0115 + .017*sstep(1.38,1.13,Y))*t,s = Kt ? Kt(x,y,z) : Sf(x,y,z);return MN(smax(AB(s - .0035*t) - .0038*t,MX(AB(x) - w,y - 1.405*q,1.115*q + AB(x)*.8 - y,.02 - z),.003),sdE(x,y - 1.412*q,z - e7 + .001,.0135*t,.014*t,.01*t));},[-.05*t,1.09*q,.02],[.05*t,1.45*q,.24*t],.0062*MX(.7,t)));}),wearMat({ q: 1,t: 1,shx: 0 },nkc,68,l.neckd || 0,nk2,.08,0,[0,0,0,0],[0,0,0,0,9]));
     if (nk === 11) add(G(nk,() => { const L2 = loop(1.27,34).map((p,i) => [p[0] + p[3]*.012*t,p[1],p[2] + p[4]*.012*t,i]);return chest(meshSDF((x,y,z) => { let e = 9;for (const [a,b,g] of L2) { const D = HY(x - a,y - b,z - g);if (D < e) e = D;} return e - .0205*t - .004*t*SN(x*260/t)*SN(y*260/t + 1)*SN(z*260/t + 2);},[-.19*t,1.24*q,-.2*t],[.19*t,1.49*q,.24*t],.0074*MX(.7,t)));}),wearMat({ q: 1,t: 1,shx: 0 },nkc,68,18,nk2,.08,0,[0,0,0,0],[0,0,0,0,9]));
-    if (nk === 12) add(G(nk,() => skin(meshSDF((x,y,z) => { const s = MN(Sf(x,y,z),c.F.arm(x,y,z) - .012*t),ax = AB(x),hemY = (1.2 - .1*sstep(.05,0,ax)*(z > 0 ? 1 : 1.6))*q;return smax(smax(AB(s - .013*t) - .009*t,MX(hemY - y,y - 1.425*q + z*.1),.006),z > 0 ? .012*t + (y - 1.12*q)*.16 - ax : -1,.006) + .0016*SN(y*210 + ax*60)*.4;},[-.4*t,1.02*q,-.22*t],[.4*t,1.5*q,.24*t],.0112*MX(.75,t)),P)),wearMat({ q: 1,t: 1,shx: 0 },nkc,61,l.neckd || 0,nk2,.08,0,[0,0,0,0],[0,0,0,0,9]));
+    if (nk === 12) add(G(nk,() => skin(meshSDF((x,y,z) => { const ax = AB(x),s = smin(Sf(x,y,z),c.F.arm(x,y,z) - .012*t,.07*t),hemY = (1.2 - .1*sstep(.05,0,ax)*(z > 0 ? .3 : 1.6))*q,Y = lerp(y,P.shy - .025*q - (P.shy - y)*CS(APOSE) - (ax - P.shx)*SN(APOSE),sstep(-.03*t,.03*t,ax - (P.shx + (P.shy - y)*Math.tan(APOSE) + .08*t)/2));return smax(smax(AB(s - .008*t) - .014*t,MX(hemY - Y,(P.nr + .03)*t - HY(x,z + .012*t)),.006),z > 0 ? .012*t + (y - 1.12*q)*.16 - ax : -1,.006) + .0016*SN(y*210 + ax*60)*.4;},[-.4*t,1.02*q,-.22*t],[.4*t,1.5*q,.24*t],.0112*MX(.75,t)),P)),wearMat({ q: 1,t: 1,shx: 0 },nkc,61,l.neckd || 0,nk2,.08,0,[0,0,0,0],[0,0,0,0,9]));
   }
   if (l.over && age !== 'baby') {
     const oc = CLOTH[l.overc ?? 9],oc2 = CLOTH[l.overc2 ?? 0],Lf = c.F.leg,bt = K.bottom,all = (x,y,z) => MN(Sf(x,y,z),y < 1.02*q ? MN(bt ? bt(x,y,z) : 9,Lf(x,y,z)) : 9),ov = l.over,G = f => shape('over' + ov + key,f),pm = { q: 1,t: 1,shx: 0 };
-    if (ov === 1) add(G(() => skin(meshSDF((x,y,z) => { const Y = y/q,ax = AB(x)/t,cl = (HY(x/1.18,z + .004) - (.15 + .05*sstep(.95,.6,Y) + MX(0,P.bu)*.02)*t)*.8,s = Y < .98 ? smin(all(x,y,z),cl,.05*t) : Sf(x,y,z),w = Y > 1.09 ? .082 + .1*sstep(1.17,1.05,Y) : .15 + .03*sstep(1.1,.9,Y);const bib = MX(ax - w,Y - 1.27,.6 + .5*MX(0,ax - .11) - Y,z < 0 ? 9 : -9,(.02 - z));const strap = MX(AB(ax - .066 + (Y - 1.27)*.04) - .0095,1.25 - Y,(z < .0 ? 1.3 : 0) - Y,Y - 1.5),belt = MX(AB(Y - 1.055) - .013,0 - 1);return smax(AB(s - .0085*t) - .0062*t,MN(bib,strap*t,belt*q),.004);},[-.24*t,.56*q,-.26*t],[.24*t,1.5*q,.3*t],.0088*MX(.7,t),null,1),P,'skirt')),wearMat(pm,oc,62,l.overd || 0,oc2,.08,0,[0,0,0,0],[0,0,0,0,9]));
-    if (ov === 2) add(G(() => skin(meshSDF((x,y,z) => { const s = Kt ? MN(Kt(x,y,z),TF(x,y,z)) : Sf(x,y,z),u = (x - .1*t)*.8 - (y - 1.385*q)*.6*.78,v = AB(u + .0*t) - .03*t;return smax(AB(s - .0075*t) - .006*t,MX(v,y - 1.46*q,.93*q - y,AB(x) - P.shx + .01*t),.004);},[-.24*t,.9*q,-.24*t],[.24*t,1.5*q,.28*t],.0082*MX(.7,t)),P)),wearMat(pm,oc,65,0,oc2,.08,0,[0,0,0,0],[0,0,0,0,9]));
+    if (ov === 1) c.sits(add(G(() => sitShape(skin(meshSDF((x,y,z) => { const Y = y/q,ax = AB(x)/t,cl = (HY(x/1.18,z + .004) - (.15 + .05*sstep(.95,.6,Y) + MX(0,P.bu)*.03 + P.pr*.05)*t)*.8 + .12*t*sstep(.92,1.06,Y),s = Y < 1.06 ? smin(all(x,y,z),cl,.05*t) : Sf(x,y,z),w = Y > 1.09 ? .082 + .1*sstep(1.17,1.05,Y) : .15 + .03*sstep(1.1,.9,Y);const bib = MX(ax - w,Y - 1.27,.6 + .5*MX(0,ax - .11) - Y,z < 0 ? 9 : -9,(.02 - z));const strap = MX(AB(ax - .066 + (Y - 1.27)*.04) - .0095,1.25 - Y,(z < .0 ? 1.3 : 0) - Y,Y - 1.5),belt = MX(AB(Y - 1.055) - .013,0 - 1);return smax(AB(s - .0055*t) - .0092*t,MN(bib,strap*t,belt*q),.004);},[-(.24 + .02*MX(0,P.bu))*t,.56*q,-.26*t],[(.24 + .02*MX(0,P.bu))*t,1.5*q,(.3 + .02*MX(0,P.bu))*t],.0088*MX(.7,t),null,1),P,'skirt'),P,2)),wearMat(pm,oc,62,l.overd || 0,oc2,.08,0,[0,0,0,0],[0,0,0,0,9])),1);
+    if (ov === 2) add(G(() => skin(meshSDF((x,y,z) => { const s = Kt ? MN(Kt(x,y,z),TF(x,y,z)) : Sf(x,y,z),u = (x - .1*t)*.82 - (y - 1.385*q)*.57,v = AB(u + .0*t) - .03*t;return smax(AB(s - .0035*t) - .0095*t,MX(v,y - 1.46*q,.9*q - y,y > 1.2*q ? AB(x) - P.shx + .01*t : -1),.004);},[-.26*t,.88*q,-.25*t],[.26*t,1.5*q,.28*t],.0082*MX(.7,t)),P)),wearMat(pm,oc,65,0,oc2,.08,0,[0,0,0,0],[0,0,0,0,9]));
     if (ov === 3) add(G(() => skin(meshSDF((x,y,z) => { const s = Kt ? MN(Kt(x,y,z),TF(x,y,z)) : TF(x,y,z),ax = AB(x);let e = smax(AB(s - .009*t) - .0066*t,MX(.9*q - y,ax - P.shx - .012*t),.004);e = smax(e,-sdE(ax - P.shx - .022*t,y - P.shy + .03*q,z,.052*t,.105*t,.13*t),.006);return smax(e,-MX(ax - .006*t - MX(0,y - 1.24*q)*.42,-z),.004);},[-.26*t,.87*q,-.25*t],[.26*t,1.46*q,.3*t],.0086*MX(.7,t),null,1),P)),wearMat({ q: P.q,t: P.t,shx: 0 },oc,65,0,oc2,.08,0,[0,0,0,0],[0,1.02*q,1.055*q,0,9]));
-    if (ov === 4) add(G(() => skin(meshSDF((x,y,z) => { const u = clamp((1.42*q - y)/(1.05*q),0,1),Z = -(.1 + .13*u)*t + .3*x*x/t + .012*t*SN(x*46/t)*u,s = Sf(x,y,z);const back = MX(AB(z - Z)*.8 - .0078*t,AB(x) - (.125 + .13*u)*t,.42*q - y,y - 1.4*q,.004*t - s);return MN(back,smax(AB(s - .007*t) - .0055*t,MX(AB(y - 1.418*q + z*.2) - .02*q),.004));},[-.3*t,.4*q,-.32*t],[.3*t,1.5*q,.2*t],.0105*MX(.7,t),null,1),P)),wearMat(pm,oc,65,l.overd || 0,oc2,.08,0,[0,0,0,0],[0,0,0,0,9]));
+    if (ov === 4) add(G(() => skin(meshSDF((x,y,z) => { const u = clamp((1.42*q - y)/(1.05*q),0,1),Z = -(.1 + .13*u)*t + .3*x*x/t + .012*t*SN(x*46/t)*u,s = Sf(x,y,z);const back = MX(AB(MN(s - .009*t,(z - Z)*-.8)) - .0078*t,AB(x) - (.125 + .13*u)*t,.42*q - y,y - 1.41*q,z + .03*t);return MN(back,smax(AB(s - .002*t) - .0095*t,MX(AB(y - 1.425*q + z*.3) - .022*q,HY(x,z + .012*t) - (P.nr + .055)*t),.004));},[-.3*t,.4*q,-.32*t],[.3*t,1.5*q,.2*t],.0105*MX(.7,t),null,1),P)),wearMat(pm,oc,65,l.overd || 0,oc2,.08,0,[0,0,0,0],[0,0,0,0,9]));
   }
   return more;
 }

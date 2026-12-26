@@ -110,9 +110,13 @@ function*poolDrift(p,o,a){
   sitOn(p,o,0);const nap=o.type==='airbed';let z=0;yield*wait(p,a.auto?55:150,{r:{comfort:.9,fun:.5},tick:dt=>{p._suit=G.t+14;if(nap&&!z&&G.t-a._t0>30&&p.pers.active<6){z=1;bubble(p,'💤')}if(nap&&z&&isWinter()===false&&!P.room&&hour()>11&&hour()<16&&!p._burnt&&chance(dt*.01)){p._burnt=1;poolTell(p,'sunburn','Fell asleep on the air mattress. The front is red now, the back is not','🦞',0);bubble(p,'🦞')}},until:()=>!L.objs.includes(o)||poolOpen(o)!==P||worn(p)||(a.auto&&p.needs.comfort>95&&p.needs.fun>85)});
   ev(p,'do:poolfloat');release(p);o._ride=0;yield*poolLeave(p);p._dip=G.t;
 }
+/** a race or a lesson needs both: whoever is left when the other one stops is done too, wherever they are. S: what the two share, body: what p does */
+function*poolPair(p,q,S,body){
+  try{let r=body.next();while(!r.done){const dt=yield r.value;if(!S.end&&S.win==null&&![q._cur?.a,...q._q].some(a=>a?._S===S)){S.off=S.end=1;body.return();bubble(p,'🤷');if(poolIn(p))yield*poolLeave(p);return}r=body.next(dt)}}finally{body.return()}
+}
 function poolRace(q,o,S,auto=false){
-  const act={n:`Race ${q.first}`,ic:'🏁',key:'poolrace',o,auto,run:1,save:['poolback']};act.gen=function*(p){
-    if(!S){S={ids:[p.id,q.id],ready:0,t:G.t,win:null,n:0};if(q._hold||asleep(q)||offNow(q)){note(`${q.first} has no time for a race`,'🏁',q);return}if(!(poolRaceYes(q,p))){bubble(q,'🙅');note(`${q.first} would rather not race ${p.first} today`,'🏁',q);return}if(q._cur&&!q._cur.a.lock)finish(q,true);enqueue(q,poolRace(p,o,S),true)}
+  const act={n:`Race ${q.first}`,ic:'🏁',key:'poolrace',o,auto,run:1,save:['poolback'],_S:S};act.gen=function*(p){
+    if(!S){S={ids:[p.id,q.id],ready:0,t:G.t,win:null,n:0};if(q._hold||asleep(q)||offNow(q)){note(`${q.first} has no time for a race`,'🏁',q);return}if(!(poolRaceYes(q,p))){bubble(q,'🙅');note(`${q.first} would rather not race ${p.first} today`,'🏁',q);return}if(q._cur&&!q._cur.a.lock)finish(q,true);act._S=S;enqueue(q,poolRace(p,o,S),true)}yield*poolPair(p,q,S,swim(p))};const swim=function*(p){
     const i=S.ids.indexOf(p.id),f=byId(S.ids[1-i]);p._suit=G.t+60;const P=yield*poolEnter(p,o,'slip');if(!P){S.off=1;return}if(!S.l){let l=null,n=-1;for(const[x,z]of P.cells)for(const[a,c]of[[1,0],[0,1]]){let k=0;while(P.set.has((z+c*(k+1))*LW+x+a*(k+1))&&x+a*(k+1)<LW)k++;const side=P.set.has((z+a)*LW+x+c)&&P.set.has((z+c*k+a)*LW+x+a*k+c);if(k+(side?2:0)>n){n=k+(side?2:0);l=[[x,z],[x+a*k,z+c*k],side?[c,a]:[0,0]]}}S.l=l}const off=i?S.l[2]:[0,0],A=[S.l[0][0]+off[0],S.l[0][1]+off[1]],B=[S.l[1][0]+off[0],S.l[1][1]+off[1]];
     yield*poolSwim(p,P,A,poolPace(p)*1.2,dt=>poolTick(p,dt));p.face=angTo(p,B[0]+.5,B[1]+.5);S.ready|=1<<i;for(let w=0;S.ready!==3&&!S.off&&w<45;w+=yield){poolTick(p,.1,0);if(p._pose!=='tread')pose(p,'tread');p.face=angTo(p,B[0]+.5,B[1]+.5)}if(S.ready!==3||S.off){S.off=1;yield*poolLeave(p);return}
     yield*wait(p,1.5,{pose:'tread'});if(!i){snd('horn');bubble(p,'🏁')}const sp=poolPace(p)*rnd(1.25,1.75)+p.skills.body*.03;for(let k=0;k<4&&poolOpen(o)===P;k++)yield*poolSwim(p,P,k%2?A:B,sp,dt=>{poolTick(p,dt,3);learn(p,'body',dt,1)});
@@ -124,8 +128,8 @@ function poolRace(q,o,S,auto=false){
 const poolRaceYes=(q,p)=>q.needs.energy>-5&&(rel(q,p).d>-20)&&chance(.55+q.pers.playful*.04+q.pers.active*.03);
 /** one patient grown-up, one child with armbands */
 function poolLesson(q,o,auto=false,S){
-  const act={n:S?'Learn to swim':`Teach ${q.first} to swim`,ic:'🛟',key:'poolteach',o,auto,run:1,save:['poolback']};act.gen=function*(p){
-    if(!S){if(q._hold||asleep(q)||(q._cur&&!q._cur.a.auto)){note(`${q.first} has no time for a lesson`,'🛟',q);return}S={t:p.id,ok:0,end:0};if(q._cur&&!q._cur.a.lock)finish(q,true);enqueue(q,poolLesson(p,o,auto,S),true)}
+  const act={n:S?'Learn to swim':`Teach ${q.first} to swim`,ic:'🛟',key:'poolteach',o,auto,run:1,save:['poolback'],_S:S};act.gen=function*(p){
+    if(!S){if(q._hold||asleep(q)||(q._cur&&!q._cur.a.auto)){note(`${q.first} has no time for a lesson`,'🛟',q);return}S={t:p.id,ok:0,end:0};if(q._cur&&!q._cur.a.lock)finish(q,true);act._S=S;enqueue(q,poolLesson(p,o,auto,S),true)}yield*poolPair(p,q,S,swim(p))};const swim=function*(p){
     const T=S.t===p.id,P=yield*poolEnter(p,o,'slip');if(!P){S.end=1;return}S.ok++;for(let w=0;S.ok<2&&!S.end&&w<45;w+=yield){poolTick(p,.1,0);if(p._pose!=='tread')pose(p,'tread')}
     if(S.ok<2||S.end){S.end=1;yield*poolLeave(p);return}const t0=G.t,was=Math.floor(poolSkill(T?q:p));
     while(!S.end&&G.t-t0<75&&poolOpen(o)===P&&poolIn(q)&&p.needs.energy>-20&&q.needs.energy>-20){

@@ -28,7 +28,7 @@ Object.assign(POSE, {
   bigsigh(T, t, r) { POSE.idle(T, t, r); const k = Math.max(0, Math.sin(t * 1.1)); T.chest[0] = -.12 * k + .1; T.head[0] = .2 - k * .34; T.armL[2] = .06 + k * .14; T.armR[2] = -.06 - k * .14; },
   sulkeat(T, t, r) { POSE.siteat(T, t, r); T.head[1] = .85; T.head[0] = .06; T.chest[1] = .22; },
 });
-REST.bigsigh = 1; SIT.sulkeat = 1; if (HANDS.siteat) HANDS.sulkeat = HANDS.siteat; if (STOOL.siteat !== undefined) STOOL.sulkeat = STOOL.siteat;
+REST.bigsigh = 1; SIT.sulkeat = 1; HANDSOF.sulkeat = 'siteat'; if (STOOL.siteat !== undefined) STOOL.sulkeat = STOOL.siteat;
 const sulkTell = (p, q, tx, ic) => { if (p.hh && !G.out && !(G.sulkN > G.t - 720)) { G.sulkN = G.t; note(tx, ic, p); } };
 /** whoever p is cross with and can see */
 const sulkAt = p => G.people.find(q => q !== p && !q.away && q.hh && !little(q) && (isMad(p, q) || rel(p, q).sil > G.t));
