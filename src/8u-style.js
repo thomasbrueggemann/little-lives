@@ -19,8 +19,8 @@ function styModel(t,c,sd,sz){
   const mg=makeGhost;makeGhost=function(...a){const t=tool,d=OBJ[t?.t];if(!d?.gen)return mg(...a);if(t.moving){t.sd??=t.moving.sd;t.sz??=t.moving.sz}t.sd??=styRoll();const was=styNow;styNow={type:t.t,c:t.c,sd:t.sd,sz:t.sz};try{return mg(...a)}finally{styNow=was}};
   const tu=toolUp;toolUp=function(...a){const t=tool,n=L.objs.length;tu(...a);if(tool&&tool===t&&t.k==='place'&&!t.moving&&OBJ[t.t].gen&&OBJ[t.t].gen!=='curt'&&L.objs.length>n){t.sd=null;makeGhost()}}; // curtains stay alike: a room has more than one window
   const tb=drawToolbar;drawToolbar=function(){
-    tb();const t=$('#tbar'),d=OBJ[tool?.t];if(!t||mode!=='buy'||tool?.k!=='place'||!d?.gen||tool.moving)return;const last=t.lastElementChild,go=()=>{makeGhost();drawToolbar();hoverAgain()},add=(h,f,n)=>{const e=btn(h,f);e.title=n;last.before(e)};
-    add('🎲<span>Another one</span>',()=>{tool.sd=null;snd('click');go()},'No two alike');if(d.sh)add(`🔀<span>${tool.sz==null?'Any shape':d.sh[tool.sz]}</span>`,()=>{tool.sz=tool.sz==null?0:tool.sz+1<d.sh.length?tool.sz+1:null;snd('click');go()},'Shape');
+    tb();const t=$('#tbar'),d=OBJ[tool?.t];if(!t||mode!=='buy'||tool?.k!=='place'||!d?.gen||tool.moving)return;const last=t.lastElementChild,go=()=>{makeGhost();drawToolbar();hoverAgain()},add=(h,f,n,c)=>{const e=btn(h,f,c);e.title=n;last.before(e)};
+    add('🎲<span>Another one</span>',()=>{tool.sd=null;snd('click');go()},'No two alike','hone');if(d.sh)add(`🔀<span>${tool.sz==null?'Any shape':d.sh[tool.sz]}</span>`,()=>{tool.sz=tool.sz==null?0:tool.sz+1<d.sh.length?tool.sz+1:null;snd('click');go()},'Shape',tool.sz==null?'hone':'');
   };
   let sea='';listen('hourly',()=>{const s=seasonNow();if(sea!==s){sea=s;for(const o of L.objs)if(OBJ[o.type].gen==='season')meshObj(o)}});
 }
