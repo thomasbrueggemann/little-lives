@@ -33,7 +33,7 @@ const Lang = (() => {
       if (k[0] === '@') { const m = /^(der|die|das) (.*)$/.exec(v); const o = { g: 'mfn'['der die das'.indexOf(m[1]) / 4], n: m[2] }, w = low(k.slice(1)); d.nouns.set(w, o); if (/^the /.test(w) && !d.nouns.has(w.slice(4))) d.nouns.set(w.slice(4), o); continue; } // "The paper whale" is "paper whale" inside a sentence
       if (k[0] === '[') { const e = k.indexOf('] '); at = k.slice(1, e); k = k.slice(e + 2); }
       if (/<\w/.test(k)) d.html.set(k, v);
-      else if (/\{.\d?\}/.test(k)) { const slots = [], lits = k.split(/\{.\d?\}/); let n = 0; const re = '^' + k.replace(/\{(.\d?)\}|[^{]+/g, (m, s) => s ? (slots.push(s), SLOT[kind(s)]) : rx(m)) + '$'; for (const l of lits) n += l.length; d.pats.push({ k, v, at, slots, n, lit: lits.sort((a, b) => b.length - a.length)[0], re: new RegExp(re, 'u'), ri: new RegExp(re, 'iu') }); }
+      else if (/\{.\d?\}/.test(k)) { const slots = [], lits = k.split(/\{.\d?\}/); let n = 0; const re = '^' + k.replace(/\{(.\d?)\}|[^{]+/g, (m, s) => s ? (slots.push(s), SLOT[kind(s)]) : rx(m)) + '$'; for (const l of lits) n += l.length; d.pats.push({ k, v, at, slots, n, lit: lits.sort((a, b) => b.length - a.length)[0], ll: low(lits[0]), re: new RegExp(re, 'u'), ri: new RegExp(re, 'iu') }); }
       else if (at) d.at.set(k, [...(d.at.get(k) || []), [at, v]]); else { d.is.set(k, v); if (!d.low.has(low(k))) d.low.set(low(k), v); }
     }
     d.pats.sort((a, b) => !!b.at - !!a.at || b.n - a.n); d.pat1 = d.pats.filter(p => p.at); d.pats = d.pats.filter(p => !p.at);
@@ -85,7 +85,7 @@ const Lang = (() => {
     }); return /^\{[tuvoO]\}/.test(p.v) && m[0][0] !== low(m[0][0]) ? up(de) : de; // "A scarf ($18)" is "Ein Schal", not "ein Schal"
   }
   let wide = false; // has the last answer put a whole sentence into one slot? Then the text is better taken apart at the full stop
-  const tryAll = (l, s, g, any, i) => { for (const p of l) { if (i ? !low(s).includes(low(p.lit)) : !s.includes(p.lit)) continue; const m = (i ? p.ri : p.re).exec(s), v = m && fill(p, m, g, any); if (v != null) { wide = p.slots.some((s, i) => kind(s) === 't' && /[^.][.!?] (?=\p{Lu})/u.test(m[i + 1])); return v; } } return null; };
+  const tryAll = (l, s, g, any, i) => { const sl = i && low(s); for (const p of l) { if (i ? !sl.includes(p.ll) : !s.includes(p.lit)) continue; const m = (i ? p.ri : p.re).exec(s), v = m && fill(p, m, g, any); if (v != null) { wide = p.slots.some((s, i) => kind(s) === 't' && /[^.][.!?] (?=\p{Lu})/u.test(m[i + 1])); return v; } } return null; };
   const EDGE = '[\\s\\uFE0F\\u200D•›✓○▶❚+−–★♥☆\\p{Extended_Pictographic}\\u{1F1E6}-\\u{1F1FF}]*', edge = new RegExp(`^(${EDGE})(.*?)(${EDGE})$`, 'su');
   /** the German for s, or null. inner: s is a part of something bigger */
   function find(s, g, inner) {
