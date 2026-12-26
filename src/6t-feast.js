@@ -264,7 +264,7 @@ function weatherMinute(){
   if(Math.floor(G.t)%3===0)for(const p of G.people)if(p._r&&!p.away){feastFit(p);p._hat=hatFor(p);}
   for(const o of L.objs)if(o.type==='snowman'&&W.d<.08&&!snowing()){removeObj(o);lotVer++;burst(o.x+.5,.3,o.z+.5,20,['#d8ecf8'],{v:.6,up:.5,g:4});if(inLot(o.x,o.z))addObj('puddle',o.x,o.z);if(sayOnce('melt',6))note('The snowman has left. He has forgotten his scarf','⛄');break;}else if(o.type==='leafheap'&&G.t>o.u){removeObj(o);break;}
 }
-const hasBrolly=p=>big(p)&&(p.pers.neat>3||quirkOf(p,6)<.5);
+const hasBrolly=p=>big(p)&&(G.brol&&p.hh||p.pers.neat>3||quirkOf(p,6)<.5);
 /** a hat over everything else, only on feast days; the rest is a matter for the wardrobe */
 function hatFor(p){
   const E=G.event;if(!E?.hat||!big(p)||!partied(E,p)||['sleep','shower','bath','soak','swim'].includes(p._pose))return null;
