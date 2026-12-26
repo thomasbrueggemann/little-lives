@@ -13,4 +13,5 @@ The house is full = Das Haus ist voll
 Ask {p} in all the same = {p} trotzdem hereinbitten
 {p} has a baby. There are eight in that house already, so the cot stands at the grandparents’ by the sea = {p} hat ein Baby bekommen. Im Haus wohnen schon acht, also steht das Bettchen bei den Großeltern am Meer
 too early, give it a day or two = zu früh, lieber noch ein, zwei Tage warten
+{p} cannot get out to the street any more. Something is in the way = {p} kommt nicht mehr auf die Straße. Etwas steht im Weg
 `);

@@ -234,11 +234,13 @@ const plotGrid = (() => { const v = [], q = (x0, z0, x1, z1) => v.push(x0, 0, z0
 function drawStoreys() { const n = G && mode !== 'title' && mode !== 'cas' && L ? topView() : 0; $('#lvls').hidden = !n; if (!n) return; plotGrid.position.y = .1 + seen * FLOORH; const all = wallMode === 'roof'; setTx($('#lvl'), all ? 'Whole house' : LVN[seen]); $('#b-down').disabled = !seen && !all; $('#b-up').disabled = all || (seen >= n && mode !== 'live'); }
 window.onStoreys = drawStoreys;
 /** buying and building take the roof off for as long as they last */
+/** a chess table in front of the door costs a day's wages: say it when the shopping is done, not when the lift is waiting */
+function shutIn() { if (!G || G.out || G.trip) return; const p = present().find(p => p.hh && big(p) && !p._hold && !findPath(...(p._on?.exit || footing(p)), [CURB])); if (p) note(`${p.first} cannot get out to the street any more. Something is in the way`, '🚧', p, 1); }
 function setMode(m) {
   if ((m === 'buy' || m === 'build') && (G?.out || G?.trip)) { note('Buying and building only work at home', '🏠'); return; }
   plotGrid.visible = m === 'buy' || m === 'build'; setTimeout(drawToolbar, 0);
   if (m === mode) return; tipDid(m); closePie(); if (tool?.moving) cancelMove(); else clearTool(); if (mode === 'live' && (m === 'buy' || m === 'build')) { lastSpeed = speed || 1; setSpeed(0); undoStack = []; } const was = mode; mode = m; if ((m === 'buy' || m === 'build') && wallMode === 'roof') setWallMode('cut'); else if (m === 'live' && wallMode !== G.opts.walls) setWallMode(G.opts.walls); document.body.dataset.mode = m; if (seen > topView()) showStorey(topView()); if (seen) rebuildRoof(); drawStoreys(); A.mode = m === 'live' ? 'live' : m === 'title' || m === 'cas' ? 'menu' : 'build';
-  if (m === 'live' && (was === 'buy' || was === 'build')) { lotVer++; rebuildLot(); refreshBlock(); for (const p of present()) if (!p._on && !walkable(Math.floor(p.x), Math.floor(p.z)) && p.age !== 'baby') { const c = findNearCell(p); p.x = c[0] + .5; p.z = c[1] + .5; } bringDown(); setSpeed(lastSpeed); autosave(); }
+  if (m === 'live' && (was === 'buy' || was === 'build')) { lotVer++; rebuildLot(); refreshBlock(); for (const p of present()) if (!p._on && !walkable(Math.floor(p.x), Math.floor(p.z)) && p.age !== 'baby') { const c = findNearCell(p); p.x = c[0] + .5; p.z = c[1] + .5; } bringDown(); shutIn(); setSpeed(lastSpeed); autosave(); }
   for (const k of ['live', 'buy', 'build']) { const b = $('#m-' + k); b.classList.toggle('on', m === k); b.setAttribute('aria-pressed', m === k); } if (m === 'buy' || m === 'build') drawCatalog(); ui('all');
 }
 const WM = [['cut', 'Walls: cutaway'], ['up', 'Walls: up'], ['down', 'Walls: down'], ['roof', 'With roof']];
