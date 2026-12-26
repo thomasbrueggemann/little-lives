@@ -1,7 +1,7 @@
 /* German for films, camera, town map, cards, catalogue and creating a family. Format: see 0b-de.js */
 DE_MORE.push(String.raw`
 # ---------- films ----------
-Skip = Überspringen
+[#film] Skip = Überspringen
 Little films = Kleine Filme
 {p} and {q}. The street holds its breath. = {p} und {q}. Die Straße hält den Atem an.
 Their first kiss. {p} forgot what the plan was. = Der erste Kuss. {p} hat vergessen, wie der Plan ging.
