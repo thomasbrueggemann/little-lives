@@ -1,7 +1,7 @@
 /* the choice of language on the title screen, and room for longer German words */
 #lang { position: fixed; right: calc(14px + env(safe-area-inset-right)); top: calc(14px + env(safe-area-inset-top)); z-index: 5; display: none; }
 body[data-mode=title] #lang { display: flex; }
-:lang(de) .good b, :lang(de) .want, :lang(de) .card { hyphens: auto; hyphenate-limit-chars: 10 4 4; }
+:lang(de) .good b, :lang(de) #goodcard b, :lang(de) .want, :lang(de) .want .wt, :lang(de) .card, :lang(de) .tiles span { hyphens: manual; } /* "wer-den": Chrome also breaks short words. 0-lang.js marks the seams of the long ones */
 :lang(de) .sl { grid-template-columns: 112px 1fr; }
 :lang(de) .trait { grid-template-columns: 86px 1fr 74px; }
 :lang(de) #info { white-space: normal; }
@@ -11,5 +11,3 @@ body[data-mode=title] #lang { display: flex; }
   :lang(de) .ev small { white-space: nowrap; }
   #pname { line-height: 1.2; } #pname b { display: block; } /* age, life goal and star sign have a line of their own: behind the name the sign was always "…", in English too */
 }
-:lang(de) .want { hyphenate-limit-chars: 6 3 3; }
-:lang(de) .want.fear .wt { hyphens: auto; }
