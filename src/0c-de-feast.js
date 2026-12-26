@@ -466,7 +466,7 @@ The morning after: there is wedding cake for breakfast, and a shoe in the hedge 
 The morning after: five pieces of cake are left, and nobody talks about the speech = Der Morgen danach: Fünf Stück Torte sind übrig, und niemand spricht über die Rede
 Plan a party = Eine Party planen
 Plan a party… = Eine Party planen …
-What is it? = Was wird gefeiert?
+[.plan] What is it? = Was wird gefeiert?
 Whose birthday? = Wer hat Geburtstag?
 Guests: {n} = Gäste: {n}
 Nobody to invite yet. Just the family, then = Noch niemand zum Einladen. Dann eben nur die Familie
@@ -478,7 +478,7 @@ Where? = Wo?
 In the house = Im Haus
 In the garden = Im Garten
 Decoration = Dekoration
-None = Keine
+[.plan] None = Keine
 Yes, please = Ja, bitte
 Speech = Rede
 Short = Kurz
