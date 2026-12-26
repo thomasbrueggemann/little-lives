@@ -66,7 +66,7 @@ const shopTint=w=>SHOPTINT.find(([n])=>w===n||w.length-n.length<3&&w.startsWith(
 let shopIx=null;
 function shopIndex(){
   if(shopIx?.l===Lang.id)return shopIx.m;const m=new Map(),say=s=>s?shopNorm(s+' '+Lang.t(s)):'',acts={};for(const k in ACTS)acts[k]=typeof ACTS[k].n==='string'?say(ACTS[k].n):'';
-  for(const t in OBJ){const d=OBJ[t];if(d.sys)continue;m.set(t,[say(d.n),' '+(SHOPKIND[asT({type:t})]||'').replace(/\|/g,' ')+' '+shopNorm(d.wd||'').replace(/\|/g,' ')+' '+t.toLowerCase()+(d.gen?' unique einzelstuck unikat':''),say(d.sty&&homeS[d.sty]?.n)+' '+say(CATS[d.cat])+' '+shopFacts(t).room.map(k=>say(BYROOM[k])).join(' '),shopFacts(t).acts.map(k=>acts[k]).join(' '),say(d.d1)].map(s=>' '+s.replace(/[^\p{L}\p{N}]+/gu,' ')))}
+  for(const t in OBJ){const d=OBJ[t];if(d.sys)continue;m.set(t,[say(d.n),' '+(SHOPKIND[asT({type:t})]||'').replace(/\|/g,' ')+' '+shopNorm((d.wd||'')+(d.gen?'|unique|einzelstück|unikat':'')).replace(/\|/g,' ')+' '+t.toLowerCase(),say(d.sty&&homeS[d.sty]?.n)+' '+say(CATS[d.cat])+' '+shopFacts(t).room.map(k=>say(BYROOM[k])).join(' '),shopFacts(t).acts.map(k=>acts[k]).join(' '),say(d.d1)].map(s=>' '+s.replace(/[^\p{L}\p{N}]+/gu,' ')))}
   shopIx={l:Lang.id,m};return m;
 }
 /** how well a word fits, 0 not at all. W: name, kind, shelf and style, activities, description */
