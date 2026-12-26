@@ -735,7 +735,7 @@ The volunteers have not come. The syrup against gravity has to be tested today. 
 Drink it = Trinken
 Give it to a plant = Einer Pflanze geben
 Four centimetres. For eleven seconds you were very slightly above it all. = Vier Zentimeter. Elf Sekunden lang hast du knapp über den Dingen gestanden.
-It works against the syrup. Not a drop stayed down. = Er wirkt gegen den Sirup. Nichts davon blieb unten.
+It works against the syrup. Not a drop stayed down. = Der Sirup hebt sich selbst auf. Nicht ein Tropfen blieb unten.
 #: card science 3-7 mechanical .4 | L | $-1 p-10
 The robot refuses to work until somebody says thank you. = Der Roboter weigert sich zu arbeiten, bis jemand Danke sagt.
 Say thank you = Danke sagen
