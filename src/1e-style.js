@@ -45,3 +45,11 @@ Mirror with a shape|Same face, better frame.
 For the wall|Plates, baskets, ducks: whatever Aunt would have hung there.
 Wall shelf with things|The things are included. So is the dust, later.
 Lived-in bookcase|Read, half of it. The other half looks good.`.split('\n').forEach((l,i)=>{const[n,d]=l.split('|'),t=Object.keys(OBJ).slice(-25)[i];OBJ[t].n=n;OBJ[t].d1=d;});
+
+/* bathroom and stove for every style. Name and description are made of two halves each: the thing | the style */
+{
+  const A={co:'Farmhouse|Landhaus|The hens approve.|Die Hühner sind einverstanden.',mo:'Loft|Loft|You have to look for the handle.|Den Griff muss man suchen.',mi:'Fifties|Retro|Older than it looks, and proud of both.|Älter, als es aussieht, und stolz auf beides.',gr:'Parlour|Salon|Grandmother would have dusted it by now.|Großmutter hätte es längst abgestaubt.',st:'Shared-flat|Studenten|Half of it is paid for.|Zur Hälfte ist es bezahlt.',el:'Grand|Prunk|Comes with a cloth for fingerprints.|Mit Tuch gegen Fingerabdrücke.',se:'Beach-house|Strandhaus|There is sand in it already.|Sand ist schon drin.',wo:'Workshop|Werkstatt|Eleven bolts hold it together. Twelve came with it.|Elf Schrauben halten es zusammen. Zwölf lagen bei.'},
+  K={Loo:'toilet|300|1|toilet|die |toilette|The quietest room in the house.|Das stillste Zimmer im Haus.',Basi:'basin|290|2|washstand|der |waschtisch|Mirror included, compliments are not.|Spiegel inklusive, Komplimente nicht.',Bath:'tub|900|4|bathtub|die |wanne|Up to the chin, please.|Bitte bis zum Kinn.',Stov:'stove|470|2|stove|der |herd|Four rings and a door that stays shut.|Vier Platten und eine Tür, die zubleibt.',Frid:'fridge|620|2|fridge|der |kühlschrank|The light goes off when you shut it. Probably.|Das Licht geht aus, wenn man zumacht. Vermutlich.'};let de='';
+  for(const s in homeS)for(const k in K){const[a,b,c,d]=A[s].split('|'),[as,p,env,n,art,w,x,y]=K[k].split('|'),[f,q,e,last]=homeQ[s],P=p*f,u=P>1000?50:P>200?10:5,N=a+' '+n;OBJ[s+k]={...OBJ[as],n:N,pn:0,as,sty:s,q,last,p:Math.round(P/u)*u,env:Math.round(env*e),cols:homeS[s].cw,acts:[...OBJ[as].acts],d1:x+' '+c};de+=`@${N} = ${art}${b}${w}\n${x} ${c} = ${y} ${d}\n`}
+  DE_MORE.push(de);
+}
