@@ -239,7 +239,7 @@ TOWN.who=['People',(c,done)=>{
       const O=G.owe.filter(e=>byId(e.i));if(O.length)h3('Lent');for(const e of O)M('<i>🪜</i>',`${B.lend[e.x]}, to ${esc(byId(e.i).first)}`,`Day ${e.d + 1}`);
     }
     const H=S.ears.filter(e=>p.hh||e.a.includes(p.id));if(H.length)h3('What we have heard');for(const e of H.slice(0,8))M(`<i>${e.v > 0 ? '✅' : e.v < 0 ? '🪿' : '👂'}</i>`,`${esc(e.t)}<br><small>${e.v > 0 ? 'That was true' : e.v < 0 ? 'That was nonsense' : `Day ${e.d}, from ${esc(e.n || '')}`}</small>`,'',e.v<0);
-    h3('Everybody');c.append(el('p','hint','Tap somebody to see who they belong to.'));const g=el('div','lall');for(const q of[...all].sort((a,b)=>!!b.hh -!!a.hh||(a.hid||1e9)-(b.hid||1e9))){const e=btn(`<img src="${portrait(q)}" alt=""><b>${esc(q.first)}</b>`,()=>{laneWho=q.id;draw();c.scrollTop=0;},q===p?'on':'');g.append(e);}c.append(g);
+    h3('Everybody');c.append(el('p','hint','Click somebody to see who belongs to whom.'));const g=el('div','lall');for(const q of[...all].sort((a,b)=>!!b.hh -!!a.hh||(a.hid||1e9)-(b.hid||1e9))){const e=btn(`<img src="${portrait(q)}" alt=""><b>${esc(q.first)}</b>`,()=>{laneWho=q.id;draw();c.scrollTop=0;},q===p?'on':'');g.append(e);}c.append(g);
     if(S.gone.length)h3('No longer here');for(const e of S.gone.slice(0,20))M('<i>🍂</i>',`<b translate="no">${esc(e.n)}</b><br><span>${esc(e.t)}</span>`,`Day ${e.d}`);c.scrollTop=at;
   };draw();
 }];

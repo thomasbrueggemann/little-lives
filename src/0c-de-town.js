@@ -24,7 +24,7 @@ Hot, in a roll, and gone. = Heiß, im Brötchen, und weg.
 #: tw snack-2
 {p} asked for a little mustard. There is no such thing. = {p} wollte ein bisschen Senf. So etwas gibt es nicht.
 #: tw sample-0
-“That was your fourth piece today,” says the cheese stand, loud enough for the vegetables to hear. = „Das war heute das vierte Stück“, sagt der Käsestand, laut genug für das Gemüse.
+“That was your fourth piece today,” says the cheese stand, loud enough for the vegetables to hear. = „Das war heute das vierte Stück“, sagt der Käsestand, laut genug, dass es auch das Gemüse hört.
 #: tw sample-1
 {p} nods slowly, as people do who know nothing about cheese. = {p} nickt langsam, wie Leute, die nichts von Käse verstehen.
 #: tw sample-2
@@ -50,7 +50,7 @@ Back on the rail. {p} and the mirror have agreed to say nothing. = Zurück auf d
 #: tw fitting-1
 {p} bought it, for reasons that will be clear later. = {p} hat es gekauft. Die Gründe klären sich später.
 #: tw fitting-2
-It suits {p}. Even the tailor said so without being asked. = Es steht {p}. Sogar die Schneiderei sagt das, und ungefragt.
+It suits {p}. Even the tailor said so without being asked. = Es steht {p}. Sogar die Schneiderei sagt das, und zwar ungefragt.
 #: tw fitting-3
 Made for {p}, it seems, by somebody who has been watching. = Wie für {p} gemacht, von jemandem, der gut hingesehen hat.
 #: tw mirror-0
@@ -164,7 +164,7 @@ And then it knocked. {q} has moved closer to the fire. = Und dann hat es geklopf
 #: tw tales-3
 Nobody goes to the toilet alone tonight. {p} is pleased. = Heute geht niemand allein aufs Klo. {p} ist zufrieden.
 #: tw castle-0
-The sea has inspected the castle of {p}, and kept it. = Das Meer hat die Burg von {p} besichtigt und behalten.
+The sea has inspected {p}’s castle, and kept it. = Das Meer hat die Burg von {p} besichtigt und behalten.
 #: tw castle-1
 Four towers, one of them on purpose. = Vier Türme, einer davon mit Absicht.
 #: tw castle-2
@@ -186,7 +186,7 @@ Three stones, three crabs, three times gone. = Drei Steine, drei Krabben, dreima
 #: tw wheel2-0
 {p} kept both eyes shut and says the view was fine. = {p} hatte beide Augen zu und sagt, die Aussicht war gut.
 #: tw wheel2-1
-From up there {p} could see the own roof. It needs sweeping. = Von oben hat {p} das eigene Dach gesehen. Es müsste mal gefegt werden.
+From up there {p} could see the roof at home. It needs sweeping. = Von oben hat {p} das eigene Dach gesehen. Es müsste mal gefegt werden.
 #: tw wheel2-2
 The wheel stopped at the top, with {p} and {q} in it. Nobody complained. = Das Rad blieb oben stehen, mit {p} und {q} darin. Beschwert hat sich niemand.
 #: tw merrygo-0
@@ -248,7 +248,7 @@ It steams. That is good, they say on Cabbage Row. = Es dampft. Das ist gut, sagt
 #: tw gaze-1
 Two hundred and six bones. {p} counted two hundred and five. = Zweihundertsechs Knochen. {p} kommt auf zweihundertfünf.
 #: tw gaze-2
-{p} is almost sure that it blinked. = {p} ist fast sicher, dass es gezwinkert hat.
+{p} is almost sure that it blinked. = {p} ist fast sicher, dass es geblinzelt hat.
 #: tw gaze-3
 A crown, worn once, for eleven minutes. It pinched. = Eine Krone, einmal getragen, elf Minuten lang. Sie hat gedrückt.
 #: tw gaze-4
@@ -276,7 +276,7 @@ Morning. The skeleton kept quiet about everything. = Morgen. Das Skelett hat dic
 #: tw spot-1
 {t} again, two minutes late and proud of it. = Wieder {t}, zwei Minuten zu spät und stolz darauf.
 #: tw spot-2
-{t}! New in the notebook of {p}: {n} of eight. = {t}! Neu im Heft von {p}: {n} von acht.
+{t}! New in {p}’s notebook: {n} of eight. = {t}! Neu im Heft von {p}: {n} von acht.
 #: tw spot-3
 All eight engines are in the notebook. {p} was invited to pull the whistle. = Alle acht Loks stehen im Heft. {p} durfte an der Pfeife ziehen.
 #: tw farewell-1
@@ -326,7 +326,7 @@ The cat is down and {p} is up. {$}, and a ladder. = Die Katze ist unten und {p} 
 #: tw job-shelf-0
 The shelf leans the other way now. {$}. = Das Regal steht jetzt andersherum schief. {$}.
 #: tw job-shelf-1
-Straight as a rule. {$} for {p}. = Gerade wie eine Regel. {$} für {p}.
+Straight as a rule. {$} for {p}. = Gerade wie ein Lineal. {$} für {p}.
 #: tw job-choir-0
 The choir asked {p} to move the lips only. {$}. = Der Chor bat {p}, nur die Lippen zu bewegen. {$}.
 #: tw job-choir-1
@@ -358,7 +358,7 @@ Two authors at one table. {p} was asked for a signature, too. = Zwei, die schrei
 #: tw reading-2
 {p} read, and nobody coughed. {$} for books at the door. = {p} hat gelesen, und niemand hat gehustet. {$} für Bücher an der Tür.
 #: tw knead-1
-Something in the back of {p} said “click”, and then “thank you”. = Etwas im Rücken von {p} hat „knack“ gesagt und dann „danke“.
+Something in {p}’s back said “click”, and then “thank you”. = Etwas im Rücken von {p} hat „knack“ gesagt und dann „danke“.
 #: tw knead-2
 {p} came in as a plank and goes home as a noodle. = {p} kam als Brett und geht als Nudel.
 #: tw karaoke-0
@@ -370,7 +370,7 @@ In the chorus the whole room joined in with {p}. = Beim Refrain hat der ganze Ra
 #: tw karaoke-3
 Somebody dropped a tray. {p} went on, and how. = Jemand hat ein Tablett fallen lassen. {p} hat weitergesungen, und wie.
 #: tw gifts-1
-In the bag of {p}: {t}. Now for the right person. = In der Tasche von {p}: {t}. Fehlt noch die richtige Person.
+In {p}’s bag: {t}. Now for the right person. = In der Tasche von {p}: {t}. Fehlt noch die richtige Person.
 #: tw gift-0
 {q} unwraps it: {t}. “Oh,” says {q}, and after a while: “No, really.” = {q} packt aus: {t}. „Oh“, sagt {q}, und nach einer Weile: „Nein, wirklich.“
 #: tw gift-1
@@ -384,7 +384,7 @@ Three buttons, a frame, half a train. {p} put it all back. = Drei Knöpfe, ein R
 #: tw found
 {p} bought something old: {o}. It comes to the house tomorrow, with its story. = {p} hat etwas Altes gekauft: {o.einen}. Es kommt morgen ins Haus, samt Geschichte.
 #: tw found-0
-No room at home: {o}. The dealer took it back and paid a little. = Kein Platz im Haus: {o.ein}. Der Handel hat es zurückgenommen und etwas bezahlt.
+No room at home: {o}. The dealer took it back and paid a little. = Kein Platz im Haus: {o.ein}. Am Stand ist es zurückgenommen worden, für ein bisschen Geld.
 #: tw tale-1
 It stood in a lighthouse. The keeper talked to it for thirty years. = Es stand in einem Leuchtturm. Der Wärter hat dreißig Jahre lang damit geredet.
 #: tw tale-2
@@ -422,11 +422,11 @@ A handshake, a sigh. {p} has it for {$}. = Ein Handschlag, ein Seufzer. {p} beko
 #: tw dine-2
 “{p}! The usual table?” The others look round. = „{p}! Der übliche Tisch?“ Die anderen drehen sich um.
 #: tw menu-0
-“The soup,” repeats the waiter, and writes down a sigh. = „Die Suppe“, wird wiederholt und ein Seufzer notiert.
+“The soup,” repeats the waiter, and writes down a sigh. = „Die Suppe“, wiederholt die Bedienung und notiert einen Seufzer.
 #: tw menu-1
 “An excellent choice.” It is always an excellent choice. = „Eine ausgezeichnete Wahl.“ Es ist immer eine ausgezeichnete Wahl.
 #: tw menu-2
-“All seven?” The waiter stands up straighter than before. = „Alle sieben?“ Der Service steht gleich etwas gerader.
+“All seven?” The waiter stands up straighter than before. = „Alle sieben?“ Die Bedienung steht gleich etwas gerader.
 #: tw din-song
 The kitchen has begun to sing. That is said to be a good sign. = In der Küche wird gesungen. Das soll ein gutes Zeichen sein.
 #: tw din-extra
@@ -440,7 +440,7 @@ That is not what was ordered. “It is better,” says the waiter. = Das hat nie
 #: tw back-0
 The waiter looks at the plate, then at {p}, then at the plate. It stays. = Ein Blick auf den Teller, dann auf {p}, dann auf den Teller. Er bleibt.
 #: tw back-2
-The plate comes back better, and the waiter with respect. = Der Teller kommt besser zurück, der Service mit Respekt.
+The plate comes back better, and the waiter with respect. = Der Teller kommt besser zurück, die Bedienung mit Respekt.
 #: tw violin-1
 The waiter sings at the table. Everybody studies the bread. = Es wird am Tisch gesungen. Alle betrachten sehr genau das Brot.
 #: tw violin-2
@@ -450,7 +450,7 @@ Every line is right. {p} went through it aloud. Everybody heard. = Jede Zeile st
 #: tw bill-2
 The candle was on the bill twice. {p} saves {$} and enjoys it more than the soup. = Die Kerze stand zweimal auf der Rechnung. {p} spart {$} und freut sich mehr darüber als über die Suppe.
 #: tw dinend-0
-{$} for an evening that one can only tell stories about. = {$} für einen Abend, von dem man nur erzählen kann.
+{$} for an evening that one can only tell stories about. = {$} für einen Abend, der nur als Anekdote taugt.
 #: tw dinend-1
 {$}. It was food, and it was warm. = {$}. Es war Essen, und es war warm.
 #: tw dinend-2
@@ -462,7 +462,7 @@ An evening at The Patient Oyster where everything was right, even the bill: {$}.
 #: tw lost-1
 {q} is back, on the shoulders of a stranger, and the only calm person of all. = {q} ist wieder da, auf fremden Schultern, und als Einziges von allen ganz ruhig.
 #: tw lost-2
-“I was never lost,” says {q}. “You were.” = „Ich war nie verloren“, sagt {q}. „Ihr wart es.“
+“I was never lost,” says {q}. “You were.” = „Ich war nie weg“, sagt {q}. „Ihr wart weg.“
 #: tw lost-3
 {p} found {q} where the biscuits are. One could have known. = {p} hat {q} bei den Keksen gefunden. Man hätte es wissen können.
 #: tw lost-4
@@ -488,7 +488,7 @@ Silence. The kind that lasts until the car park. = Stille. Die Sorte, die bis zu
 #: tw car-hush-1
 It worked. {p} is surprised as well. = Es hat gewirkt. {p} ist selbst überrascht.
 #: tw meet-flame-0
-{p} turns round, and there is {q}. Neither of them has changed. Both say so. = {p} dreht sich um, und da ist {q}. Niemand hat sich verändert. Das sagen beide.
+{p} turns round, and there is {q}. Neither of them has changed. Both say so. = {p} dreht sich um, und da ist {q}. Kein bisschen verändert. Das sagen beide.
 #: tw meet-flame-1
 {q}, of all people. {p} is suddenly very interested in the ceiling. = Ausgerechnet {q}. {p} interessiert sich plötzlich sehr für die Decke.
 #: tw meet-flame-2
@@ -498,11 +498,11 @@ It worked. {p} is surprised as well. = Es hat gewirkt. {p} ist selbst überrasch
 #: tw meet-foe-1
 “You again,” says {q}. {p} had the same line ready. = „Du schon wieder“, sagt {q}. {p} wollte gerade dasselbe sagen.
 #: tw meet-mate-0
-{q}, from work, without the work face. {p} nearly did not know who it was. = {q} aus der Arbeit, ohne Arbeitsgesicht. {p} hat zweimal hinsehen müssen.
+{q}, from work, without the work face. {p} nearly did not know who it was. = {q} von der Arbeit, ohne Arbeitsgesicht. {p} hat zweimal hinsehen müssen.
 #: tw meet-mate-1
 {p} and {q} promised not to talk about work. It lasted a minute. = {p} und {q} wollten nicht über die Arbeit reden. Es hielt eine Minute.
 #: tw meet-mate-2
-{q} from work owns a hat like that. {p} will never be able to unsee it. = {q} aus der Arbeit besitzt so einen Hut. {p} wird das nie wieder los.
+{q} from work owns a hat like that. {p} will never be able to unsee it. = {q} von der Arbeit besitzt so einen Hut. {p} wird das nie wieder los.
 #: tw meet-mate-3
 “Nice here,” says {q}. “Nice here,” says {p}. On Monday they will talk about it. = „Schön hier“, sagt {q}. „Schön hier“, sagt {p}. Am Montag werden sie darüber reden.
 #: tw meet-pal-0
@@ -520,9 +520,9 @@ It worked. {p} is surprised as well. = Es hat gewirkt. {p} ist selbst überrasch
 #: tw date-oyster
 One dessert, two spoons. {p} let {q} have the last bit, and will mention it. = Ein Nachtisch, zwei Löffel. {p} hat {q} den letzten Bissen gelassen und wird es erwähnen.
 #: tw date-oyster-0
-{p} and {q} both reached for the bill, and then neither did. = {p} und {q} haben beide nach der Rechnung gegriffen, und dann niemand.
+{p} and {q} both reached for the bill, and then neither did. = {p} und {q} haben beide nach der Rechnung gegriffen und sie dann beide liegen lassen.
 #: tw date-moth
-{p} knows everything about the hands of {q}, and nothing about the film. = {p} weiß alles über die Hände von {q} und nichts über den Film.
+{p} knows everything about {q}’s hands, and nothing about the film. = {p} weiß alles über die Hände von {q} und nichts über den Film.
 #: tw date-moth-0
 {q} explained the film to {p}. During the film. = {q} hat {p} den Film erklärt. Während des Films.
 #: tw date-lake
@@ -548,7 +548,7 @@ Every train could have been theirs. {p} and {q} missed all of them on purpose. =
 #: tw hike-0
 Blisters, fog, and a sign that said “Summit” and lied. = Blasen, Nebel und ein Schild, auf dem „Gipfel“ stand und das gelogen hat.
 #: tw hike-1
-Half way up there was a bench. {p} stayed for the view of the bench. = Auf halber Höhe stand eine Bank. {p} ist wegen der Bank geblieben.
+Half way up there was a bench. {p} stayed for the view of the bench. = Auf halber Höhe stand eine Bank. {p} ist geblieben, wegen der Aussicht auf die Bank.
 #: tw hike-2
 {p} stood at the top and shouted. The echo wanted to know who was asking. = {p} stand ganz oben und hat gerufen. Das Echo wollte wissen, wer da fragt.
 #: tw ski-0
@@ -602,11 +602,11 @@ Salt in the air, sand in the shoe, and the landlady knows everybody already. = S
 #: tw hol-in-alp
 A hut, a cow, a view. The rest is stairs. = Eine Hütte, eine Kuh, eine Aussicht. Der Rest ist Treppe.
 #: tw hol-in-brell
-Brell. The lift works, says the porter, and carries the suitcases up the stairs. = Brell. Der Aufzug geht, heißt es am Empfang, und die Koffer werden die Treppe hinaufgetragen.
+Brell. The lift works, says the porter, and carries the suitcases up the stairs. = Brell. Der Aufzug geht, heißt es am Empfang. Die Koffer nehmen trotzdem die Treppe.
 #: tw hol-end
 The room has to be empty by eleven. The suitcase no longer shuts. = Bis elf muss das Zimmer leer sein. Der Koffer geht nicht mehr zu.
 #: tw hol-cards
-Cards until eleven. {p} wins and explains why, for longer than the game lasted. = Kartenspiel bis elf. {p} gewinnt und erklärt, warum, länger als das Spiel gedauert hat.
+Cards until eleven. {p} wins and explains why, for longer than the game lasted. = Kartenspiel bis elf. {p} gewinnt und erklärt, warum. Das dauert länger als das Spiel.
 The cards come out. Somebody invents a rule, and everybody has always played it that way. = Die Karten kommen auf den Tisch. Jemand erfindet eine Regel, und alle haben das schon immer so gespielt.
 #: tw hol-sick
 {p} would like to go home. Not forever. Just to look. = {p} möchte nach Hause. Nicht für immer. Nur kurz nachsehen.
@@ -629,7 +629,7 @@ Custom of the place: whoever comes up greets, whoever goes down is out of breath
 #: tw day-brell-0
 Drizzle. The city does it so elegantly that nobody minds. = Nieselregen. Die Stadt macht das so elegant, dass es keinen stört.
 #: tw day-brell-1
-Bells, trams, a man with a tuba. Good morning, Brell. = Glocken, Bahnen, jemand mit einer Tuba. Guten Morgen, Brell.
+Bells, trams, a man with a tuba. Good morning, Brell. = Glocken, Straßenbahnen, jemand mit einer Tuba. Guten Morgen, Brell.
 #: tw day-brell-2
 Small round cakes for breakfast, eaten standing, with a serious face. = Kleine runde Kuchen zum Frühstück, im Stehen, mit ernstem Gesicht.
 #: tw day-brell-3
@@ -650,7 +650,7 @@ Dear {p}, I may be passing your street soon, quite by accident, with a cake. You
 #: tw pen-4
 {q} from the holidays is standing at the door, by accident, with a cake. = {q} aus dem Urlaub steht vor der Tür, ganz zufällig, mit Kuchen.
 #: tw adv-bay
-A seal is lying on the towel of {p}. It looks as if it had booked. = Auf dem Handtuch von {p} liegt ein Seehund. Er sieht aus, als hätte er gebucht.
+A seal is lying on {p}’s towel. It looks as if it had booked. = Auf dem Handtuch von {p} liegt ein Seehund. Er sieht aus, als hätte er gebucht.
 #: tw adv-bay-10
 {p} asked politely. The seal turned over, and that was the answer. = {p} hat höflich gefragt. Der Seehund hat sich umgedreht, und das war die Antwort.
 #: tw adv-bay-11
@@ -660,7 +660,7 @@ The next bay belongs to gulls. They have it in writing, by the look of it. = Die
 #: tw adv-bay-21
 Behind the rocks was a bay with nobody in it. {p} will not say where. = Hinter den Felsen lag eine Bucht ohne einen Menschen. {p} verrät nicht, wo.
 #: tw adv-alp
-The fog has come down, and the path has gone. {p} can still see the own shoes, just. = Der Nebel ist gekommen und der Weg gegangen. {p} sieht gerade noch die eigenen Schuhe.
+The fog has come down, and the path has gone. {p} can only just see both shoes. = Der Nebel ist gekommen und der Weg gegangen. {p} sieht gerade noch die eigenen Schuhe.
 #: tw adv-alp-10
 The cow knew the way. To its own dinner. It took three hours. = Die Kuh kannte den Weg. Zu ihrem Abendessen. Es dauerte drei Stunden.
 #: tw adv-alp-11
@@ -680,7 +680,7 @@ Eleven people, eleven directions, all of them friendly. = Elf Leute, elf Richtun
 #: tw adv-brell-21
 An old lady said nothing, took {p} by the arm, and there was the hotel. = Eine alte Dame hat nichts gesagt und {p} am Arm genommen, und da war das Hotel.
 #: tw word-new
-{q} answers what was asked, and not a syllable more. = {q} antwortet auf das Gefragte und keine Silbe mehr.
+{q} answers what was asked, and not a syllable more. = {q} antwortet genau auf die Frage und sagt keine Silbe mehr.
 #: tw word-known
 {q} knows {p} by now and talks about the feet. = {q} kennt {p} inzwischen und erzählt von den Füßen.
 #: tw word-old
@@ -716,7 +716,7 @@ Slide race = Wettrutschen
 #: tw day-baths-steam
 Long sauna evening = Langer Saunaabend
 #: tw day-moth-amateur
-Anybody may go on stage = Heute darf jeder auf die Bühne
+Anybody may go on stage = Heute dürfen alle auf die Bühne
 #: tw day-moth-premiere
 First night of a new film = Premiere
 #: tw day-lake-bonfire
@@ -740,11 +740,11 @@ Steam trains only = Heute nur Dampfloks
 #: tw day-station-parcel
 Lost property is sold = Fundsachen werden verkauft
 #: tw film-oyster
-The Patient Oyster. The candles are real, the waiter is realer. = Die Geduldige Auster. Die Kerzen sind echt, der Service ist echter.
+The Patient Oyster. The candles are real, the waiter is realer. = Die Geduldige Auster. Die Kerzen sind echt, die Bedienung ist echter.
 #: tw film-thread
 Button & Thread. Nobody leaves as they came in. = Knopf & Faden. Niemand geht, wie er gekommen ist.
 #: tw film-baths
-The Old Tile Baths. Please do not run. Somebody always runs. = Das alte Kachelbad. Bitte nicht rennen. Irgendwer rennt immer.
+The Old Tile Baths. Please do not run. Somebody always runs. = Das Alte Kachelbad. Bitte nicht rennen. Irgendwer rennt immer.
 #: tw film-moth
 The Moth & Candle. Row four, please, and no rustling. = Motte & Kerze. Reihe vier, bitte, und nicht rascheln.
 #: tw film-lake
@@ -768,10 +768,10 @@ The Patient Oyster = Die Geduldige Auster
 White cloths, a waiter with opinions, and a bill at the end. = Weiße Tischdecken, Bedienung mit Meinung und am Ende eine Rechnung.
 Button & Thread = Knopf & Faden
 Clothes, hats and a fitting room with an honest mirror. = Kleider, Hüte und eine Umkleide mit ehrlichem Spiegel.
-The Old Tile Baths = Das alte Kachelbad
+The Old Tile Baths = Das Alte Kachelbad
 A pool with a slide, a sauna, and a lifeguard who sees everything. = Ein Becken mit Rutsche, eine Sauna und eine Aufsicht, die alles sieht.
 The Moth & Candle = Motte & Kerze
-Films on the screen, and between them anybody may climb onto the stage. = Filme auf der Leinwand, und dazwischen darf jeder auf die Bühne.
+Films on the screen, and between them anybody may climb onto the stage. = Filme auf der Leinwand, und dazwischen dürfen alle auf die Bühne.
 Heron Lake = Der Reihersee
 A boat, a campfire, a beach and a heron who minds none of it. = Ein Boot, ein Lagerfeuer, ein Strand und ein Reiher, den das alles nicht stört.
 Lamplight Fair = Die Laternenkirmes
@@ -813,7 +813,7 @@ There now: = Gerade dort:
 @Tailor’s table = der Schneidertisch
 @Water slide = die Rutsche
 @Sauna = die Sauna
-@Lifeguard’s chair = der Hochstuhl der Aufsicht
+@Lifeguard’s chair = der Hochsitz der Aufsicht
 @Lockers = der Spind
 @Screen = die Leinwand
 @Red seats = das Kinogestühl
@@ -881,7 +881,7 @@ First prize of Cabbage Row. The neighbours still talk about it. = Erster Preis d
 # ---------- what one does there ----------
 For the first time: {t} = Zum ersten Mal: {t}
 Look on = Zuschauen
-Catch up = Aufschließen
+Catch up = Hinterhergehen
 Choose from the dessert trolley = Nachtisch aussuchen
 Buy candyfloss = Zuckerwatte kaufen
 Get popcorn = Popcorn holen
@@ -918,7 +918,7 @@ A dance = Ein Tanz
 Go on stage = Auf die Bühne gehen
 Stand on a stage = Auf einer Bühne stehen
 Applaud = Klatschen
-Stood on the stage of The Moth & Candle, to applause = Stand bei Motte & Kerze auf der Bühne, mit Applaus
+Stood on the stage of The Moth & Candle, to applause = Stand in der Motte & Kerze auf der Bühne, mit Applaus
 Stood on a stage. Knows now how long two minutes are = Stand auf einer Bühne. Weiß jetzt, wie lang zwei Minuten sind
 Ask who is on next = Fragen, wer als Nächstes dran ist
 Take the rowing boat = Mit dem Ruderboot fahren
@@ -997,7 +997,7 @@ Talk to the cow = Mit der Kuh reden
 Take the open-top bus = Im offenen Bus fahren
 See a foreign city from above = Eine fremde Stadt von oben sehen
 Have a portrait painted = Sich malen lassen
-Look through the telescope = Durchs Fernrohr schauen
+Look through the telescope = Durchs Teleskop schauen
 Write a postcard = Eine Postkarte schreiben
 Buy a present = Ein Geschenk kaufen
 Give a present = Etwas schenken
@@ -1018,11 +1018,11 @@ The present was a mistake: {t} = Das Geschenk war ein Fehlgriff: {t}
 Rummage among old things = Im Trödel stöbern
 Bought something old with a story = Hat etwas Altes mit Geschichte gekauft
 Ask for a table = Um einen Tisch bitten
-Dine = Essen gehen
+Dine = Speisen
 Dine at The Patient Oyster = In der Geduldigen Auster essen
 Send it back = Zurückgehen lassen
 Order a serenade ({$}) = Ein Ständchen bestellen ({$})
-Serenade = Ständchen
+Serenade = Ständchen bringen
 Wash the dishes of others = Fremdes Geschirr spülen
 An evening at The Patient Oyster where everything was right = Ein Abend in der Geduldigen Auster, an dem alles stimmte
 An evening at The Patient Oyster where nothing was right = Ein Abend in der Geduldigen Auster, an dem nichts stimmte
@@ -1047,7 +1047,7 @@ The whole family and one gull = Die ganze Familie und eine Möwe
 In front of the mountains = Vor den Bergen
 Seven towers and the family = Sieben Türme und die Familie
 Holidays in Gull Bay, with sand in every shoe = Urlaub in der Möwenbucht, mit Sand in jedem Schuh
-Holidays at the Cowbell Hut, on first-name terms with a cow = Urlaub in der Glockenhütte, per Du mit einer Kuh
+Holidays at the Cowbell Hut, on first-name terms with a cow = Urlaub auf der Glockenhütte, per Du mit einer Kuh
 Holidays in Brell, seen from the top of a bus = Urlaub in Brell, vom Oberdeck aus gesehen
 See six places in town = Sechs Orte in der Stadt sehen
 See every place in town = Jeden Ort in der Stadt sehen
@@ -1078,7 +1078,8 @@ The car is waiting: off to Cowbell Hut = Das Auto wartet. Es geht auf die Glocke
 You are at Cowbell Hut = Du bist auf der Glockenhütte
 A day at Cowbell Hut = Ein Tag auf der Glockenhütte
 The car is waiting: off to Brell = Das Auto wartet. Es geht nach Brell
-You are at Brell = Du bist in Brell
+You are in Brell = Du bist in Brell
+A day in Brell = Ein Tag in Brell
 A day at Brell = Ein Tag in Brell
 The car is waiting: off to Button & Thread = Das Auto wartet. Es geht zu Knopf & Faden
 You are at Button & Thread = Du bist bei Knopf & Faden
