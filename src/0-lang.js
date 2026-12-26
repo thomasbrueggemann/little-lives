@@ -74,10 +74,10 @@ const Lang = (() => {
       if (t === 'p') { v = person(r, any); if (!v) return null; if (s[0] === 'p') g = v.g; } if (t === 'f' && p.vague && !(G && (G.fam === r || G.homes?.some(h => h.n === r)))) return null; if (t === 'P') { v = list(r, n => person(n, any)?.n ?? null); if (!v) return null; }
       if (t === 'x' && /[^.][.!?] \p{Lu}|^(?:The|An?|It|Not|Nobody) \p{Ll}/u.test(r)) return null; if (t === 'o') { v = D.nouns.get(low(r)); if (!v) return null; } if (t === 'h') v = { g: /^(she|her)$/i.test(r) ? 'f' : 'm' }; if (t === 'O') { v = list(r, n => { const o = D.nouns.get(low(n)); return o ? n[0] === up(n[0]) ? up(noun(o)) : noun(o) : null; }); if (!v) return null; } V[s] = v; }
     for (const s of p.slots) if (kind(s) === 't') { let v = find(V[s], g, 1); if (v == null) { if (!any || p.n < 6) return null; gaps.push(V[s]); v = V[s]; } V[s] = v; }
-    return two(p.v, g).replace(/\{(?:([\w$]\d?)(?:\.(\w+))?)?(?:\?([^|}]*)\|([^}]*))?\}/g, (_, s, form, a, b) => {
+    const de = two(p.v, g).replace(/\{(?:([\w$]\d?)(?:\.(\w+))?)?(?:\?([^|}]*)\|([^}]*))?\}/g, (_, s, form, a, b) => {
       if (a != null) { if (!s) uses = 1; const v = s ? V[s] : { g }; return typeof v === 'string' ? (v === '1' ? a : b) : v.g === 'f' ? b : a; } const v = V[s];
       if (kind(s) === 'p') return form === 's' ? v.n + (/([sßxz]|ce)$/i.test(v.n) ? '’' : 's') : v.n; if (kind(s) === 'o') return noun(v, form); return form === 'low' ? low(v[0]) + v.slice(1) : v;
-    });
+    }); return /^\{[tuvoO]\}/.test(p.v) && m[0][0] !== low(m[0][0]) ? up(de) : de; // "A scarf ($18)" is "Ein Schal", not "ein Schal"
   }
   let wide = false; // has the last answer put a whole sentence into one slot? Then the text is better taken apart at the full stop
   const tryAll = (l, s, g, any, i) => { for (const p of l) { if (i ? !low(s).includes(low(p.lit)) : !s.includes(p.lit)) continue; const m = (i ? p.ri : p.re).exec(s), v = m && fill(p, m, g, any); if (v != null) { wide = p.slots.some((s, i) => kind(s) === 't' && /[^.][.!?] (?=\p{Lu})/u.test(m[i + 1])); return v; } } return null; };
