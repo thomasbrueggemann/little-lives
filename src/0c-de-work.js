@@ -22,20 +22,20 @@ People bring what they have broken. Nobody ever says how. = Die Leute bringen, w
 @Barber’s chair = der Friseurstuhl
 Goes up, goes down, turns round. The hair only goes down. = Fährt hoch, fährt runter, dreht sich. Die Haare fallen nur runter.
 @Model railway = die Modelleisenbahn
-Trains mechanical. Always on time, because nobody lives there. = Trainiert Technik. Immer pünktlich, denn dort wohnt niemand.
+Trains mechanical. Always on time, because nobody lives there. = Gut für die Technik. Immer pünktlich, denn dort wohnt niemand.
 @Pigeon loft = der Taubenschlag
-Trains body, and now and then a pigeon brings greetings from somebody. = Trainiert Fitness, und ab und zu bringt eine Taube Grüße von jemandem.
+Trains body, and now and then a pigeon brings greetings from somebody. = Gut für die Fitness, und ab und zu bringt eine Taube Grüße mit.
 @Broadcasting desk = das Sendepult
-Trains charisma. The whole lane can hear it, so mind what you say about the neighbours. = Trainiert Charisma. Die ganze Straße hört mit, also Vorsicht bei den Nachbarn.
+Trains charisma. The whole lane can hear it, so mind what you say about the neighbours. = Gut fürs Charisma. Die ganze Straße hört mit, also Vorsicht, was man über die Nachbarn sagt.
 @Practice tightrope = das Übungsseil
-Trains body. The ground is closer than it looks from up there. = Trainiert Fitness. Der Boden ist näher, als er von oben aussieht.
+Trains body. The ground is closer than it looks from up there. = Gut für die Fitness. Der Boden ist näher, als er von oben aussieht.
 @Beehive = der Bienenkorb
 Trains tidiness. The bees are good at it already. There is honey, and sometimes an opinion. = Gut für den Haushalt. Die Bienen können das schon. Es gibt Honig und manchmal eine Meinung.
 @Board with red string = die Tafel mit rotem Faden
-Trains logic, and finds out what the neighbours are fond of. It was the string all along. = Trainiert Logik und verrät, was die Nachbarn mögen. Am Ende war es der Faden.
-@Framed diploma = das gerahmte Zeugnis
+Trains logic, and finds out what the neighbours are fond of. It was the string all along. = Gut für die Logik. Nebenbei erfährt man, was die Nachbarn mögen. Am Ende war es der Faden.
+@Framed diploma = das gerahmte Diplom
 Latin, a seal and a coffee stain. = Latein, ein Siegel und ein Kaffeefleck.
-For families with a diploma from the evening school = Für Familien mit einem Zeugnis der Abendschule
+For families with a diploma from the evening school = Für Familien mit einem Diplom der Abendschule
 Run the trains = Züge fahren lassen
 Fly the pigeons = Tauben fliegen lassen
 Go on air = Auf Sendung gehen
@@ -43,8 +43,8 @@ Walk the rope = Seiltanzen
 Look after the bees = Nach den Bienen sehen
 Follow the strings = Den Fäden folgen
 # ---------- work ----------
-Prepare for work = Für die Arbeit vorbereiten
-Do the coursework = Hausarbeit für die Abendschule
+Prepare for work = Arbeit vorbereiten
+Do the coursework = Für die Abendschule lernen
 Sharpen the knives = Messer schärfen
 Practise bandages = Verbände üben
 Polish the figures = Zahlen polieren
@@ -63,32 +63,32 @@ Draw a flowerbed = Ein Beet zeichnen
 Ponder a riddle = An einem Rätsel knobeln
 Experience counts = Erfahrung zählt
 Half of the old experience counts = Die halbe Erfahrung zählt
-The diploma opens a door = Das Zeugnis öffnet eine Tür
+The diploma opens a door = Das Diplom öffnet eine Tür
 Top marks open a door = Gute Noten öffnen eine Tür
 {p} has finished the apprenticeship: full pay from now on, as {t} = {p} ist fertig mit der Lehre: ab jetzt voller Lohn, als {t}
 Finished the apprenticeship as {t} = Ausgelernt: {t}
 The boss has had a serious word with {p}. Better moods help, and so does an easier pace = Ernstes Gespräch im Büro: {p} muss besser werden. Gute Laune hilft, ein ruhigeres Tempo auch
 {p} gets {$} of severance pay and a cardboard box = {p} bekommt {$} Abfindung und einen Pappkarton
 Has a rival at work: {q} = Hat jetzt auf der Arbeit {q?einen Rivalen|eine Rivalin}: {q}
-Made peace with {q} at work = Auf der Arbeit mit {q} vertragen
-{q} came along from work with {p} = {q} ist nach der Arbeit mit {p} mitgekommen
+Made peace with {q} at work = Mit {q} auf der Arbeit Frieden geschlossen
+{q} came along from work with {p} = {p} hat {q} von der Arbeit mitgebracht
 Helps: {t} = Es hilft: {t}
 Back to {t} = Und wieder {t}
 5% more pay from now on = ab jetzt 5 % mehr Lohn
-Was talked about at work for weeks = War auf der Arbeit wochenlang Gesprächsthema
+Was talked about at work for weeks = Auf der Arbeit wochenlang Gesprächsthema gewesen
 Look for a job = Job suchen
 {p} has been reading the vacancies and starts as {t} on the next working day = {p} hat die Stellenanzeigen gelesen und fängt am nächsten Arbeitstag als {t} an
 Dinner with the boss = Essen mit der Chefetage
 A dinner to forget = Ein Essen zum Vergessen
 The boss will not = Im Büro wird es niemand vergessen
 A stiff evening = Ein steifer Abend
-The boss looked at the clock = Die Uhr bekam viele Blicke ab
+The boss looked at the clock = Es gab viele Blicke zur Uhr
 A decent evening = Ein ordentlicher Abend
 The boss had seconds = Es wurde Nachschlag verlangt
 A very good evening = Ein sehr guter Abend
 The boss praised the carpet = Sogar der Teppich wurde gelobt
 A splendid evening = Ein großartiger Abend
-The boss wants the recipe = Am Ende ging es um das Rezept
+The boss wants the recipe = Jemand wollte unbedingt das Rezept
 Colleagues’ evening = Kollegenabend
 They talked about the photocopier = Es ging den ganzen Abend um den Kopierer
 A slow evening, with nuts = Ein zäher Abend, mit Nüssen
@@ -104,7 +104,7 @@ The colleagues are on their way. Food, music, and no word about the photocopier 
 The boss stood at the door, and nobody opened = Der Besuch aus der Chefetage stand vor der Tür, und niemand hat aufgemacht
 The boss came, and the host was out = Der Besuch aus der Chefetage kam, und niemand war zum Empfang da
 {q} has come to dinner = {q} kommt zum Essen
-{q} has raised {p}’s pay by 5% = {q} hat {p} den Lohn um 5 % erhöht
+{q} has raised {p}’s pay by 5% = {q} gibt {p} ab jetzt 5 % mehr Lohn
 # ---------- school ----------
 Maths = Mathe
 Writing = Aufsatz
@@ -118,7 +118,7 @@ Top marks in the test: {t} = Bestnote im Test: {t}
 A decent test: {t} = Ein ordentlicher Test: {t}
 The test was about {t}, and that is how it went = Test in {t}, und genau so lief es auch
 {t} today, and it could have gone on = Heute {t}, und es hätte ruhig weitergehen können
-A double lesson: {t} = Gleich zweimal hintereinander: {t}
+A double lesson: {t} = Doppelstunde: {t}
 Was applauded in the school play = Im Schultheater Applaus bekommen
 Won something on sports day = Beim Sportfest etwas gewonnen
 Won a prize for an invention at school = In der Schule einen Erfinderpreis gewonnen
@@ -126,11 +126,11 @@ Won a prize for an invention at school = In der Schule einen Erfinderpreis gewon
 {q} has said sorry, very quietly, to a wall = {q} hat sich entschuldigt, sehr leise, bei einer Wand
 {p} at school = {p} in der Schule
 Skip school = Schule schwänzen
-Spent a school day at the pond = War einen Schultag lang am Teich
+Spent a school day at the pond = Einen Schultag am Teich verbracht
 {p} is back from the pond, with wet shoes and an innocent face = {p} ist vom Teich zurück, mit nassen Schuhen und unschuldigem Gesicht
 The school rang: {p} was not there. The pond was = Die Schule hat angerufen: {p} war nicht da. Der Teich schon
 Third time: {p} has to stay after lessons and clean the frogs = Zum dritten Mal: {p} muss nachsitzen und die Frösche putzen
-Talk to the school about a bully = Mit der Schule über Ärger reden
+Talk to the school about a bully = Den Quälgeist der Schule melden
 The school has listened. {q} and {p} are painting a bench together = Die Schule hat zugehört. {q} und {p} streichen jetzt zusammen eine Bank
 The school has listened. So has {q}, at the door = Die Schule hat zugehört. {q} leider auch, an der Tür
 {p} has won a scholarship: evening school costs nothing = {p} hat ein Stipendium gewonnen: Die Abendschule kostet nichts
@@ -150,23 +150,23 @@ The exam is next = Als Nächstes kommt die Prüfung
 {n} evenings to the exam = Noch {n} Abende bis zur Prüfung
 {p} has failed the exam by a comma. Two more evenings, then again = {p} ist um ein Komma durch die Prüfung gefallen. Noch zwei Abende, dann noch einmal
 Failed an exam = Durch eine Prüfung gefallen
-Got a diploma: {t} = Ein Zeugnis bekommen: {t}
-{p} has a diploma: {t}. It opens doors and adds 10% to the pay = {p} hat ein Zeugnis: {t}. Es öffnet Türen und bringt 10 % mehr Lohn
+Got a diploma: {t} = Das Diplom gemacht: {t}
+{p} has a diploma: {t}. It opens doors and adds 10% to the pay = {p} hat ein Diplom: {t}. Es öffnet Türen und bringt 10 % mehr Lohn
 {p} graduates = {p} macht den Abschluss
-The frame for the diploma waits under Buy, Decor = Der Rahmen für das Zeugnis steht unter „Kaufen“, „Deko“
+The frame for the diploma waits under Buy, Decor = Der Rahmen für das Diplom steht unter „Kaufen“, „Deko“
 Celebrate = Feiern
 What would you like to study? = Was möchtest du lernen?
-Six evenings and an exam. The diploma opens the door on the fourth step and adds 10% to the pay. = Sechs Abende und eine Prüfung. Das Zeugnis öffnet die Tür zur vierten Stufe und bringt 10 % mehr Lohn.
+Six evenings and an exam. The diploma opens the door on the fourth step and adds 10% to the pay. = Sechs Abende und eine Prüfung. Das Diplom öffnet die Tür zur vierten Stufe und bringt 10 % mehr Lohn.
 Not enough money for that = Dafür reicht das Geld nicht
 Began evening school: {t} = Mit der Abendschule angefangen: {t}
-{p} goes to evening school from Monday to Thursday at half past six. Coursework at a table or computer helps in the exam = {p} geht montags bis donnerstags um halb sieben zur Abendschule. Hausarbeiten am Tisch oder Computer helfen bei der Prüfung
-The telephone knows the evening school = Das Telefon kennt die Abendschule
+{p} goes to evening school from Monday to Thursday at half past six. Coursework at a table or computer helps in the exam = {p} geht montags bis donnerstags um halb sieben zur Abendschule. Wer am Tisch oder Computer lernt, hat es in der Prüfung leichter
+The telephone knows the evening school = Zur Abendschule anmelden kann man sich am Telefon
 Evening school costs {$} = Die Abendschule kostet {$}
 🎓 Evening school: {t} = 🎓 Abendschule: {t}
 Monday to Thursday, 18:30–21:30 = Montag bis Donnerstag, 18:30–21:30
 {n} of {m} evenings = {n} von {m} Abenden
-coursework: {n} = Hausarbeiten: {n}
-🎓 Diploma: {t}, grade {x} = 🎓 Zeugnis: {t}, Note {x}
+coursework: {n} = Lernstunden: {n}
+🎓 Diploma: {t}, grade {x} = 🎓 Diplom: {t}, Note {x}
 # ---------- vacancies and the Work tab ----------
 A few hours of work = Ein paar Stunden Arbeit
 Half days = Halbe Tage
@@ -194,26 +194,26 @@ Colleague = Kollege|Kollegin
 {p} works half days from now on = {p} arbeitet ab jetzt halbe Tage
 {p} works full days again = {p} arbeitet wieder ganze Tage
 Other jobs = Andere Stellen
-A computer or a telephone knows the vacancies = Computer oder Telefon kennen die freien Stellen
+A computer or a telephone knows the vacancies = Freie Stellen findet man am Computer oder am Telefon
 Resign = Kündigen
-{p} wants to resign? = {p} will kündigen?
-{t} will manage. The experience stays. = „{t}“ kommt zurecht. Die Erfahrung bleibt.
+{p} wants to resign? = {p} will wirklich kündigen?
+{t} will manage. The experience stays. = „{t}“ kommt auch so zurecht. Die Erfahrung bleibt.
 Left the job as {t} = Den Job als {t} gekündigt
 Stay = Bleiben
 Retire early = Früher in Rente
 Retire early? = Früher in Rente?
-{p} would get a pension of {$} a day, for life. Every further working day makes it larger. = {p} bekäme eine Rente von {$} am Tag, ein Leben lang. Jeder weitere Arbeitstag macht sie größer.
+{p} would get a pension of {$} a day, for life. Every further working day makes it larger. = {p} bekäme {$} Rente am Tag, ein Leben lang. Mit jedem weiteren Arbeitstag wird es mehr.
 Retire = In Rente gehen
 Retired early = Vorzeitig in Rente gegangen
 {p} has put the alarm clock into the drawer = {p} hat den Wecker in die Schublade gelegt
 Not yet = Noch nicht
 Retired early, with {$} a day. = Früher in Rente, mit {$} am Tag.
-Ask for odd jobs today = Heute nach Aushilfsarbeit fragen
+Ask for odd jobs today = Einen Aushilfsjob für heute suchen
 Do odd jobs = Aushelfen
 {p} brings home {$} = {p} bringt {$} nach Hause
 {q} left soup and an envelope with {$} at the door, and ran away = {q} hat Suppe und einen Umschlag mit {$} vor die Tür gestellt und ist weggelaufen
 {q} helped when the money was gone = {q} hat geholfen, als das Geld weg war
-The money is gone. The telephone knows ways out: odd jobs, the bank, a job = Das Geld ist weg. Das Telefon kennt Auswege: Aushelfen, die Bank, eine Stelle
+The money is gone. The telephone knows ways out: odd jobs, the bank, a job = Das Geld ist weg. Das Telefon hilft weiter: aushelfen, zur Bank, eine Stelle suchen
 A pigeon has come back with greetings from {q}, and with a crumb = Eine Taube ist zurück, mit Grüßen von {q} und einem Krümel
 {p} was on the wireless and greeted the bin men by name = {p} war im Radio und hat die Müllmänner beim Namen gegrüßt
 {p} has been stung, by a bee with a point to make = {p} wurde gestochen, von einer Biene mit einem spitzen Argument
@@ -226,7 +226,7 @@ Flower shop = Blumenladen
 Second-hand books = Gebrauchte Bücher
 Repair shop = Reparaturwerkstatt
 Hair salon = Friseursalon
-Own goods = Selbst Gemachtes
+Own goods = Selbstgemachtes
 Bake for the counter = Für die Theke backen
 Tie bouquets = Sträuße binden
 Sort and price books = Bücher sortieren und auszeichnen
@@ -270,14 +270,14 @@ A jar of honey by {p} lies on the market table now = Auf dem Markttisch steht je
 A bad morning: half of the goods have gone off in the night = Ein schlechter Morgen: Die halbe Ware ist über Nacht verdorben
 The shop is closed. {n} customers, {$} in the till = Der Laden ist zu. {n} Kunden, {$} in der Kasse
 The shop is closed. {n} customer, {$} in the till = Der Laden ist zu. {n} {n?Kunde|Kunden}, {$} in der Kasse
-The shop is closed. {n} customers, {$} in the till, and {m} went away without anything = Der Laden ist zu. {n} Kunden, {$} in der Kasse, und {m} {m?ging|gingen} ohne etwas nach Hause
-The shop is closed. {n} customer, {$} in the till, and {m} went away without anything = Der Laden ist zu. {n} {n?Kunde|Kunden}, {$} in der Kasse, und {m} {m?ging|gingen} ohne etwas nach Hause
+The shop is closed. {n} customers, {$} in the till, and {m} went away without anything = Der Laden ist zu. {n} Kunden, {$} in der Kasse, und {m} {m?ging|gingen} mit leeren Händen
+The shop is closed. {n} customer, {$} in the till, and {m} went away without anything = Der Laden ist zu. {n} {n?Kunde|Kunden}, {$} in der Kasse, und {m} {m?ging|gingen} mit leeren Händen
 {q} is a regular now, and has a favourite corner = {q} kommt jetzt regelmäßig und hat eine Lieblingsecke
 An inspector was in the shop and counted {n} things that should not lie there = Eine Kontrolle war im Laden und hat {n} Dinge gezählt, die da nicht liegen sollten
 An inspector was in the shop and counted {n} thing that should not lie there = Eine Kontrolle war im Laden und hat ein Ding gefunden, das da nicht liegen sollte
 An inspector was in the shop, looked for dust and found a compliment = Eine Kontrolle war im Laden, hat Staub gesucht und ein Kompliment gefunden
 Something is missing from the shop: {t}. So is a customer = Im Laden fehlt etwas: {t}. Und ein Kunde
-{p} has seen it. {q} put {t} back and looked at the ceiling = {p} hat es gesehen. {q} legte es zurück und sah an die Decke
+{p} has seen it. {q} put {t} back and looked at the ceiling = {p} hat es gesehen. {q} legt es zurück und sieht an die Decke
 {q} has bought a novel by somebody and reads it while walking = {q} hat einen Roman gekauft und liest ihn beim Gehen
 {q} has bought a novel by {p} and reads it while walking = {q} hat einen Roman von {p} gekauft und liest ihn beim Gehen
 That customer was from the paper. Tomorrow the whole village reads about the shop = Das war jemand von der Zeitung. Morgen liest das ganze Dorf vom Laden
@@ -291,14 +291,14 @@ The shop is open, but the shelves are empty. Click a counter to fill it = Der La
 Day {n}: {$} = Tag {n}: {$}
 Today: {n} customers, {$} = Heute: {n} Kunden, {$}
 Today: {n} customer, {$} = Heute: {n} Kunde, {$}
-{n} went away without anything = {n} {n?ging|gingen} ohne etwas nach Hause
+{n} went away without anything = {n} {n?ging|gingen} mit leeren Händen
 Prices = Preise
 Cheap = Günstig
 More customers, happier faces = Mehr Kundschaft, frohere Gesichter
 Fair = Fair
 Steep = Gesalzen
 Few buy, many haggle = Wenige kaufen, viele handeln
-On offer = Im Angebot
+On offer = Im Sortiment
 Nothing yet. Under Buy, Own shop, there are counters and tables. = Noch nichts. Unter „Kaufen“, „Eigener Laden“ gibt es Theken und Tische.
 Needs somebody who can cut hair = Braucht jemanden, der Haare schneiden kann
 {n} waiting = {n} {n?wartet|warten}
@@ -314,7 +314,7 @@ Write it on the sign = Aufs Schild schreiben
 Bank = Bank
 Bank and insurance = Bank und Versicherung
 Savings: {$} = Erspartes: {$}
-A little interest every day. Out of reach of burglars and bailiffs. = Jeden Tag ein bisschen Zinsen. Sicher vor Einbrechern und Gerichtsvollziehern.
+A little interest every day. Out of reach of burglars and bailiffs. = Jeden Tag ein paar Zinsen. Sicher vor Einbrechern und Gerichtsvollziehern.
 Take out = Abheben
 Loan: {$} = Kredit: {$}
 {$} a day until it is paid = {$} am Tag, bis alles bezahlt ist
@@ -346,7 +346,7 @@ The policy doubles that: {$} more = Der Vertrag verdoppelt das: noch {$}
 # ---------- wants, goals, tips ----------
 Make something for the shop = Etwas für den Laden machen
 A good day in the shop = Ein guter Tag im Laden
-Get a diploma = Ein Zeugnis bekommen
+Get a diploma = Das Diplom machen
 A splendid dinner with the boss = Ein großartiges Essen mit der Chefetage
 A great evening with colleagues = Ein toller Kollegenabend
 Top marks in a test = Eine Bestnote im Test
@@ -355,8 +355,8 @@ A rival at work = Ein Rivale auf der Arbeit
 A serious word with the boss = Ein ernstes Gespräch im Büro
 Serve ten customers in your own shop = Zehn Kunden im eigenen Laden bedienen
 Turn the shop into an institution = Den Laden zur Institution machen
-Get a diploma at the evening school = Ein Zeugnis der Abendschule bekommen
-Too many pictures, cakes or ideas? Under Buy there is a shelf called Own shop. A sign and a table are enough to begin. = Zu viele Bilder, Kuchen oder Ideen? Unter Kaufen gibt es das Regal „Eigener Laden“. Ein Schild und ein Tisch reichen für den Anfang.
+Get a diploma at the evening school = An der Abendschule das Diplom machen
+Too many pictures, cakes or ideas? Under Buy there is a shelf called Own shop. A sign and a table are enough to begin. = Zu viele Bilder, Kuchen oder Ideen? Unter „Kaufen“ gibt es das Regal „Eigener Laden“. Ein Schild und ein Tisch reichen für den Anfang.
 Under Work you decide how {p} works: hard, easy, or mostly at the coffee machine. = Unter „Arbeit“ bestimmst du, wie {p} arbeitet: mit Einsatz, ruhig oder vor allem an der Kaffeemaschine.
 # ---------- careers ----------
 Potato Peeler = Kartoffelschäler|Kartoffelschälerin
@@ -440,7 +440,7 @@ Escape Cyclist = Fluchtradfahrer|Fluchtradfahrerin
 Safe Whisperer = Tresorflüsterer|Tresorflüsterin
 Roof Climber = Dachkletterer|Dachkletterin
 Elegant Thief = Meisterdieb|Meisterdiebin
-Harbour Boss = Hafenboss|Hafenbossin
+Harbour Boss = Hafenkönig|Hafenkönigin
 The Great Unknown = Der große Unbekannte|Die große Unbekannte
 Branch Line = Bimmelbahn
 Letters & Parcels = Briefe & Pakete
@@ -449,7 +449,7 @@ Travelling Circus = Wanderzirkus
 Parks & Hedges = Parks & Hecken
 Private Enquiries = Detektei
 Platform Sweeper = Bahnsteigfeger|Bahnsteigfegerin
-Ticket Puncher = Fahrkartenlocher|Fahrkartenlocherin
+Ticket Puncher = Fahrkartenknipser|Fahrkartenknipserin
 Luggage Porter = Kofferträger|Kofferträgerin
 Points Operator = Weichensteller|Weichenstellerin
 Stoker = Heizer|Heizerin
@@ -509,13 +509,13 @@ Riddle Solver = Rätsellöser|Rätsellöserin
 Head of the Agency = Detekteichef|Detekteichefin
 Knew It All Along = Hat’s immer gewusst
 #: card culinary 0-3 creativity .55 | p20 q8 | p-10
-The chef wants the potatoes peeled “with feeling”. = Der Chef will die Kartoffeln „mit Gefühl“ geschält haben.
+The chef wants the potatoes peeled “with feeling”. = Der Küchenchef will die Kartoffeln „mit Gefühl“ geschält haben.
 Cry a little = Ein bisschen weinen
 Just peel = Einfach schälen
 {q} tasted one and had to sit down. = {q} hat eine probiert und musste sich setzen.
 They were too salty. = Sie waren zu salzig.
 #: card culinary 0-4 charisma .55 | $2 | p-20
-A guest orders a glass of water, medium rare. = Ein Gast bestellt ein Glas Wasser, medium.
+A guest orders a glass of water, medium rare. = Ein Gast bestellt ein Glas Wasser, rosa gebraten.
 Serve it = Servieren
 Ask again = Noch mal nachfragen
 He says it was better than last time, and leaves a note under the glass. = Besser als beim letzten Mal, sagt er, und lässt einen Schein unter dem Glas.
@@ -542,7 +542,7 @@ He was a novelist. You are the villain of chapter nine. = Er war Schriftsteller.
 A rich guest wants to buy your recipe, and you with it. = Ein reicher Gast will dein Rezept kaufen, und dich gleich mit.
 Name a price = Einen Preis nennen
 Keep both = Beides behalten
-He bought the recipe. You forgot to mention the salt. = Er hat das Rezept gekauft. Das Salz hast du vergessen zu erwähnen.
+He bought the recipe. You forgot to mention the salt. = Er hat das Rezept gekauft. Vom Salz hast du ihm nichts gesagt.
 He has asked {q} instead. {q} is offended by the price. = Jetzt fragt er {q}. {q} ist beleidigt, wegen des Preises.
 #: card culinary 0-9 outgoing .55 | q14 n:fun15 | $-1
 The dishwasher has stopped. The ninety plates have not. = Die Spülmaschine hat aufgegeben. Die neunzig Teller nicht.
@@ -566,19 +566,19 @@ Mr Petersen has now been vaccinated against fleas. = Herr Petersen ist jetzt geg
 The big machine that goes “ping” has begun to go “pong”. = Das große Gerät, das „ping“ macht, macht jetzt „pong“.
 Unscrew it = Aufschrauben
 Write a form = Ein Formular ausfüllen
-There was a sandwich in it, from the year before last. = Es war ein Brötchen darin, von vorletztem Jahr.
+There was a sandwich in it, from the year before last. = Darin lag ein Brötchen von vorletztem Jahr.
 Now it says nothing. Nobody knows whether that is better. = Jetzt sagt es gar nichts mehr. Niemand weiß, ob das besser ist.
 #: card medicine 3-7 charisma .5 | b15 p15 | b-12 p-10
-The chief wants to be examined, but “without anybody noticing”. = Die Leitung will untersucht werden, aber „ohne dass es jemand merkt“.
+The chief wants to be examined, but “without anybody noticing”. = Der Chefarzt will untersucht werden, aber „ohne dass es jemand merkt“.
 Do it in the broom cupboard = In der Besenkammer untersuchen
 Insist on an appointment = Auf einem Termin bestehen
 Healthy as a horse, and grateful as a dog. = Gesund wie ein Pferd, dankbar wie ein Hund.
 The cupboard was already taken, by two colleagues with another complaint. = Die Kammer war schon besetzt, von zwei Kollegen mit anderen Beschwerden.
 #: card medicine 4-9 logic .4 | L | p-25
 The patient has every symptom in the book. In the order of the book. = Der Patient hat alle Symptome aus dem Lehrbuch. In der Reihenfolge des Lehrbuchs.
-Take the book away from him = Ihm das Buch wegnehmen
+Take the book away from him = Das Buch wegnehmen
 Treat them one by one = Eins nach dem anderen behandeln
-Cured within the minute. They call it your method. = In einer Minute geheilt. Man nennt es deine Methode.
+Cured within the minute. They call it your method. = In einer Minute geheilt. Die Methode trägt jetzt deinen Namen.
 It was his book. He is the author. = Es war sein Buch. Er hat es geschrieben.
 #: card medicine 6-9 nice .5 | r b8 | n:comfort-20 p-10
 A minister wants the best room. A child with a broken arm is in it. = Ein Minister will das beste Zimmer. Darin liegt ein Kind mit gebrochenem Arm.
@@ -590,7 +590,7 @@ The child complained about the snoring, and it was right. = Das Kind hat sich ü
 It is three in the afternoon, and somebody has started a wheelchair race. = Es ist drei Uhr nachmittags, und jemand hat ein Rollstuhlrennen angefangen.
 Be the referee = Schiedsrichter sein
 Confiscate the wheels = Die Räder einziehen
-Ward two wins by a slipper. = Station zwei gewinnt mit einer Pantoffellänge.
+Ward two wins by a slipper. = Station zwei gewinnt mit einer Pantoffellänge Vorsprung.
 You were the finishing line. = Du warst die Ziellinie.
 #: card business 0-3 logic .5 | p25 | p-15
 You have been asked to print the internet. = Du sollst das Internet ausdrucken.
@@ -600,16 +600,16 @@ Fourteen pages. The board was delighted, and so was the internet. = Vierzehn Sei
 You have now been asked to print the explanation. = Jetzt sollst du die Erklärung ausdrucken.
 #: card business 0-5 outgoing .5 | q14 | q-14
 {q} has taken the last biscuit and is looking at you. = {q} hat den letzten Keks genommen und sieht dich dabei an.
-Say it out loud = Es laut aussprechen
+Say it out loud = Laut aussprechen
 Say nothing, for years = Nichts sagen, jahrelang
 You share it. It breaks into exactly two halves. = Ihr teilt ihn. Er bricht in genau zwei Hälften.
 There was a meeting about it. With minutes. = Es gab eine Sitzung dazu. Mit Protokoll.
 #: card business 2-6 mechanical .45 | $2 | n:energy-15 p-10
-The meeting could have been a letter. It is in its fourth hour. = Die Sitzung hätte ein Brief sein können. Sie läuft seit vier Stunden.
+The meeting could have been a letter. It is in its fourth hour. = Die Sitzung hätte auch ein Brief sein können. Sie läuft seit vier Stunden.
 Set off the fire alarm = Den Feueralarm auslösen
 Nod = Nicken
 In the car park everything was decided in ninety seconds. = Auf dem Parkplatz war alles in neunzig Sekunden entschieden.
-The meeting continues. There are blankets now. = Die Sitzung geht weiter. Es gibt jetzt Decken.
+The meeting continues. There are blankets now. = Die Sitzung geht weiter. Inzwischen gibt es Decken.
 #: card business 3-7 charisma .45 | L | p-20
 Your presentation has one slide. It is a picture of a duck. = Deine Präsentation hat eine Folie. Darauf ist eine Ente.
 Present the duck = Die Ente vorstellen
@@ -624,8 +624,8 @@ It made felt slippers for geese. You will miss it. = Sie stellte Filzpantoffeln 
 It was the one that owned the others. = Es war die, der die anderen gehörten.
 #: card business 6-9 nice .5 | r q10 | b-12
 You may name the new building. = Du darfst dem neuen Gebäude einen Namen geben.
-Name it after the cleaner = Es nach der Putzkraft benennen
-Name it after yourself = Es nach dir benennen
+Name it after the cleaner = Nach der Putzkraft benennen
+Name it after yourself = Nach dir selbst benennen
 He has worked here for forty years. He cut the ribbon and then swept it up. = Seit vierzig Jahren ist er hier. Er hat das Band durchgeschnitten und dann aufgefegt.
 The founder had also had an idea for the name. = Auch die Gründerin hatte eine Idee für den Namen.
 #: card business 0-9 neat .55 | p20 s2 | p-15
@@ -648,7 +648,7 @@ Now it is a triptych, and the price has tripled. = Jetzt ist es ein Triptychon, 
 Now it is a sea. It used to be a portrait. = Jetzt ist es ein Meer. Es war ein Porträt.
 #: card art 2-6 charisma .5 | s2 $1 | p-15
 The visitor wants to know what the empty frame means. = Der Besucher will wissen, was der leere Rahmen bedeutet.
-Explain it for an hour = Es eine Stunde lang erklären
+Explain it for an hour = Eine Stunde lang erklären
 “It is empty” = „Er ist leer“
 He bought it, and a second one for the bathroom. = Er hat ihn gekauft, und einen zweiten fürs Bad.
 The thief had only just left. You had held the door for him. = Der Dieb war gerade erst weg. Du hattest ihm die Tür aufgehalten.
@@ -660,15 +660,15 @@ They hung there until midnight, and every one of them was sold. = Sie hingen bis
 Two of them are still hanging. = Zwei hängen immer noch.
 #: card art 4-9 logic .4 | $4 b8 | p-20
 An old lady sells old masters at the flea market. The paint is still wet. = Eine alte Dame verkauft auf dem Flohmarkt alte Meister. Die Farbe ist noch feucht.
-Hire her = Sie einstellen
-Report her = Sie melden
+Hire her = Die Dame einstellen
+Report her = Die Dame anzeigen
 She does the restoring now, and nobody has ever restored so quickly. = Sie macht jetzt die Restaurierungen, und niemand war je so schnell.
 She has painted you too. Twice. One of you is at the bank right now. = Sie hat auch dich gemalt, zweimal. Einer von euch ist gerade bei der Bank.
 #: card art 6-9 active .5 | r | n:comfort-25
 The city wants a monument. It must be big, cheap and on Thursday. = Die Stadt will ein Denkmal. Groß, billig und bis Donnerstag.
 Be the monument = Selbst das Denkmal sein
 Ask for bronze = Bronze verlangen
-Two hours on a pedestal. The pigeons were respectful, the mayor in tears. = Zwei Stunden auf dem Sockel. Die Tauben waren höflich, die Rede sehr bewegend.
+Two hours on a pedestal. The pigeons were respectful, the mayor in tears. = Zwei Stunden auf dem Sockel. Die Tauben waren höflich, der Bürgermeister in Tränen.
 Two hours on a pedestal. The pigeons were pigeons. = Zwei Stunden auf dem Sockel. Die Tauben waren eben Tauben.
 #: card art 0-9 outgoing .55 | q14 n:social15 | n:energy-25
 {q} wants to paint the night. All of it, on location. = {q} will die Nacht malen. Die ganze, und zwar vor Ort.
@@ -678,8 +678,8 @@ It is a black picture. You both know every inch of it. = Es ist ein schwarzes Bi
 It is a black picture. It turned out to be the back. = Es ist ein schwarzes Bild. Es war die Rückseite.
 #: card athletics 0-3 nice .5 | q14 p10 | n:comfort-15
 {q} has forgotten the shoes. You have the same size, and the bench is comfortable. = {q} hat die Schuhe vergessen. Du hast dieselbe Größe, und die Bank ist bequem.
-Lend them = Sie verleihen
-Keep them on = Sie anbehalten
+Lend them = Die Schuhe verleihen
+Keep them on = Selbst anbehalten
 Two goals, and one of them was “for the shoes”. = Zwei Tore, und eins davon war „für die Schuhe“.
 You have played the second half in clogs. = Du hast die zweite Halbzeit in Holzschuhen gespielt.
 #: card athletics 0-4 body .4 | $2 | p-10 n:energy-20
@@ -687,7 +687,7 @@ A hundred press-ups for the picture in the paper. = Hundert Liegestütze für da
 Count loudly = Laut mitzählen
 Count quietly = Leise mitzählen
 At sixty the photographer joined in. Front page for both of you. = Ab sechzig hat der Fotograf mitgemacht. Titelseite für euch beide.
-He took the picture at number one. = Er hat bei der ersten fotografiert.
+He took the picture at number one. = Er hat schon bei der ersten abgedrückt.
 #: card athletics 2-6 logic .4 | L | p-20
 The other team knows all your tactics. They are on their wall, in colour. = Das andere Team kennt eure ganze Taktik. Sie hängt dort an der Wand, in Farbe.
 Play the opposite = Genau das Gegenteil spielen
@@ -697,18 +697,18 @@ You scored seven times. The opposite applied to the goals too. = Du hast sieben 
 #: card athletics 3-7 outgoing .5 | $3 | $-1
 A brand of cold soup wants your face. = Eine Marke für kalte Suppe will dein Gesicht.
 Sell them the left half = Die linke Hälfte verkaufen
-Keep the face = Es behalten
+Keep the face = Das Gesicht wahren
 From the left you are now a very well-paid soup. = Von links bist du jetzt eine sehr gut bezahlte Suppe.
 They wanted it in the soup. = Sie wollten es in der Suppe.
 #: card athletics 4-9 charisma .5 | b14 p20 | b-10
 The boss of the club wants to play too. He is seventy-nine. = Der Vereinschef will auch mal mitspielen. Er ist neunundsiebzig.
-Pass him the ball = Ihm den Ball zuspielen
-Show him the box of honour = Ihm die Ehrenloge zeigen
+Pass him the ball = Den Ball zuspielen
+Show him the box of honour = Die Ehrenloge zeigen
 He scored. It took eleven minutes, and nobody dared to stand in the way. = Er hat getroffen. Es dauerte elf Minuten, und niemand wagte es, im Weg zu stehen.
 He kept it. The ball is on his desk. = Er hat ihn behalten. Der Ball liegt auf seinem Schreibtisch.
 #: card athletics 6-9 nice .5 | r q8 | p-15
 The referee has missed that you touched the ball with your hand. Everybody else has not. = Der Schiedsrichter hat dein Handspiel übersehen. Alle anderen nicht.
-Tell him = Es ihm sagen
+Tell him = Das Handspiel zugeben
 Look at the clouds = Die Wolken betrachten
 You lost, and got a prize for it that is larger than the cup. = Ihr habt verloren und dafür einen Preis bekommen, der größer ist als der Pokal.
 You lost. The trainer has framed your honesty, without you. = Ihr habt verloren. Der Trainer hat deine Ehrlichkeit eingerahmt, ohne dich.
@@ -734,7 +734,7 @@ It was asking for the lid. = Es wollte den Deckel.
 The volunteers have not come. The syrup against gravity has to be tested today. = Die Versuchspersonen sind nicht gekommen. Der Sirup gegen die Schwerkraft muss heute getestet werden.
 Drink it = Trinken
 Give it to a plant = Einer Pflanze geben
-Four centimetres. For eleven seconds you were very slightly above it all. = Vier Zentimeter. Elf Sekunden lang hast du knapp über allem gestanden.
+Four centimetres. For eleven seconds you were very slightly above it all. = Vier Zentimeter. Elf Sekunden lang hast du knapp über den Dingen gestanden.
 It works against the syrup. Not a drop stayed down. = Er wirkt gegen den Sirup. Nichts davon blieb unten.
 #: card science 3-7 mechanical .4 | L | $-1 p-10
 The robot refuses to work until somebody says thank you. = Der Roboter weigert sich zu arbeiten, bis jemand Danke sagt.
@@ -753,7 +753,7 @@ Funded for three minutes. = Gelder für drei Minuten.
 Put {q} first = {q} nach vorne setzen
 Thank {q} in a footnote = {q} in einer Fußnote danken
 The prize goes to both of you. {q} thanked you in the speech, by your first name. = Der Preis geht an euch beide. {q} hat dir in der Rede gedankt, mit Vornamen.
-It turned out to be wrong. {q} will never forgive you for being named first. = Sie war falsch. Dass du {q} nach vorne gesetzt hast, wird dir nie verziehen.
+It turned out to be wrong. {q} will never forgive you for being named first. = Die Idee war falsch. Dass du {q} nach vorne gesetzt hast, wird dir nie verziehen.
 #: card science 0-9 logic .45 | p25 | p-20
 Your calculation says that the coffee machine is the centre of the universe. = Nach deiner Berechnung ist die Kaffeemaschine der Mittelpunkt des Universums.
 Publish it = Veröffentlichen
@@ -763,7 +763,7 @@ You had divided by the milk. = Du hattest durch die Milch geteilt.
 #: card order 0-3 nice .55 | p20 q6 | p-15
 A parking ticket has been stuck to a horse. Yours. = Am Pferd klebt ein Strafzettel. Von dir.
 Apologise to the horse = Dich beim Pferd entschuldigen
-Insist = Darauf bestehen
+Insist = Hart bleiben
 The horse accepted. So did the owner, who is a judge. = Das Pferd hat angenommen. Der Besitzer auch, er ist Richter.
 The horse has eaten the evidence and the notebook. = Das Pferd hat das Beweisstück gefressen, und den Block dazu.
 #: card order 0-4 logic .45 | s2 | p-10
@@ -781,7 +781,7 @@ He played for time. = Er hat auf Zeit gespielt.
 #: card order 3-7 logic .4 | L | p-20
 All the witnesses say exactly the same. Word for word, with the same cough. = Alle Zeugen sagen genau dasselbe. Wort für Wort, mit demselben Husten.
 Ask for the second verse = Nach der zweiten Strophe fragen
-Believe them = Ihnen glauben
+Believe them = Allen glauben
 There was one. It was the choir, and the treasurer has confessed in A minor. = Es gab eine. Es war der Chor, und der Kassenwart hat in a-Moll gestanden.
 They have a cold. The whole street has a cold. You have a cold. = Sie sind erkältet. Die ganze Straße ist erkältet. Du bist erkältet.
 #: card order 4-9 charisma .5 | $3 | p-20
@@ -798,7 +798,7 @@ He pays, shakes your hand and tells everybody about it for weeks. = Er zahlt, gi
 He pays, slowly, in coins, at your desk. = Er zahlt, langsam, in Münzen, an deinem Schreibtisch.
 #: card order 0-9 playful .55 | q12 n:fun15 | p-10
 Night duty with {q}, one radio and a very long corridor. = Nachtdienst mit {q}, einem Funkgerät und einem sehr langen Flur.
-Read a radio play over the police radio = Über Polizeifunk ein Hörspiel lesen
+Read a radio play over the police radio = Ein Hörspiel über den Polizeifunk senden
 Count the lamps = Die Lampen zählen
 Not one crime that night. Everybody was listening. = Kein einziges Verbrechen in dieser Nacht. Alle haben zugehört.
 Three patrol cars are now looking for a Baroness von Klack. = Drei Streifenwagen suchen jetzt eine Baronin von Klack.
@@ -818,7 +818,7 @@ The owl has joined the other party. = Die Eule ist in die andere Partei eingetre
 {q} has lost your speech. The hall is full. There is a menu on the lectern. = {q} hat deine Rede verloren. Der Saal ist voll. Auf dem Pult liegt eine Speisekarte.
 Read the menu, with passion = Die Speisekarte vortragen, mit Leidenschaft
 Greet everybody by name = Alle einzeln begrüßen
-“And for dessert: justice!” They stood on the chairs. = „Und zum Nachtisch: Gerechtigkeit!“ Sie standen auf den Stühlen.
+“And for dessert: justice!” They stood on the chairs. = „Und zum Nachtisch: Gerechtigkeit!“ Der Saal stand auf den Stühlen.
 Three hundred orders. The kitchen wants a word with you. = Dreihundert Bestellungen. Die Küche will dich sprechen.
 #: card politics 3-7 charisma .45 | L | $-1
 Your opponent has kissed forty babies. It is ten to six. = Dein Gegner hat vierzig Babys geküsst. Es ist zehn vor sechs.
@@ -829,7 +829,7 @@ He kissed back. You are now a coalition. = Er hat zurückgeküsst. Ihr seid jetz
 #: card politics 4-9 logic .4 | $3 | p-25
 There is money left in the budget. It has never happened before. Nobody knows the form. = Im Haushalt ist Geld übrig. Das gab es noch nie. Niemand kennt das Formular.
 Invent the form = Das Formular erfinden
-Hide it = Es verstecken
+Hide it = Das Geld verstecken
 The form is a success. Two countries want to buy it. = Das Formular ist ein Erfolg. Zwei Länder wollen es kaufen.
 It was not left over. It was next year. = Es war nicht übrig. Es war das nächste Jahr.
 #: card politics 6-9 nice .5 | r b10 | p-20 n:fun-15
@@ -837,17 +837,17 @@ A child asks why the swings may not be used on Sundays. It is your law. = Ein Ki
 Go and swing, today = Schaukeln gehen, heute noch
 Explain the paragraph = Den Paragrafen erklären
 You were fined, paid, and changed the law on Monday. The child is satisfied for now. = Du hast Strafe gezahlt und am Montag das Gesetz geändert. Das Kind ist vorerst zufrieden.
-The swing has broken. That was what the law was for. = Die Schaukel ist gerissen. Dafür war das Gesetz.
+The swing has broken. That was what the law was for. = Die Schaukel ist gerissen. Genau dafür war das Gesetz da.
 #: card politics 0-9 logic .5 | p25 q6 | q-12
-The vote is a tie. {q} fell asleep with a hand in the air. = Unentschieden. {q} ist mit der Hand in der Luft eingeschlafen.
+The vote is a tie. {q} fell asleep with a hand in the air. = Stimmengleichheit. {q} ist mit erhobener Hand eingeschlafen.
 Count it = Mitzählen
 Wake {q} = {q} wecken
-{q} dreamt in favour, and has confirmed it. = {q} hat dafür geträumt und es bestätigt.
+{q} dreamt in favour, and has confirmed it. = {q} hat im Traum dafür gestimmt und es beim Aufwachen bestätigt.
 {q} was reaching for a biscuit. There will be an inquiry. = {q} wollte einen Keks. Es gibt einen Untersuchungsausschuss.
 #: card music 0-3 creativity .5 | $1.5 | n:fun-15
 A gentleman pays you to stop playing. = Ein Herr zahlt dir Geld, damit du aufhörst zu spielen.
-Take it and sing instead = Es nehmen und dafür singen
-Move to another corner = An eine andere Ecke ziehen
+Take it and sing instead = Das Geld nehmen und stattdessen singen
+Move to another corner = Eine Ecke weiterziehen
 He paid again. By evening you knew all his songs and his whole wallet. = Er hat noch mal gezahlt. Bis zum Abend kanntest du alle seine Lieder und sein ganzes Portemonnaie.
 He sang back. He was much better. = Er hat zurückgesungen. Er war viel besser.
 #: card music 0-4 logic .5 | p25 s | p-10
@@ -863,7 +863,7 @@ Suggest another name = Einen anderen Namen vorschlagen
 Eleven people came, and eight of them were not related to you. = Elf Leute kamen, und acht davon waren nicht mit euch verwandt.
 You split up before the first song, because of the direction. It was the direction of the stage. = Ihr habt euch vor dem ersten Lied getrennt, wegen der Richtung. Es ging um die Richtung der Bühne.
 #: card music 3-7 body .4 | L | $-1 n:comfort-20
-The stage has begun to turn. It is not a revolving stage. = Die Bühne dreht sich. Es ist keine Drehbühne.
+The stage has begun to turn. It is not a revolving stage. = Die Bühne fängt an, sich zu drehen. Es ist keine Drehbühne.
 Keep playing = Weiterspielen
 Jump off = Abspringen
 You came round every ninety seconds. Every time they cheered as if for the first time. = Alle neunzig Sekunden kamst du vorbei. Jedes Mal jubelten sie wie beim ersten Mal.
@@ -876,8 +876,8 @@ The parrot gave a standing ovation. It pays, too. = Der Papagei erhob sich zum A
 It knows all your songs now, and performs them for less. = Er kann jetzt alle deine Lieder und tritt billiger auf.
 #: card music 6-9 nice .5 | r q14 | $-2
 Your greatest hit was written by {q}. Nobody knows, not even {q}. = Dein größter Hit ist von {q}. Niemand weiß es, nicht einmal {q}.
-Say so on stage = Es auf der Bühne sagen
-Hum it more quietly = Ihn leiser summen
+Say so on stage = Auf der Bühne zugeben
+Hum it more quietly = Leiser summen
 The hall rose for {q}. The second verse was a duet. = Der Saal stand für {q} auf. Die zweite Strophe war ein Duett.
 {q} is happy, and so is {q}’s lawyer. = {q} freut sich, und {q.s} Anwältin auch.
 #: card music 0-9 playful .55 | n:fun20 n:social15 | n:energy-25
@@ -890,17 +890,17 @@ Nobody left. That includes you, and it is Tuesday. = Niemand ist gegangen. Du au
 You are the lookout. There is nothing to see. For five hours. = Du stehst Schmiere. Es gibt nichts zu sehen. Seit fünf Stunden.
 Watch the back door = Die Hintertür beobachten
 Watch the birds = Vögel beobachten
-That is where the others had been locked out. {q} says thank you, through the letter box. = Dort waren die anderen ausgesperrt. {q} bedankt sich, durch den Briefschlitz.
-That is where everybody came past. Everybody. = Dort kamen alle vorbei. Alle.
+That is where the others had been locked out. {q} says thank you, through the letter box. = Da standen die anderen, ausgesperrt. {q} bedankt sich, durch den Briefschlitz.
+That is where everybody came past. Everybody. = Da kamen alle vorbei. Alle.
 #: card mischief 0-4 mechanical .45 | $2 | p-10
 The lock is older than the house. It asks for a password. = Das Schloss ist älter als das Haus. Es will ein Passwort.
 Try “password” = „Passwort“ probieren
-Oil it = Es ölen
+Oil it = Das Schloss ölen
 It opened with a sigh. = Mit einem Seufzer ging es auf.
 It laughed. You could hear it as far as the police station. = Es hat gelacht. Man hörte es bis zur Wache.
 #: card mischief 2-6 nice .5 | q14 | $-1
 {q} has robbed a kindergarten. It was a mix-up. There are eighty pairs of wellingtons. = {q} hat einen Kindergarten ausgeraubt. Es war ein Versehen. Es geht um achtzig Paar Gummistiefel.
-Put them back in the night = Sie nachts zurückbringen
+Put them back in the night = Nachts zurückbringen
 Sell the lot = Alle verkaufen
 In pairs, by size. Somebody had left biscuits out. = Paarweise, nach Größe. Jemand hatte Kekse hingestellt.
 Exactly one was missing. You bought eighty new pairs. = Genau einer fehlte. Du hast achtzig neue Paare gekauft.
@@ -930,28 +930,28 @@ So had he. You danced all night. = Er war auch so gekommen. Ihr habt die ganze N
 So had he. He was on duty. = Er war auch so gekommen. Er war im Dienst.
 #: card rail 0-3 charisma .55 | p20 | p-15
 A passenger has a ticket from 1954, one way, and is still going. = Ein Fahrgast hat eine Karte von 1954, einfache Fahrt, und ist noch unterwegs.
-Punch it = Sie lochen
+Punch it = Die Karte lochen
 Look up the rules = In den Vorschriften nachsehen
 He was moved to tears. There were already four hundred holes in it. = Er war zu Tränen gerührt. Es waren schon vierhundert Löcher darin.
 Now it is out of date. He got off, and does not know where he is. = Jetzt ist sie ungültig. Er ist ausgestiegen und weiß nicht, wo er ist.
 #: card rail 0-4 mechanical .5 | s q6 | p-20
 The points are frozen. The express comes in six minutes, or in eleven. = Die Weiche ist zugefroren. Der Schnellzug kommt in sechs Minuten, oder in elf.
-Thaw it with your tea = Sie mit deinem Tee auftauen
+Thaw it with your tea = Mit deinem Tee auftauen
 Wave a flag = Eine Fahne schwenken
 Peppermint. It has not squeaked since. = Pfefferminz. Seitdem quietscht sie nicht mehr.
 Now it is frozen, and smells of peppermint. = Jetzt ist sie zugefroren und riecht nach Pfefferminz.
 #: card rail 2-6 nice .5 | $2 b6 | p-15
 A goose stands on the track. She has a look in her eye. = Auf dem Gleis steht eine Gans. Sie hat so einen Blick.
-Sell her a ticket = Ihr eine Fahrkarte verkaufen
+Sell her a ticket = Eine Fahrkarte verkaufen
 Blow the whistle = Pfeifen
 She travels second class every day now, and people come for her. = Sie fährt jetzt jeden Tag zweiter Klasse, und die Leute kommen ihretwegen.
 She was not travelling alone. Second class is full. = Sie reist nicht allein. Die zweite Klasse ist voll.
 #: card rail 3-7 logic .4 | L | p-20
 The timetable is right. All the trains are on time. Something is terribly wrong. = Der Fahrplan stimmt. Alle Züge sind pünktlich. Da ist etwas faul.
 Look for the mistake = Den Fehler suchen
-Enjoy it = Es genießen
+Enjoy it = Einfach genießen
 It was yesterday’s timetable. You are the only one who noticed. = Es war der Fahrplan von gestern. Nur du hast es gemerkt.
-You found it. Now everything is late again, and they know who it was. = Du hast ihn gefunden. Jetzt ist alles wieder verspätet, und alle wissen, durch wen.
+You found it. Now everything is late again, and they know who it was. = Du hast ihn gefunden. Jetzt ist alles wieder verspätet, und alle wissen, wem sie das verdanken.
 #: card rail 4-9 outgoing .5 | q12 n:social20 | n:energy-25 p-10
 The snow has stopped the train between two villages. There are ninety people and one cheese. = Der Schnee hat den Zug zwischen zwei Dörfern gestoppt. Neunzig Leute, ein Käse.
 Make fondue in the boiler = Im Kessel Fondue machen
@@ -984,7 +984,7 @@ Everybody on the round had some sympathy, and small change. = Auf der ganzen Run
 There is also a dog at number eleven. = In Nummer elf wohnt auch ein Hund.
 #: card post 2-6 nice .5 | q14 | p-15
 Two people have been writing to the wrong address for years: to each other’s neighbours. = Zwei Leute schreiben seit Jahren an die falsche Adresse: an den Nachbarn des anderen.
-Bring them together = Sie zusammenbringen
+Bring them together = Die beiden zusammenbringen
 Deliver as addressed = Zustellen wie adressiert
 {q} came along as a witness. To the wedding as well. = {q} kam als Zeuge mit. Auch zur Hochzeit.
 The neighbours had answered. For years. It is complicated now. = Die Nachbarn hatten geantwortet. Jahrelang. Jetzt ist es kompliziert.
@@ -996,13 +996,13 @@ The owner played while you put it back. You are now the example in the handbook.
 The wrong door. The right cello, though. = Falsche Tür. Aber das richtige Cello.
 #: card post 4-9 charisma .5 | $3 b6 | p-20
 Everybody at the counter is in a hurry. In front stands a lady with four hundred single stamps. = Am Schalter haben es alle eilig. Vorn steht eine Dame mit vierhundert einzelnen Briefmarken.
-Hold a stamp auction = Eine Auktion machen
-Lick = Kleben
+Hold a stamp auction = Die Marken versteigern
+Lick = Einzeln anlecken
 Number thirty-one was the blue one with the wrong queen. The queue has bought a boat. = Nummer einunddreißig war die blaue mit der falschen Königin. Die Schlange hat sich ein Boot gekauft.
 She bid on all of them. She won. = Sie hat auf alle geboten. Und gewonnen.
 #: card post 6-9 creativity .45 | r p10 | $-1 b-8
 The pigeons are on strike. They want better routes. = Die Tauben streiken. Sie wollen schönere Strecken.
-Offer them the coast = Ihnen die Küste anbieten
+Offer them the coast = Die Küste anbieten
 Hire a swan = Einen Schwan einstellen
 They are back, brown and punctual. Letters now arrive smelling of the sea. = Sie sind zurück, braun und pünktlich. Die Briefe riechen jetzt nach Meer.
 They accepted. They have not come back. They have sent a card. = Sie haben angenommen. Zurück kamen sie nicht. Sie haben eine Karte geschickt.
@@ -1017,7 +1017,7 @@ The radio play needs a galloping horse. The coconuts have been eaten. = Das Hör
 Gallop yourself = Selbst galoppieren
 Change it to a cat = Eine Katze daraus machen
 Three times round the studio. Farmers called to ask what you cost. = Dreimal ums Studio. Bauern riefen an und fragten, was du kostest.
-The hero arrived on a panting clerk. = Der Held kam auf einem keuchenden Angestellten an.
+The hero arrived on a panting clerk. = Der Held kam auf einem keuchenden Angestellten geritten.
 #: card radio 0-4 logic .5 | s $1 | p-15
 The weather report has not come. Outside there is weather, certainly. = Der Wetterbericht ist nicht da. Draußen ist bestimmt Wetter.
 Put your hand out of the window = Die Hand aus dem Fenster halten
@@ -1040,7 +1040,7 @@ He is now fully awake, and has moved on to sand. = Er ist jetzt hellwach und sch
 An actor is your guest. He speaks only in the third person, and is not there yet. = Ein Schauspieler ist zu Gast. Er spricht von sich nur in der dritten Person und ist noch nicht da.
 Interview yourself as him = Dich selbst als ihn interviewen
 Read his biography = Seine Biografie vorlesen
-He heard it in the taxi and says he has never been better. = Er hat es im Taxi gehört und sagt, so gut war er noch nie.
+He heard it in the taxi and says he has never been better. = Er hat es im Taxi gehört und sagt, so gut sei er noch nie gewesen.
 He heard it in the taxi and has turned round. = Er hat es im Taxi gehört und umdrehen lassen.
 #: card radio 6-9 mechanical .4 | r n:fun10 | p-20
 The transmitter has gone. Somewhere a toaster is broadcasting your programme. = Der Sender ist ausgefallen. Irgendwo sendet ein Toaster dein Programm.
@@ -1069,18 +1069,18 @@ Nine people, for half a minute, and then in no particular order. = Neun Leute, e
 #: card circus 2-6 charisma .5 | $2 | p-15
 The lion has lost his roar. He opens his mouth and nothing happens. = Der Löwe hat sein Brüllen verloren. Er macht das Maul auf, und nichts passiert.
 Roar for him, from behind the curtain = Hinter dem Vorhang für ihn brüllen
-Give him honey = Ihm Honig geben
+Give him honey = Honig geben
 The front row fainted. The lion was impressed as well. = Die erste Reihe fiel in Ohnmacht. Auch der Löwe war beeindruckt.
 You said “roar”. The word, clearly. = Du hast „brüll“ gesagt. Das Wort, ganz deutlich.
 #: card circus 3-7 mechanical .4 | L | n:comfort-30 p-10
 {q} is supposed to be fired from the cannon, but has just eaten. = {q} soll aus der Kanone geschossen werden, hat aber gerade gegessen.
 Take the place = Einspringen
-Shoot the lunch = Das Mittagessen schießen
+Shoot the lunch = Das Mittagessen abschießen
 A clean arc, a small bow in the air, a landing in the paper. = Ein sauberer Bogen, eine kleine Verbeugung in der Luft, eine Landung in der Zeitung.
 A clean arc. The net was having its lunch break. = Ein sauberer Bogen. Das Netz hatte Mittagspause.
 #: card circus 4-9 logic .45 | $3 | $-1
 The magician has sawn himself in half. Both halves want to be paid. = Der Zauberer hat sich selbst zersägt. Beide Hälften wollen Gage.
-Let them do two shows = Sie zwei Vorstellungen geben lassen
+Let them do two shows = Zwei Vorstellungen daraus machen
 Pay half to each = Jeder die Hälfte zahlen
 The legs are the better entertainers. = Die Beine sind die besseren Unterhalter.
 The upper half has founded a union. The lower half has walked out. = Die obere Hälfte hat eine Gewerkschaft gegründet. Die untere ist gegangen.
@@ -1092,7 +1092,7 @@ The clowns had always wanted to. The rain has been asked to come back. = Die Clo
 The seals took over. They have a contract now. = Die Seehunde haben übernommen. Sie haben jetzt einen Vertrag.
 #: card circus 0-9 creativity .55 | n:fun20 q10 | p-10
 The clown has forgotten what is funny. He asks you, very seriously. = Der Clown hat vergessen, was lustig ist. Er fragt dich, ganz ernst.
-Show him your bank statement = Ihm deinen Kontoauszug zeigen
+Show him your bank statement = Deinen Kontoauszug zeigen
 Slip on something = Auf etwas ausrutschen
 He laughed until the shoes squeaked. = Er hat gelacht, bis die Schuhe quietschten.
 Now there are two of you who are sad. It looks very artistic. = Jetzt seid ihr beide traurig. Es sieht sehr künstlerisch aus.
@@ -1104,14 +1104,14 @@ Two hours, with a view of the clouds. Your best working day. = Zwei Stunden mit 
 The heap has moved to the next town. You with it. = Der Haufen ist jetzt in der Nachbarstadt. Mit dir.
 #: card parks 0-4 logic .5 | s $1 | p-15
 You are to count the ducks. They move. = Du sollst die Enten zählen. Sie bewegen sich.
-Count the feet and divide = Die Füße zählen und teilen
+Count the feet and divide = Die Füße zählen und durch zwei teilen
 “Many” = „Viele“
-Thirty-one and a half. The half has been explained since. = Einunddreißigeinhalb. Das halbe ist inzwischen geklärt.
+Thirty-one and a half. The half has been explained since. = Einunddreißigeinhalb. Die halbe hat sich inzwischen geklärt.
 They have counted you as well. The figures do not match. = Sie haben dich auch gezählt. Die Zahlen passen nicht zusammen.
 #: card parks 2-6 creativity .45 | $2 b8 | p-20
-The hedge was to become a swan. It is Wednesday, and it looks like a kettle. = Die Hecke sollte ein Schwan werden. Es ist Mittwoch, und sie sieht aus wie ein Kessel.
+The hedge was to become a swan. It is Wednesday, and it looks like a kettle. = Die Hecke sollte ein Schwan werden. Es ist Mittwoch, und sie sieht aus wie ein Teekessel.
 Go on cutting = Weiterschneiden
-Put up a sign: “Kettle” = Ein Schild aufstellen: „Kessel“
+Put up a sign: “Kettle” = Ein Schild aufstellen: „Teekessel“
 A swan with a handle. A tea company has booked a photograph. = Ein Schwan mit Henkel. Eine Teefirma hat ein Foto gebucht.
 Now it is a stick. = Jetzt ist es ein Stock.
 #: card parks 3-7 nice .5 | L | p-15
@@ -1129,9 +1129,9 @@ Croquet was not put off. = Das Krocket wurde nicht verschoben.
 #: card parks 6-9 active .5 | r p10 | n:comfort-20
 Somebody plants tulips in your park at night. In rows. = Jemand pflanzt nachts Tulpen in deinem Park. In Reihen.
 Lie in wait = Dich auf die Lauer legen
-Water them = Sie gießen
+Water them = Die Tulpen gießen
 It was the retired gardener. He could not sleep. He has a key now. = Es war der pensionierte Gärtner. Er konnte nicht schlafen. Er hat jetzt einen Schlüssel.
-It was a sleepwalker. It was you. = Es war ein Schlafwandler. Es warst du.
+It was a sleepwalker. It was you. = Es war jemand, der schlafwandelt. Es warst du.
 #: card parks 0-9 nice .55 | q12 | q-12
 {q} has given the ducks names, and would like them to be on the staff list. = {q} hat den Enten Namen gegeben und möchte sie auf der Personalliste haben.
 Sign it = Unterschreiben
@@ -1141,19 +1141,19 @@ They have elected {q} to the works council. = Sie haben {q} in den Betriebsrat g
 #: card detect 0-3 logic .5 | $1.5 | n:energy-20
 The missing cat was found. It says it was never missing. = Die vermisste Katze ist gefunden. Sie sagt, sie war nie vermisst.
 Ask where she was on Tuesday = Fragen, wo sie am Dienstag war
-Take her home = Sie nach Hause bringen
+Take her home = Nach Hause bringen
 She looked away. There is a second family, with better fish. = Sie sah weg. Es gibt eine zweite Familie, mit besserem Fisch.
 She asked where you were on Tuesday. You had no alibi. = Sie fragte, wo du am Dienstag warst. Du hattest kein Alibi.
 #: card detect 0-4 body .5 | p20 s | p-15 n:hygiene-20
 The suspect has turned round. You are holding a newspaper with two holes. = Der Verdächtige hat sich umgedreht. Du hältst eine Zeitung mit zwei Löchern.
 Be a statue = Eine Statue sein
-Ask him for the time = Ihn nach der Uhrzeit fragen
+Ask him for the time = Nach der Uhrzeit fragen
 A tourist took your picture. The suspect is in the background, with the bag. = Ein Tourist hat dich fotografiert. Im Hintergrund steht der Verdächtige, mit der Tasche.
 A dog believed it. = Ein Hund hat es geglaubt.
 #: card detect 2-6 charisma .5 | $2 | $-1
 A lady in black, with a veil and rain. She says her husband is not himself. = Eine Dame in Schwarz, mit Schleier und Regen. Ihr Mann, sagt sie, sei nicht er selbst.
 Check who he is = Prüfen, wer er ist
-Offer her a towel = Ihr ein Handtuch anbieten
+Offer her a towel = Ein Handtuch anbieten
 He was the twin. They had been swapping since the wedding. Everybody is relieved. = Es war der Zwilling. Sie wechselten sich seit der Hochzeit ab. Alle sind erleichtert.
 He was her husband. She was not his wife. = Er war ihr Mann. Sie war nicht seine Frau.
 #: card detect 3-7 logic .4 | L | p-20
@@ -1166,18 +1166,18 @@ The lamp between them has a very good lawyer. = Die Lampe dazwischen hat eine se
 The client is a child. It has lost its imaginary friend, and pays in marbles. = Ein Kind ist der Auftraggeber. Es hat seinen unsichtbaren Freund verloren und zahlt in Murmeln.
 Take the case = Den Fall annehmen
 Recommend a colleague = Einen Kollegen empfehlen
-Found behind the shed, sulking. The father owns the newspaper. = Hinter dem Schuppen gefunden, er hat geschmollt. Dem Vater gehört die Zeitung.
+Found behind the shed, sulking. The father owns the newspaper. = Er saß hinter dem Schuppen und schmollte. Dem Vater gehört die Zeitung.
 You found somebody else’s. He follows you now. = Du hast einen fremden gefunden. Er folgt dir jetzt.
 #: card detect 6-9 creativity .4 | $4 | p-25
 The great diamond is gone. In its place lies a pickled onion. = Der große Diamant ist weg. An seiner Stelle liegt eine Silberzwiebel.
 Eat the onion = Die Zwiebel essen
-Send it to the laboratory = Sie ins Labor schicken
-Hard. Very hard. You had to go to the dentist, and he to the bank. = Hart. Sehr hart. Du musstest zum Zahnarzt, und der zur Bank.
+Send it to the laboratory = Ins Labor schicken
+Hard. Very hard. You had to go to the dentist, and he to the bank. = Hart. Sehr hart. Du musstest zum Zahnarzt, und der Zahnarzt zur Bank.
 It was the only evidence. = Es war das einzige Beweisstück.
 #: card detect 0-9 outgoing .5 | q14 | q-12
 {q} thinks that you are being followed. By {q}, for training. = {q} meint, du wirst verfolgt. Von {q}, zur Übung.
 Follow {q} = {q} verfolgen
-Pretend not to notice = So tun, als merkst du nichts
+Pretend not to notice = So tun, als wäre nichts
 In a circle, for three hours. You have become friends through a revolving door. = Im Kreis, drei Stunden lang. An einer Drehtür habt ihr euch angefreundet.
 {q} has written a report about you. It is short, and there is a drawing. = {q} hat einen Bericht über dich geschrieben. Er ist kurz, mit einer Zeichnung.
 #: card school c charisma .5 | g8 n:fun10 | g-6
@@ -1189,7 +1189,7 @@ Then you may also clean the board. Every day until Easter. = Dann darfst du auch
 #: card school c nice .5 | q14 | f-8 n:comfort-15
 {r} has taken {q}’s cap and thrown it into the big tree. = {r} hat {q} die Mütze weggenommen und in den großen Baum geworfen.
 Climb after it = Hinterherklettern
-Tell the teacher = Es dem Lehrer sagen
+Tell the teacher = Dem Lehrer Bescheid sagen
 You came down with the cap, two balls and a kite from 1987. = Du kamst mit der Mütze herunter, mit zwei Bällen und einem Drachen von 1987.
 You are both up there now, you and the cap. = Jetzt seid ihr beide oben, du und die Mütze.
 #: card school a logic .45 | g10 s:logic | g-14
@@ -1211,8 +1211,8 @@ Wave from a distance = Aus der Ferne winken
 On Thursday it said “sandwich”. You are the only one who knows the voice. = Am Donnerstag sagte es „Butterbrot“. Nur du kennst die Stimme.
 It changed places. It was not about talking. = Es hat sich umgesetzt. Es lag nicht am Reden.
 #: card school a creativity .5 | $2 n:fun10 | $-1
-You could sell your homework. There are five customers and one homework. = Du könntest deine Hausaufgaben verkaufen. Es gibt fünf Kunden und eine Hausaufgabe.
-Rent it out by the minute = Sie minutenweise vermieten
+You could sell your homework. There are five customers and one homework. = Du könntest deine Hausaufgaben verkaufen. Fünf Kunden, ein Heft.
+Rent it out by the minute = Minutenweise vermieten
 Show how it is done = Zeigen, wie es geht
 A schedule, a till and a terms and conditions sheet. The economics teacher wept. = Ein Zeitplan, eine Kasse, Geschäftsbedingungen. Die Wirtschaftslehrerin weinte vor Glück.
 All five had the same mistakes. They want their money back. = Alle fünf hatten dieselben Fehler. Sie wollen ihr Geld zurück.
@@ -1225,11 +1225,11 @@ There was a long pause. Then {r} blew. You have a kind of peace now. = Es gab ei
 #: card school c mechanical .5 | s:mechanical g4 | g-8
 In woodwork you are to make a bird house. It has become very large. = Im Werken sollst du ein Vogelhaus bauen. Es ist sehr groß geworden.
 Build an upper floor = Ein Stockwerk draufsetzen
-Saw it smaller = Es kleiner sägen
+Saw it smaller = Kleiner sägen
 An owl, two tits and, on Wednesdays, the caretaker. = Eine Eule, zwei Meisen und mittwochs der Hausmeister.
 It is stuck in the door. Lessons take place on both sides. = Es steckt in der Tür. Der Unterricht findet auf beiden Seiten statt.
 #: card school t charisma .5 | n:social20 q8 | n:fun-20
-{q} would like you to be class president. {q} has already printed the posters. = {q} möchte, dass du Klassensprecher wirst. Die Plakate hat {q} schon gedruckt.
+{q} would like you to be class president. {q} has already printed the posters. = {q} möchte, dass du zur Klassensprecherwahl antrittst. Die Plakate hat {q} schon gedruckt.
 Stand = Antreten
 Recommend {q} = {q} vorschlagen
 Elected with every vote but one. You suspect yourself. = Gewählt, mit allen Stimmen bis auf eine. Du hast dich selbst in Verdacht.
@@ -1267,12 +1267,12 @@ It is still sounding. = Er klingt noch.
 #: card school c neat .5 | $1.5 q6 | n:hygiene-30
 On the way to school lies a purse. In it are twelve buttons and a banknote. = Auf dem Schulweg liegt ein Geldbeutel. Darin sind zwölf Knöpfe und ein Schein.
 Find the owner by the buttons = Anhand der Knöpfe den Besitzer finden
-Put it on a wall = Ihn auf eine Mauer legen
+Put it on a wall = Auf eine Mauer legen
 The seventh coat was the right one. You were allowed to keep the note. = Der siebte Mantel war der richtige. Den Schein durftest du behalten.
 You have looked at forty coats, from below. = Du hast vierzig Mäntel angesehen, von unten.
 #: card school t charisma .45 | q20 n:fun15 | n:fun-20 n:social-10
 Somebody has put a love letter into the wrong locker. Yours. = Jemand hat einen Liebesbrief in das falsche Schließfach gesteckt. In deins.
-Deliver it in person = Ihn persönlich übergeben
+Deliver it in person = Persönlich übergeben
 Correct the spelling = Die Rechtschreibung korrigieren
 You were thanked by both of them. They have named a bicycle after you. = Beide haben sich bedankt. Sie haben ein Fahrrad nach dir benannt.
 It was the right locker. = Es war das richtige Schließfach.
@@ -1284,7 +1284,7 @@ There is a dusty ball up there, and a message: “Hello.” You have answered. =
 There is a very good view of how high it is. = Man sieht von dort sehr gut, wie hoch es ist.
 #: card school t mechanical .5 | s:mechanical $2 | g-12
 The school bell is broken. It is maths, and it will be maths for ever. = Die Schulglocke ist kaputt. Es ist Mathe, und es wird für immer Mathe sein.
-Repair it = Sie reparieren
+Repair it = Die Glocke reparieren
 Ring with your mouth = Mit dem Mund läuten
 It now rings five minutes early. You are not going to tell anybody, and nor is anybody else. = Sie läutet jetzt fünf Minuten zu früh. Du sagst es niemandem, und alle anderen auch nicht.
 It has been ringing since eleven. = Sie läutet seit elf.
@@ -1316,7 +1316,7 @@ The lift was stuck between two diagnoses. = Der Aufzug steckte zwischen zwei Dia
 A meeting was called off. There was cake instead. = Eine Sitzung fiel aus. Stattdessen gab es Kuchen.
 The curve goes up now. Somebody had held it upside down. = Die Kurve steigt jetzt. Jemand hatte sie falsch herum gehalten.
 #: day business -
-Three meetings about having fewer meetings. = Drei Sitzungen darüber, dass es weniger Sitzungen geben soll.
+Three meetings about having fewer meetings. = Drei Sitzungen zum Thema „Weniger Sitzungen“.
 The printer wants a pay rise as well. = Der Drucker will auch eine Gehaltserhöhung.
 #: day art +
 Somebody stood in front of a picture for an hour, and it was not the guard. = Jemand stand eine Stunde vor einem Bild, und es war nicht der Wärter.
@@ -1329,7 +1329,7 @@ The ball went where it was supposed to. = Der Ball flog dahin, wo er hinsollte.
 The whole stand sang. = Die ganze Tribüne hat gesungen.
 #: day athletics -
 Forty rounds in the rain, and then the talk about it. = Vierzig Runden im Regen, und danach die Besprechung.
-A nil–nil in which both sides lost. = Ein Null zu null, bei dem beide verloren haben.
+A nil–nil in which both sides lost. = Ein 0:0, das beide verloren haben.
 #: day science +
 It glowed, exactly as planned. = Es hat geleuchtet, genau wie geplant.
 An experiment worked. Now somebody has to find out why. = Ein Versuch hat geklappt. Jetzt muss jemand herausfinden, warum.
@@ -1337,10 +1337,10 @@ An experiment worked. Now somebody has to find out why. = Ein Versuch hat geklap
 The roof of the laboratory is back, but somewhere else. = Das Dach vom Labor ist wieder da, aber woanders.
 The mice had the better arguments. = Die Mäuse hatten die besseren Argumente.
 #: day order +
-A quiet day. One lost child, found, with ice cream. = Ein ruhiger Tag. Ein verlorenes Kind, gefunden, mit Eis.
+A quiet day. One lost child, found, with ice cream. = Ein ruhiger Tag. Ein verlorenes Kind, wiedergefunden, mit Eis.
 Someone said thank you to the uniform. = Jemand hat sich bei der Uniform bedankt.
 #: day order -
-Eleven reports about one bicycle. = Elf Berichte über ein Fahrrad.
+Eleven reports about one bicycle. = Elf Anzeigen wegen eines einzigen Fahrrads.
 The thief had left a review. = Der Dieb hat eine Bewertung hinterlassen.
 #: day politics +
 For four minutes everybody agreed. = Vier Minuten lang waren alle einer Meinung.
@@ -1352,7 +1352,7 @@ The microphone was on. = Das Mikrofon war an.
 They wanted another song, and there was one. = Sie wollten noch ein Lied, und es gab noch eins.
 The bass was in tune, for once. = Der Bass war ausnahmsweise gestimmt.
 #: day music -
-The hall was full, of chairs. = Der Saal war voll, voller Stühle.
+The hall was full, of chairs. = Der Saal war voll. Mit Stühlen.
 Somebody in the front row was reading a newspaper. = In der ersten Reihe hat jemand Zeitung gelesen.
 #: day mischief +
 Nobody has noticed anything. That is the highest praise. = Niemand hat etwas gemerkt. Ein größeres Lob gibt es nicht.
@@ -1410,7 +1410,7 @@ Coffee with {q}. It took a whole pot. = Kaffee mit {q}. Es wurde eine ganze Kann
 {q} answered every question before it was asked. = {q} hat jede Frage beantwortet, bevor sie gestellt war.
 {q} hummed the same bar all day. = {q} hat den ganzen Tag denselben Takt gesummt.
 #: rival
-{q} was praised for it. It had not been {q}. = {q} wurde dafür gelobt. {q} war es nicht.
+{q} was praised for it. It had not been {q}. = {q} wurde dafür gelobt. Gewesen war es jemand anderes.
 {q} said “interesting”, twice, in front of everybody. = {q} hat „interessant“ gesagt, zweimal, vor allen.
 {q} has moved the desk ten centimetres. Again. = {q} hat den Schreibtisch zehn Zentimeter verschoben. Schon wieder.
 #: boss +
@@ -1455,7 +1455,7 @@ Sat next to {q} and laughed about a ruler = Neben {q} gesessen und über ein Lin
 {r} was in a mood, and passed it on = {r} hatte schlechte Laune und hat sie weitergegeben
 #: class
 Tonight it was about commas and what they cost. = Heute Abend ging es um Kommas und was sie kosten.
-The teacher fell asleep first. = Der Lehrer ist zuerst eingeschlafen.
+The teacher fell asleep first. = Als Erster ist der Lehrer eingeschlafen.
 There was chalk on everything, and something on the board. = Überall war Kreide, und an der Tafel stand etwas.
 #: odd
 Carried a piano up, and then the right one. = Ein Klavier hochgetragen, und dann das richtige.
@@ -1468,7 +1468,7 @@ Painted a fence until it was a wall. = Einen Zaun gestrichen, bis er eine Wand w
 {q} has knocked on the table with a bun. = {q} hat mit einem Brötchen auf den Tisch geklopft.
 #: shop + flowerstand
 {q} sneezed, and bought the bouquet anyway. = {q} hat geniest und den Strauß trotzdem gekauft.
-{q} bought flowers “for nobody in particular”, and blushed. = {q} hat Blumen gekauft, „für niemand Bestimmten“, und wurde rot.
+{q} bought flowers “for nobody in particular”, and blushed. = {q} hat Blumen gekauft, „für niemand Bestimmten“, und ist rot geworden.
 #: shop - flowerstand
 {q} asked whether the flowers are asleep. = {q} hat gefragt, ob die Blumen schlafen.
 #: shop + bookbarrow
