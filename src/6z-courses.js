@@ -114,7 +114,7 @@ const coBusy = p => p._q.some(a => !a.auto) || worn(p);
 function coStep(p, base, prop0, s) { p._pose = s[0] ? coPose(base, s[0]) : base; if (p._r) setProp(p._r, (s[1] === undefined || s[1] === null ? prop0 : s[1]) || null); }
 /** the moment on which it turns */
 function coMoment(p, k, D, C) {
-  const sk = coSkill(p, D), lv = clamp(Math.floor(sk * .32 + rnd(0, 3) - .2 + (p._mood || 0) / 130), 0, 4); C.m = lv < 1 ? 1 : lv > 2 ? 3 : 2;
+  const sk = coSkill(p, D), lv = D.lv?.(p) ?? clamp(Math.floor(sk * .32 + rnd(0, 3) - .2 + (p._mood || 0) / 130), 0, 4); C.m = lv < 1 ? 1 : lv > 2 ? 3 : 2;
   bubble(p, C.m === 1 ? D.miss[2] : C.m === 3 ? D.hit[2] : pick(['🙂', '👍']));
   if (C.m === 1) { p.needs.fun = clamp(p.needs.fun - 4); snd('bad', p); } else if (C.m === 3) { p.needs.fun = clamp(p.needs.fun + 8); p._smile = G.t + 12; sparkle(p); if (D.sk) learn(p, D.sk, 6); } else p.needs.fun = clamp(p.needs.fun + 3);
 }
@@ -140,8 +140,8 @@ function* coEnd(p, k, D, C, base, o) {
   if (!bad && D.keep && (C.m === 3 || master) && chance(.6) && coKeep(p, D.keep)) { note(`${p.first} has made something worth keeping`, '🎁', p); playOnce(p, 'keep_' + k, '🎁', 'Made something that stayed in the house'); }
   if (!bad && master && q && (p.rel[q.id]?.d || 0) > 25 && chance(.3)) { changeRel(q, p, 7, 3); bubble(q, '💝'); playOnce(q, 'gift_' + k + p.id, '💝', `${p.first} made something and gave it away just like that`); }
 }
-for (const k in COURSE) {
-  const D = COURSE[k], A0 = ACTS[k]; if (!A0) continue;
+const coWrap = k => {
+  const D = COURSE[k], A0 = ACTS[k]; if (!A0) return;
   const g0 = A0.gen;
   A0.gen = function* (p, o, x, A) {
     if (!big(p) && p.age !== 'toddler') return yield* g0(p, o, x, A);
@@ -176,7 +176,7 @@ for (const k in COURSE) {
       p.co = null;
     } finally { if (!r.done) { quit = true; it.return(); } if (p.co === S && !quit) p.co = null; if (p._r && cur && cur !== base) setProp(p._r, null); }
   };
-}
+};for (const k in COURSE) coWrap(k);
 /* lines for the four ways it can end, in the order of the levels of playSay */
 const COICON = { read: '📖', paint: '🎨', piano: '🎹', guitar: '🎸', tv: '📺', game: '🎮', chess: '♟️', toys: '🧸', pinball: '🕹️', dance: '💃', stargaze: '🔭', fish: '🎣', train: '🥊', tinker: '⚙️', meal: '🍳', dinner: '🍲', water: '🌱', pickveg: '🥕', whisk: '🍪', sew: '🧵', typewrite: '⌨️', pottery: '🏺', numbers: '🔢', crayons: '🖍️', shipkit: '⛵' };
 { playTx('cuddly'); for (const k in COURSE) playTxs['co_' + k] = Object.fromEntries(COURSE[k].tx.map((s, i) => [i, [COICON[k] + ' ' + s]])); }

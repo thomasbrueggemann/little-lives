@@ -56,7 +56,7 @@
   }
 
   /* ---------- playing together: one piece, everybody takes a part, and may come and go ---------- */
-  const TOOL={violins:'violin',bassist:'bass',squeeze:'accord',blow:'brass',croon:'voice',keys:'syn'},heard=new Map(),solo=Band.perform;let E=null;
+  const TOOL={violins:'violin',bassist:'bass',squeeze:'accord',blow:'brass',croon:'voice',keys:'syn',fharp:'nylon',fsing:'voice'},heard=new Map(),solo=Band.perform;let E=null;
   Band.perform=(p,ins)=>{heard.set(p.id,{p,ins,t:A.c.currentTime});};
   const LEAD={violin:3,voice:4,brass:3,accord:2,piano:1,nylon:1,syn:2},HAND={piano:3,nylon:3,syn:2,accord:2};
   function start(l){
