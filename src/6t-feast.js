@@ -87,9 +87,11 @@ function ateDish(p,i,q,k){
 }
 
 /* cooking */
+/** two of what the garden gave, or the last one: what was taken, so that a dish that starts again after loading can give it back */
+const cropOut=k=>{if(!k)return 0;const C=FG().crop,n=Math.min(2,C[k]);C[k]-=n;return[k,n];},cropBack=c=>{if(c){const C=FG().crop;C[c[0]]=(C[c[0]]||0)+c[1];}};
 function*cookDish(p,o,R,A,all){
   const i=R?dishOf(R):pickDish(p,all),f=FOOD[i]||FOOD[0],c=dishCost(i,all),fr=all?nearest(p,'fridge'):o;R=f.R;if(!fr||!(yield*use(p,fr)))return;if(G.stock<c){bubble(p,'🕸️');return;}
-  const k=cropFor(i),C=FG().crop;if(k)C[k]=Math.max(0,C[k]- 2);snd('open',p);G.stock -=c;A.save=['choice',all?'dinner':'meal',o.id,R[0],c];yield*wait(p,3,{pose:'cook'});p._dish=i;let st=null;
+  const k=cropFor(i),cr=cropOut(k);snd('open',p);G.stock -=c;A.save=['choice',all?'dinner':'meal',o.id,R[0],c,cr];yield*wait(p,3,{pose:'cook'});p._dish=i;let st=null;
   try{
     yield*chopAt(p,i);p._carry='plate';if(!f.raw){st=isA(o,'stove')&&!o.broken&&!o.fire?o:nearest(p,'stove');if(!st||!(yield*cookAt(p,st,R[3]*(all?.85:.6))))return;if(f.oven){snd('open',p);yield*wait(p,1.6,{pose:'crouch'});}}else yield*wait(p,R[3]*.4,{pose:'cook',prop:'plate'});
   }finally{p._carry=null;if(!st&&!f.raw)p._dish=null;}
@@ -104,8 +106,8 @@ RESUME.fdish=(p,i,q)=>({n:'Eat',ic:'🍽️',auto:false,save:['fdish',i,q],gen:a
 { // the grill: four dishes, dry weather, and not every evening
   const G0=ACTS.grill,l=()=>FOOD.map((f,i)=>i).filter(i=>FOOD[i].fire),f=G0.auto;Object.assign(G0,{auto:(p,o)=>raining()||snowing()||wxTemp()<7?-99:f(p,o)-(G.t -(G.fst?.gr??-9e9)<3000?14:0)+(WX.S==='summer'?3:0),
     to:(p,o)=>l().map(i=>({n:dishName(i),ic:FOOD[i].R[1],f:()=>order(objAct('grill',o,false,FOOD[i].R))})),*gen(p,o,R,A){
-      if(G.out)pay(-25);else{if(G.stock<5)return;G.stock -=5;}A.save=['grill',o.id,G.out?0:5,G.out?25:0];const F=FG(),eaters=G.out?[p]:fam(),i=R?dishOf(R):l().map(i=>[rnd(4)+ eaters.reduce((s,q)=>s+likesDish(q,i),0) / eaters.length -(F.last.includes(i)?2:0)+(cropFor(i)?1.5:0),i]).sort((a,b)=>b[0]- a[0])[0][1],k=cropFor(i);
-      p._dish=i;const ok=yield*cookAt(p,o,26);p._dish=null;if(!ok)return;A.save=null;F.gr=G.t;if(k)F.crop[k]-=2;const q=dishResult(p,i,o,k);didCook(p,i,q);yield*serveFood(p,cellsAround(o),82,q,8,FOOD[i].R[0],FOOD[i].R[1]);yield*grabFood(p);}});
+      if(G.out)pay(-25);else{if(G.stock<5)return;G.stock -=5;}const F=FG(),eaters=G.out?[p]:fam(),i=R?dishOf(R):l().map(i=>[rnd(4)+ eaters.reduce((s,q)=>s+likesDish(q,i),0) / eaters.length -(F.last.includes(i)?2:0)+(cropFor(i)?1.5:0),i]).sort((a,b)=>b[0]- a[0])[0][1],k=cropFor(i);A.save=['grill',o.id,G.out?0:5,G.out?25:0,FOOD[i].R[0]];
+      p._dish=i;const ok=yield*cookAt(p,o,26);p._dish=null;if(!ok)return;A.save=null;F.gr=G.t;cropOut(k);const q=dishResult(p,i,o,k);didCook(p,i,q);yield*serveFood(p,cellsAround(o),82,q,8,FOOD[i].R[0],FOOD[i].R[1]);yield*grabFood(p);}});
 }
 ACTS.groceries.auto=p=>G.stock<11&&big(p)&&p.age!=='child'?60:-99; // good dishes need more than a slice of bread
 /** portions that already stand on the tables: whoever sees them does not start to cook */
@@ -127,8 +129,8 @@ Object.assign(ACTS,{
     if(!(yield*use(p,o)))return;FG().tea=G.t;const nm=hour()<11;snd('water',p);yield*wait(p,6,{pose:'cook',tick:dt=>{if(chance(dt*1.5))burst(o.x+.5,1.15,o.z+.5,1,['#ffffff'],{v:.1,up:.5,g:-.1,size:.14,glow:.5,life:1.2});}});snd('kettle',p);
     for(const q of present().filter(q=>q!==p&&big(q)&&(nm?q.age!=='child':1)&&freeNow(q)&&dist(p,q)<12&&(!q._cur||q._cur.a.auto)).slice(0,4))enqueue(q,{n:nm?'Have a cup of coffee':'Have a cup of tea',ic:nm?'☕':'🫖',auto:false,gen:cuppa});yield*cuppa(p);}},
   bake:{n:'Bake something',ic:'🧁',ad:{fun:12,hunger:4},auto:p=>(G.t -(G.fst?.bk??-9e9)<2100||G.stock<10||hour()<9||hour()>19?-99:p.skills.cooking*.3+quirkOf(p,11)*5-1 +(WX.rain+WX.snow>.3?2:0)),ok:(p,o)=>big(p)&&p.hh&&!G.out&&!o.broken&&!o.fire&&!o.oven&&G.stock>=2,to:(p,o)=>bakes(p).map(i=>({n:dishName(i),ic:FOOD[i].R[1],f:()=>order(objAct('bake',o,false,FOOD[i].R))})),*gen(p,o,R,A){
-    const l=bakes(p),i=R?dishOf(R):l.length&&pick(l.slice(0,6)),c=dishCost(i,1),f=nearest(p,'fridge');if(!l.length||!f||!(yield*use(p,f))||G.stock<c)return;const k=cropFor(i);if(k)FG().crop[k]-=2;G.stock -=c;snd('open',p);A.save=['choice','bake',o.id,FOOD[i].R[0],c];yield*wait(p,2,{pose:'cook'});p._dish=i;yield*chopAt(p,i);p._dish=null;
-    if(!(yield*use(p,o))||o.oven){G.stock +=c;return;}yield*wait(p,8,{pose:'cook',skill:'cooking',rate:1.2,tick:dt=>{if(chance(dt*2))burst(o.x+.5,1,o.z+.6,1,['#fffdf5'],{v:.4,up:.3,size:.1,g:.6,glow:.4,life:.9});}});yield*wait(p,1.6,{pose:'crouch'});snd('open',p);A.save=null;FG().bk=G.t;const q=dishResult(p,i,o,k);o.oven={i,t:G.t+FOOD[i].R[3]*.8,by:p.id,q:q<1?4:q};bubble(p,'⏲️');needs1(p,'fun',12);}},
+    const l=bakes(p),i=R?dishOf(R):l.length&&pick(l.slice(0,6)),c=dishCost(i,1),f=nearest(p,'fridge');if(!l.length||!f||!(yield*use(p,f))||G.stock<c)return;const k=cropFor(i),cr=cropOut(k);G.stock -=c;snd('open',p);A.save=['choice','bake',o.id,FOOD[i].R[0],c,cr];yield*wait(p,2,{pose:'cook'});p._dish=i;yield*chopAt(p,i);p._dish=null;
+    if(!(yield*use(p,o))||o.oven){G.stock +=c;cropBack(cr);return;}yield*wait(p,8,{pose:'cook',skill:'cooking',rate:1.2,tick:dt=>{if(chance(dt*2))burst(o.x+.5,1,o.z+.6,1,['#fffdf5'],{v:.4,up:.3,size:.1,g:.6,glow:.4,life:.9});}});yield*wait(p,1.6,{pose:'crouch'});snd('open',p);A.save=null;FG().bk=G.t;const q=dishResult(p,i,o,k);o.oven={i,t:G.t+FOOD[i].R[3]*.8,by:p.id,q:q<1?4:q};bubble(p,'⏲️');needs1(p,'fun',12);}},
   takeout:{n:'Take it out of the oven',nm:(p,o)=>`Take it out of the oven: ${FOOD[o.oven.i].R[0]}`,ic:'🧤',ad:{fun:4},auto:()=>32,ok:(p,o)=>big(p)&&p.hh&&o.oven&&G.t>=o.oven.t-1,*gen(p,o){
     if(!(yield*use(p,o))||!o.oven)return;const V=o.oven,by=byId(V.by)||p;yield*wait(p,1.4,{pose:'crouch'});o.oven=null;const q=G.t>V.t+50?.8:V.q;snd('open',p);didCook(by,V.i,q);const b=boardFor(p,o);p._dish=V.i;p._carry='plate';if(b&&b[0]!==o)yield*goto(p,cellsAround(b[0]));p._carry=null;p._dish=null;if(!b||!L.objs.includes(b[0]))return;putPlatter(b[0],b[1],V.i,V.i===JAM?1:8,q,{by:by.id,u:G.t+2800});snd('dinner');note(q<1?`${dishTold(V.i, q)}. The smoke was very punctual`:`Fresh from the oven: ${dishTold(V.i, q)}`,FOOD[V.i].R[1],by,q<1);}},
   helpcook:{n:'Help with the cooking',ic:'🥄',ad:{social:16,fun:10},auto:p=>quirkOf(p,12)*6-2 +(p.age==='child'?2:0),ok:(p,o)=>big(p)&&!!cookAtO(o,p),*gen(p,o){
@@ -185,7 +187,7 @@ Object.assign(ACTS,{
 function weighIt(p,sz){const kg=Math.round((3+sz*9+rnd(0,7))*2) / 2,F=FG();if(!(F.pump?.kg>kg&&F.pump.y===yearNo()))F.pump={kg,by:p.id,y:yearNo()};note(`The finest pumpkin weighs ${kg} kilos. It has not got a name yet`,'🎃',p);}
 OBJ.veg.acts.push('weed');
 Object.assign(TASTE,{pickflowers:()=>.8,sniff:()=>.8,bowlfire:()=>2});
-{const f=resumers.choice;resumers.choice=(p,key,id,name,back)=>{if(key!=='plant')return f(p,key,id,name,back);const o=objById(id),S=SEEDS.find(s=>s[0]===name);return o&&S&&ACTS.plant.ok(p,o)?objAct('plant',o,false,S):null;};}
+{const f=resumers.choice;resumers.choice=(p,key,id,name,...v)=>{if(key!=='plant')return f(p,key,id,name,...v);const o=objById(id),S=SEEDS.find(s=>s[0]===name);return o&&S&&ACTS.plant.ok(p,o)?objAct('plant',o,false,S):null;};}
 /** how far trees and bushes are: 0 bare, 1 in blossom, 2 green fruit, 3 ripe */
 function fruitStage(o){const S=seasonNow(),T=cropInfo(fruitKind(o)),at=T[7];if(S==='winter')return 0;if(at.includes({spring:'p',summer:'u',autumn:'a'}[S])&&(at.length>1||G.opts.season!=='cycle'||seasonDay()>0))return o.pk!=null&&day()- o.pk<3?2:3;return S==='spring'&&(G.opts.season!=='cycle'||seasonDay()<4)?1:S==='autumn'?0:2;}
 function gardenNight(){
@@ -213,7 +215,7 @@ Object.assign(POSE,{
   sunlie(T,t){T.armL[2]=2.5;T.armR[2]=-2.5;T.foreL[0]=T.foreR[0]=-1.9;T.legR[0]=-.5;T.shinR[0]=.95;T.head[0]=.1;T.chest[0]=sin(t*1.1)*.02;},
 });LIE.angel=LIE.sunlie=1;
 function lawnCell(p,clear){
-  const l=[];for(let i=0;i<170&&l.length<(p.mid?40:9);i++){const x=irnd(1,LW-2),z=irnd(1,LD-2);if(roomAt(x,z)||!walkable(x,z)||cost[pi(x,z)]>2||L.floor[idx(x,z)]||clear&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>!walkable(x+a,z+b)||roomAt(x+a,z+b)))continue;l.push([x,z]);}
+  const l=[];for(let i=0;i<170&&l.length<(p.mid?40:9);i++){const x=irnd(1,LW-2),z=irnd(1,LD-2);if(roomAt(x,z)||!walkable(x,z)||cost[pi(x,z)]>2||L.floor[idx(x,z)]||clear&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>!walkable(x+a,z+b)||roomAt(x+a,z+b)||L.floor[idx(x+a,z+b)]))continue;l.push([x,z]);}
   return l.sort((a,b)=>Math.hypot(a[0]- p.x,(a[1]- p.z)*.7)- Math.hypot(b[0]- p.x,(b[1]- p.z)*.7)+(p.mid?0:(b[1]- a[1])*.3))[0];
 }
 const youngish=p=>p.age==='child'?4:p.age==='teen'?1:p.age==='elder'?-2:0,hopIn=(p,x,z,f)=>{lieAt(p,x+.5,z+.5,.02,f??p.face);p._on={o:{},si:[],exit:[x,z]};};
