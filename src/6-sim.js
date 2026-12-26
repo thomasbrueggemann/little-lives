@@ -966,7 +966,7 @@ function hourly(H) {
     if (D && D % 3 === 0) { const tax = Math.round(Math.max(0, G.money - 15000) * .07 + Math.max(0, G.money - 60000) * .05), B = houseBill(); G.bill = (G.bill || 0) + B.house + B.live + B.tax + tax; G.billDay = G.billDay ?? D; note(tax ? `Bills have arrived: ${money(G.bill)}, with ${money(tax)} wealth tax. Click the mailbox to pay` : B.eased ? `Bills have arrived: ${money(G.bill)}. The town has let you off part of them. Click the mailbox to pay` : `Bills have arrived: ${money(G.bill)} (house ${money(B.house)}, living ${money(B.live)}, tax on wages ${money(B.tax)}). Click the mailbox to pay`, '✉️'); }
     if (G.billDay != null && D - G.billDay === 3) note('The bills are overdue. In two days the bailiff takes something', '✉️', null, 1);
     if (G.billDay != null && D - G.billDay >= 5 && !G.out) bailiff();
-    for (const p of fam()) { if (p.pension && (p.age === 'elder' || !p.job)) pay(p.pension); if (p.job && (onLeave(p) || p.offD === D) && !jobOff(p).includes(weekday())) pay(jobPay(p)); }
+    for (const p of fam()) { if (p.pension && (p.age === 'elder' || !p.job)) pay(p.pension); if (p.job && (onLeave(p) || p.offD === D && holidayPaid(p)) && !jobOff(p).includes(weekday())) pay(jobPay(p)); }
   }
   if (H === 18 && G.opts.aging) for (const p of fam()) { p.days++; const S = STAGE[p.age]; if (p.age !== 'elder' && !p.preg) { if (p.days >= S.days) growUp(p); else if (p.days === S.days - 1) note(`${p.first} has a birthday tomorrow`, '🎂', p); } }
   if (H === 0) { for (const p of G.people) for (const id in p.rel) { const R = p.rel[id]; if (R.met) drift(p, id, R); if (R.met) R.d = clamp(R.d + (R.l - R.d) * .12 - (R.d > 0 && !kin(p, { id }) ? 1.2 : 0)); } townDay(); }
