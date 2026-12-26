@@ -30,18 +30,18 @@ function thinned(m,g,n) {
   l[n] = thinShape(g,THIN[m.isSkinnedMesh ? 's' : 'h'][n - 1]);if (!g._th) { g._th = 1;g.addEventListener('dispose',() => { g._thin?.forEach(q => q.dispose());g._thin = null;g._th = 0;});} return l[n];
 }
 {
-  const rigs = [],v = new THREE.Vector3(),eachMesh = (r,f) => r.traverse(m => { if (m.isMesh && m._full !== undefined) f(m);});
-  const show = (r,n) => eachMesh(r,m => { m.geometry = thinned(m,m._full,n);});
+  const rigs = [],v = new THREE.Vector3(); // rigs: the figures of this picture, each as the list of its meshes, gathered once per picture
+  const show = (r,n) => { for (const m of r) m.geometry = thinned(m,m._full,n);};
   /** small things nobody can see from there are left out */
   scene.onBeforeRender = (_,s,c) => {
     if (c !== camera) return;rigs.length = 0;thinLeft = 60000;c.getWorldPosition(v);const ppm = gfx.h/2/Math.tan(c.fov*Math.PI/360);
     for (const t of peopleG.tier) if (t.visible) for (const g of t.children) if (g.visible && g.userData.rig) {
-      const d = MX(.1,HY(g.position.x - v.x,g.position.z + t.position.z - v.z,1 + t.position.y - v.y)),k = ppm/d,n = k > 260 ? 0 : k > 150 ? 3 : k > 78 ? 1 : 2;rigs.push(g);g.userData.far = n;
-      g.traverse(m => { if (m.isMesh) { if (m._full === undefined) m._full = m.geometry;if (m._tiny) m.visible = n !== 2;} });show(g,n);
+      const d = MX(.1,HY(g.position.x - v.x,g.position.z + t.position.z - v.z,1 + t.position.y - v.y)),k = ppm/d,n = k > 260 ? 0 : k > 150 ? 3 : k > 78 ? 1 : 2;const r = [];r.far = n;rigs.push(r);
+      g.traverse(m => { if (m.isMesh) { if (m._full === undefined) m._full = m.geometry;if (m._tiny) m.visible = n !== 2;r.push(m);} });show(r,n);
     }
   };
-  const um = sun.shadow.updateMatrices;sun.shadow.updateMatrices = function (l) { for (const g of rigs) show(g,g.userData.far ? 2 : 1);return um.call(this,l);};
-  scene.onAfterRender = () => { /* after every camera: the shadows of a photo thin them out, too */ for (const g of rigs) eachMesh(g,m => { m.geometry = m._full;if (m._tiny) m.visible = true;});};
+  const um = sun.shadow.updateMatrices;sun.shadow.updateMatrices = function (l) { for (const r of rigs) show(r,r.far ? 2 : 1);return um.call(this,l);};
+  scene.onAfterRender = () => { /* after every camera: the shadows of a photo thin them out, too */ for (const r of rigs) for (const m of r) { m.geometry = m._full;if (m._tiny) m.visible = true;}};
 }
 
 /* ---------- patterns ----------
