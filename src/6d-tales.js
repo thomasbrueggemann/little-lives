@@ -32,7 +32,7 @@ Object.assign(HOUSES, {
 /** the people of a household's own story, if the first of them lives in the house that is being played */
 const ownCast = (...n) => { const l = n.map(lane1); return l.every(Boolean) && l[0].hh ? l : null; };
 const townie = f => pick(towns().filter(q => atHome(q) && big(q) && f(q))), knows = (a, q) => !!a.rel[q.id]?.met, someAdult = f => pick(fam().filter(p => grown(p) && !p.away && (!f || f(p))));
-const mem = (p, ic, tx, good) => { if (p.hh || laneName(p)) remember(p, ic, tx, good); }, luck = (p, base) => chance(base + p.skills.charisma * .025), afford = n => () => G.money >= n;
+const mem = (p, ic, tx, good) => { if (p.hh || laneName(p)) remember(p, ic, tx, good, 1); }, luck = (p, base) => chance(base + p.skills.charisma * .025), afford = n => () => G.money >= n;
 /** what is decided while a step is being told stays decided when the question is asked again after loading */
 const settled = (x, f) => x.v['r' + x.s] ??= f();
 const comes = q => { if (atHome(q) && !G.out) invite(q); };

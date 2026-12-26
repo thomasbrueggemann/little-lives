@@ -60,7 +60,12 @@ function related(a, b) {
 }
 const canRomance = (a, b) => grown(a) && grown(b) && !a.ghost && !b.ghost && !kin(a, b) && !related(a, b);
 function chemistry(a, b) { let c = 0; for (const [p, q] of [[a, b], [b, a]]) { for (const k of p.likes) if (LIKES[k]?.[1](q)) c++; if (LIKES[p.dislike]?.[1](q)) c -= 1.5; } return clamp(Math.round(c / 2 + (a.asp === b.asp ? .5 : 0)), -1, 3); }
-const remember = (p, ic, tx, good) => { p.mem.unshift({ day: day() + 1, ic, tx, good }); p.mem.length = Math.min(p.mem.length, 40); };
+/** what stays for life. w: a story has left it behind */
+const GREAT = new Set(['👶', '🧒', '💋', '💞', '💍', '💒', '💔', '💘', '🕯️', '🎂', '👑', '🤍', '☄️', '🏫', '📁']);
+/** the same small thing twice within twelve days is one memory */
+const remember = (p, ic, tx, good, w) => { if (p.mem.some(m => m.tx === tx && m.day > day() - 11)) return; p.mem.unshift({ day: day() + 1, ic, tx, good, ...(w ? { w: 1 } : {}) }); while (p.mem.length > 40) forget(p.mem); };
+/** when the head is full the small change goes first: of what there is most of, the first and the newest stay. Where somebody comes from and the great days are kept */
+function forget(l) { const old = l.slice(1).filter(m => m.day), some = old.filter(m => !m.k && !GREAT.has(m.ic)), s = [some.filter(m => !m.w), some, old, l].find(s => s.length), n = {}; for (const m of s) (n[m.ic] ??= []).push(m); const most = Object.values(n).sort((a, b) => b.length - a.length)[0], m = most.length > 2 ? most.at(-2) : s.at(-1); l.splice(l.indexOf(m), 1); }
 function setKin(a, b, k, k2 = k) { rel(a, b).kin = k; rel(b, a).kin = k2; }
 
 /* ---------- mood ---------- */
