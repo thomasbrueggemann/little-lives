@@ -278,7 +278,7 @@ const PASTIMES = {
   mirrorsong: { n: 'Sing to the bathroom mirror', ic: '🪞', at: ['basin', 'mirror'], ps: 'sing', m: [7, 12], r: { fun: 1.4 }, voice: 'sing', bb: ['🎶', '🪥', '🎤'], fit: P => .2 + P.playful * .09 + P.outgoing * .09 },
   lap: { n: 'Run once round the house', ic: '👟', fit: (P, p) => p.age === 'elder' ? 0 : Math.max(0, P.active - 4) * .7, *go(p) { yield* PASTIMES.jog.go.call(PASTIMES.jog, p); } },
   edge: { n: 'Sit and stare for a while', ic: '😶', at: 'seat', ps: 'gaze', m: [12, 20], r: { comfort: 1.2 }, bb: ['…', '😶', '🥱'], fit: P => .3 + (10 - P.active) * .14 },
-  rounds: { n: 'See whether everybody is still there', ic: '👀', fit: P => .2 + P.nice * .1 + P.outgoing * .06, *go(p) { yield* selfRounds(p, ['👋', '☀️'], 1); } },
+  rounds: { n: 'See whether everybody is still there', ic: '👀', ok: p => fam().some(q => q !== p && !q.away && !little(q)), fit: P => .2 + P.nice * .1 + P.outgoing * .06, *go(p) { yield* selfRounds(p, ['👋', '☀️'], 1); } },
   dream: { n: 'Write down the dream', ic: '💭', at: 'seat', ps: 'write', pr: 'diary', m: [10, 18], r: { fun: .8 }, sk: ['creativity', .3], bb: ['🐘', '🪜', '🦷', '🎈', '🥕'], fit: P => .3 + (10 - P.outgoing) * .08 },
   makebed: { n: 'Make the bed', ic: '🛏️', at: 'bed', ps: 'scrub', m: [5, 8], sk: ['cleaning', .6], bb: ['📐', '😌'], fit: P => Math.max(0, P.neat - 4) * .6, end(p) { p.needs.room = clamp(p.needs.room + 14); p.aspS = clamp(p.aspS + 1); } },
 
@@ -289,7 +289,7 @@ const PASTIMES = {
   lastpage: { n: 'Read one more page', ic: '🔖', at: 'seat', ps: 'sitread', pr: 'book', m: [15, 30], r: { fun: .8, comfort: .6 }, bb: ['🔖', '😮', '🥱'], snd: 'page', fit: (P, p, me) => .7 + (me.l.includes('words') ? 2.5 : 0) },
   thanks: { n: 'Write down three good things', ic: '📝', at: 'seat', ps: 'write', pr: 'pad', m: [8, 14], r: { fun: .5 }, bb: ['1️⃣', '2️⃣', '3️⃣', '🙂'], fit: P => P.nice * .14, end(p) { p.aspS = clamp(p.aspS + 2); } },
   underbed: { n: 'Look under the bed', ic: '🔦', at: 'bed', ps: 'crouch', m: [5, 8], bb: ['🔦', '🧦', '😨', '👾'], fit: (P, p) => p.age === 'child' ? 3 : P.playful * .05 + .15, end(p) { p.needs.comfort = clamp(p.needs.comfort + 10); bubble(p, chance(.8) ? '👍' : '🧦'); } },
-  goodnight: { n: 'Say good night to everybody', ic: '🌙', fit: P => .2 + P.nice * .12, *go(p) { yield* selfRounds(p, ['🌙', '😴'], 1.5); } },
+  goodnight: { n: 'Say good night to everybody', ic: '🌙', ok: p => fam().some(q => q !== p && !q.away && !little(q)), fit: P => .2 + P.nice * .12, *go(p) { yield* selfRounds(p, ['🌙', '😴'], 1.5); } },
   clothes: { n: 'Lay out tomorrow’s clothes', ic: '🧥', at: ['dresser', 'bed1', 'bed2'], ps: 'cook', m: [5, 9], bb: ['🧥', '🧦', '👔'], snd: 'rustle', fit: P => Math.max(0, P.neat - 3) * .35 },
   lampnight: { n: 'Say good night to the furniture', ic: '🛋️', fit: P => P.playful * .07, *go(p) { for (const o of L.objs.filter(o => !OBJ[o.type].layer && !OBJ[o.type].stair && roomAt(o.x + .5, o.z + .5) && lvl(o.z) === lvl(p.z) && !o._u?.some(Boolean)).sort((a, b) => way(p, a) - way(p, b)).slice(1, 4)) { if (!(yield* goto(p, cellsAround(o)))) continue; p.face = angTo(p, ...center(o)); yield* wait(p, 3, { pose: 'wave' }); bubble(p, pick(['🌙', '🛋️', '💤'])); selfCheer(p, 3); } } },
 
@@ -323,7 +323,7 @@ for (const k in PASTIMES) if (PASTIMES[k].h) HOBBY_OF['my:' + k] = PASTIMES[k].h
 function* selfGen(p, k, S, A) {
   const f = p.me.f; if (f.rm === k && hour() < 13) riteDone(p, 'rm'); if (f.re === k && hour() > 17) riteDone(p, 're'); if (S.go) { yield* S.go(p, {}, A); return; } const c = {};
   if (!(yield* selfGo(p, S, c))) { p._bad['my:' + k] = G.t; if (!A.auto) bubble(p, '🤷'); return; } const t0 = G.t, ps = typeof S.ps === 'function' ? S.ps(p) : c.seat && S.sit || S.ps; let sn = rnd(2, 5), was = 0;
-  yield* wait(p, rnd(...S.m), { pose: ps, prop: S.pr, r: S.r, skill: S.sk?.[0], rate: S.sk?.[1], tick: (dt, t) => { was = t; if (S.bb && chance(dt * .1)) bubble(p, pick(S.bb)); if (S.snd && (sn -= dt) < 0) { sn = rnd(3, 8); snd(S.snd, p); } if (S.voice && chance(dt * .1)) Voice.act(p, S.voice, .5); S.tick?.(p, dt, c); }, until: () => worn(p) || S.r?.fun > 0 && S.h && p.needs.fun > 97 && G.t - t0 > 25 }); if (was > 4) S.end?.(p, c);
+  yield* wait(p, rnd(...S.m), { pose: ps, prop: S.pr, r: S.r, skill: S.sk?.[0], rate: S.sk?.[1], tick: (dt, t) => { was = t; if (S.bb && chance(dt * .1)) bubble(p, pick(S.bb)); if (S.snd && (sn -= dt) < 0) { sn = rnd(3, 8); snd(S.snd, p); } if (S.voice && chance(dt * .1)) Voice.act(p, S.voice, .5); S.tick?.(p, dt, c); }, until: () => worn(p) || S.r?.fun > 0 && S.h && p.needs.fun > 97 && G.t - t0 > 25 }); if (was > 4) S.end?.(p, c); else if (was < 1 && !A.auto && !S.sk) givesUp(p);
 }
 /** somebody who has to go, and soon: nobody holds them up now, and they start nothing long themselves */
 const selfUrgent = p => !little(p) && p.needs.bladder < -52;

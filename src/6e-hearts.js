@@ -179,6 +179,7 @@ function canStill(p, w, all) {
 }
 { const f = rollWants; rollWants = function (p) { p.wants = p.wants.filter(w => canStill(p, w, WANTS)); f(p); }; }
 for (const n of ['bury', 'breakUp', 'takeAway']) listen(n, () => { for (const p of fam()) { if (!p.wants) continue; const l = p.wants.filter(w => canStill(p, w, WANTS)); p.fears = (p.fears || []).filter(w => canStill(p, w, FEARS)); if (l.length === p.wants.length) continue; p.wants = l; while (p.wants.length < 4) { const w = newWant(p); if (!w) break; p.wants.push(w); } } ui('wants'); });
+listen('hourly', () => { const gone = w => typeof w.a === 'number' && !byId(w.a); for (const p of fam()) { if (![...p.wants || [], ...p.fears || []].some(gone)) continue; p.fears = (p.fears || []).filter(w => !gone(w)); p.wants = (p.wants || []).filter(w => !gone(w)); while (p.wants.length < 4) { const w = newWant(p); if (!w) break; p.wants.push(w); } ui('wants'); } }); // moved far away, or a friend from the holidays: nobody can give them flowers any more
 /** who on the lane feels more, or less, than the other: [who, whom, today, long term, crush or love] */
 const UNEVEN = [['Imani', 'Saga', -20, 72, 2], ['Saga', 'Imani', 22, 40], ['Gus', 'Odile', 62, 48, 1], ['Odile', 'Gus', 30, 32], ['Agnes', 'Gus', -34, -20], ['Gus', 'Agnes', 6, 8], ['Vera', 'Dario', -38, 10], ['Dario', 'Vera', 8, 40], ['Beatrix', 'Otto', 38, 30], ['Otto', 'Beatrix', 8, 6]];
 /** older saves keep both directions as they are, and everybody who was a friend stays one */

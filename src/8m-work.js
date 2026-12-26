@@ -44,7 +44,7 @@ carHook('openJobs', (g, p) => {
 /* ---------- the Work tab ---------- */
 const PACES = { '': ['As usual', '🙂', 'A normal day'], hard: ['Work hard', '🔥', 'Promotions come sooner, and so does the evening tiredness'], easy: ['Take it easy', '🍃', 'Comes home rested. The boss notices'], social: ['Chat a lot', '☕', 'Good for friendships at work, not for the figures'] };
 const workSeg = (o, now, f) => { const s = el('div', 'seg'); for (const k in o) { const b = btn(o[k][0], () => { f(k); ui('all'); }, k === String(now || '') ? 'on' : ''); if (o[k][2]) b.title = o[k][2]; b.setAttribute('aria-pressed', k === String(now || '')); s.append(b); } return s; };
-const workFaces = (l, f, tx) => { const d = el('div', 'faces'); for (const q of l) { const b = btn(`<img src="${portrait(q)}" alt=""><small>${esc(tx ? tx(q) : q.first)}</small>`, () => f?.(q), 'face1'); d.append(b); } return d; };
+const workFaces = (l, f, tx) => { const d = el('div', 'faces'); for (const q of l) { const h = `<img src="${portrait(q)}" alt=""><small>${esc(tx ? tx(q) : q.first)}</small>`, b = f ? btn(h, () => f(q), 'face1') : el('div', 'face1', h); d.append(b); } return d; };
 /** what a colleague is to p, for the People tab */
 function workTie(p, q) { if (isPupil(p) && p.sch?.foe === q.id) return '🎒 Bully'; if (isPupil(p) && p.sch?.pal === q.id) return '🎒 School friend'; if (q.mate === 'school') return '🎒 Classmate'; if (!p.job || q.hh || !(q.mate === p.job.t || q.job?.t === p.job.t)) return ''; return p.job.rival === q.id ? '💼 Rival at work' : q === workBoss(p.job.t) ? '💼 Boss' : '💼 Colleague'; }
 listen('drawPanel', () => {
