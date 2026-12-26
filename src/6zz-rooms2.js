@@ -7,7 +7,7 @@ const rmAdd=(p,n,v)=>{p.needs[n]=clamp(p.needs[n]+v);};
 /** something happens after an old act has been done to the end */
 const roomAfter=(k,f)=>{const g=ACTS[k].gen;ACTS[k].gen=function*(p,o,x,A){yield*g(p,o,x,A);if(L.objs.includes(o))f(p,o,A);};};
 /** p gets up; says what it was that woke them */
-const roomWake=(q,ic)=>{if(!asleep(q)||little(q))return 0;stopAll(q);if(q._on)release(q);bubble(q,ic);enqueue(q,{n:'Wake up',ic,key:'wakeup',auto:true,*gen(a){yield*wait(a,1.5,{pose:'stretch'});}});return 1;};
+const roomWake=(q,ic)=>{if(!asleep(q)||little(q))return 0;if(!q._hold)finish(q,true);if(q._on)release(q);bubble(q,ic);enqueue(q,{n:'Wake up',ic,key:'wakeup',auto:true,*gen(a){yield*wait(a,1.5,{pose:'stretch'});}},true);return 1;};
 /** the walk to the street and back, with something to throw away */
 function*roomToStreet(p,g){p._gear=g;try{if(!(yield*goto(p,[[CURB[0]-3,LD],[CURB[0]+3,LD],[CURB[0],LD]])))return false;p.face=0;yield*wait(p,1.2,{pose:'crouch'});}finally{p._gear=null;}snd('thud',p);return true;}
 const roomBeds=()=>L.objs.filter(o=>isA(o,'bed1')||isA(o,'bed2')).reduce((s,o)=>s+OBJ[o.type].slots.length,0),roomBinCap=o=>o.type==='sortbin'?26:12;
