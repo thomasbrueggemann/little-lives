@@ -42,7 +42,9 @@ function streetLot(h,far){
   if(c?.sig!==sig){const was=L,R=Math.random;let a=h.id*7919+homeHash(h.n);Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296;};
     try{homeBare=!h.dr;let l=(HOUSES[h.k]||HOUSES.cottage)(m);homeBare=0;L=l;computeRooms();const floor=l.floor.slice(),outside=floor.map((_,i)=>!roomAt(i%LW,Math.floor(i/LW))),fronts=Object.entries(l.walls).flatMap(([k,w])=>['a','b'].filter(q=>/^fr/.test(w[q])).map(q=>[k,q,w[q]]));
       l=L=homeDecor(h,l);floor.forEach((f,i)=>{if(outside[i])l.floor[i]=f;});for(const[k,q,p]of fronts)if(l.walls[k])l.walls[k][q]=p;computeRooms();refreshBlock();
-      for(const t of has){if(STREETYARD[t])streetYard(t,h.id*53+homeHash(t));else if(!far&&(t==='catbed'||!L.objs.some(o=>o.type===t))){let o=squeeze(t);if(!o&&h.dr){const w=L.objs.filter(q=>OBJ[q.type].layer==='wall');L.objs=L.objs.filter(q=>!w.includes(q));o=squeeze(t);const c=o?cellsOf(o).map(String):[];L.objs.push(...w.filter(q=>!c.includes(q.x+','+q.z)));}/* pictures give way */if(o)o.c=homeHash(h.id+t)%OBJ[t].cols.length;}}
+      const hang=q=>canPlace(q.type,q.x,q.z,q.r,q),pics=h.dr?L.objs.filter(q=>OBJ[q.type].layer==='wall').map(q=>[q,hang(q)]):[];if(h.dr)L.objs=L.objs.filter(q=>OBJ[q.type].layer!=='wall'); // the belongings move in first, then the pictures go up again where there is still room
+      const bring=t=>{if(STREETYARD[t])streetYard(t,h.id*53+homeHash(t));else if(!far&&(t==='catbed'||!L.objs.some(o=>o.type===t))){const o=squeeze(t);if(o)o.c=homeHash(h.id+t)%OBJ[t].cols.length;}},late=t=>h.dr&&OBJ[t].layer==='wall';
+      for(const t of has)if(!late(t))bring(t);for(const[q,ok]of pics)if(!ok||hang(q))L.objs.push(q);for(const t of has)if(late(t))bring(t);
       c={sig,s:JSON.stringify(l,(k,v)=>k[0]==='_'?undefined:v)};streetBuilt.set(key,c);
     }finally{homeBare=0;Math.random=R;L=was;if(L){computeRooms();refreshBlock();}}
   }
