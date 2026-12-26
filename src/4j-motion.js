@@ -50,14 +50,15 @@
      Motion.score('pose:cook', { do: { stir: 3, taste: c => c.skill('cooking') > 5 ? 2 : .3 }, gap: [0, .4] })
      key   act:<key of the activity>/<pose>  or  <pose>@<type of the thing>  or  act:<key>  or
            mv:<movement for two>:<0 or 1>  or  pose:<pose>. The first one found counts.
-     post  ways of standing or sitting, one after the other, each for hold: [from, to] seconds
+     post  ways of standing or sitting, one after the other, each for hold: [from, to] seconds;  legs  the same for the legs of who sits
      do    short phrases, with gap: [from, to] seconds between them (0 = one after the other)
      in    once when it starts;  out  once when it is over, on top of what comes next (arms, head, body)
+     like  another key: everything from there, and what is written here on top
      sub   p => the name of the part of the score that counts just now (talking or listening)
      A weight is a number or a function of c, who somebody is:
        c.age kid old teen f (woman) · c.pers.active … · c.feel (happy sad angry tired loo or null)
        c.energy fun … -100 to 100 · c.skill(k) · c.preg · c.skirt · c.long (hair) · c.cold (outside,
-       winter) c.rain c.out · c.near (people within 4 m) · c.o (the thing) · c.p
+       winter) c.rain c.out · c.near (people within 4 m) · c.soft c.table (the seat) · c.act (key) · c.o (the thing) · c.p
      Nobody does the same twice in a row, and two people near each other rarely do the same.
      Tempo and size of a movement follow age, mood and skill by themselves.
 
@@ -117,7 +118,7 @@ const Motion = (() => {
   function playOn(T, r, a, legs) {
     const D = a.D, q = r.P.q, H = r.hn;
     for (const c of D.tr) {
-      if ((c.kd === 'l') !== legs) continue; let w = value(c, a.u, D.len) * a.g; if (w < .002) continue; if (a.up && (c.kd === 'h' || c.kd === 'p' || c.p === 'tilt')) continue; const sd = a.mir ? FLIP[c.sd] : c.sd, s = SG[sd], m = a.mir ? -1 : 1, z = a.amp;
+      if ((c.kd === 'l') !== legs) continue; let w = value(c, a.u, D.len) * a.g; if (w < .002) continue; if ((a.up || r.sat && !/^[sl]/.test(D.n)) && (c.kd === 'h' || c.kd === 'p' || c.p === 'tilt')) continue; const sd = a.mir ? FLIP[c.sd] : c.sd, s = SG[sd], m = a.mir ? -1 : 1, z = a.amp;
       switch (c.kd) {
         case 'c': { const x = V[0] * z, y = V[1] * z * m, l = -V[2] * z * m; if (c.p === 'body') { to3(T.spine, x * .45, y * .45, l * .45, w, c.add); to3(T.chest, x * .55, y * .55, l * .55, w, c.add); } else if (c.p === 'head') { to3(T.neck, x * .3, y * .3, l * .3, w, c.add); to3(T.head, x * .7, y * .7, l * .7, w, c.add); if (!c.add) r.mh = Math.max(r.mh, w); } else to3(T.root, x, y, l, w, c.add); break; }
         case 'a': { to3(T['arm' + sd], -V[0] * z, -s * V[2], s * V[1] * z, w, c.add); to3(T['fore' + sd], -V[3], -s * V[4], 0, w, c.add); if (!c.add) { const h = op(H, sd); h.fk = 1; h.w = w; } break; }
@@ -217,13 +218,13 @@ const Motion = (() => {
 
   /* ---------- who does what ---------- */
   const SC = {}, ON = {};
-  function score(k, o) { const s = SC[k] || (SC[k] = { gap: [6, 16], hold: [14, 40] }); for (const n in o) if (n === 'do' || n === 'post' || n === 'in' || n === 'out' || typeof o[n] === 'object' && !Array.isArray(o[n])) s[n] = Object.assign(s[n] || {}, typeof o[n] === 'string' ? { [o[n]]: 1 } : o[n]); else s[n] = o[n]; }
+  function score(k, o) { const s = SC[k] || (SC[k] = { gap: [6, 16], hold: [14, 40] }); if (o.like) for (const n in SC[o.like]) { const v = SC[o.like][n]; s[n] ??= Array.isArray(v) || typeof v !== 'object' ? v : { ...v }; } for (const n in o) if (n === 'do' || n === 'post' || n === 'legs' || n === 'in' || n === 'out' || typeof o[n] === 'object' && !Array.isArray(o[n])) s[n] = Object.assign(s[n] || {}, typeof o[n] === 'string' ? { [o[n]]: 1 } : o[n]); else s[n] = o[n]; }
   function rnd01(M) { let s = M.s; s ^= s << 13; s ^= s >>> 17; s ^= s << 5; M.s = s >>> 0 || 7; return M.s / 4294967296; }
   const between = (M, a) => a[0] + (a[1] - a[0]) * rnd01(M);
   /** who somebody is, for the weights */
   function whoIs(p, M, o) {
     const r = p._r, n = p.needs, l = p.look, x = p._on ? p.x : r.g.position.x, z = p._on ? p.z : r.g.position.z, out = !roomAt(Math.floor(p.x), Math.floor(p.z)), a = p.age;
-    return { p, o, r: () => rnd01(M), pers: p.pers || { neat: 5, outgoing: 5, active: 5, playful: 5, nice: 5 }, age: a, kid: a === 'child' || a === 'toddler', old: a === 'elder', teen: a === 'teen', f: p.g === 'f', feel: M.feel, energy: n?.energy ?? 50, fun: n?.fun ?? 50, hunger: n?.hunger ?? 50, social: n?.social ?? 50, hygiene: n?.hygiene ?? 50, skill: k => p.skills?.[k] || 0, preg: l.preg || 0, skirt: r.skirt, long: LONGHAIR.includes(l.hair) || l.hair === 'ponytail', glasses: l.glasses > 0 && l.glasses < 5, beard: l.beard > 1, out, cold: out && isWinter(), rain: out && (WX?.rain || 0) > .1, near: G.people.filter(q => q !== p && !q.away && !q._on === !p._on && Math.hypot(q.x - x, q.z - z) < 4).length, on: p._on ? asT(p._on.o) : '', hour: hour() };
+    return { p, o, r: () => rnd01(M), pers: p.pers || { neat: 5, outgoing: 5, active: 5, playful: 5, nice: 5 }, age: a, kid: a === 'child' || a === 'toddler', old: a === 'elder', teen: a === 'teen', f: p.g === 'f', feel: M.feel, energy: n?.energy ?? 50, fun: n?.fun ?? 50, hunger: n?.hunger ?? 50, social: n?.social ?? 50, hygiene: n?.hygiene ?? 50, skill: k => p.skills?.[k] || 0, preg: l.preg || 0, skirt: r.skirt, long: LONGHAIR.includes(l.hair) || l.hair === 'ponytail', glasses: l.glasses > 0 && l.glasses < 5, beard: l.beard > 1, out, cold: out && isWinter(), rain: out && (WX?.rain || 0) > .1, near: G.people.filter(q => q !== p && !q.away && !q._on === !p._on && Math.hypot(q.x - x, q.z - z) < 4).length, on: p._on ? asT(p._on.o) : '', soft: p._on && SOFT[p._on.o.type] || 0, table: p._on && !!p._v?.tb, act: p._cur?.a.key || '', hour: hour() };
   }
   /** one of these, by weight; not what came last, and rarely what somebody near is doing */
   function choose(p, M, tab, c) {
@@ -231,27 +232,27 @@ const Motion = (() => {
     if (!sum) return null; let x = rnd01(M) * sum, i = 0; while (i < l.length - 1 && (x -= w[i]) > 0) i++; while (!w[i] && i) i--; M.mem.push(l[i]); if (M.mem.length > 8) M.mem.shift(); return l[i] === '-' ? null : l[i];
   }
   const TEMPO = { child: 1.12, toddler: 1.1, elder: .84, happy: 1.08, angry: 1.14, tired: .8, sad: .84 }, SIZE = { child: 1.1, elder: .86, happy: 1.1, angry: 1.1, tired: .84, sad: .85 };
-  /** p does this now. o: { layer: 'post', sp, amp, mir } */
+  /** p does this now. o: { layer: 'post' or 'legs', sp, amp, mir } */
   function start(p, n, o = {}) {
     const M = p._mo; if (!M || !n) return null; const D = read(n); if (!D) return null; const e = M.feel, a = { D, u: 0, g: 1, cut: 0, ev: 0, up: 0, sp: (o.sp || 1) * (TEMPO[p.age] || 1) * (TEMPO[e] || 1) * (.92 + .16 * rnd01(M)), amp: (SIZE[p.age] || 1) * (SIZE[e] || 1) * (.93 + .14 * rnd01(M)), mir: D.m && (o.mir ?? rnd01(M) < (p.id % 8 === 3 ? .8 : .3)), n: D.lo ? Math.round(mix(D.lo, D.hi, rnd01(M))) - 1 : 0 };
-    if (D.lo > 1e8) a.n = 1e9; M.l.push(a); if (o.layer === 'post') { if (M.post) M.post.cut = 1; M.post = a; const i = M.l.indexOf(M.act); if (i >= 0) { M.l.splice(i, 1); M.l.push(M.act); } } else { if (M.act) M.act.cut = 1; M.act = a; } return a;
+    if (D.lo > 1e8) a.n = 1e9; M.l.push(a); const k = o.layer || 'act'; if (M[k]) M[k].cut = 1; M[k] = a; if (k !== 'act') { const i = M.l.indexOf(M.act); if (i >= 0) { M.l.splice(i, 1); M.l.push(M.act); } } return a;
   }
-  const letGo = a => { if (a && a.n > 0) a.n = 0; };
+  const LAY = ['legs', 'post'], letGo = a => { if (a && a.n > 0) a.n = 0; };
   const find = (n, k, o, mv) => (k && SC['act:' + k + '/' + n]) || (o && SC[n + '@' + o]) || (k && !STEPS[n] && SC['act:' + k]) || (mv && (SC['mv:' + mv.k + ':' + (mv.i ? 1 : 0)] || SC['mv:*:' + (mv.i ? 1 : 0)])) || SC['pose:' + n] || null;
   function direct(p, r, n, du, far) {
-    const M = p._mo || (p._mo = { n: '', c: 0, o: 0, mv: 0, S: null, sub: '', l: [], post: null, act: null, t: 0, ht: 0, mem: [], feel: null, s: (p.id * 7919 + Math.floor(G.t) * 31 + 77) >>> 0 }); for (let i = 0; i < 3 && !M.warm; i++) rnd01(M); M.warm = 1;
+    const M = p._mo || (p._mo = { n: '', c: 0, o: 0, mv: 0, S: null, sub: '', l: [], post: null, legs: null, act: null, t: 0, tpost: 0, tlegs: 0, mem: [], feel: null, s: (p.id * 7919 + Math.floor(G.t) * 31 + 77) >>> 0 }); for (let i = 0; i < 3 && !M.warm; i++) rnd01(M); M.warm = 1;
     const o = p._use || p._on?.o || null, c = p._cur, mv = r.mv || 0, mk = mv ? mv.k : 0, fe = feelOf(p), busy = p._v?.path.length && !STEPS[n];
     if (M.n !== n || M.c !== c || M.o !== o || M.mv !== mk) {
       const S = busy ? null : find(n, c?.a.key, o?.type, mv); M.n = n; M.c = c; M.o = o; M.mv = mk;
-      if (S !== M.S) { const was = M.S, k = S && was && S.fam && S.fam === was.fam; M.S = S; M.sub = ''; if (M.act) { M.act.cut = 1; M.act = null; } if (M.post && !k) { M.post.cut = 1; M.post = null; } M.feel = fe; if (was?.out && !busy) { const x = choose(p, M, was.out, whoIs(p, M, o)); const a = start(p, x); if (a) a.up = 1; } M.ht = S?.post ? (S.wait ?? .4) : 0; M.t = S ? S.do && S.gap[1] < 3 ? .05 : between(M, S.gap) * .6 : 0; if (S?.in) { start(p, choose(p, M, S.in, whoIs(p, M, o))); M.t = 0; } }
+      if (S !== M.S) { const was = M.S, k = S && was && S.fam && S.fam === was.fam; M.S = S; M.sub = ''; if (M.act) { M.act.cut = 1; M.act = null; } if (!k) for (const l of LAY) if (M[l]) { M[l].cut = 1; M[l] = null; } M.feel = fe; if (was?.out && !busy) { const x = choose(p, M, was.out, whoIs(p, M, o)); const a = start(p, x); if (a) a.up = 1; } M.tpost = M.tlegs = S?.wait ?? .4; M.t = S ? S.do && S.gap[1] < 3 ? .05 : between(M, S.gap) * .6 : 0; if (S?.in) { start(p, choose(p, M, S.in, whoIs(p, M, o))); M.t = 0; } }
     }
-    if (M.feel !== fe) { M.feel = fe; letGo(M.post); M.ht = 1; if (M.t > 4) M.t = 1.5; }
+    if (M.feel !== fe) { M.feel = fe; letGo(M.post); letGo(M.legs); M.tpost = M.tlegs = .8; if (M.t > 4) M.t = 1.5; }
     const S = M.S; if (S && du > 0 && !busy) {
       let D = S; if (S.sub) { const k = S.sub(p, M) || ''; if (k !== M.sub) { M.sub = k; if (M.act) { letGo(M.act); M.act.cut = .5; } M.t = S[k]?.lead ?? .1; } D = S[k] || S; }
-      if (S.post && (M.ht -= du) <= 0) { const x = choose(p, M, S.post, whoIs(p, M, o)); if (x) start(p, x, { layer: 'post' }); else if (M.post) { letGo(M.post); M.post = null; } M.ht = between(M, S.hold); }
+      for (const l of LAY) if (S[l] && (M['t' + l] -= du) <= 0) { const x = choose(p, M, S[l], whoIs(p, M, o)); if (x) start(p, x, { layer: l }); else if (M[l]) { letGo(M[l]); M[l] = null; } M['t' + l] = between(M, S.hold); }
       if (!far && !M.act && (M.t -= du) <= 0) { if (D.do) { const x = choose(p, M, D.do, whoIs(p, M, o)); if (x) start(p, x, D); } M.t = between(M, D.gap || S.gap) * (M.feel ? .7 : 1); }
     }
-    for (let i = 0; i < M.l.length; i++) { const a = M.l[i], D = a.D; a.u += du * a.sp; if (a.n > 0 && a.u >= D.e) { a.u -= D.e - D.s; a.n--; while (a.ev && D.ev[a.ev - 1][0] >= D.s) a.ev--; } while (a.ev < D.ev.length && a.u >= D.ev[a.ev][0]) happen(p, r, D.ev[a.ev++], D, a); if (a.cut) a.g -= du * 4.4 * a.cut; if (a.g <= 0 || a.u >= D.len) { M.l.splice(i--, 1); if (a === M.act) M.act = null; if (a === M.post) M.post = null; if (a.prop && r.propName === a.prop) setProp(r, null); } } return M;
+    for (let i = 0; i < M.l.length; i++) { const a = M.l[i], D = a.D; a.u += du * a.sp; if (a.n > 0 && a.u >= D.e) { a.u -= D.e - D.s; a.n--; while (a.ev && D.ev[a.ev - 1][0] >= D.s) a.ev--; } while (a.ev < D.ev.length && a.u >= D.ev[a.ev][0]) happen(p, r, D.ev[a.ev++], D, a); if (a.cut) a.g -= du * 4.4 * a.cut; if (a.g <= 0 || a.u >= D.len) { M.l.splice(i--, 1); if (a === M.act) M.act = null; for (const l of LAY) if (a === M[l]) M[l] = null; if (a.prop && r.propName === a.prop) setProp(r, null); } } return M;
   }
   function happen(p, r, [t, k, v], D, a) {
     if (a.cut) return; if (k === 'do') ON[v]?.(p); else if (k === 'face') { if (LOOKS[v]) grimace(p, v, Math.max(.8, D.len - t)); } else if (k === 'prop') { if (v === '-') { if (a.prop) setProp(r, null); a.prop = null; } else if (!r.propName && PROPS[v]) { setProp(r, v); a.prop = v; } } else if (speed === 1) { if (Voice.ACT[v]) Voice.act(p, v, .45); else snd(v, p); }
@@ -259,12 +260,12 @@ const Motion = (() => {
 
   /** called by animate() after the pose: T is what the pose wants, everything here changes it. y: height of what is stood on */
   function run(T, r, name, y) {
-    const p = r.who, H = r.hn || (r.hn = { L: [], R: [], nL: 0, nR: 0 }), du = r.du; r.mh = H.nL = H.nR = 0; let M = null; if (!r.gs) { r.gk = 1; r.grip.L.fill(0); r.grip.R.fill(0); }
+    const p = r.who, H = (r.sat = SIT[name], r.hn) || (r.hn = { L: [], R: [], nL: 0, nR: 0 }), du = r.du; r.mh = H.nL = H.nR = 0; let M = null; if (!r.gs) { r.gk = 1; r.grip.L.fill(0); r.grip.R.fill(0); }
     if (p && G && p.pers && !p.ghost && p.age !== 'baby' && !(film?.F.pose && film.l?.includes(p))) { const g = r.g.position, c = camera.position, d = (c.x - g.x) ** 2 + (c.z - wzOf(g.z)) ** 2; r.far = d > (r.far ? 28 : 31) ** 2; M = direct(p, r, name, du, r.far); }
     for (const k of LR) O[k].fill(0); if (M) for (const a of M.l) playOn(T, r, a, false); r.rate = 11 + (M?.act ? 14 * M.act.g : 0);
     // legs that the pose has bent itself stay as they are
     const own = r.drop || r.plant || r.hop || SIT[name] || LIE[name] || Math.abs(legSum(T) - r.lk) > 1e-6;
-    if (own) { if (r.ft) r.ft.on = 0; } else {
+    if (own) { if (r.ft) r.ft.on = 0; if (r.sat) { r.up += r.bob; r.bob = 0; } } else {
       const go = r.gs, h = r.hs || (r.hs = [0, 0, 0, 0, 0, 0]), c = r.cur.root, R = T.root; if (!go && !r.lk) still(); if (!r.ft?.on) { h[0] = c[0]; h[1] = c[1]; h[2] = c[2]; h[3] = r.body.position.x; h[4] = r.y - y; h[5] = r.bz; if (Math.abs(h[4]) > 1) h[4] = 0; }
       stand(r, du, go); let k = 1 - Math.exp(-r.dt * r.rate); if (go) k += (1 - k) * ss(r.ft.g); const to = [R[0], R[1], R[2], r.sx, r.bob, r.sz]; for (let i = 0; i < 6; i++) h[i] += (to[i] - h[i]) * k; R[0] = h[0]; R[1] = h[1]; R[2] = h[2]; r.sx = h[3]; r.bob = h[4]; r.sz = h[5];
       for (const k of LR) for (let i = 0; i < 5; i++) F[k][i] += O[k][i]; legs(T, r); r.gait = 1;
@@ -284,10 +285,12 @@ const Motion = (() => {
     hip: s => { hip(s * Math.max(.162 * C.t * C.fat, (C.r.hipW || 0) + .022), 1.03, .012); return 'akimbo'; }, pocket: s => { if (C.r.skirt || /kilt/.test(C.p.look.bottom)) return PLACE.side(s); hip(s * ((C.r.seatW || .16 * C.t * C.fat) - .034 * C.t), .865, .045 * C.t); return 'pocket'; }, cross: s => { if (s > 0) ch(-.1 * C.t, 1.19, front(1, .158 + C.bust)); else ch(.105 * C.t, 1.165, front(1, .19 + C.bust)); return 'cross'; }, clasp: s => { hip(s > 0 ? .028 : -.022, s > 0 ? .91 : .895, front(0, s > 0 ? .165 : .18)); return 'clasp'; },
     behind: s => { hip(s * .03, s > 0 ? .95 : .98, -(.15 + .02 * (s < 0)) * C.t); return 'behind'; }, small: s => { hip(s * .055, 1.06, -.125 * C.t); return 'small'; }, side: s => { hip(s * (Math.max(.17 * C.t, C.r.hipW || 0) + .06), .86, .06); return 'side'; }, front: s => { ch(s * .13, 1.12, .33 * C.q); return 'in'; }, up: s => { ch(s * .16, 1.86, .1 * C.q); return 'fwd'; },
     lap: s => { const n = C.r.b.shinL.position.y; hip(s * .02, .985 + (s < 0 ? .012 : 0), Math.max(.2 * C.q, (C.r.front?.[0] || 0) + .05)); return 'lap'; }, thigh: s => { limb(s, .62, .088); return 'down'; }, knee: s => { limb(s, .93, .088); return 'down'; }, oknee: s => { limb(-s, .93, .1); return 'down'; }, shin: s => { limb(-s, 1.05, .06); C.v.y -= .08 * C.q; C.v.addScaledVector(C.f, .06 * C.t); return 'clasp'; },
-    rest: s => { const o = C.p._on?.o; if (!o?.type) return PLACE.thigh(s); const [w] = OBJ[o.type].w ? [OBJ[o.type].w] : [1], X = C.v2.set(C.g.x + C.f.x * .16 + C.f.z * s * .36, 0, C.g.z + C.f.z * .16 - C.f.x * s * .36); C.v.set(X.x, C.g.y + .665, X.z); return 'down'; }, back: s => { C.v.set(C.g.x - C.f.x * .17 + C.f.z * s * .46 * C.q, C.hy + .5 * C.q, C.g.z - C.f.z * .17 - C.f.x * s * .46 * C.q); return 'down'; }, table: s => { C.v.set(C.g.x + C.f.x * .42 + C.f.z * s * .17, C.g.y + .775, C.g.z + C.f.z * .42 - C.f.x * s * .17); return 'down'; },
+    rest: s => { const o = C.p._on?.o; if (!o?.type || OBJ[o.type].bare || !['armchair', 'sofa', 'recliner'].includes(asT(o))) return PLACE.thigh(s); side(o, s * 9); C.v.addScaledVector(C.f, .16); C.v.y = C.g.y + .665; return 'down'; }, back: s => { const o = C.p._on?.o; if (!o?.type || !side(o, s * .47 * C.q)) return PLACE.rest(s); C.v.addScaledVector(C.f, -.34); C.v.y = C.hy + .43 * C.q; return 'sofa'; }, table: s => { C.v.set(C.g.x + C.f.x * .42 + C.f.z * s * .17, C.g.y + .775, C.g.z + C.f.z * .42 - C.f.x * s * .17); return 'down'; },
     thing: s => { const b = s > 0 ? C.bL : C.bR, o = s > 0 ? C.bR : C.bL; if (b) { C.v.copy(b[0]); return b[1]; } if (o) { const d = (o[0].x - C.g.x) * C.f.z - (o[0].z - C.g.z) * C.f.x; C.v.copy(o[0]); C.v.x -= 2 * d * C.f.z; C.v.z += 2 * d * C.f.x; return o[1]; } return PLACE.front(s); },
   };
-  Object.assign(HOLD, { cover: [[.95, .4, .05], [.15, 0, -1]], behind: [[.75, -.6, 0], [.1, .1, -1]], small: [[.8, -.45, -.1], [0, .1, 1]], side: [[.05, -1, .15], [1, 0, 0]] }); Object.assign(ELBOW, { cover: [.8, -.75, .1], behind: [1, -.1, -.5], small: [1, -.05, -.45], side: [.8, 0, -.6] });
+  Object.assign(HOLD, { cover: [[.95, .4, .05], [.15, 0, -1]], behind: [[.75, -.6, 0], [.1, .1, -1]], small: [[.8, -.45, -.1], [0, .1, 1]], sofa: [[-1, -.15, -.1], [0, -1, .1]], side: [[.05, -1, .15], [1, 0, 0]] }); Object.assign(ELBOW, { cover: [.8, -.75, .1], behind: [1, -.1, -.5], small: [1, -.05, -.45], sofa: [.5, -.8, -.3], side: [.8, 0, -.6] });
+  /** C.v = beside p on a seat, l metres to the left, but no further than its arms; true if it does not come to that */
+  const side = (o, l) => { const [x, z] = center(o), g = C.g, h = Math.max(...foot(o)) / 2 - .14, m = (g.x - x) * C.f.z - (g.z - z) * C.f.x, k = clamp(m + l, -h, h) - m; C.v.set(g.x + C.f.z * k, 0, g.z - C.f.x * k); return Math.abs(k - l) < .02; };
   /** a point on top of the leg of side s: k = 0 at the hip, 1 at the knee */
   const limb = (s, k, up) => { const n = s > 0 ? 'L' : 'R', a = C.r.b['leg' + n], b = C.r.b['shin' + n]; b.updateWorldMatrix(true, false); C.v.setFromMatrixPosition(a.matrixWorld); C.v2.setFromMatrixPosition(b.matrixWorld); C.v.lerp(C.v2, k); C.v.y += up * C.t; };
   const THEM = { head: (m, s) => [m.r.b.head, s * .02, .17, 0, 'crown'], shoulder: (m, s) => [m.r.b.chest, -s * m.r.P.shx * .95, (1.385 - 1.24) * m.r.P.q + .03, .02, 'crown'], arm: (m, s) => [m.r.b['arm' + (s > 0 ? 'R' : 'L')], 0, -.12 * m.r.P.q, .05, 'in'], back: (m, s) => [m.r.b.chest, 0, .02, -.14 * m.r.P.w, 'back'], hand: (m, s) => [m.r.b['hand' + (s > 0 ? 'R' : 'L')], 0, -.06, .02, 'in'] };
