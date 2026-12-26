@@ -137,7 +137,7 @@ const topSeen = () => wallMode === 'roof' ? NLV - 1 : seen;
 function showTiers() { const t = topSeen(); for (const g of [objG, wallG, floorG, peopleG]) g.tier.forEach((q, n) => q.visible = n <= t); }
 /** how far up one can look: one empty storey more while building */
 const topView = () => { const t = topLvl(); return mode === 'build' && t < NLV - 1 && rooms.length > 1 ? t + 1 : t; };
-function showStorey(n) { n = clamp(n, 0, NLV - 1); if (n === seen) return false; seen = n; showTiers(); tileG.position.set(0, n * FLOORH, -n * STOREY); if (L) { rebuildWalls(); rebuildRoof(); } return true; }
+function showStorey(n) { n = clamp(n, 0, NLV - 1); if (n === seen) return false; seen = n; showTiers(); tileG.position.set(0, n * FLOORH, -n * STOREY); if (L) { rebuildWalls(); rebuildRoof(); } window.onStoreys?.(); return true; }
 
 /* ---------- walking up and down ---------- */
 /** is somebody coming the other way, or only just ahead? */
