@@ -135,6 +135,16 @@ const SELFMOODS = {
 function selfMood(p, k, n) { if (!p.me || !big(p)) return; if (p.me.m?.[0] === 'grief' && k !== 'grief' && G.t < p.me.m[1]) return; p.me.m = [k, Math.round(G.t + n * 1440)]; if (p._r?.me) p._r.me.at = ''; }
 /** 'grief' 'love' 'triumph' 'worn' 'sore' or null */
 const moodOf = p => { const m = p.me?.m; return m && G.t < m[1] && SELFMOODS[m[0]] ? m[0] : p.needs.energy < -22 && !asleep(p) ? 'worn' : null; };
+/** what can be seen from outside: 'loo' 'angry' 'sad' 'tired' 'happy' or null; looked up once a minute of the game */
+function feelOf(p) {
+  const at = Math.floor(G.t); if (p._feelT === at) return p._feel; p._feelT = at; const n = p.needs, md = moodOf(p), mad = q => q !== p && !q.away && p.rel[q.id]?.f > G.t && dist(p, q) < 8;
+  return p._feel = n.bladder < -50 ? 'loo' : p._mad > G.t - 40 || md === 'sore' || G.people.some(mad) ? 'angry' : md === 'grief' || p._mood < 8 ? 'sad' : md === 'worn' ? 'tired' : md || p._mood > 75 || p._smile > G.t - 5 ? 'happy' : null;
+}
+/** how one stands (the first one mostly), walks and sits with it, what the hands do meanwhile, the mood of the whole body in SELFMOOD, and the small moments */
+const FEELWAY = {
+  angry: { st: ['fold', 'hips'], wk: 'heavy', ih: 'fold', m: 'sore', g: { tap: 6, sigh: 1, look: 1 } }, sad: { st: ['clasp', 'behind'], wk: 'shy', si: 'slouch', ih: 'lap', m: 'grief', g: { sigh: 5, scratch: .5, nose: 1 } },
+  tired: { st: ['lean'], wk: 'lazy', si: 'slouch', m: 'worn', g: { yawn: 6, neck: 2, arms: 1.5, sigh: 1 } }, happy: { st: ['bounce', 'rock'], wk: 'bouncy', m: 'triumph', g: { sway: 4, hop: 2.5, look: 1, arms: .5 } }, loo: { wk: 'shy', wh: 'clasp', ih: 'lap', g: { tap: 3, look: 1 } },
+};
 const SELFSTIR = { breakup: ['grief', 1.5], cheated: ['sore', 1.2], reject: ['grief', .4], crush: ['love', 1], love: ['love', 2], firstkiss: ['love', 1.5], steady: ['love', 2], engage: ['love', 2.5], marry: ['love', 3], baby: ['triumph', 1.5], promo: ['triumph', 1], comet: ['triumph', 1.5], fired: ['sore', 1.2], demoted: ['sore', .8] };
 listen('ev', (_, p, k, a) => {
   if (!p.me) return; const M = SELFSTIR[k]; if (M) selfMood(p, M[0], M[1]); if (k === 'died') { const R = p.rel[a]; selfMood(p, 'grief', R?.kin || R?.s || (R?.l || 0) > 50 ? 3 : 1.2); } if (k === 'fight' && p.pers.nice < 7 && a != null && !moodOf(p)) selfMood(p, 'sore', hasQuirk(p, 'fuse') ? .05 : .22); if (k === 'grade' || k === 'skill') { if (p.skills[a] === 10) selfMood(p, 'triumph', 1); }
@@ -268,7 +278,7 @@ const PASTIMES = {
   mirrorsong: { n: 'Sing to the bathroom mirror', ic: '🪞', at: ['basin', 'mirror'], ps: 'sing', m: [7, 12], r: { fun: 1.4 }, voice: 'sing', bb: ['🎶', '🪥', '🎤'], fit: P => .2 + P.playful * .09 + P.outgoing * .09 },
   lap: { n: 'Run once round the house', ic: '👟', fit: (P, p) => p.age === 'elder' ? 0 : Math.max(0, P.active - 4) * .7, *go(p) { yield* PASTIMES.jog.go.call(PASTIMES.jog, p); } },
   edge: { n: 'Sit and stare for a while', ic: '😶', at: 'seat', ps: 'gaze', m: [12, 20], r: { comfort: 1.2 }, bb: ['…', '😶', '🥱'], fit: P => .3 + (10 - P.active) * .14 },
-  rounds: { n: 'See whether everybody is still there', ic: '👀', fit: P => .2 + P.nice * .1 + P.outgoing * .06, *go(p) { yield* selfRounds(p, ['👋', '☀️'], 1); } },
+  rounds: { n: 'See whether everybody is still there', ic: '👀', ok: p => fam().some(q => q !== p && !q.away && !little(q)), fit: P => .2 + P.nice * .1 + P.outgoing * .06, *go(p) { yield* selfRounds(p, ['👋', '☀️'], 1); } },
   dream: { n: 'Write down the dream', ic: '💭', at: 'seat', ps: 'write', pr: 'diary', m: [10, 18], r: { fun: .8 }, sk: ['creativity', .3], bb: ['🐘', '🪜', '🦷', '🎈', '🥕'], fit: P => .3 + (10 - P.outgoing) * .08 },
   makebed: { n: 'Make the bed', ic: '🛏️', at: 'bed', ps: 'scrub', m: [5, 8], sk: ['cleaning', .6], bb: ['📐', '😌'], fit: P => Math.max(0, P.neat - 4) * .6, end(p) { p.needs.room = clamp(p.needs.room + 14); p.aspS = clamp(p.aspS + 1); } },
 
@@ -279,7 +289,7 @@ const PASTIMES = {
   lastpage: { n: 'Read one more page', ic: '🔖', at: 'seat', ps: 'sitread', pr: 'book', m: [15, 30], r: { fun: .8, comfort: .6 }, bb: ['🔖', '😮', '🥱'], snd: 'page', fit: (P, p, me) => .7 + (me.l.includes('words') ? 2.5 : 0) },
   thanks: { n: 'Write down three good things', ic: '📝', at: 'seat', ps: 'write', pr: 'pad', m: [8, 14], r: { fun: .5 }, bb: ['1️⃣', '2️⃣', '3️⃣', '🙂'], fit: P => P.nice * .14, end(p) { p.aspS = clamp(p.aspS + 2); } },
   underbed: { n: 'Look under the bed', ic: '🔦', at: 'bed', ps: 'crouch', m: [5, 8], bb: ['🔦', '🧦', '😨', '👾'], fit: (P, p) => p.age === 'child' ? 3 : P.playful * .05 + .15, end(p) { p.needs.comfort = clamp(p.needs.comfort + 10); bubble(p, chance(.8) ? '👍' : '🧦'); } },
-  goodnight: { n: 'Say good night to everybody', ic: '🌙', fit: P => .2 + P.nice * .12, *go(p) { yield* selfRounds(p, ['🌙', '😴'], 1.5); } },
+  goodnight: { n: 'Say good night to everybody', ic: '🌙', ok: p => fam().some(q => q !== p && !q.away && !little(q)), fit: P => .2 + P.nice * .12, *go(p) { yield* selfRounds(p, ['🌙', '😴'], 1.5); } },
   clothes: { n: 'Lay out tomorrow’s clothes', ic: '🧥', at: ['dresser', 'bed1', 'bed2'], ps: 'cook', m: [5, 9], bb: ['🧥', '🧦', '👔'], snd: 'rustle', fit: P => Math.max(0, P.neat - 3) * .35 },
   lampnight: { n: 'Say good night to the furniture', ic: '🛋️', fit: P => P.playful * .07, *go(p) { for (const o of L.objs.filter(o => !OBJ[o.type].layer && !OBJ[o.type].stair && roomAt(o.x + .5, o.z + .5) && lvl(o.z) === lvl(p.z) && !o._u?.some(Boolean)).sort((a, b) => way(p, a) - way(p, b)).slice(1, 4)) { if (!(yield* goto(p, cellsAround(o)))) continue; p.face = angTo(p, ...center(o)); yield* wait(p, 3, { pose: 'wave' }); bubble(p, pick(['🌙', '🛋️', '💤'])); selfCheer(p, 3); } } },
 
@@ -313,7 +323,7 @@ for (const k in PASTIMES) if (PASTIMES[k].h) HOBBY_OF['my:' + k] = PASTIMES[k].h
 function* selfGen(p, k, S, A) {
   const f = p.me.f; if (f.rm === k && hour() < 13) riteDone(p, 'rm'); if (f.re === k && hour() > 17) riteDone(p, 're'); if (S.go) { yield* S.go(p, {}, A); return; } const c = {};
   if (!(yield* selfGo(p, S, c))) { p._bad['my:' + k] = G.t; if (!A.auto) bubble(p, '🤷'); return; } const t0 = G.t, ps = typeof S.ps === 'function' ? S.ps(p) : c.seat && S.sit || S.ps; let sn = rnd(2, 5), was = 0;
-  yield* wait(p, rnd(...S.m), { pose: ps, prop: S.pr, r: S.r, skill: S.sk?.[0], rate: S.sk?.[1], tick: (dt, t) => { was = t; if (S.bb && chance(dt * .1)) bubble(p, pick(S.bb)); if (S.snd && (sn -= dt) < 0) { sn = rnd(3, 8); snd(S.snd, p); } if (S.voice && chance(dt * .1)) Voice.act(p, S.voice, .5); S.tick?.(p, dt, c); }, until: () => worn(p) || S.r?.fun > 0 && S.h && p.needs.fun > 97 && G.t - t0 > 25 }); if (was > 4) S.end?.(p, c);
+  yield* wait(p, rnd(...S.m), { pose: ps, prop: S.pr, r: S.r, skill: S.sk?.[0], rate: S.sk?.[1], tick: (dt, t) => { was = t; if (S.bb && chance(dt * .1)) bubble(p, pick(S.bb)); if (S.snd && (sn -= dt) < 0) { sn = rnd(3, 8); snd(S.snd, p); } if (S.voice && chance(dt * .1)) Voice.act(p, S.voice, .5); S.tick?.(p, dt, c); }, until: () => worn(p) || S.r?.fun > 0 && S.h && p.needs.fun > 97 && G.t - t0 > 25 }); if (was > 4) S.end?.(p, c); else if (was < 1 && !A.auto && !S.sk) givesUp(p);
 }
 /** somebody who has to go, and soon: nobody holds them up now, and they start nothing long themselves */
 const selfUrgent = p => !little(p) && p.needs.bladder < -52;
@@ -412,11 +422,11 @@ function selfHabits(p) {
     const P = p.pers, R = selfDice(p.id * 31 + 7), kid = p.age === 'child', st = { hips: P.outgoing + P.active - 9, fold: 9 - P.nice + (kid ? -4 : 0), behind: P.neat - 5 + (p.age === 'elder' ? 4 : 0), pockets: 11 - P.neat - P.active * .3 - (kid ? 3 : 0), clasp: P.nice - P.outgoing + 1, bounce: P.active * 1.6 - 9 + (kid ? 4 : 0), lean: 9 - P.active - P.neat * .3, rock: P.playful - 5 + (kid ? 4 : 0) };
     const l = Object.keys(st).map(n => [Math.max(.1, st[n]) * (.5 + R()), n]).sort((a, b) => b[0] - a[0]).map(e => e[1]), wk = P.nice < 4 ? 'heavy' : P.outgoing < 3 ? 'shy' : P.active + P.playful > 13 ? 'bouncy' : P.neat > 7 ? 'neat' : P.active < 4 ? 'lazy' : null;
     p._hab = { k, l, wk, wh: !kid && (l[0] === 'pockets' || wk === 'lazy' && R() < .5) ? 'pockets' : null, si: p.me.q.includes('tailor') ? 'tailor' : kid ? (R() < .5 ? 'knee' : 'slouch') : P.neat > 7 ? 'upright' : P.active > 7 ? 'knee' : P.active < 4 ? 'slouch' : R() < .6 ? 'crossed' : null };
-  } const h = p._hab, s0 = h.l[chance(.62) ? 0 : chance(.7) ? 1 : 2], s = s0 === 'fold' && p._mood > 45 ? h.l.find(n => n !== 'fold') : p._mood < 0 && chance(.35) ? 'fold' : s0; /* folded arms look cross: never in good spirits, often in bad ones */ return { st: s, sh: ['bounce', 'lean', 'rock'].includes(s) ? null : s, wk: h.wk, wh: h.wh, si: h.si, ih: h.si === 'upright' ? 'lap' : null };
+  } const h = p._hab, s0 = h.l[chance(.62) ? 0 : chance(.7) ? 1 : 2], F = FEELWAY[feelOf(p)], s = F?.st ? F.st[chance(.65) ? 0 : irnd(0, F.st.length - 1)] : s0 === 'fold' ? h.l.find(n => n !== 'fold') : s0; /* folded arms look cross: only who is cross folds them */ return { st: s, sh: ['bounce', 'lean', 'rock'].includes(s) ? null : s, wk: F?.wk || h.wk, wh: F ? F.wh : h.wh, si: F?.si || h.si, ih: F?.ih || (h.si === 'upright' ? 'lap' : null) };
 }
 /** what p does with the next ten seconds of waiting */
 function selfMoment(p, n) {
-  const P = p.pers, md = moodOf(p), e = p.needs.energy, W = { yawn: e < 0 ? 3 : e < 35 ? 1.2 : .15, watch: p.age === 'child' ? 0 : .3 + P.neat * .08, tap: P.active * .12 + (P.nice < 4 ? .6 : 0), scratch: .5 + (10 - P.neat) * .06, chin: .3 + (p.me.l.includes('science') || p.me.l.includes('words') ? .8 : .1), neck: P.active * .06 + (p.age === 'elder' ? .6 : .2), shrug: .3, look: .5 + P.outgoing * .06, sigh: md === 'grief' || md === 'worn' ? 3 : md === 'love' ? 1.5 : .2, dust: P.neat > 6 ? 1.2 : .1, sway: hobbyLv(p, 'music') * .16 + (md === 'love' ? 1.5 : 0) + P.playful * .05, hop: P.playful > 6 ? .7 : 0, nose: P.neat < 4 || p.age === 'child' ? .5 : .05, twirl: ['long', 'waves', 'ponytail', 'braids', 'pigtails'].includes(p.look.hair) ? .8 : 0, arms: P.active > 6 || e < 10 ? .6 : .1 }, k = selfDraw(Object.keys(W), k => W[k]);
+  const P = p.pers, md = moodOf(p), e = p.needs.energy, F = FEELWAY[feelOf(p)], W = F && chance(.8) ? F.g : { yawn: e < 0 ? 3 : e < 35 ? 1.2 : .15, watch: p.age === 'child' ? 0 : .3 + P.neat * .08, tap: P.active * .12 + (P.nice < 4 ? .6 : 0), scratch: .5 + (10 - P.neat) * .06, chin: .3 + (p.me.l.includes('science') || p.me.l.includes('words') ? .8 : .1), neck: P.active * .06 + (p.age === 'elder' ? .6 : .2), shrug: .3, look: .5 + P.outgoing * .06, sigh: md === 'grief' || md === 'worn' ? 3 : md === 'love' ? 1.5 : .2, dust: P.neat > 6 ? 1.2 : .1, sway: hobbyLv(p, 'music') * .16 + (md === 'love' ? 1.5 : 0) + P.playful * .05, hop: P.playful > 6 ? .7 : 0, nose: P.neat < 4 || p.age === 'child' ? .5 : .05, twirl: ['long', 'waves', 'ponytail', 'braids', 'pigtails'].includes(p.look.hair) ? .8 : 0, arms: P.active > 6 || e < 10 ? .6 : .1 }, k = selfDraw(Object.keys(W), k => W[k]);
   if (k === 'sway' && speed < 3) { bubble(p, '🎵'); if (chance(.5)) Voice.act(p, 'hum', .35); } if (k === 'sigh' && md === 'love') bubble(p, '💗', 1); if (k === 'yawn' && hasQuirk(p, 'yawns')) for (const q of selfCrowd(p, 5)) if (q._r?.me && !q._r.me.g && ['idle', 'sit'].includes(q._show)) q._r.me.g = { k: 'yawn', u: -.25 * Math.random() }; return k;
 }
 

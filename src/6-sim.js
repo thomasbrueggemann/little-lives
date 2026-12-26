@@ -60,7 +60,14 @@ function related(a, b) {
 }
 const canRomance = (a, b) => grown(a) && grown(b) && !a.ghost && !b.ghost && !kin(a, b) && !related(a, b);
 function chemistry(a, b) { let c = 0; for (const [p, q] of [[a, b], [b, a]]) { for (const k of p.likes) if (LIKES[k]?.[1](q)) c++; if (LIKES[p.dislike]?.[1](q)) c -= 1.5; } return clamp(Math.round(c / 2 + (a.asp === b.asp ? .5 : 0)), -1, 3); }
-const remember = (p, ic, tx, good) => { p.mem.unshift({ day: day() + 1, ic, tx, good }); p.mem.length = Math.min(p.mem.length, 40); };
+/** what stays for life. w: a story has left it behind */
+const GREAT = new Set(['👶', '🧒', '💋', '💞', '💍', '💒', '💔', '💘', '🕯️', '🎂', '👑', '🤍', '☄️', '🏫', '📁']), great = m => GREAT.has(m.ic) && !/^(Talked about|Kept a chair) /.test(m.tx);
+/** the same small thing twice within twelve days is one memory */
+const remember = (p, ic, tx, good, w) => { if (p.mem.some(m => m.tx === tx && m.day > day() - 11)) return; p.mem.unshift({ day: day() + 1, ic, tx, good, ...(w ? { w: 1 } : {}) }); while (p.mem.length > 40) forget(p.mem); };
+/** when the head is full the small change goes first: of what there is most of, the first and the newest stay. Where somebody comes from and the great days are kept */
+function forget(l) { const old = l.slice(1).filter(m => m.day), some = old.filter(m => !m.k && !great(m)), s = [some.filter(m => !m.w), some, old, l].find(s => s.length), n = {}; for (const m of s) (n[m.ic] ??= []).push(m); const most = Object.values(n).sort((a, b) => b.length - a.length)[0], m = most.length > 2 ? most.at(-2) : s.at(-1); l.splice(l.indexOf(m), 1); }
+/** what is left of a life: where it began, and its great days */
+const lifeOf = p => { const w = m => m.ic === '🎂' ? 0 : !m.day ? 5 : ['👶', '💒', '💍'].includes(m.ic) ? 4 : m.w || m.ic === '💋' ? 3 : great(m) ? 2 : m.good ? 1 : 0; return (p.mem || []).filter(m => w(m) && (!m.k || G.myst?.c[m.k])).reverse().sort((a, b) => w(b) - w(a)).filter((m, i, l) => m.ic === '👶' || !m.day || l.findIndex(x => x.ic === m.ic) === i).slice(0, 5).sort((a, b) => a.day - b.day).map(m => [m.day, m.ic, m.tx]); };
 function setKin(a, b, k, k2 = k) { rel(a, b).kin = k; rel(b, a).kin = k2; }
 
 /* ---------- mood ---------- */
@@ -157,7 +164,7 @@ function newWant(p) {
 }
 function rollWants(p) {
   if (!p.wants.length && !p.lifeDone) for (let i = 0; i < 2 && lifeWant(p)?.f(p); i++) p.lw++; // a dream for life is something that has not happened yet
-  p.wants = p.wants.filter(w => w.lock); for (const k in p.wd) if (p.wd[k] !== day()) delete p.wd[k]; for (const k in p.hot) if (G.t - p.hot[k] > 1440) delete p.hot[k]; while (p.wants.length < 4) { const w = newWant(p); if (!w) break; p.wants.push(w); }
+  p.wants = p.wants.filter(w => w.lock || w.k === 'baby' && (p.preg || G.stork?.par.includes(p.id) || partnerOf(p)?.preg)); for (const k in p.wd) if (p.wd[k] !== day()) delete p.wd[k]; for (const k in p.hot) if (G.t - p.hot[k] > 1440) delete p.hot[k]; while (p.wants.length < 4) { const w = newWant(p); if (!w) break; p.wants.push(w); }
   p.fears = FEARS.map(([k, tx, ic, pt, args]) => { if (p.faced?.[k] > day() - 12) return null; const l = args(p) || []; if (!l.length) return null; const a = pick(l); return [rnd() * (DREAD[k]?.(p) ?? 1), { k, a, tx: tx(labelArg(a)), ic, pt }]; }).filter(Boolean).sort((x, y) => y[0] - x[0]).slice(0, 3).map(f => f[1]); ui('wants');
 }
 const lifeWant = p => LIFEWANTS[p.asp]?.[p.lw % 3];
@@ -176,7 +183,7 @@ const angTo = (p, x, z) => Math.atan2(x - p.x, z - p.z);
 const pose = (p, n, pr) => { p._pose = n; if (p._r) setProp(p._r, pr || null); };
 /** let go of furniture and stand next to it */
 function release(p) {
-  const u = p._on; if (u) { if (u.o._u) u.si.forEach(i => { if (u.o._u[i] === p.id) u.o._u[i] = null; }); if (u.exit) { p.x = u.exit[0] + .5; p.z = u.exit[1] + .5; } p._on = null; }
+  const u = p._on; if (u) { if (u.o._u) u.si.forEach(i => { if (u.o._u[i] === p.id) u.o._u[i] = null; }); if (u.exit) { const e = p.age === 'baby' ? babyCell(p, u.exit) : u.exit; p.x = e[0] + .5; p.z = e[1] + .5; } p._on = null; }
   p._y = 0; p._hidden = false; pose(p, p.age === 'baby' ? 'baby' : 'idle');
 }
 function* wait(p, mins, o = {}) {
@@ -205,6 +212,8 @@ function* goto(p, goals, run, near) {
 }
 /** free cells one or two steps away from these */
 const beside = (cells, t) => { const no = new Set(cells.map(c => pi(...c))), g = []; for (const [x, z] of cells) for (let a = -2; a < 3; a++) for (let b = -2; b < 3; b++) { const X = x + a, Z = z + b, i = pi(X, Z); if (walkable(X, Z) && cost[i] < 3 && !no.has(i) && !t.has(i)) { no.add(i); g.push([X, Z]); } } return g; };
+/** where baby b can be put down: tile c, or the next one in the room if another baby lies there already */
+const babyCell = (b, c) => G.people.some(q => q !== b && q.age === 'baby' && !q.away && !q._carried && !q._on?.o.type && Math.floor(q.x) === c[0] && Math.floor(q.z) === c[1]) ? beside([c], taken(b)).filter(e => roomAt(...e) === roomAt(...c)).sort((e, f) => Math.hypot(e[0] - c[0], e[1] - c[1]) - Math.hypot(f[0] - c[0], f[1] - c[1]))[0] || c : c;
 /** step out of the way of whoever wants to stand here */
 const makeRoom = cells => ({ n: 'Make room', ic: '👣', auto: true, gen: function* (p) { const c = [Math.floor(p.x), Math.floor(p.z)], rm = roomAt(...c), t = taken(p); let g = beside(cells || [c], t).filter(q => roomAt(...q) === rm); if (!g.length) g = beside(beside(cells || [c], new Set()), t); let ok = false; if (g.length) try { ok = yield* walkTo(p, g, 0, t); } finally { p._to = null; } if (!ok) p._bad.room = G.t; } });
 /** is this a bathroom: a toilet, shower or tub in it and nothing that belongs into other rooms? */
@@ -362,7 +371,7 @@ const ACTS = {
   recharge: { n: 'Recharge', ic: '⚡', ok: (p, o) => big(p) && o.used !== day(), gen: function* (p, o) { if (!(yield* use(p, o))) return; yield* wait(p, 10, { pose: 'idle', tick: () => burst(p.x, .3, p.z, 2, ['#8fe0c0', '#ffffff'], { glow: 3, up: 2.5, g: 0 }) }); o.used = day(); if (backfires(p)) return backfire(p, 'recharge'); for (const n in NEEDS) if (n !== 'room') p.needs[n] = 100; snd('skill'); } },
   bills: { n: 'Pay the bills', ic: '✉️', auto: p => G.bill > 0 && (p.pers.neat > 6 || day() - G.billDay >= 3) && G.money >= G.bill ? day() - G.billDay >= 3 ? 45 : 14 : -99, ad: { room: 1 }, ok: p => grown(p) && G.bill > 0, gen: function* (p, o) { if (!(yield* goto(p, cellsAround(o)))) return; yield* wait(p, 3, { pose: 'cook' }); payBills(p); } },
   clean: { n: 'Clean up', ic: '🧹', ad: { room: 1 }, auto: p => p.pers.neat > 4 ? p.pers.neat * 1.6 : p.needs.room < 0 ? 5 : -99, ok: big, gen: function* (p, o) { let c = [[o.x, o.z], ...cellsAround(o)].filter(q => walkable(...q)); if (!c.length) c = beside([[o.x, o.z]], taken(p)).filter(q => roomAt(...q) === roomAt(o.x, o.z) && Math.hypot(q[0] - o.x, q[1] - o.z) < 2.3); /* chairs all round: reach between them */ if (!(yield* goto(p, c))) return; p.face = angTo(p, o.x + .5 + (o.ox || 0), o.z + .5 + (o.oz || 0)); if (!L.objs.includes(o)) return; if (o.type === 'puddle') { yield* wait(p, 9, { pose: 'sweep', prop: 'broom', skill: 'cleaning' }); if (L.objs.includes(o)) removeObj(o); return; } yield* wait(p, 1.2, { pose: 'cook' }); if (!L.objs.includes(o)) return; for (const q of L.objs.filter(q => q.type === 'dish' && q.x === o.x && q.z === o.z).slice(0, 8)) removeObj(q); p._carry = 'plate'; yield* washUp(p); p._carry = null; } },
-  mourn: { n: 'Remember', ic: '🕯️', ok: big, gen: function* (p, o) { if (!(yield* goto(p, cellsAround(o)))) return; const [x, z] = center(o); p.face = angTo(p, x, z); yield* wait(p, 12, { pose: 'cry', r: { fun: -.3, social: 1 } }); bubble(p, '🤍'); o.seen = day(); } },
+  mourn: { n: 'Remember', ic: '🕯️', ok: big, gen: function* (p, o) { if (!(yield* goto(p, cellsAround(o)))) return; const [x, z] = center(o); p.face = angTo(p, x, z); yield* wait(p, 12, { pose: 'cry', r: { fun: -.3, social: 1 } }); bubble(p, '🤍'); o.seen = day(); const t = G.tree[o.who], m = t?.was?.length && pick(t.was); if (m && p.hh && !(o.th > day() - 3)) { o.th = day(); note(`${p.first} thinks of ${t.first}: ${m[2]}`, m[1], p); } } },
   coffee: { n: 'Drink an espresso', ic: '☕', ad: { energy: 22 }, auto: () => hour() < 5 || hour() > 18 ? -12 : -2, v: 1, ok: (p, o) => big(p) && p.age !== 'child' && !o.broken, gen: function* (p, o) { if (!(yield* use(p, o))) return; snd('sizzle', p); yield* wait(p, 4, { pose: 'cook' }); yield* wait(p, 6, { pose: 'drink', prop: 'cup', r: { energy: 3.6, bladder: -2.4, comfort: .5 } }); breakMaybe(p, o, .025); } },
   pinball: { n: 'Play pinball', ic: '🕹️', ad: { fun: 56 }, v: 1, ok: (p, o) => big(p) && !o.broken, gen: function* (p, o) { if (!(yield* use(p, o))) return; yield* wait(p, 70, { pose: 'cook', r: { fun: 1.1 }, skill: 'mechanical', rate: .15, tick: dt => { if (chance(dt * .1)) bubble(p, pick(['🎯', '💥', '🏆', '😬'])); if (chance(dt * .4)) snd('ping', p); }, until: () => p.needs.fun > 97 || p.needs.bladder < -70 }); ev(p, 'do:pinball'); breakMaybe(p, o); } },
   drink: { n: 'Mix a fruit cocktail', ic: '🍹', ad: { fun: 30, social: 10, hunger: 6 }, v: 1, ok: p => big(p) && p.age !== 'child' && (!p.hh || (G.out ? G.money >= 8 : G.stock >= 1)), gen: function* (p, o, x, A = {}) { if (!(yield* use(p, o))) return; if (p.hh && !A.paid) { if (G.out) pay(-8); else if (G.stock >= 1) G.stock--; else return; A.paid = 1; } yield* wait(p, 8, { pose: 'shake', prop: 'glass', skill: 'charisma', rate: .3 }); yield* wait(p, 12, { pose: 'drink', prop: 'glass', r: { fun: 2, social: 1.2, hunger: .5, bladder: -.8 }, tick: dt => { if (chance(dt * .15)) bubble(p, pick(['🍹', '😎', '🍍'])); } }); } },
@@ -423,7 +432,7 @@ function* withPerson(p, q, f) {
 const reactPose = (q, n) => { if (q._on) { if (q._pose === 'sit' || q._pose === 'sittalk') q._pose = n === 'talk' ? 'sittalk' : 'sit'; } else q._pose = n; };
 const socialAct = (key, q, auto) => ({ n: `${SOCIAL[key].n}`, ic: SOCIAL[key].ic, who: q.first, key: 'soc:' + key, auto, gen: p => doSocial(p, q, key) });
 function* doSocial(p, q, key) {
-  const S = SOCIAL[key];
+  const S = SOCIAL[key]; if ((S.rom || S.status) && !canRomance(p, q)) return; // the menu asks this already, the deed asks it again
   yield* withPerson(p, q, function* () {
     if (p._cur?.a.auto && letBe(q, S)) return; const sits = key === 'hug' && (q._on && SIT[q._pose] || p._on && SIT[p._pose]) && dist(p, q) < 1.8; if (S.st && !sits) yield* talkUp(p, q); if (S.close || S.pose === 'kneel') { if (q._on && !sits) { if (q._cur) finish(q, true); release(q); yield* stepOff(p, q); q.face = angTo(q, p.x, p.z); } if (!p._on && !sits && dist(p, q) > .75 && S.close) { const d = dist(p, q), k = (d - (S.close ? .42 : .8)) / d; p.x += (q.x - p.x) * k; p.z += (q.z - p.z) * k; p._nudge = 1; } }
     let topic = null; if (key === 'chat') topic = talkTopic(p, q); if (S.item && !(p[S.item] > 0)) { bubble(p, '🤷'); return; }
@@ -477,7 +486,7 @@ function* doCare(p, b, key) {
     changeRel(p, b, 6, 3); ev(p, 'care');
   });
 }
-function placeLittle(b, p) { const f = [Math.sin(p.face), Math.cos(p.face)]; if (b._on?.o.type) { const o = b._on.o, s = OBJ[o.type].slots[0]; lieAt(b, ...toWorld(o, 0, b.age === 'baby' ? .03 : .09), s.on[1], (o.r + s.on[3]) * Math.PI / 2); return; } const c = around(p)[0] || [Math.floor(p.x), Math.floor(p.z)]; if (b.age === 'baby') lieAt(b, c[0] + .5, c[1] + .5, 0, 0); else { b.x = c[0] + .5; b.z = c[1] + .5; b._y = 0; } }
+function placeLittle(b, p) { const f = [Math.sin(p.face), Math.cos(p.face)]; if (b._on?.o.type) { const o = b._on.o, s = OBJ[o.type].slots[0]; lieAt(b, ...toWorld(o, 0, b.age === 'baby' ? .03 : .09), s.on[1], (o.r + s.on[3]) * Math.PI / 2); return; } let c = around(p)[0] || [Math.floor(p.x), Math.floor(p.z)]; if (b.age === 'baby') c = babyCell(b, c); if (b.age === 'baby') lieAt(b, c[0] + .5, c[1] + .5, 0, 0); else { b.x = c[0] + .5; b.z = c[1] + .5; b._y = 0; } }
 function socialOptions(p, q) {
   if (little(q)) { if (p.age === 'child' || little(p)) return ['cuddle', 'peek'].map(k => ['care', k]); const o = ['feed', 'change', 'bathe', 'cuddle', 'peek', 'story', 'tuck']; if (q.age === 'toddler') for (const [k, f] of [['talk', 'talks'], ['walk', 'walks'], ['potty', 'potty']]) if (!q[f]) o.push(k); if (q.potty) o.splice(1, 1); return o.map(k => ['care', k]); }
   if (little(p)) return []; const R = rel(p, q), out = []; let rom; // asked once for the whole list
@@ -486,7 +495,7 @@ function socialOptions(p, q) {
 }
 
 /* ---------- queue ---------- */
-function enqueue(p, a, front) { if (p._q.length >= 8) return; front ? p._q.unshift(a) : p._q.push(a); if (!a.auto && p._cur?.a.auto && !p._hold) finish(p, true); ui('queue'); }
+function enqueue(p, a, front) { if (p._q.length >= 8) { if (!a.auto && p.hh && p._full !== Math.floor(G.t)) { p._full = Math.floor(G.t); snd('deny'); note(`${p.first} has enough to do. Click an order top left to cancel it`, '📋'); } return; } front ? p._q.unshift(a) : p._q.push(a); if (!a.auto && p._cur?.a.auto && !p._hold) finish(p, true); ui('queue'); }
 /** what free will could not do gets some rest before the next try */
 const missed = a => a.o ? a.o.id : a.who ? 'who:' + a.who : a.key;
 function finish(p, cancel) { const c = p._cur; if (!c) return; if (p._run) { p._abort = 1; return; } p._cur = null; if (!cancel && c.a.auto && G.t - c.t < .5) p._bad[missed(c.a)] = G.t; if (cancel) { try { c.it.return(); } catch (e) { console.error(e); } } p._carry = null; p._rush = 0; p._use = null; p._busySoc = 0; if (!p.away) release(p); p._idle = 0; ui('queue'); }
@@ -638,7 +647,7 @@ function growUp(p, silent) {
   if (p.age === 'elder') { p.look.oldHair = p.look.hairc; p.look.hairc = 7; if (p.job && p.hh) p.ret = 1; else if (p.job) { p.pension = pensionOf(p); note(`${p.first} retires with a pension of ${money(p.pension)} a day`, '🌅', p); p.job = null; } } else if (was !== 'adult') { const l = randomLook(p.g, p.age); Object.assign(p.look, { top: l.top, topc: l.topc, bottom: l.bottom, botc: l.botc, shoe: l.shoe }); if (was === 'baby') p.look.hair = l.hair; }
   for (const n in NEEDS) if (n !== 'room') p.needs[n] = Math.max(p.needs[n], 50); if (was === 'baby') { p.x = Math.floor(p.x) + .5; p.z = Math.floor(p.z) + .5; if (blockDirty) refreshBlock(); const c = findNearCell(p); p.x = c[0] + .5; p.z = c[1] + .5; }
   if (G.event && [G.event.host, ...G.event.ids, ...fam().map(q => q.id)].includes(p.id)) score(30); aged(p, was, fare);
-  freshRig(p); pose(p, 'idle'); if (!p.away) burst(p.x, 1.2, p.z, 70, ['#ffe28a', '#ffffff', '#e8604c', '#6bbf73', '#4aa3d8'], { v: 1.4, up: 2.4, size: .07 }); snd('birthday'); note(`${fare < 0 ? 'That could have gone better.' : 'Happy birthday!'} ${p.first} is now ${p.age === 'adult' || p.age === 'elder' ? 'an' : 'a'} ${STAGE[p.age].n.toLowerCase()}`, '🎂', p, fare < 0); remember(p, '🎂', `Became ${p.age === 'adult' || p.age === 'elder' ? 'an' : 'a'} ${STAGE[p.age].n.toLowerCase()}`, fare >= 0); if (fare) remember(p, fare > 0 ? '🌟' : '🥀', fare > 0 ? 'Grew up well' : 'Grew up badly', fare > 0);
+  freshRig(p); pose(p, 'idle'); if (!p.away) burst(p.x, 1.2, p.z, 70, ['#ffe28a', '#ffffff', '#e8604c', '#6bbf73', '#4aa3d8'], { v: 1.4, up: 2.4, size: .07 }); snd('birthday'); note(`${fare < 0 ? 'That could have gone better.' : 'Happy birthday!'} ${p.first} is now ${p.age === 'adult' || p.age === 'elder' ? 'an' : 'a'} ${STAGE[p.age].n.toLowerCase()}`, '🎂', p, fare < 0); remember(p, '🎂', `Became ${p.age === 'adult' || p.age === 'elder' ? 'an' : 'a'} ${STAGE[p.age].n.toLowerCase()}`, fare >= 0); if (fare) remember(p, fare > 0 ? '🌟' : '🥀', p.age === 'elder' ? (fare > 0 ? 'Is an elder now, and does not mind at all' : 'Grew old with a stone in the shoe') : fare > 0 ? 'Grew up well' : 'Grew up badly', fare > 0);
   if (fare > 0) ev(p, 'growwell'); for (const id of p.parents) { const q = byId(id); if (q && fare >= 0) ev(q, 'birthday', p.id); } if (p.age === 'child') { p.asp = 'growup'; p.wants = []; rollWants(p); } if (p.age === 'teen') { p.asp = 'fortune'; chooseAspiration(p); } ui('all');
   playFilm('birthday', [p], { age: p.age, key: p.id + p.age });
 }
@@ -687,13 +696,13 @@ const EVENTS = {
   wedding: { n: 'Wedding', ic: '💒', w: ['The wedding was a disaster', 'A stiff sort of wedding', 'A lovely wedding', 'A dream of a wedding', 'The wedding of the decade'] },
 };
 const evLevel = s => s < 15 ? 0 : s < 40 ? 1 : s < 62 ? 2 : s < 85 ? 3 : 4, isParty = E => E && !['date', 'outing', 'famday', 'school', 'boss'].includes(E.k);
-function startEvent(k, host, ids, mins, inv = []) { G.event = { k, host: host.id, ids, inv, s: 30, end: G.t + mins, last: G.t }; ui('all'); }
+function startEvent(k, host, ids, mins, inv = []) { G.event = { k, host: host.id, ids, inv, s: 30, end: G.t + mins, last: G.t }; if (isParty(G.event)) for (const q of towns()) if (!q.away && q.visit && big(q) && !ids.includes(q.id)) { ids.push(q.id); q.visit = Math.max(q.visit, G.event.end + 20); } ui('all'); } // whoever is here already is a guest, too
 function score(v) { const E = G.event; if (!E) return; const was = evLevel(E.s); E.s = clamp(E.s + v * (v > 0 ? 1 - E.s / 150 : 1), 0, 100); if (v > 0) E.last = G.t; const l = evLevel(E.s); if (l > was && l > 1) { snd('want'); const h = byId(E.host); if (h && !h.away) float(h, '♥'.repeat(l), '#d9486b'); } }
 function endEvent() {
   const E = G.event; if (!E) return; G.event = null; const host = byId(E.host), l = evLevel(E.s), D = EVENTS[E.k], gs = E.ids.map(byId).filter(Boolean); if (!host || (!gs.length && !isParty(E))) { ui('all'); return; }
   const pts = [0, 200, 600, 1500, 3000][l], who = [host, ...gs.filter(q => q.hh && q !== host)]; for (const p of who) { p.aspPts += pts; p.aspS = clamp(p.aspS + [-25, -5, 8, 20, 35][l]); }
   for (const q of gs) { const R = rel(host, q), S = rel(q, host), v = [-12, -2, 3, 7, 12][l]; for (const [r, k] of [[R, takes(host, q, v)], [S, takes(q, host, v)]]) { r.l = clamp(r.l + v * k); r.d = clamp(r.d + v * k); } }
-  if (l >= 3) { const st = isParty(E) ? 'party' : E.k; for (const p of who) { bump(p, st); ev(p, st); } remember(host, D.ic, D.w[l] + (E.k === 'date' ? ` with ${gs[0].first}` : ''), 1); if (gs[0] && !gs[0].hh && !isParty(E) && E.k !== 'school') G.thanks = { id: gs[0].id, day: day() + (hour() < 9 ? 0 : 1), gift: l > 3 && chance(.6) ? irnd(2, 8) * 25 : 0 }; }
+  if (l >= 3) { const st = isParty(E) ? 'party' : E.k; moment.E = E; for (const p of who) { bump(p, st); ev(p, st); } remember(host, D.ic, D.w[l] + (E.k === 'date' ? ` with ${gs[0].first}` : ''), 1); if (gs[0] && !gs[0].hh && !isParty(E) && E.k !== 'school') G.thanks = { id: gs[0].id, day: day() + (hour() < 9 ? 0 : 1), gift: l > 3 && chance(.6) ? irnd(2, 8) * 25 : 0 }; }
   if (l === 0 && E.k === 'date') { ev(host, 'baddate'); remember(host, '🥀', `A dreadful date with ${gs[0].first}`, 0); }
   for (const q of present()) if (!q.hh && E.ids.includes(q.id)) { if (G.out) q.visit = Math.min(q.visit || 0, G.t + 20); else goHome(q); } snd(l > 2 ? 'fanfare' : l ? 'grade' : 'sad'); if (E.k === 'school') schoolDone(E, l); ui('all');
   dialog({ ic: '★'.repeat(l + 1), body: eventBody(E), title: D.w[l].split('. ')[0], text: `${(D.w[l].split('. ')[1] || '').replace(/([^.!?])$/, '$1.')} ${E.k === 'date' ? `${host.first} and ${gs[0].first}: ${Math.round(E.s)} out of 100.` : `${Math.round(E.s)} out of 100.`}${pts ? ` +${pts.toLocaleString('en-US')} wish points.` : ''}`.trim() });
@@ -731,15 +740,21 @@ function tickTrip() {
 }
 /** a free spot indoors; at a public place somewhere in its main hall, or on the lawn of the park */
 function insideCell(up) { if (blockDirty) refreshBlock(); const big1 = G.out ? rooms.reduce((m, q, i) => i && q.cells > (rooms[m]?.cells || 0) && m ? i : m || (i ? i : 0), 0) : 0, l = []; for (let z = L.open ? 6 : 0; z < (up ? ROWS : LD); z++) for (let x = 0; x < LW; x++) { const q = roomOf[idx(x, z)]; if ((L.open ? !q : big1 ? q === big1 : q) && walkable(x, z) && cost[pi(x, z)] < 4) l.push([x, z]); } return l.length ? pick(l) : findNearCell({ x: 13, z: LD - 3 }); }
+/** whoever has just arrived goes in with the others, instead of standing at the gate until something comes to mind or somebody starts a conversation there. Any order goes first */
+function lookRound(who) {
+  who = who.filter(p => big(p) && !p.away); if (!G.opts.will || !who.length) return; const far = c => Math.abs(Math.hypot(c[0] - CURB[0], c[1] - LD) - 10); let c = G.out ? insideCell() : doorCell().inn; if (G.out) for (let i = 0; i < 9; i++) { const d = insideCell(); if (far(d) < far(c)) c = d; }
+  const l = []; for (let a = -4; a < 5; a++) for (let b = -4; b < 5; b++) { const x = c[0] + a, z = c[1] + b; if (lvl(z) === lvl(c[1]) && walkable(x, z) && roomAt(x, z) === roomAt(...c) && cost[pi(x, z)] < 3) l.push([x, z, Math.hypot(a, b)]); } l.sort((a, b) => a[2] - b[2]); if (!l.length) l.push(c);
+  who.forEach((p, i) => enqueue(p, { n: 'Look around', ic: '👀', auto: true, key: 'arrive', gen: function* (q) { if (yield* goto(q, l.slice(i * 3, i * 3 + 4).concat([c]).map(([x, z]) => [x, z]))) yield* wait(q, rnd(1, 2.5)); } }));
+}
 function travelNow() {
   const T = G.trip || { to: 'home', ids: [], guests: [] }, home = T.to === 'home', was = G.out; if (!was) G.calls = G.calls.map(again); G.trip = null; G.t += 10; G.food = G._pz = null;
   const who = fam().filter(p => p.away?.k === 'car' || (home && !p.away && !little(p))); for (const p of G.people) if (!p.hh && !p.away) p.away = { k: 'off' }; G.people = G.people.filter(p => !p.ghost || dropRig(p._r));
   const lot = home ? was.lot : placeLot(T.to); if (home) G.out = null; else if (was) { was.pl = T.to; was.t = G.t; } else G.out = { pl: T.to, lot: L, t: G.t }; clearWorld(); L = G.lot = lot; computeRooms(); refreshBlock();
-  who.forEach((p, i) => { p.away = null; toKerb(p); p.face = Math.PI; }); if (home) for (const p of fam()) if (p.away?.k === 'home') { p.away = null; const c = insideCell(); p.x = c[0] + .5; p.z = c[1] + .5; if (p.age === 'baby') p.crib = L.objs.find(o => isA(o, 'crib') && !fam().some(q => q !== p && q.crib === o.id))?.id || null; } if (!home) for (const p of fam()) if (!p.away && !who.includes(p)) { const a = [p._cur?.a, ...p._q].find(a => a?.key === 'commute'); if (a) p[/school/i.test(a.n) ? 'wDay' : 'jDay'] = day() - 1; p.away = { k: 'home' }; } // whoever was on the way to the lift to work leaves from home
+  who.forEach((p, i) => { p.away = null; toKerb(p); p.face = Math.PI; }); if (home) for (const p of fam()) if (p.away?.k === 'home') { p.away = null; let c = insideCell(); if (p.age === 'baby') c = babyCell(p, c); p.x = c[0] + .5; p.z = c[1] + .5; if (p.age === 'baby') p.crib = L.objs.find(o => isA(o, 'crib') && !fam().some(q => q !== p && q.crib === o.id))?.id || null; } if (!home) for (const p of fam()) if (!p.away && !who.includes(p)) { const a = [p._cur?.a, ...p._q].find(a => a?.key === 'commute'); if (a) p[/school/i.test(a.n) ? 'wDay' : 'jDay'] = day() - 1; p.away = { k: 'home' }; } // whoever was on the way to the lift to work leaves from home
   changeLot(); if (!home) { fillPlace(); const host = byId(T.ids.find(i => who.some(p => p.id === i))) || who[0]; T.guests.map(byId).forEach((q, i) => { if (!q || (!q.hh && !atHome(q))) return; if (!q.hh) { bring(q, CURB[0] + 2.5 + i); q.z = LD + .5; q.visit = G.t + 420; } });
     if (T.k && host) { const ids = T.guests.length ? T.guests : who.filter(p => p !== host).map(p => p.id); if (ids.length) startEvent(T.k, host, ids, T.k === 'date' ? 240 : 300); } for (const p of who) { ev(p, 'visit', T.to); G.been[T.to] = 1; bump(p, 'trips'); } if (host) G.sel = host.id; }
   else if (G.event && !isParty(G.event)) endEvent(); if (byId(G.sel)?.away) G.sel = fam().find(p => !p.away)?.id ?? G.sel; follow = null; Object.assign(cam, { tx: 13, tz: 13 }); splash(home ? 'Home again' : PLACES[T.to].n, home ? '🏡' : PLACES[T.to].ic); ui('all'); autosave();
-  if (!home) playFilm('trip', who, { pl: T.to, key: T.to });
+  lookRound(who); if (!home) playFilm('trip', who, { pl: T.to, key: T.to });
 }
 /** neighbours who happen to be there, plus somebody behind the counter */
 function fillPlace() {
@@ -826,7 +841,7 @@ function tickGhost(p, dt) {
 /* ---------- the family tree remembers people who are gone ---------- */
 function bury(p, how = 'age') {
   p.away = { k: 'gone' }; if (p._hold) stopAll(p._hold);
-  G.tree[p.id] = { id: p.id, first: p.first, last: p.last, g: p.g, age: p.age, look: p.look, parents: p.parents, wed: p.wed, born: p.born, died: day(), nice: p.pers.nice, how }; dropRig(p._r); if (p._cov) peopleG.remove(p._cov); G.people = G.people.filter(q => q !== p); for (const q of G.people) delete q.rel[p.id];
+  G.tree[p.id] = { id: p.id, first: p.first, last: p.last, g: p.g, age: p.age, look: p.look, parents: p.parents, wed: p.wed, born: p.born, died: day(), nice: p.pers.nice, how, was: lifeOf(p) }; dropRig(p._r); if (p._cov) peopleG.remove(p._cov); G.people = G.people.filter(q => q !== p); for (const q of G.people) delete q.rel[p.id];
   const ids = Object.keys(G.tree); if (ids.length > 260) { const keep = new Set(), up = i => { const t = G.tree[i]; if (!t || keep.has(+i)) return; keep.add(+i); t.parents.concat(t.wed).forEach(up); }; up(p.id); for (const q of G.people) q.parents.concat(q.wed).forEach(up); for (const i of ids) if (!keep.has(+i) && !L.objs.some(o => o.who === +i)) delete G.tree[i]; }
 }
 const news = (t, ic) => { G.news.unshift({ d: day() + 1, t, ic }); G.news.length = Math.min(G.news.length, 40); };
@@ -842,7 +857,7 @@ function switchHome(id) {
   if (!fam().length) G.out = G.trip = null; if (id === G.home || G.out || G.trip) return; const h = G.homes.find(h => h.id === id), m = h && membersOf(h); if (!m?.length) return; endEvent(); G.calls = G.calls.map(again).filter(c => !c.st && HIRED.includes(c.k)); if (fam().length) storeHome(); else G.homes = G.homes.filter(o => o.id !== G.home);
   for (const p of G.people) { if (p.hh || !p.away) { p.hh = false; p.visit = null; p.away = { k: 'off' }; } } G.people = G.people.filter(p => !p.ghost || dropRig(p._r)); G.food = G._pz = G.event = null;
   for (const k in HF) G[k] = h.st[k] ?? JSON.parse(JSON.stringify(HF[k])); const gone = h.left ? day() - Math.floor(h.left / 1440) : 0; if (G.billDay != null) G.billDay += gone; for (const x of [G.stork, G.adopt, ...m.map(p => p.preg)]) if (x) { x.t += gone * 1440; if (x.t0) x.t0 += gone * 1440; } G.home = id; G.fam = h.n; clearWorld(); L = G.lot = h.lot || streetLot(h); h.lot = null; const fresh = !h.played; h.played = 1; computeRooms(); refreshBlock();
-  for (const p of m) { p.hh = true; p.away = null; if (!p.parents.length && !G.st.root.includes(p.id)) G.st.root.push(p.id); const c = insideCell(); p.x = c[0] + .5; p.z = c[1] + .5; p.crib = null; p.starve = 0; p.jDay = p.jBack = p.wDay = p.back = day(); for (const n in NEEDS) p.needs[n] = Math.max(p.needs[n], 20); if (p.age === 'baby') p.crib = L.objs.find(o => isA(o, 'crib') && !m.some(q => q !== p && q.crib === o.id))?.id || null; if (big(p) && p.wants.length < 4) rollWants(p); }
+  for (const p of m) { p.hh = true; p.away = null; if (!p.parents.length && !G.st.root.includes(p.id)) G.st.root.push(p.id); let c = insideCell(); if (p.age === 'baby') c = babyCell(p, c); p.x = c[0] + .5; p.z = c[1] + .5; p.crib = null; p.starve = 0; p.jDay = p.jBack = p.wDay = p.back = day(); for (const n in NEEDS) p.needs[n] = Math.max(p.needs[n], 20); if (p.age === 'baby') p.crib = L.objs.find(o => isA(o, 'crib') && !m.some(q => q !== p && q.crib === o.id))?.id || null; if (big(p) && p.wants.length < 4) rollWants(p); }
   if (fresh) for (const [k, , , , f] of GOALS) if (!G.goals[k] && f()) G.goals[k] = day() + 1; // what they did before you came is done, without a wage for it
   G.sel = (m.find(grown) || m[0]).id; changeLot(); splash(`The ${h.n} family`, '🏡'); ui('all'); autosave();
 }
@@ -903,7 +918,7 @@ const PHONE = {
   police: { n: 'Police', ic: '🚓', ok: () => G.calls.some(c => c.k === 'burglar' && c.st === 1 && c.d.seen), f: p => { if (call('police', 5)) note('The police are on their way', '🚓', p); } },
 };
 const phoneName = (k, p) => PHONE[k].nm ? PHONE[k].nm(p) : PHONE[k].n;
-const phoneAct = (k, o) => ({ n: phoneName(k).replace(/ \(.*/, ''), ic: PHONE[k].ic, key: 'phone', save: ['phone', k, o.id], gen: function* (p) { if (!(yield* use(p, o))) return; snd('ring', p); yield* wait(p, k === 'police' ? 2 : 6, { pose: 'phone', prop: 'phone' }); if (PHONE[k].ok(p)) PHONE[k].f(p); } });
+const phoneAct = (k, o) => ({ n: phoneName(k).replace(/ \(.*/, ''), ic: PHONE[k].ic, key: 'phone', save: ['phone', k, o.id], gen: function* (p) { if (!(yield* use(p, o))) return; snd('ring', p); yield* wait(p, k === 'police' ? 2 : 6, { pose: 'phone', prop: 'phone' }); if (PHONE[k].ok(p)) PHONE[k].f(p); else bubble(p, '🤷'); } });
 const inviteAct = (q, o) => ({ n: 'Invite ' + q.first, ic: '📞', key: 'phone', gen: function* (p) { if (!(yield* use(p, o))) return; snd('ring', p); yield* wait(p, 5, { pose: 'phone', prop: 'phone' }); if (hour() < 7.5 || hour() > 22) { note(`${q.first} was asleep and is not pleased`, '📞', p, 1); hurt(q, p, -6, 0); return; } if (rel(q, p).d < -20 || isMad(q, p)) { note(`${q.first} hung up`, '📞', p, 1); return; } if (!atHome(q)) { note(`${q.first} is out right now`, '📞', p); return; } p.needs.social = clamp(p.needs.social + 12); invite(q); note(`${q.first} is on the way`, '📞', p); } });
 function adoptNow() { const par = byId(G.adopt.par), car = G.adopt._c; G.adopt = null; if (!par) return; const g = pick(['f', 'm']), k = mkPerson({ g, age: 'child', hh: true, last: par.last, parents: [par.id, ...(partnerOf(par)?.hh ? [partnerOf(par).id] : [])] }); initRun(k); G.people.push(k); freshRig(k); k.x = CURB[0] + .5; k.z = CURB[1] + .5; outOf(k, car); for (const q of fam()) if (q !== k) { const pa = k.parents.includes(q.id), sb = !grown(q) || q.parents.some(i => k.parents.includes(i)); setKin(q, k, pa ? 'child' : sb ? 'sibling' : 'family', pa ? 'parent' : sb ? 'sibling' : 'family'); rel(q, k).d = rel(k, q).d = 25; rel(q, k).met = rel(k, q).met = 1; } rollWants(k); note(`Welcome home, ${k.first}!`, '🧒', k); snd('fanfare'); remember(par, '🧒', `Adopted ${k.first}`, 1); ui('all'); }
 
@@ -933,7 +948,7 @@ function tickPerson(p, dt) {
   if (p._cur?.a.auto && p._q[0] && !p._q[0].auto) finish(p, true); // an order that came while somebody was talking to them
   if (p._cur) { advance(p, dt); return; }
   if (p._q.length) { const a = p._q.shift(); p._cur = { a, it: a.gen(p), t: G.t }; ui('queue'); advance(p, 0); return; }
-  if (p._pose !== 'idle' && !POSE_IDLE[p._pose]) pose(p, 'idle'); p._pose = n.bladder < -65 ? 'desperate' : n.energy < -70 ? 'tired' : n.hunger < -75 ? 'hungry' : 'idle';
+  if (p._pose !== 'idle' && !POSE_IDLE[p._pose]) pose(p, 'idle'); p._pose = n.bladder < -50 ? 'desperate' : n.energy < -70 ? 'tired' : n.hunger < -75 ? 'hungry' : 'idle';
   if (chance(dt * .035)) { const w = Object.keys(NEEDS).reduce((a, b) => n[a] < n[b] ? a : b); if (n[w] < -30) bubble(p, { hunger: '🍔', comfort: '🛋️', bladder: '🚽', hygiene: '🚿', energy: '🛏️', fun: '🎮', social: '👥', room: '🧹' }[w], 1); }
   if (p._idle > .05 && !(p._bad.room > G.t - 30)) { const x = Math.floor(p.x), z = Math.floor(p.z); if (G.people.some(q => q !== p && !q.away && !q._carried && !q._on && (q._to ? q._to[0] === x && q._to[1] === z : (q._cur || q.age === 'baby' || q.id < p.id) && Math.floor(q.x) === x && Math.floor(q.z) === z))) { p._idle = 0; enqueue(p, makeRoom()); return; } }
   if (p._idle > (p.id === G.sel ? 5 : 1) && G.opts.will && big(p) && !(p._bad.bath > G.t - 12) && bathAt(p.x, p.z)) { p._bad.bath = G.t; const a = leaveBath(p); if (a) { enqueue(p, a); return; } }
@@ -966,7 +981,7 @@ const LACKS = [
 function hints(H) {
   const said = G._hint || (G._hint = {}), tell = (k, t, ic, p) => { if (said[k] !== day()) { said[k] = day(); note(t, ic, p); } }, here = fam().filter(p => !p.away && big(p));
   for (const [n, v, l, t, ic] of LACKS) { const p = here.find(p => p.needs[n] < v && (p._on || cost[pi(Math.floor(p.x), Math.floor(p.z))] >= 0)); /* nobody finds a way from the middle of a staircase */ if (!p) continue; const u = L.objs.filter(o => l.some(t => isA(o, t))); if (!u.length) tell(n, t, ic, p); else if (!u.some(o => p._on?.o === o || findPath(...(p._on?.exit || p._on?.o.type && cellsAround(p._on.o)[0] || [Math.floor(p.x), Math.floor(p.z)]), cellsAround(o)))) tell(n, `${p.first} cannot get to the ${thing(u[0].type)}. Something is in the way`, '🚧', p); }
-  const beds = L.objs.filter(o => isA(o, 'bed1') || isA(o, 'bed2')).reduce((s, o) => s + OBJ[o.type].slots.length, 0); if (H === 20 && beds && beds < fam().filter(big).length) tell('beds', 'There are not enough beds for everybody. You will find more under Buy, Bedroom', '🛏️');
+  const beds = L.objs.filter(o => isA(o, 'bed1') || isA(o, 'bed2')).reduce((s, o) => s + OBJ[o.type].slots.length, 0); if (H === 20 && beds && beds < fam().filter(big).length && !(said.beds > day() - 4)) tell('beds', 'There are not enough beds for everybody. You will find more under Buy, Bedroom', '🛏️');
   if (H === 11 && !has('phone').length && !has('computer').length) tell('phone', 'Jobs, friends and pizza come by telephone. You will find one under Buy, Electronics', '📞');
 }
 function hourly(H) {
@@ -1000,7 +1015,7 @@ function newGame(family, houseKind) {
   const kids = []; family.members.forEach((m, i) => { const p = mkPerson({ ...m, last: m.last || family.name, hh: true }); kids.push(p); G.people.push(p); });
   kids.forEach((a, i) => kids.forEach((b, j) => { if (j <= i) return; const am = family.members[i], bm = family.members[j]; let k = am.rel?.[j] || autoRel(a, b); const old = STAGES.indexOf(a.age) - STAGES.indexOf(b.age); if (k === 'partner' ? !(grown(a) && grown(b)) : k === 'parent' ? old < 0 : k === 'child' && old > 0) k = autoRel(a, b); if (k === 'partner') { rel(a, b).s = rel(b, a).s = 'married'; } else if (k === 'parent') { setKin(a, b, 'child', 'parent'); b.parents.push(a.id); } else if (k === 'child') { setKin(a, b, 'parent', 'child'); a.parents.push(b.id); } else if (k === 'sibling') setKin(a, b, 'sibling'); const v = { partner: [70, 60], parent: [55, 50], child: [55, 50], sibling: [40, 35], friend: [45, 35] }[k] || [20, 10]; for (const R of [rel(a, b), rel(b, a)]) { R.d = v[0]; R.l = v[1]; R.met = 1; } if (k === 'partner') { a.kissed.push(b.id); b.kissed.push(a.id); } }));
   fillDefaults(G);
-  G.sel = G.people[0].id; startWorld(true); const f = fam(); f.forEach((p, i) => { p.x = 12.5 + (i % 4); p.z = LD - 3.5 + Math.floor(i / 4); p.face = p._f = 0; if (p.age === 'baby') { const cr = L.objs.find(o => isA(o, 'crib') && freeSlot(p, o) >= 0); if (cr) { sitOn(p, cr, 0, 'baby'); } else lieAt(p, 12.5, 12.5, 0, 0); } if (big(p)) rollWants(p); });
+  G.sel = G.people[0].id; startWorld(true); const f = fam(), row = f.map((p, i) => [12 + i % 4, LD - 4 + Math.floor(i / 4)]); f.forEach((p, i) => { let c = row[i]; if (!walkable(...c)) c = row[i] = beside([c], new Set(row.map(q => pi(...q)))).filter(q => !roomAt(...q)).sort((a, b) => Math.hypot(a[0] - c[0], a[1] - c[1]) - Math.hypot(b[0] - c[0], b[1] - c[1]))[0] || c; /* a lantern stands there */ p.x = c[0] + .5; p.z = c[1] + .5; p.face = p._f = 0; if (p.age === 'baby') { const cr = L.objs.find(o => isA(o, 'crib') && freeSlot(p, o) >= 0); if (cr) { const c = cellsAround(cr)[0]; if (c) { p.x = c[0] + .5; p.z = c[1] + .5; } sitOn(p, cr, 0, 'baby'); } else lieAt(p, 12.5, 12.5, 0, 0); } if (big(p)) rollWants(p); });
 }
 /** adds whatever this version needs to a game from an older one; call it right after G is set */
 function fillDefaults(G) {
@@ -1016,7 +1031,7 @@ function fillDefaults(G) {
 }
 const autoRel = (a, b) => { const A = STAGES.indexOf(a.age), B2 = STAGES.indexOf(b.age); return grown(a) && !grown(b) ? 'parent' : !grown(a) && grown(b) ? 'child' : !grown(a) && !grown(b) ? 'sibling' : 'friend'; };
 function clearWorld() { faceQ.length = 0; faceOf2.clear(); if (G) for (const p of G.people) if (p._cur) try { p._cur.it.return(); } catch (e) { console.error(e); } /* whoever was busy puts everything back first */ if (G) for (const p of G.people) { dropRig(p._r); p._r = p._cov = null; } wipe(wallG); wipe(floorG); wipe(roofG); wipe(shadowG); objG.clear(); peopleG.clear(); cars.forEach(c => scene.remove(c.g)); cars.length = 0; roomOf.fill(0); L = null; showStorey(0); }
-function startWorld(fresh) { L.objs.forEach(o => { o._u = []; o._m = null; meshObj(o); }); wallMode = G.opts.walls || 'cut'; rebuildLot(); refreshBlock(); G.people.forEach(p => { initRun(p); if (p.hh || !p.away || p.away.k !== 'off') freshRig(p); }); lastMin = lastHour = -1; if (!fresh) G.people = G.people.filter(p => !p.ghost || dropRig(p._r)); if (!fresh) G.people.forEach(p => { if (p.away) return; if (p.age === 'baby' && p.crib) { const c = objById(p.crib); if (c) sitOn(p, c, 0, 'baby'); else lieAt(p, p.x, p.z, 0, 0); } else if (p.age === 'baby') lieAt(p, p.x, p.z, 0, 0); if (!p.hh && !(p.visit > G.t) && !(p.svc && (p.svc === 'staff' ? G.out : G.calls.some(c => c.id === p.id && c.st)))) p.away = { k: 'off' }; }); L.objs.forEach(vegShow); lastSky = -99; }
+function startWorld(fresh) { L.objs.forEach(o => { o._u = []; o._m = null; meshObj(o); }); wallMode = G.opts.walls || 'cut'; rebuildLot(); refreshBlock(); G.people.forEach(p => { initRun(p); if (p.hh || !p.away || p.away.k !== 'off') freshRig(p); }); lastMin = lastHour = -1; if (!fresh) G.people = G.people.filter(p => !p.ghost || dropRig(p._r)); if (!fresh) G.people.forEach(p => { if (p.away) return; if (p.age === 'baby' && p.crib) { const c = objById(p.crib), d = c && cellsAround(c)[0]; if (d) { p.x = d[0] + .5; p.z = d[1] + .5; } if (c) sitOn(p, c, 0, 'baby'); else lieAt(p, p.x, p.z, 0, 0); } else if (p.age === 'baby') lieAt(p, p.x, p.z, 0, 0); if (!p.hh && !(p.visit > G.t) && !(p.svc && (p.svc === 'staff' ? G.out : G.calls.some(c => c.id === p.id && c.st)))) p.away = { k: 'off' }; }); L.objs.forEach(vegShow); lastSky = -99; }
 /** another lot, the same clock: nothing that already happened this hour happens twice */
 function changeLot() { const m = lastMin, h = lastHour; startWorld(false); lastMin = m; lastHour = h; }
 
@@ -1084,7 +1099,7 @@ function cottage() {
   fillFloor(6, 10, 13, 15, 'oak'); fillFloor(13, 10, 20, 15, 'cream'); fillFloor(6, 5, 11, 10, 'blue'); fillFloor(11, 5, 14, 10, 'mint'); fillFloor(14, 5, 20, 10, 'oak'); paintRect(6, 10, 13, 15, 'teal'); paintRect(13, 10, 20, 15, 'peach'); paintRect(6, 5, 11, 10, 'sky'); paintRect(11, 5, 14, 10, 'bath'); paintRect(14, 5, 20, 10, 'flora');
   for (const k of ['h10,15', 'h9,10', 'h12,10', 'h15,10']) L.walls[k].t = 1; for (const k of ['h7,15', 'h8,15', 'h12,15', 'h15,15', 'h16,15', 'h18,15', 'v6,11', 'v6,7', 'v20,12', 'v20,13', 'v20,7', 'h8,5', 'h12,5', 'h16,5', 'h18,5']) L.walls[k].t = 2;
   fillFloor(10, 15, 11, 19, 'stone'); fillFloor(10, 19, 15, 20, 'stone'); fillFloor(14, 20, 15, LD, 'stone'); fillFloor(20, 10, 24, 15, 'stone');
-  O('tv', 6, 12, 1); O('rug', 7, 12, 0, 0); O('coffee', 8, 12, 1); O('sofa', 10, 12, 3); O('phone', 6, 10, 0, 1); O('stereo', 7, 10); O('bookcase', 10, 10); O('lamp', 6, 14); O(seasonNow() === 'winter' ? 'xmas' : 'vase', 12, 14); O('painting', 8, 10, 0);
+  O('tv', 6, 12, 1); O('rug', 7, 12, 0, 0); O('coffee', 8, 12, 1); O('sofa', 10, 12, 3); O('phone', 6, 10, 0, 1); O('stereo', 7, 10); O('bookcase', 10, 10); O('lamp', 6, 14); O(G?.opts?.season === 'cycle' && isWinter() ? 'xmas' : 'vase', 12, 14); /* a new game begins in spring, whatever the calendar says */ O('painting', 8, 10, 0);
   O('fridge', 16, 10); O('counter', 17, 10); O('stove', 18, 10); O('ksink', 19, 10); O('table', 16, 13); O('chair', 16, 12, 0); O('chair', 17, 12, 0); O('chair', 16, 14, 2); O('chair', 17, 14, 2); O('plant', 19, 14); O('lamp', 13, 14, 0, 1);
   O('bed2', 7, 5, 0, 1); O('nightstand', 6, 5); O('nightstand', 9, 5); O('dresser', 6, 8, 1); O('mirror', 10, 6, 3); O('painting', 10, 8, 3);
   O('toilet', 11, 5); O('basin', 12, 5); O('shower', 13, 5); O('tub', 13, 7, 3); O('lamp', 11, 8, 0, 2);

@@ -72,7 +72,7 @@ TOWN.places[1]=(c,done)=>{
 };
 const tr2=t=>Lang.t(t),twDoesC={};
 /** what one can do at a place, by name: for the search and for the card on the map */
-const twDoes=k=>twDoesC[k]||(twDoesC[k]=[...new Set(twHere(k))].map(a=>ACTS[a].n)),twBest=k=>TWPLAN[k].split(',').filter(a=>ACTS[a]).slice(0,5).map(a=>ACTS[a].n),twHere=k=>{const m=`; ${TWMORE[k] || ''}; ${twDay(k)?.add || ''}; ${k === 'oyster' ? 'dinetab 1;' : ''}${LOTS[k]}`,l=[];for(const t in OBJ)if(new RegExp(`['; ]${t} \\d`).test(m))l.push(...OBJ[t].acts.filter(a=>ACTS[a]?.n));return l;};
+const twDoes=k=>twDoesC[k]||(twDoesC[k]=[...new Set(twHere(k))].map(a=>ACTS[a].n)),twBest=k=>[...new Set((k==='club'?'dance,karaoke,mixdrink,pinball,guitar':TWPLAN[k])?.split(',')||twHere(k))].filter(a=>ACTS[a]).slice(0,5).map(a=>ACTS[a].n),twHere=k=>{const m=`; ${TWMORE[k] || ''}; ${twDay(k)?.add || ''}; ${k === 'oyster' ? 'dinetab 1;' : ''}${LOTS[k]}`,l=[];for(const t in OBJ)if(new RegExp(`['; ]${t} \\d`).test(m))l.push(...OBJ[t].acts.filter(a=>ACTS[a]?.n));return l;};
 /** where to go, in groups: fifteen names in one ring are too many */
 const townMenu=(q,kind)=>{const it=k=>({n:PLACES[k].n,ic:PLACES[k].ic,f:()=>goOut(k,q,kind)}),l=Object.values(TOWNG).map(([n,ic,ks])=>({n,ic,sub:ks.split(',').filter(k=>isOpen(k)&&G.out?.pl!==k).map(it)})).filter(e=>e.sub.length).map(e=>e.sub.length===1?e.sub[0]:e);return l;};
 
@@ -93,10 +93,12 @@ SPORTY.hike=1;
 /* ---------- small things on the screen ---------- */
 /** the plan of a family day, and what is on today, in the chip at the top */
 buildHook('drawChip',g=>{g();const c=$('#event'),E=G?.event,P=E?.plan;if(!c||c.hidden||!G.out||c.querySelector('.twplan'))return;const D=twDay(G.out.pl),t=P?Object.keys(P).map(k=>`<span class="${P[k] ? 'ok' : ''}" title="${esc(ACTS[k].n)}">${ACTS[k].ic}</span>`).join(''):D&&!E?`<span title="${esc(twSay(`day-${G.out.pl}-${D.k}`))}">${D.ic}</span>`:'';if(t)c.insertBefore(el('div','twplan',t),c.children[1]||null);});
+const staffOf=q=>q.svc&&Object.values(TWSTAFF).flat().concat([TWAUTHOR]).find(S=>S[0]===q.svc),wordAct=(q,S,n)=>({n:'Have a word',ic:'💬',save:['word',q.id],gen:function*(a){if(!(yield*goto(a,around(q),2)))return;stopAll(q);a.face=angTo(a,q.x,q.z);q.face=angTo(q,a.x,a.z);yield*wait(a,9,{pose:'talk',r:{social:1.6,fun:.4}});note(twSay(`word-${n > 5 ? 'old' : n > 2 ? 'known' : 'new'}`,{q:q.first,p:a.first}),S[6],a);twAll('reg',{})[q.svc]=n+.5;}});
+RESUME.word=(p,i)=>{const q=byId(i),S=q&&staffOf(q);return S?wordAct(q,S,G.tw?.reg?.[q.svc]||0):null;};
 /** the people who work in town are more than furniture */
 buildHook('personMenu',(g,q,x,y)=>{
-  const p=selP(),S=q.svc&&Object.values(TWSTAFF).flat().concat([TWAUTHOR]).find(S=>S[0]===q.svc);if(!S||!p)return g(q,x,y);const n=G.tw?.reg?.[q.svc]||0;pie(x,y,{n:cap(S[1]),pic:portrait(q)},[
-    {n:'Have a word',ic:'💬',f:()=>order({n:'Have a word',ic:'💬',gen:function*(a){if(!(yield*goto(a,around(q),2)))return;stopAll(q);a.face=angTo(a,q.x,q.z);q.face=angTo(q,a.x,a.z);yield*wait(a,9,{pose:'talk',r:{social:1.6,fun:.4}});note(twSay(`word-${n > 5 ? 'old' : n > 2 ? 'known' : 'new'}`,{q:q.first,p:a.first}),S[6],a);twAll('reg',{})[q.svc]=n+.5;}})},
+  const p=selP(),S=staffOf(q);if(!S||!p)return g(q,x,y);const n=G.tw?.reg?.[q.svc]||0;pie(x,y,{n:cap(S[1]),pic:portrait(q)},[
+    {n:'Have a word',ic:'💬',f:()=>order(wordAct(q,S,n))},
     {n:`Leave a tip (${money(10)})`,ic:'🪙',f:()=>order({n:'Leave a tip',ic:'🪙',gen:function*(a){if(G.money<10||!(yield*goto(a,around(q),2)))return;pay(-10);snd('coins',a);bubble(q,'😊');reactPose(q,'bow');twAll('reg',{})[q.svc]=n+1;if(twD()&&q.svc==='twwaiter')G.tw.din.q +=.3;yield*wait(a,2,{pose:'reachout'});}})},
     {n:'Who is this?',ic:'👀',f:()=>note(`${q.first}, ${S[1]}`,'👤',q)}]);
 });
