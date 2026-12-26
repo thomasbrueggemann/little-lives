@@ -162,7 +162,7 @@ function newWant(p) {
 }
 function rollWants(p) {
   if (!p.wants.length && !p.lifeDone) for (let i = 0; i < 2 && lifeWant(p)?.f(p); i++) p.lw++; // a dream for life is something that has not happened yet
-  p.wants = p.wants.filter(w => w.lock); for (const k in p.wd) if (p.wd[k] !== day()) delete p.wd[k]; for (const k in p.hot) if (G.t - p.hot[k] > 1440) delete p.hot[k]; while (p.wants.length < 4) { const w = newWant(p); if (!w) break; p.wants.push(w); }
+  p.wants = p.wants.filter(w => w.lock || w.k === 'baby' && (p.preg || G.stork?.par.includes(p.id) || partnerOf(p)?.preg)); for (const k in p.wd) if (p.wd[k] !== day()) delete p.wd[k]; for (const k in p.hot) if (G.t - p.hot[k] > 1440) delete p.hot[k]; while (p.wants.length < 4) { const w = newWant(p); if (!w) break; p.wants.push(w); }
   p.fears = FEARS.map(([k, tx, ic, pt, args]) => { const l = args(p) || []; if (!l.length) return null; const a = pick(l); return [rnd() * (DREAD[k]?.(p) ?? 1), { k, a, tx: tx(labelArg(a)), ic, pt }]; }).filter(Boolean).sort((x, y) => y[0] - x[0]).slice(0, 3).map(f => f[1]); ui('wants');
 }
 const lifeWant = p => LIFEWANTS[p.asp]?.[p.lw % 3];
