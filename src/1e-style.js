@@ -53,3 +53,29 @@ Lived-in bookcase|Read, half of it. The other half looks good.`.split('\n').forE
   for(const s in homeS)for(const k in K){const[a,b,c,d]=A[s].split('|'),[as,p,env,n,art,w,x,y]=K[k].split('|'),[f,q,e,last]=homeQ[s],P=p*f,u=P>1000?50:P>200?10:5,N=a+' '+n;OBJ[s+k]={...OBJ[as],n:N,pn:0,as,sty:s,q,last,p:Math.round(P/u)*u,env:Math.round(env*e),cols:homeS[s].cw,acts:[...OBJ[as].acts],d1:x+' '+c};de+=`@${N} = ${art}${b}${w}\n${x} ${c} = ${y} ${d}\n`}
   DE_MORE.push(de);
 }
+
+/* more papers, paints and floors: P or F and key | name | price | kind | two colours | German. The 7th value: not for neighbours who had a house before */
+String.raw`PcoFern|Fern green paint|4|wash|#7f9a72|#73906a|Farngrün
+PcoBlue|Blue sprigs on cream|6|sprig|#f6efdf|#5f7f9a|Blaue Zweiglein
+PmoInk|Ink|4|wash|#3a4150|#333a48|Tintenblau
+PmoClay|Clay below, chalk above|5|half|#f1ebe2|#b9745a|Unten Lehm, oben Kreide
+PmiSunb|Sunbursts in teal|9|burst|#e4ece6|#2f6a6e|Petrolfarbene Strahlen
+PmiFan|Teal fans|10|fan|#2f6a6e|#e6c98a|Petrolfächer
+PgrPlum|Plum damask|11|damask|#5b3a52|#74506a|Pflaumendamast
+PgrVine|Forest stripes|7|stripe|#3f5a48|#4d6b56|Waldstreifen
+PstPink|Bubblegum check|3|gingham|#fff6f6|#e88aa8|Kaugummikaro
+PstMint|Mint waves|4|wave|#e2f3ea|#4fae8f|Minzwellen
+PelBlak|Black hexagons|14|hexa|#26282d|#5a5d64|Schwarze Waben
+PelRose|Old rose panelling|18|wains|#c79a9a|#d8b0ae|Altrosa Täfelung
+PseTile|Harbour tiles|12|metro|#7fb0c4|#e9f1f2|Hafenfliesen
+PseCora|Coral stripes|5|stripe|#fbf3ea|#eaa28e|Korallenstreifen
+PwoRust|Rust|5|conc|#a5613f|#8a4b30|Rost
+PwoPine|Pine boards|9|plank|#c99a62|#a87a4a|Kiefernbretter
+FcoBlue|Blue and white kitchen tiles|10|check|#f1ede2|#5f7f9a|Blau-weiße Küchenfliesen
+FmoGrey|Smoked herringbone|16|herr|#8b8378|#777066|Geräuchertes Fischgrät
+FmiTerr|Terrazzo in apricot|14|terr|#ecc9a8|#8a4a32|Terrazzo in Aprikose
+FgrRuby|Ruby carpet with diamonds|13|loz|#6e2233|#8f3a4a|Rubinteppich mit Rauten
+FstBoar|Painted boards|5|wide|#8fc0c9|#82b3bd|Gestrichene Dielen
+FelHexa|Black and gold honeycomb|22|hexa|#24262c|#b8954a|Waben in Schwarz und Gold
+FsePebb|Sand-coloured pebbles|11|penny|#e5d6b8|#b59f78|Sandfarbene Kiesel
+FwoIron|Chequer of slate and oak|15|bask|#6d5a45|#4d4a48|Schiefer und Eiche im Wechsel`.split('\n').forEach(l=>{const[k,n,p,kd,a,b,de]=l.split('|'),P=k[0]==='P';(P?PAPERS:FLOORS)[(P?'':'f')+k.slice(1)]=[n,+p,kd,a,b,k.slice(1,3),1];DE_MORE.push(n+' = '+de)});

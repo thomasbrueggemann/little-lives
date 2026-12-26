@@ -45,4 +45,14 @@
         s!=='el'&&s!=='mo'&&[B(.12,.15,.006,'paint:#f5d35e',-.2,1.42,z+.03),rot(B(.13,.1,.006,'paint:#fbfaf5',-.03,1.5,z+.028),0,0,.08),B(.03,.03,.012,'plas:#e8604c',-.215,1.55,z+.034),B(.03,.03,.012,'plas:#3fa7d6',-.045,1.58,z+.032)]]},
   };
   for(const s in homeS)for(const k in MAKE){MODEL[s+k]=c=>MAKE[k](s,c);OBJKIND[s+k]=k==='Frid'&&s==='mi'?'cer':homeS[s].kw}
+  /* ---------- archways: what stands in the opening. 2.1 high and .8 wide between the posts ---------- */
+  const post=(c,h=2.1,w=.07)=>pm(a=>B(w,h,.18,c,a*(.465-w/2),0)),rod=c=>lie(.012,.9,c,0,2.02,0),swag=(f,t)=>N(12,i=>{const a=i<6?-1:1,j=i%6;return wire([[a*(.41-j*.062),2.02,(i%2-.5)*.05],[a*(.4-j*.022),1.35,(i%2-.5)*.06],[a*(.395-j*.012),1.02,(i%2-.5)*.04],[a*(.4-j*.026),.03,(i%2-.5)*.06]],.03,sh(f,.92+i%3*.06),12,6)}).concat(pm(a=>R(.13,.05,.12,t,a*.36,1,0,.02)));
+  homeParts.arch=Object.fromEntries(Object.entries({
+    round:()=>{const g=new THREE.Shape();g.moveTo(.4,1.62);g.absarc(0,1.62,.4,0,Math.PI);g.lineTo(-.465,1.62);g.lineTo(-.465,2.16);g.lineTo(.465,2.16);g.lineTo(.465,1.62);const m=put(new THREE.ExtrudeGeometry(g,{depth:.19,bevelEnabled:false,curveSegments:18}),'paint:#f3efe6',0,0,-.095);return[m,post('paint:#f3efe6',1.62,.065),pm(a=>B(.1,.05,.21,'paint:#e4dccb',a*.42,1.58)),R(.1,.16,.22,'paint:#e4dccb',0,1.98,0,.01)]},
+    beam:()=>[post('wood:#6e4c2e',2.1,.11),R(1.04,.17,.24,'wood:#6e4c2e',0,2,0,.02),pm(a=>at(rot(B(.09,.5,.11,sh('wood:#6e4c2e',1.1),0,-.25,0),0,0,a*.78),a*.24,1.83,0)),pm(a=>pm(b=>C(.014,.26,'wood:#a9825a',a*.41,1.93,0,.014,8)).slice(0,1))],
+    pillar:()=>[pm(a=>[R(.15,.1,.2,'stone:#efebe4',a*.4,0,0,.01),C(.05,1.76,'stone:#efebe4',a*.4,.1,0,.043,20),R(.15,.07,.2,'stone:#efebe4',a*.4,1.86,0,.02)]),R(1,.14,.2,'stone:#efebe4',0,1.93,0,.015),R(1.06,.05,.25,'stone:#e4dfd4',0,2.07,0,.015)],
+    beads:()=>[post(homeS.mi.w),B(.93,.08,.18,homeS.mi.w,0,2.1),rod('metal:#c9a24a'),N(15,i=>{const x=(i-7)*.054,l=1.5+Math.abs(i-7)*.055;return[B(.004,l,.004,'fab:#cdb98a',x,2.02-l,0),N(Math.floor(l/.1),j=>put(geo('styBead',()=>new THREE.OctahedronGeometry(.019)),['plas:#d99a2b','plas:#c2562f','plas:#3f7f86','plas:#efe3cc'][(i+j*(i%2?1:3))%4],x,1.98-j*.1,0))]})],
+    cloth:()=>[post(CREAM),B(.93,.08,.18,CREAM,0,2.1),rod('metal:#c9a24a'),swag('fab:#6b2440','fab:#dcb75e')],
+    linen:()=>[post('wood:#d8ccb2'),B(.93,.08,.18,'wood:#d8ccb2',0,2.1),rod('wood:#8a5732'),swag('fab:#e6ddc8','fab:#7fb5a5')],
+  }).map(([k,f])=>[k,()=>geoObj('arch'+k,f)]));
 }
