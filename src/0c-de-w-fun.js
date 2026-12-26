@@ -22,38 +22,38 @@ fmagic|Zaubern üben
 fharp|Harfe spielen`];
   const bad = [String.raw`fslot|Die Rennbahn hat keinen Strom mehr, und zwar in der Kurve, die jeder unterschätzt|Schienen putzen
 fdance|Der linke Pfeil der Tanzmatte hat dem Druck nachgegeben|Linken Pfeil reparieren
-fkar|Die Karaokebox spielt nur noch das Vorspiel, immer wieder|Über das Vorspiel hinauskommen`];
+fkar|Die Karaokebox spielt nur noch das Intro, immer wieder|Über das Intro hinauskommen`];
   const lines = [String.raw`{p.s} Auto hält die Kurve für einen Vorschlag und findet sich unter dem Sofa wieder
 {p} fährt allein gegen sich selbst und wird Zweiter|{p} fährt allein gegen sich selbst und wird Zweite
 {p} schlägt {q} um eine Kühlerhaube
 {p} hat einen fünften Pfeil erfunden. Die Matte erkennt ihn nicht an
 {p} tanzt gegen die Maschine. Die Maschine schwitzt nicht
-{p} schlägt {q} auf der Matte. Der Stock darunter hätte da eine Frage
+{p} tanzt {q} von der Matte. Von unten klopft schon der Besenstiel
 {p} singt einem leeren Zimmer etwas vor und bittet es um eine Zugabe
 {p} singt {q} an die Wand. Es war nicht knapp, und leise war es auch nicht
-{p} hat das Mikrofon für heute Abend gewonnen. Es zurückzubekommen ist eine andere Sache
+{p} hat das Mikrofon für heute Abend gewonnen. Ob man es zurückbekommt, ist eine andere Frage
 Der Turm fällt auf {p}. {q} sagt nichts, und zwar laut
-Krach. {p} hat ihn nicht berührt und kann sich dafür bei {q} bedanken
+Krach. Das war {q}. {p} gewinnt, ohne einen Finger zu rühren
 Krach. Alle zeigen auf jemand anderen, {p} am überzeugendsten
 Dreißig Klötze ohne Krach. Seit {p} den letzten gezogen hat, atmet hier niemand
 {p.s} Kugel bleibt von Anfang bis Ende in der Rinne, und niemand sagt etwas
 {p} kegelt allein und verschiebt die Linie ein wenig
-{p} schlägt {q}. {q} hat jetzt eine Theorie über den Fußboden
-{p} gewinnt den Kegelabend und geht auch so
+{p} gewinnt gegen {q}. Laut {q} ist der Fußboden schief
+{p} gewinnt den Kegelabend und läuft auch so herum
 Alle zehn. {p} hatte sich schon umgedreht, bevor der letzte fiel
 Im zweiten Akt rutscht {p} das Krokodil von der Hand und spielt allein weiter
 {p} spielt „{x}“ vor zwei Stühlen und einer Pflanze. Die Pflanze war ergriffen
 {p} spielt „{x}“. Den besten Text hatte das Krokodil
-{p} und {q} spielen „{x}“. Sie reden immer noch nicht miteinander, in der Rolle
+{p} und {q} spielen „{x}“. Sie bleiben in ihren Rollen und reden immer noch nicht miteinander
 Alle haben im richtigen Moment „Hinter dir!“ gerufen. {p} verbeugt sich mit zwei vollen Händen
-{p} ist das Papier ausgegangen. Gesagt hat es die Wand
+{p} ist das Papier ausgegangen. Erfahren haben wir es von der Wand
 {p} hat eine Kuh gemalt oder das Wetter. Es hängt jetzt an der Wand
 {p} und {q} haben mit zwanzig Fingern ein Bild gemalt. Es klebt, der Tisch auch
 Aus {p.s} Ärmel fällt die Münze, dann fallen die Karten, dann ein Ei
 {p} lässt ein Tuch verschwinden, und niemand sieht zu. Jetzt findet es auch niemand mehr
-{p} zeigt einen Trick. In der zweiten Reihe hat es jemand gesehen und behält es für sich
+{p} zeigt einen Trick. In der zweiten Reihe hat jemand aufgepasst und behält es für sich
 Die ganze Reihe hat in {p.s} Hut geschaut. Er war leer, bis er es nicht mehr war
-{p} spielt Harfe wie ein Gartentor
+{p.s} Harfe klingt wie ein ungeöltes Gartentor
 {p} spielt immer dieselben acht Takte und kommt bis zum siebten
 {p} spielt Harfe, und nebenan hören zwei auf zu streiten
 {p} fährt am Schluss mit beiden Händen über alle Saiten. Es bedeutet nichts, und alle seufzen
@@ -66,7 +66,7 @@ The neighbours have asked for a song. The song was “Silence” = Die Nachbarn 
 Sang so that even the kettle went quiet = So gesungen, dass sogar der Kessel still war
 Pulled the thirtieth block and nobody was breathing = Den dreißigsten Klotz gezogen, und niemand hat geatmet
 Three strikes in a row, and one witness = Dreimal hintereinander alle zehn, und es gab einen Zeugen
-Saw {p} do all the voices = {p} alle Stimmen spielen sehen
+Saw {p} do all the voices = Gesehen, wie {p} alle Stimmen macht
 Painted with {p} and went to town with a green thumb = Mit {p} gemalt und mit grünem Daumen einkaufen gegangen
 Found out where the rabbit is before it is there = Herausgefunden, wo das Kaninchen ist, bevor es da ist
 Played the harp at a wedding and was asked to come to the next one = Auf einer Hochzeit Harfe gespielt und gleich für die nächste gebucht worden
@@ -102,10 +102,10 @@ framp|die Skateboardrampe|Geht auf beiden Seiten hoch. In der Mitte liegt man.
 frocket|die Pumprakete|Wasser, Luft und keinerlei Steuerung.
 fpool|das Planschbecken|Dreißig Zentimeter tief und mittags so warm wie die Kinder.
 fsprink|der Rasensprenger|Gedacht für den Rasen. Den Kindern hat das niemand gesagt.
-ftug|das Tauziehseil|Zwei Enden und eine Wahrheit.
-fhula|die Hula-Hoop-Reifen|Passt allen. Bleibt nicht an allen.
+ftug|das Tauziehseil|Alles hat ein Ende, nur das Seil hat zwei. Eins davon gewinnt.
+fhula|der Hula-Hoop-Reifen|Passt allen. Bleibt nicht an allen.
 figloo|das Iglu|Ohne Baugenehmigung errichtet. Bis jemand fragt, ist es weg.
-flemon|der Limonadenstand|Zehn der Becher, zwanzig für Onkel.
+flemon|der Limonadenstand|Der Becher zehn, für Onkel zwanzig.
 fflea|der Trödeltisch|Was der Dachboden nicht mehr will. Der Dachboden der Nachbarn hat noch Platz.
 fshine|der Schuhputzkasten|Zwei Bürsten, ein Tuch, und von unten lernt man viel über Leute.
 fhog|das Igelhaus|Erdgeschoss, keine Treppen, ab Oktober ruhige Mieter.
@@ -137,22 +137,22 @@ fguest|Leise hineinschauen
 flemon|Limonade verkaufen
 fflea|Trödel verkaufen
 fshine|Schuhe putzen`);
-  bad.push(String.raw`fradio|Das Funkgerät brummt nur noch, und auch nur einen Ton|Brummen suchen
+  bad.push(String.raw`fradio|Das Funkgerät brummt nur noch, und zwar immer denselben Ton|Brummen suchen
 fpress|Die Handpresse hat ihren eigenen Hebelbolzen gefressen|Neuen Bolzen einsetzen
 frocket|Die Rakete liegt nebenan auf dem Dach|Klingeln und Rakete holen`);
   lines.push(String.raw`{p} ruft die Welt. Die Welt besteht aus einem Brummen und dem Föhn von irgendwem
-{p} spricht mit {x} über das Wetter. Es ist dasselbe Wetter
-Nachts kommen die Stimmen von weiter her. {p} hat {x} in der Leitung und will nicht ins Bett
-{p} hat wieder {x} in der Leitung. Inzwischen kennt man voneinander die Schuhgröße
+Am anderen Ende ist {x}. {p} redet über das Wetter. Es ist dasselbe Wetter
+Nachts kommen die Stimmen von weiter her. Am anderen Ende ist {x}, und {p} will nicht ins Bett
+{p} hat wieder Kontakt: {x}. Die Schuhgrößen sind inzwischen bekannt
 {p} entdeckt ein riesiges haariges Ungeheuer. Es ist eine Wimper
 {p} hat sich den Küchenschwamm angesehen. Es gibt jetzt einen neuen Küchenschwamm
-{p} sieht sich {x} an und sagt alle zwei Minuten „oh“
+{p} betrachtet {x} und sagt alle zwei Minuten „oh“
 {p} zeigt {q} {x}. {q} will alles wissen, und zwar sofort
 {p} zeichnet {x} so genau, dass beim Essen niemand mehr danebensitzen will
 {p} sieht zu, wie {n} Ameisen einen Krümel aneinander vorbeitragen
 {n} Ameisen haben eine Straße gebaut. {p} hat schon schlechtere Planung gesehen
 {p} und {q} beobachten die Ameisen. Eine davon hat einen Namen bekommen, nur weiß keiner mehr, welche
-{p} schneidet einen Zweig zu viel ab und dann noch einen, damit es gleich ist
+{p} schneidet einen Zweig zu viel ab und zum Ausgleich noch einen
 {p} schneidet dem Bonsai ein Blatt ab und entschuldigt sich
 {p} schneidet dem Bonsai zwei Blätter ab und sieht ihn eine Viertelstunde lang an
 Der Bonsai neigt sich jetzt ein wenig nach links, als ginge Wind. {p} wollte das so
@@ -161,12 +161,12 @@ Der Bonsai neigt sich jetzt ein wenig nach links, als ginge Wind. {p} wollte das
 Der Bonsai hat jetzt seinen eigenen Platz. {p} wischt um ihn herum
 Der Bonsai hat jetzt seinen eigenen Platz, und der Besuch redet leiser
 {p} verkauft den Bonsai für {$} und fragt dreimal, wie dort das Licht ist
-{q.s} neues Kleidungsstück passt der Schneiderbüste genau und sonst niemandem
-{p} trägt, was {p} genäht hat, und erwähnt es
-{q} hat etwas Neues zum Anziehen von {p} und dreht sich einmal öfter als nötig
+Das neue Stück für {q} passt der Schneiderbüste wie angegossen und sonst niemandem
+{p} trägt Selbstgenähtes und erwähnt das auch
+{p} hat {q} neu eingekleidet. {q} dreht sich einmal öfter als nötig
 {p} hat für {q} etwas zum Anziehen genäht. Der Spiegel im Flur ist besetzt
 Jemand hat {p.s} Kleid durchs Fenster gesehen und {$} dafür bezahlt
-{p} hat den Löffel verwechselt. Das Zimmer ist bis zur Lampe voll Schaum
+{p} hat Teelöffel und Esslöffel verwechselt. Das Zimmer ist bis zur Lampe voll Schaum
 {p.s} Seife riecht nach etwas. Alle versuchen, nett darüber zu reden
 {n} Stück Lavendelseife. {p} darf jetzt als Letzter aus dem Bad kommen|{n} Stück Lavendelseife. {p} darf jetzt als Letzte aus dem Bad kommen
 {p.s} Seife ist so gut, dass sich die Familie unaufgefordert wäscht
@@ -176,20 +176,20 @@ Jemand hat {p.s} Kleid durchs Fenster gesehen und {$} dafür bezahlt
 {p} hat Ingwerbier angesetzt. Es braucht zwei Tage und keine Zugluft
 {p} horcht am Topf, nickt und geht
 Das Ingwerbier ist fertig: sechs Flaschen. Man sollte sie nicht zu lange warten lassen
-{p} trinkt das Ingwerbier aus, aus Respekt
+{p} trinkt das Ingwerbier bis zum letzten Tropfen, aus Respekt
 {p} macht ein Ingwerbier auf. Das Ingwerbier macht mit
 {p.s} Ingwerbier geht direkt in die Nase, wie es sich gehört
 {p} hat den ganzen Garten abgesucht und den Garten gefunden
-{p} hat {x} ausgegraben. Bezahlt hat es der Rasen
-{p} hat {x} ausgegraben. Das kommt in den Kasten wie ein Kronjuwel
+{p} hat etwas ausgegraben: {x}. Das ging auf Kosten des Rasens
+{p} hat etwas ausgegraben: {x}. Das kommt in die Vitrine wie ein Kronjuwel
 {p} fährt an. Das Brett macht allein weiter, und zwar sehr gut
 {p} fährt allein auf der Rampe, und den guten Sprung hat niemand gesehen
-{p} schlägt {q} auf der Rampe um einen blauen Fleck
+{p} gewinnt auf der Rampe gegen {q}, mit einem blauen Fleck Vorsprung
 {p} bleibt einen Moment länger oben, als die Rampe vorgesehen hatte
 {p.s} Rakete fällt um und gießt {p.s} Schuhe
 {p} zählt allein herunter und sagt zweimal null
 {p.s} Rakete fliegt höher als die von {q}. Jetzt suchen beide ihre
-{p} gewinnt den Wettlauf ins All. Das Material liegt in der Hecke
+{p} gewinnt den Wettlauf ins All. Gelandet wurde in der Hecke
 {p} sitzt im Planschbecken wie ein König mit sehr wenig Land
 {n} Leute im Planschbecken. Das Wasser steht draußen
 {p} hat beide Füße in {q.s} Becken gestellt und gibt sie nicht mehr her
@@ -203,17 +203,17 @@ Vier Türme, ein Graben, eine Fahne. {p} nimmt Buchungen an
 {p.s} Seite hat gewonnen. {q} sitzt im Gras und nimmt es dem Gras übel
 {p.s} Seite gewinnt, und die andere legt sich geschlossen hin
 {p.s} Reifen dreht sich einmal und sucht dann den Boden
-{p} lässt den Reifen allein kreisen und zählt laut, mit Aufrunden
+{p} übt allein mit dem Reifen und zählt laut mit, aufgerundet
 {p.s} Reifen kreist noch, als der von {q} längst liegt
 {p} gewinnt mit dem Reifen und isst dabei einen Apfel
-{p} sagt ihnen Hallo, so laut eine kleine Stimme kann. Jetzt sind sie ausgegangen
+{p} sagt den Tieren Hallo, so laut das mit einer kleinen Stimme geht. Jetzt sind sie ausgegangen
 {p} schaut ganz leise hinein. Es wohnt noch niemand da, und geweckt wurde auch keiner
 {p} schaut hinein und sieht {x}
 {p} zeigt {q}: {x}. Vier Minuten lang sagt niemand ein Wort
 {q} trinkt {p.s} Limonade tapfer aus. Der Zucker steht noch in der Küche
 {p} wartet hinter der Limonade. Die Limonade verliert die Hoffnung
 {p} hat {n} Becher Limonade für {$} verkauft und zählt zweimal nach
-{n} Becher, {$}. {p} denkt über eine zweite Straße nach
+{n} Becher, {$}. {p} denkt über eine Filiale nach
 {p} hat den ganzen Nachmittag auf die alten Sachen aufgepasst. Es sind noch alle da
 {p} hat {n} alte Sachen für {$} verkauft. Der Dachboden atmet auf
 {n} Sachen weg, {$} in der Dose. {p} würde auch den Tisch verkaufen
@@ -233,18 +233,18 @@ Looked at everything in the house that will hold still = Alles im Haus angesehen
 Grew a tree in three weeks and sold it in three minutes = In drei Wochen einen Baum gezogen und in drei Minuten verkauft
 Kept a tree alive for three weeks with a pair of nail scissors = Drei Wochen lang einen Baum mit der Nagelschere am Leben gehalten
 Filled a room with foam and walked out of it as a snowman = Ein Zimmer mit Schaum gefüllt und als Schneemann wieder herausgekommen
-Had three hundred leaflets printed and one letter wrong = Dreihundert Flugblätter gedruckt und einen Buchstaben falsch
+Had three hundred leaflets printed and one letter wrong = Dreihundert Flugblätter gedruckt, alle mit demselben falschen Buchstaben
 “{t}”, says {p}’s leaflet. It has never sold better = „{t}“ steht auf {p.s} Flugblatt. So gut hat es sich noch nie verkauft
 “{t}”. {p}’s leaflet is on every doorstep = „{t}“. {p.s} Flugblatt liegt vor jeder Tür
 {p} reads the sky and says {t} for tomorrow = {p} liest den Himmel und sagt für morgen: {t}
 Dug up a ring that belonged to {p} = Einen Ring ausgegraben, der {p} gehört
 {p} has dug up a ring. {q} lost it years ago and has blamed the magpie ever since = {p} hat einen Ring ausgegraben. {q} hat ihn vor Jahren verloren und seitdem die Elster verdächtigt
-Dug up twelve things and knows a story for each = Zwölf Dinge ausgegraben und kennt zu jedem eine Geschichte
-{p} has dug up {t}. The museum pays {$} and hangs up a photo = {p} hat {t} ausgegraben. Das Museum zahlt {$} und hängt ein Foto auf
+Dug up twelve things and knows a story for each = Zwölf Dinge ausgegraben und zu jedem eine Geschichte parat
+{p} has dug up {t}. The museum pays {$} and hangs up a photo = {p} hat etwas ausgegraben: {t}. Das Museum zahlt {$} und hängt ein Foto auf
 The ginger beer has waited long enough. It has opened itself, all six bottles = Das Ingwerbier hat lange genug gewartet. Es hat sich selbst geöffnet, alle sechs Flaschen
 The ant farm is very quiet = Auf der Ameisenfarm ist es sehr still
 A hundred and forty ants have moved from the farm to the kitchen. They say it is bigger = Hundertvierzig Ameisen sind von der Farm in die Küche gezogen. Dort ist mehr Platz, sagen sie
-Three weeks. The bonsai looks a hundred years old and knows it = Drei Wochen. Der Bonsai sieht aus wie hundert Jahre und weiß das
+Three weeks. The bonsai looks a hundred years old and knows it = Drei Wochen. Der Bonsai sieht aus wie hundert und weiß das
 Five forecasts in a row were right. The local paper now prints {p}’s weather and pays {$} = Fünf Vorhersagen hintereinander haben gestimmt. Die Zeitung druckt jetzt {p.s} Wetter und zahlt {$}
 Was right about the weather five times running = Fünfmal hintereinander mit dem Wetter recht behalten
 {p} had said {t}. Nobody mentions it, all day = {p} hatte „{t}“ gesagt. Niemand erwähnt es, den ganzen Tag
@@ -262,14 +262,14 @@ a biscuit crumb = einen Kekskrümel
 the leg of a fly = ein Fliegenbein
 an onion = eine Zwiebel
 a drop from the pond = einen Tropfen aus dem Teich
-a hair, whose is the question = ein Haar, fragt sich nur von wem
+a hair, whose is the question = ein Haar ungeklärter Herkunft
 the kitchen sponge = den Küchenschwamm
-a snowflake that was = eine Schneeflocke, die eine war
+a snowflake that was = eine ehemalige Schneeflocke
 pollen = Blütenstaub
 salt = Salz
 the wing of a moth = einen Mottenflügel
 jam = Marmelade
-nothing, very sharp = nichts, gestochen scharf
+nothing, very sharp = ein gestochen scharfes Nichts
 a bottle cap = einen Kronkorken
 another bottle cap = noch einen Kronkorken
 a bent spoon = einen verbogenen Löffel
@@ -290,10 +290,10 @@ Bus Arrives on Time, Nobody Ready = Bus pünktlich, niemand fertig
 Who Keeps Ringing at Number Four? = Wer klingelt ständig bei Nummer vier?
 Choir Seeks Tenor, Any Tenor = Chor sucht Tenor, irgendeinen
 Lost: One Glove. Found: Another = Verloren: ein Handschuh. Gefunden: ein anderer
-Mayor Opens New Ditch = Bürgermeisterin eröffnet neuen Raben
+Mayor Opens New Ditch = Bürgermeisterin eröffnet neuen Hasen
 Fresh Fish Sings Every Friday = Jeden Freitag frischer Tisch
 Public Bathing in Soup = Baden im Tee verboten
-Dogs Must Be Carried, Owners on a Lead = Hunde bitte tragen, Besitzer an die Leine
+Dogs Must Be Carried, Owners on a Lead = Hunde sind an der Seine zu führen
 a bar of soap = ein Stück Seife
 a leaflet = ein Flugblatt
 a bottle of ginger beer = eine Flasche Ingwerbier
@@ -302,7 +302,7 @@ a bonsai = ein Bonsai
 A bar of soap by {p} lies on the market table now = Ein Stück Seife von {p} liegt jetzt auf dem Markttisch
 A leaflet by {p} lies on the market table now = Ein Flugblatt von {p} liegt jetzt auf dem Markttisch
 A dress by {p} lies on the market table now = Ein Kleid von {p} liegt jetzt auf dem Markttisch
-A bonsai by {p} lies on the market table now = Ein Bonsai von {p} liegt jetzt auf dem Markttisch
+A bonsai by {p} lies on the market table now = Ein Bonsai von {p} steht jetzt auf dem Markttisch
 Call the world by radio = Die Welt anfunken
 Look through the microscope = Durchs Mikroskop schauen
 Sew something to wear = Etwas zum Anziehen nähen
@@ -322,11 +322,11 @@ Sold eight cups of lemonade in one day and felt like a company = An einem Tag ac
 Shone sixteen shoes in one day and recognises people by them = An einem Tag sechzehn Schuhe geputzt und Leute daran wiedererkannt
 Sold the whole attic and bought some of it back = Den ganzen Dachboden verkauft und einen Teil zurückgekauft
 The rain has moved into the sandcastle and taken it along = Der Regen ist in die Sandburg eingezogen und hat sie mitgenommen
-The igloo is a puddle now. It was a good puddle, as houses go = Das Iglu ist jetzt eine Pfütze. Für ein Haus eine gute Pfütze
+The igloo is a puddle now. It was a good puddle, as houses go = Das Iglu ist jetzt eine Pfütze. Als Haus hat es uns besser gefallen
 Built an igloo with help and lived in it until supper = Mit Hilfe ein Iglu gebaut und bis zum Abendessen darin gewohnt
 Built an igloo alone and lived in it until supper = Allein ein Iglu gebaut und bis zum Abendessen darin gewohnt
 {p} and {q} have built an igloo. There is already a rule about shoes = {p} und {q} haben ein Iglu gebaut. Es gibt schon eine Regel wegen der Schuhe
-{p} has built an igloo and is not at home for anybody = {p} hat ein Iglu gebaut und ist für niemanden zu Hause
+{p} has built an igloo and is not at home for anybody = {p} hat ein Iglu gebaut und ist für niemanden zu sprechen
 nobody at home = niemanden
 a hedgehog who snores = einen Igel, der schnarcht
 two hedgehogs who avoid each other = zwei Igel, die sich aus dem Weg gehen
@@ -345,13 +345,13 @@ A hedgehog has moved in under the leaves. It brought its own = Unter dem Laub is
 The hedgehog has company now. One hears them at supper = Der Igel hat jetzt Gesellschaft. Beim Abendessen hört man sie
 There are small hedgehogs in the hedgehog house, still quite soft = Im Igelhaus gibt es kleine Igel, noch ganz weich
 The young hedgehogs have left, one after the other and without a word = Die jungen Igel sind gegangen, einer nach dem anderen und ohne ein Wort
-Something has moved into the bat box. It only comes out when nobody can see it = In den Fledermauskasten ist etwas eingezogen. Es kommt nur heraus, wenn man es nicht sieht
+Something has moved into the bat box. It only comes out when nobody can see it = In den Fledermauskasten ist etwas eingezogen. Es kommt nur heraus, wenn es keiner sehen kann
 There are five bats in the box now. The mosquitoes are thinking of leaving = Im Kasten sind jetzt fünf Fledermäuse. Die Mücken denken ans Wegziehen
 The bats have young. They are the size of a thumb and hold on tight = Die Fledermäuse haben Junge. Sie sind daumengroß und halten sich gut fest
 The young bats fly by themselves now, mostly around things = Die jungen Fledermäuse fliegen jetzt selbst, meistens um Sachen herum
 A pair of tits has looked at the nest box twice and taken it = Ein Meisenpaar hat den Nistkasten zweimal besichtigt und genommen
 There are eggs in the nest box. The father stands about and looks important = Im Nistkasten liegen Eier. Der Vater steht herum und sieht wichtig aus
-The eggs in the nest box have hatched, and now everybody is hungry = Im Nistkasten ist geschlüpft worden, und jetzt haben alle Hunger
+The eggs in the nest box have hatched, and now everybody is hungry = Im Nistkasten sind die Jungen geschlüpft, und jetzt haben alle Hunger
 The young tits have flown. One of them needed to be talked to for a long time = Die jungen Meisen sind ausgeflogen. Einer musste man lange zureden
 There is something like tapioca in the frog pond. It is looking at us = Im Froschteich schwimmt etwas wie Grießbrei. Es schaut uns an
 The frog pond is full of tadpoles. They have no idea what is coming = Der Froschteich ist voller Kaulquappen. Sie ahnen nicht, was kommt
@@ -360,7 +360,7 @@ The frogs have set out. A few have stayed for the acoustics = Die Frösche sind 
 Saw three hedgehogs no bigger than chestnuts = Drei Igel gesehen, nicht größer als Kastanien
 Stood in the garden at dusk and heard the young bats set out = In der Dämmerung im Garten gestanden und die jungen Fledermäuse losfliegen gehört
 Was there when the smallest tit let go of the edge = Dabei gewesen, als die kleinste Meise den Rand losließ
-Sat by the pond until the frogs forgot about it and began = So lange am Teich gesessen, bis die Frösche es vergaßen und anfingen
+Sat by the pond until the frogs forgot about it and began = So lange am Teich gesessen, bis die Frösche den Besuch vergaßen und anfingen
 Send up the rocket = Rakete steigen lassen
 Clear out the attic and sell it = Dachboden ausräumen und verkaufen
 Earn something with shoes = Mit Schuhen etwas verdienen

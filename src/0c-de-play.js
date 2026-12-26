@@ -20,7 +20,7 @@ den|die Deckenhöhle|Zwei Stühle, eine Decke, eigene Gesetze. Hier beginnt auch
 treehouse|das Baumhaus|Keine Erwachsenen. Das Schild sagt es zweimal, in zwei Schreibweisen.
 trampoline|das Trampolin|Kein Sprung, den die Nachbarn nicht sehen.
 skiprope|das Springseil|Boxer trainieren damit. Sechsjährige auch, nur besser.
-hoop|der Basketballkorb|Hängt genau so hoch wie das Selbstvertrauen.
+hoop|der Basketballkorb|Hängt genauso hoch wie das Selbstvertrauen.
 goal|das Fußballtor|Dahinter beginnt das Gewächshaus der Nachbarn.
 badminton|das Federballnetz|Ein Sport gegen den Wind. Der Wind führt.
 boules|die Boulebahn|Einer wirft, drei besprechen es.
@@ -33,22 +33,22 @@ synth|der Synthesizer|Vierhundert Klänge. Alle nehmen den mit den Streichern.
 highchair|der Hochstuhl|Hebt Kleinkinder auf die Höhe, in der das Werfen beginnt.
 pottychair|das Töpfchen|Jeder Erfolg wird im ganzen Haus verkündet.
 playmat|der Spielbogen|Ein Elefant, ein Stern und ein Spiegel. Am beliebtesten ist der Spiegel.
-mobile|das Mobile|Gehört neben das Bettchen. Bringt Babys zum Schlafen, und wer es aufzieht, gleich mit.
+mobile|das Mobile|Gehört neben das Bettchen. Bringt Babys zum Schlafen und den, der es aufzieht, gleich mit.
 pushcart|der Schiebewagen|Trägt Bausteine, Mut und ab und zu die Katze.
 xylo|das Xylofon|Ein Geschenk von Verwandten, die weit weg wohnen.
 picbooks|die Bilderbuchecke|Die Ente findet ihren Hut. Jeden einzelnen Abend.
 cuddly|das Kuscheltier|Es wird bald jemandem gehören. Nicht für eine Woche, sondern fürs Leben.
 playhorse|das Schaukelpferd|Galoppiert seit vierzig Jahren und ist immer noch im selben Zimmer.
 crayons|der Maltisch|Papier ist genug da. Manche Künstler bevorzugen Wände.
-project|der Basteltisch|Ein Vulkan, fällig morgen. Es ist immer morgen.
+project|der Basteltisch|Ein Vulkan, Abgabe morgen. Abgabe ist immer morgen.
 sciencekit|der Forscherkasten|Ab acht Jahren. Vorhänge sind nicht im Lieferumfang.
 bicycle|das Fahrrad|Verlernen kann man es nicht. Lernen ist eine andere Frage.
 coffeepot|die Kaffeemaschine|Eine Kanne für sechs, oder für einen mit Abgabetermin.
-toaster|der Toaster|Kennt zwei Stufen: Brot und Beweismittel.
+toaster|der Toaster|Kennt zwei Stufen: Brot und Brikett.
 microwave|die Mikrowelle|Außen heiß, innen gefroren. Wie manche Familien.
 mixer|die Küchenmaschine|Kekse für alle. Eingeschaltet wird immer zuletzt.
 hoover|der Staubsauger|Frisst Staub, Murmeln und einen Ohrring im Jahr.
-robovac|der Saugroboter|Fleißig, unermüdlich und in Angst vor Socken.
+robovac|der Saugroboter|Fleißig, unermüdlich und hat Angst vor Socken.
 washer|die Waschmaschine|Hinein gehen immer zwei Socken.
 clothesline|die Wäscheleine|So erfährt die Straße am schnellsten, was man drunter trägt.
 ironing|das Bügelbrett|Lässt sich leicht zusammenklappen. In der Praxis sind Finger dazwischen.
@@ -78,7 +78,7 @@ pingpong|Tischtennis spielen
 badminton|Federball spielen
 padgame|An der Konsole spielen
 jigsaw|Puzzeln
-hopscotch|Himmel und Hölle spielen
+hopscotch|Hüpfkästchen spielen
 marbles|Mit Murmeln spielen
 dolls|Mit dem Puppenhaus spielen
 trains|Züge fahren lassen
@@ -90,7 +90,7 @@ skiprope|Seil springen
 hoop|Körbe werfen
 football|Fußball spielen
 boules|Boule spielen
-campfire|Am Feuer sitzen
+campfire|Am Lagerfeuer sitzen
 picbook|Bilderbuch ansehen
 science|Ein Experiment machen
 project|Am Schulprojekt bauen
@@ -106,16 +106,16 @@ whisk|Kekse backen
 sew|Etwas nähen
 typewrite|Geschichte für die Zeitung tippen
 numbers|Nach Zahlen malen
-pottery|Einen Topf drehen
+pottery|Töpfern
 shipkit|Am Flaschenschiff bauen
 chem|Zwei Dinge zusammenkippen
 crystal|In den Äther lauschen
 massage|Sich durchkneten lassen
 hammock|In der Hängematte schaukeln
 photolook|Fotos ansehen
-ducks2|Enten fahren lassen
+ducks2|Enten schwimmen lassen
 cuppa|Kaffee trinken
-brew|Kanne Kaffee kochen
+brew|Kaffee kochen
 cuddly|Kuscheln
 hide|Verstecken spielen
 kite|Drachen steigen lassen
@@ -167,9 +167,9 @@ Repariert. {p} betrachtet es etwas länger als nötig
 {p} hat eine Patience gelegt und um zwei Karten verloren
 {p} gewinnt gegen {q}, und {q} will noch eine Runde. Und noch eine
 {p} gewinnt mit dem schlechtesten Blatt des Abends
-{p} gewinnt den Topf. {q} zahlt in sehr kleinen Münzen
+{p} gewinnt den Pott. {q} zahlt in sehr kleinen Münzen
 {p} gewinnt. {q} liest noch einmal die Regeln
-{p} gewinnt. Die fehlende Figur war ein Knopf, wie immer
+{p} gewinnt. Für die fehlende Figur ist wie immer ein Knopf eingesprungen
 {p} trifft neunmal die Scheibe und sonst die Wand
 {p} schlägt {q}. Die Lampe war ein Glückstreffer
 {p} gewinnt, und niemand ist verletzt. Beim Darts zählt das doppelt
@@ -178,7 +178,7 @@ Repariert. {p} betrachtet es etwas länger als nötig
 {p} räumt den Tisch ab und kreidet das Queue, als wäre nichts gewesen
 {p} gewinnt zehn zu acht. {q} gibt dem linken Torwart die Schuld
 {p} gewinnt. Kurbeln ist ab sofort verboten
-{p} gewinnt gegen {q} mit zwei Punkten und einem Netzroller
+{p} gewinnt gegen {q} mit zwei Punkten Vorsprung und einem Netzroller
 {p} gewinnt. Der Ball liegt noch unter dem Kühlschrank
 {p} gewinnt gegen {q} und den Wind
 {p} gewinnt. Drei Federbälle wohnen jetzt auf dem Dach
@@ -226,8 +226,8 @@ Der Rat des Baumhauses hat getagt und den Spinat verboten
 Der Vulkan ist seitwärts ausgebrochen. {p} bekommt Punkte für Mut
 Der Vulkan ist ausgebrochen! {p} und {q} haben Farbe in den Haaren
 Der Vulkan ist perfekt ausgebrochen. In der Schule wird {p} gefragt, wie viel {q} geholfen hat
-{p} hat einen Drink mit Gewürzgurken erfunden. Dabei bleibt es
-{p.s} neuer Drink schmeckt nach Urlaub, nur nicht, nach welchem
+{p} hat einen Drink mit Gewürzgurken erfunden. Einen zweiten gibt es nicht
+{p.s} neuer Drink schmeckt nach Urlaub. Man weiß nur nicht, nach welchem
 {p} hat einen Drink erfunden. Alle wollen das Rezept, {p} kennt es nicht
 {p} hat Holz nachgelegt und starrt ins Feuer wie ein Kapitän in Rente
 {p} hat das Aquarium geputzt. Die Fische sind beleidigt
@@ -236,7 +236,7 @@ Der Vulkan ist perfekt ausgebrochen. In der Schule wird {p} gefragt, wie viel {q
 {p} spielt das Lied mit dem einen Ton
 {p} spielt eine Melodie, und es ist auch eine
 {p.s} Toast ist fertig. Schon seit einer ganzen Weile
-{p} hat Toast gemacht. Er ist auf der richtigen Seite gelandet
+{p} hat Toast gemacht. Er ist mit der Butterseite nach oben gelandet
 {p} fängt den Toast in der Luft. Zeugen gibt es keine
 {p} hat ein Ei warm gemacht. Das Ei ist jetzt überall
 Abendessen für {p}: am Rand heiß, in der Mitte Winter
@@ -256,8 +256,8 @@ Die Zeitung druckt {p.s} Geschichte, unter dem Wetter
 {p} hat das Bild fertig und keine einzige Zahl verwechselt
 Aus {p.s} Vase wurde eine Schale, dann ein Teller, dann eine Frage
 {p} hat einen Aschenbecher getöpfert. Hier raucht niemand
-{p} hat einen Topf gedreht, der steht, wenn man ihn anlehnt
-{p} hat eine Vase gedreht. Verkauft war sie, bevor sie trocken war
+{p} hat einen Topf getöpfert, der steht, wenn man ihn anlehnt
+{p} hat eine Vase getöpfert. Verkauft war sie, bevor sie trocken war
 {p} hat geniest. Der Mast ist irgendwo im Teppich
 Das Schiff ist zu {n} Prozent fertig. {p} hält die Luft an
 {p} zieht am Faden, und die Segel gehen hoch. Einen Moment lang sagt niemand etwas
@@ -273,11 +273,11 @@ Das Schiff ist zu {n} Prozent fertig. {p} hält die Luft an
 {p} steht zwei Zentimeter größer wieder auf
 Die Hängematte hat sich einmal gedreht, und {p} mit ihr
 {p} hat eine Stunde lang nichts getan, und zwar gut
-{p} hat sich die Fotos angesehen. Wer hatte diese Hosen ausgesucht?
+{p} hat sich die Fotos angesehen. Wer hat bloß diese Hosen ausgesucht?
 {p.s} Enten haben den Badezimmerboden erobert
 {p} hatte vier Tassen Kaffee und kann jetzt Farben hören
 {p} hat den ersten Kaffee getrunken und ist wieder ein Mensch
-{p.s} Kaffee kann man in Scheiben schneiden
+In {p.s} Kaffee bleibt der Löffel stehen
 {p.s} Kaffee weckt höflich das ganze Haus
 {t.s} Ohr hängt an einem Faden. {p} ist sehr tapfer
 {p} hat {t} alles erzählt. {t} sagt es nicht weiter
@@ -292,14 +292,14 @@ Die Hängematte hat sich einmal gedreht, und {p} mit ihr
 {p} hat gesaugt. Der Staub ist aufs Regal umgezogen
 {p} hat gesaugt und dabei Münzen, einen Knopf und einen Zahn gefunden
 {p} hat den Roboter losgeschickt. Er fing mit derselben Ecke an wie immer
-{p} hat die Waschmaschine angestellt und sieht ihr zu wie dem Fernseher
+{p} hat die Waschmaschine angestellt und sitzt davor wie vor dem Fernseher
 Eine rote Socke war in der Wäsche. Die Familie trägt zwei Tage lang Rosa
 Neun Socken gingen hinein, acht kamen heraus. Niemand wundert sich
 {p} hat Wäsche aufgehängt. Die Hosen sind gefroren und stehen jetzt von allein
 {p} hat Wäsche aufgehängt. Die ganze Straße kennt jetzt die Schlafanzüge
 {p} hat die Wäsche abgenommen. Sie riecht nach Wind
 {p} hat ein Hemd gebügelt, dann klingelte das Telefon. Das Hemd hat jetzt ein Fenster
-{p} hat alles gebügelt, sogar die Socken. Im Büro wird man es merken
+{p} hat alles gebügelt, sogar die Socken. Bei der Arbeit wird es auffallen
 Mit {p.s} Bügelfalten könnte man Brot schneiden
 {p} hat einen Daumen fotografiert, dahinter {q}
 {p} hat ein Foto gemacht. {q} hat natürlich geblinzelt
@@ -315,13 +315,13 @@ Die Zeitkapsel ist vergraben. {p} will jetzt schon wissen, was drin ist
 {p} hat die Zeitkapsel nach {n} {n?Tag|Tagen} ausgegraben. Alles sieht genauso aus wie letzte Woche
 {p} hat die Zeitkapsel nach {n} Tagen geöffnet: eine Fahrkarte, ein Milchzahn und eine Liste mit Plänen
 {p} hat die Zeitkapsel nach {n} Tagen geöffnet. Darin liegt ein Zettel von {q}. Eine Weile sagt niemand etwas
-{q} trägt die Möhren. {p} auch
+{q} trägt heute Möhre. {p} auch
 {p} war ein Flugzeug, ein Zug und ein Lastwagen. {q} hat den Lastwagen gegessen
 {q} hat alles aufgegessen. {p} traut der Sache nicht ganz
 {p} hat es geschafft, und zwar an der richtigen Stelle! Das ganze Haus weiß es
 {q} hat den Elefanten kennengelernt und ist einverstanden
 {p} hat das Mobile aufgezogen und ist noch vor dem Baby eingeschlafen
-{p} hat das Mobile aufgezogen. Die Sterne drehen sich, ein wenig zu tief gestimmt
+{p} hat das Mobile aufgezogen. Die Sterne drehen sich, und die Melodie eiert ein wenig
 {p} hat drei Bausteine und einen Schuh geliefert
 {p} hat ein Pferd an die Wand gemalt. Geplant war Lebensgröße
 {p.s} Bild hängt am Kühlschrank: die Familie und eine sehr große Katze
@@ -329,17 +329,17 @@ Die Zeitkapsel ist vergraben. {p} will jetzt schon wissen, was drin ist
 {p} hat das Pferd von der Wand geschrubbt. Die Ohren kann man noch ahnen
 {p} nennt es Kunst. {q} bittet um eine größere Wand
 {p} hat geübt. Nebenan ging ein Fenster zu
-{p} hat einen Walzer geübt. Fast hätte er sich gedreht
+{p} hat einen Walzer geübt. Zwei von drei Vierteln saßen schon
 {p} hat gespielt, und draußen ist jemand stehen geblieben
 {p} und die anderen haben zusammen angefangen. Danach spielte jeder für sich
 {p} und die anderen haben gespielt, und an einer Stelle war es Musik
 {p} und die anderen haben gespielt, als hätten sie nie etwas anderes getan
-{t} haben gespielt. Die Gäste fragten nach dem Heimweg
-{t} haben für die Gäste gespielt. Im Hut waren {$}
-{t} haben gespielt, und niemand ging ans Büfett. Im Hut waren {$}
-{p} hat an der Straße {$} verdient. Einen Teil davon fürs Aufhören
-{p} hat an der Straße {$} verdient, dazu ein Winken aus dem Bus
-{p} hat an der Straße {$} verdient. Jemand hat dafür den Bus verpasst`;
+Konzert von „{t}“. Die Gäste fragten nach dem Heimweg
+Konzert von „{t}“ für die Gäste. Im Hut waren {$}
+Konzert von „{t}“, und niemand ging ans Büfett. Im Hut waren {$}
+{p} hat mit Straßenmusik {$} verdient. Einen Teil davon fürs Aufhören
+{p} hat mit Straßenmusik {$} verdient, dazu ein Winken aus dem Bus
+{p} hat mit Straßenmusik {$} verdient. Jemand hat dafür den Bus verpasst`;
   const rest = String.raw`
 Games = Spiele
 Music = Musik
@@ -352,7 +352,7 @@ For {$} = Um {$}
 To {p} = An {p}
 Of {p} = Von {p}
 Everybody together = Alle zusammen
-Watch = Zusehen
+Watch = Zuschauen
 Sing = Singen
 Make music = Musik machen
 Play in the band = In der Band spielen
@@ -367,7 +367,7 @@ Cuddle {t} = Mit {t} kuscheln
 {p} can ride a bicycle! = {p} kann Rad fahren!
 Win a game = Ein Spiel gewinnen
 Play a board game = Ein Brettspiel spielen
-Sit by a campfire = An einem Feuer sitzen
+Sit by a campfire = Am Lagerfeuer sitzen
 Take a photo of somebody = Jemanden fotografieren
 Sit in the tree house = Im Baumhaus sitzen
 Work on the ship in the bottle = Am Flaschenschiff bauen
@@ -389,7 +389,7 @@ Put something into a time capsule and promised not to tell = Etwas in eine Zeitk
 Opened a time capsule after {n} days and recognised nothing but the handwriting = Nach {n} Tagen eine Zeitkapsel geöffnet und nur die Handschrift erkannt
 {p} called it art = {p} hat es Kunst genannt
 Played together until nobody wanted to go to bed = Zusammen gespielt, bis niemand mehr ins Bett wollte
-First concert with {t} = Erstes Konzert mit {t}
+First concert with {t} = Erstes Konzert mit „{t}“
 Writes letters with {p} = Schreibt sich Briefe mit {p}
 The Late Buses = Die letzten Busse
 Four Left Shoes = Vier linke Schuhe

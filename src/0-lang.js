@@ -54,7 +54,7 @@ const Lang = (() => {
     const e = node?.nodeType === 3 ? node.parentElement : node, b = e?.closest('.relc,.fam button,.dlg,#cas'); let p;
     if (b?.matches('.relc')) p = person(b.querySelector('b')?.textContent.replace(/[^\p{L}\p{N}'’.-]+$/u, '') || '');
     else if (b?.matches('.fam button')) p = person(b.firstChild.data || '');
-    else if (b?.matches('.dlg') && G) { const t = Lang.en(b, 'aria-label') || ''; p = fam().find(p => t.includes(p.first)); }
+    else if (b?.matches('.dlg') && G) { const w = (Lang.en(b, 'aria-label') || '').split(/[^\p{L}-]+/u), named = p => w.includes(p.first); p = fam().find(named) || G.people.find(named); }
     else if (b && typeof cas === 'object' && cas) p = cas.m[cas.i];
     return (p || (G && selP()))?.g || 'm';
   }

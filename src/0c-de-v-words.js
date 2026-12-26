@@ -35,8 +35,8 @@ Under Buy there is a counter for a shop of your own. The family book under Story
 @Beetles = die Käfer
 The {o} are in the way = {o.Der} ist im Weg
 Fire! The {o} are burning = Feuer! {o.Der} brennt
-The two bowls are in the way = Die Näpfe sind im Weg
-The slalom poles are in the way = Die Slalomstangen sind im Weg
-The muddy paws are in the way = Die Pfotenabdrücke sind im Weg
+The two bowls are in the way = Der Doppelnapf ist im Weg
+The slalom poles are in the way = Die Slalomstrecke ist im Weg
+The muddy paws are in the way = Die Pfotenspur ist im Weg
 The beetles are in the way = Die Käfer sind im Weg
 `);

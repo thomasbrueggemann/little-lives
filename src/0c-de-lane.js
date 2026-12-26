@@ -14,7 +14,7 @@ They swap cuttings. By now both gardens are the same garden. = Sie tauschen Able
 #: ~good chess
 There is a game of chess between them that has been going on for weeks. = Zwischen ihnen läuft seit Wochen eine Partie Schach.
 #: ~good jog
-They run together. One talks, the other needs the air. = Sie laufen zusammen. Eine Hälfte redet, die andere braucht die Luft.
+They run together. One talks, the other needs the air. = Sie laufen zusammen. Das Reden ist einseitig, die Atemnot auch.
 #: ~good quiet
 They said nothing to each other for an hour, and both of them enjoyed it. = Sie haben eine Stunde lang nichts gesagt, und beide haben es genossen.
 #: ~good talk
@@ -42,7 +42,7 @@ They play football against the garage door. The garage door is ahead. = Sie spie
 #: ~good lemon
 They sold lemonade for a whole afternoon and drank the profit. = Sie haben einen Nachmittag lang Limonade verkauft und den Gewinn ausgetrunken.
 #: ~bad hedge
-It is about the hedge. It grows on both sides, and only one of them cuts it. = Es geht um die Hecke. Sie wächst auf beiden Seiten, und nur eine Seite schneidet.
+It is about the hedge. It grows on both sides, and only one of them cuts it. = Es geht um die Hecke. Sie wächst auf beiden Seiten, geschnitten wird sie nur auf einer.
 #: ~bad bins
 It is about the bins, and who put what into which. = Es geht um die Mülltonnen und darum, wer was in welche geworfen hat.
 #: ~bad noise
@@ -62,7 +62,7 @@ Somebody asked for the recipe and then told everybody what is wrong with it. = J
 #: ~bad move
 Somebody took back a move at chess. It was the queen. = Jemand hat beim Schach einen Zug zurückgenommen. Es war die Dame.
 #: ~bad work
-They work in the same place, and only one of them was thanked. = Sie arbeiten am selben Ort, und nur einer von beiden hat ein Danke bekommen.
+They work in the same place, and only one of them was thanked. = Sie arbeiten am selben Ort, aber das Lob hat nur für eine Person gereicht.
 #: ~bad borrow
 It is about a book that came back without its last page. = Es geht um ein Buch, das ohne die letzte Seite zurückkam.
 #: ~bad weather
@@ -112,7 +112,7 @@ They have known each other since they were this small. = Sie kennen sich, seit s
 {p} and {q} had words. {t} = {p} und {q} sind aneinandergeraten. {t}
 #: ~row why
 It was about how one loads a dishwasher. = Es ging darum, wie man eine Spülmaschine einräumt.
-It was about the thermostat, as always in history. = Es ging um die Heizung, wie immer in der Geschichte.
+It was about the thermostat, as always in history. = Es ging um die Heizung, wie immer in der Weltgeschichte.
 It was about a map. They are not lost, they say. = Es ging um eine Landkarte. Verlaufen haben sie sich nicht, sagen sie.
 It was about the last yoghurt, and it was a matter of principle. = Es ging um den letzten Joghurt, und zwar ums Prinzip.
 #: ~engaged
@@ -121,7 +121,7 @@ It was about the last yoghurt, and it was a matter of principle. = Es ging um de
 #: ~wed
 {p} and {q} got married. {t} = {p} und {q} haben geheiratet. {t}
 #: ~wed how
-Everybody cried, the baker because of the bill. = Alle haben geweint, der Bäcker wegen der Rechnung.
+Everybody cried, the baker because of the bill. = Alle haben geweint, einige erst bei der Rechnung.
 The rings came by bicycle. = Die Ringe kamen mit dem Fahrrad.
 There was dancing until the neighbours came, and then with the neighbours. = Es wurde getanzt, bis die Nachbarn kamen, und dann mit den Nachbarn.
 #: ~split
@@ -133,7 +133,7 @@ It turned out that they like nothing about each other but the name. = Es stellte
 #: ~why row
 There had been a lot of doors lately. = In letzter Zeit haben viele Türen geknallt.
 #: ~why drift
-Nobody did anything wrong. That was more or less the problem. = Niemand hat etwas falsch gemacht. Das war ungefähr das Problem.
+Nobody did anything wrong. That was more or less the problem. = Niemand hat etwas falsch gemacht. Das war so ziemlich das ganze Problem.
 #: ~why affair
 There was a third toothbrush. = Es gab eine dritte Zahnbürste.
 #: ~found
@@ -149,7 +149,7 @@ One does not come home from fishing with dry boots every time. = Vom Angeln komm
 #: ~jobless
 {p} is out of work. {t} = {p} ist ohne Arbeit. {t}
 #: ~job late
-Being late was not the problem. Being late on the first day of the week that began on Wednesday was. = Zuspätkommen war nicht das Problem. Am Mittwoch zum Montag zu kommen schon.
+Being late was not the problem. Being late on the first day of the week that began on Wednesday was. = Zuspätkommen war nicht das Problem. Den Montag erst am Mittwoch anzutreten schon.
 Somebody else can sleep at that desk now. = Am Schreibtisch darf jetzt jemand anders schlafen.
 #: ~job cheek
 There was an honest talk with the boss. Only one of them wanted it. = Es gab ein ehrliches Gespräch mit der Leitung. Nur eine Seite hatte es gewollt.
@@ -224,7 +224,7 @@ Chess in the rain = Schach im Regen
 #: ~cup kart
 Soapbox race = Seifenkistenrennen
 #: ~cup stairs
-Up and down the library steps = Die Treppe der Bücherei hinauf und hinunter
+Up and down the library steps = Treppenlauf an der Bibliothek
 #: ~cup speech
 Shortest speech on the lane = Kürzeste Rede der Straße
 #: ~leave
@@ -259,10 +259,10 @@ The {f} family has moved in. {t} = Familie {f} ist eingezogen. {t}
 {q} got off the bus with a label round the neck. {p} was on the label = {q} ist mit einem Schild um den Hals aus dem Bus gestiegen. Auf dem Schild stand {p}
 #: ~came why
 It was only going to be a U-turn, but then the light was so nice. = Eigentlich sollte es nur ein Wendemanöver werden, aber dann war das Licht so schön.
-It was because of the garden, officially, and because of the rent. = Offiziell war es wegen des Gartens. Und sonst wegen der Miete.
+It was because of the garden, officially, and because of the rent. = Offiziell war es wegen des Gartens, inoffiziell wegen der Miete.
 There are nineteen boxes, and on all of them it says “Kitchen”. = Es sind neunzehn Kartons, und auf allen steht „Küche“.
 #: ~card sea
-Dear all, the sea is on the left when one looks to the right. We think of you whenever it is quiet. {p} = Ihr Lieben, das Meer ist links, wenn man nach rechts schaut. Wir denken an euch, sobald es still ist. {p}
+Dear all, the sea is on the left when one looks to the right. We think of you whenever it is quiet. {p} = Ihr Lieben, das Meer ist links, wenn man nach rechts schaut. Wir denken an euch, immer wenn es still ist. {p}
 #: ~card job
 Dear all, the lift works, and I miss the stairs. Say hello to the hedge. {p} = Ihr Lieben, der Aufzug geht, und mir fehlt die Treppe. Grüßt die Hecke. {p}
 #: ~card gran
@@ -317,15 +317,15 @@ To be really good at one thing = Eine Sache richtig gut können
 #: ~g baby 0
 There will be a cradle at {p}’s house soon. = Bei {p} steht bald eine Wiege.
 #: ~g baby 1
-{p} is expecting three, and one of them has teeth. = {p} erwartet drei, und eines davon hat schon Zähne.
+{p} is expecting three, and one of them has teeth. = {p} erwartet Drillinge, und einer hat schon Zähne.
 # the lane and us: 6t-lane.js
 {q}: “{t}” = {q}: „{t}“
 #: ~g us kind 0
-The {f} family would give away its last umbrella. = Familie {f} würde ihren letzten Schirm hergeben.
+The {f} family would give away its last umbrella. = Familie {f} würde ihr letztes Hemd hergeben, frisch gebügelt.
 #: ~g us kind 1
 The {f} family is so generous that there must be something behind it. = Familie {f} ist so großzügig, dass etwas dahinterstecken muss.
 #: ~g us host 0
-One does not have to be hungry at the {f} house, but it helps. = Bei Familie {f} muss man keinen Hunger haben, aber es hilft.
+One does not have to be hungry at the {f} house, but it helps. = Zu Familie {f} sollte man hungrig gehen. Hungrig geht dort niemand wieder weg.
 #: ~g us host 1
 The {f} family once had a party that is still going on. = Bei Familie {f} gab es ein Fest, das noch immer läuft.
 #: ~g us cook 0
@@ -333,7 +333,7 @@ The {f} family can cook. Even the smell is filling. = Familie {f} kann kochen. S
 #: ~g us cook 1
 The {f} family has a chef in the cellar. = Familie {f} hält sich einen Koch im Keller.
 #: ~g us famous 0
-Somebody from the {f} family has been in the paper. = Jemand aus Familie {f} stand in der Zeitung.
+Somebody from the {f} family has been in the paper. = Jemand aus der Familie {f} stand in der Zeitung.
 #: ~g us famous 1
 The {f} family is only famous because of the hair. = Familie {f} ist nur wegen der Frisur berühmt.
 #: ~g us odd 0
@@ -349,7 +349,7 @@ At the {f} house they turn night into day, and one can hear it. = Bei Familie {f
 #: ~g us noisy 1
 The {f} family has a brass band in the bathroom. = Familie {f} hat eine Blaskapelle im Bad.
 #: ~g us scandal 0
-At the {f} house not everybody goes in by the front door. = Bei Familie {f} geht nicht jeder durch die Vordertür.
+At the {f} house not everybody goes in by the front door. = Bei Familie {f} kommt nicht jeder Besuch durch die Vordertür.
 #: ~g us scandal 1
 The {f} family is really two families. = Familie {f} besteht eigentlich aus zwei Familien.
 #: ~g us sharp 0
@@ -357,7 +357,7 @@ One should not start anything with the {f} family. = Mit Familie {f} sollte man 
 #: ~g us sharp 1
 The {f} family has bitten the postman, not the other way round. = Familie {f} hat den Briefträger gebissen, nicht umgekehrt.
 #: ~g us stingy 0
-The {f} family counts the sugar. = Familie {f} zählt den Zucker.
+The {f} family counts the sugar. = Familie {f} zählt die Zuckerwürfel nach.
 #: ~g us stingy 1
 The {f} family has put a lock on the garden hose. = Familie {f} hat den Gartenschlauch abgeschlossen.
 #: ~because party
@@ -410,8 +410,8 @@ the punch bowl = die Bowleschüssel
 the waffle iron = das Waffeleisen
 the big saucepan = der große Topf
 #: ~lend back
-{q} has brought something back: {u}. There is jam in it, as thanks = {q} hat etwas zurückgebracht: {u}. Darin steht ein Glas Marmelade, zum Dank
-{q} has brought something back: {u}. It is cleaner than before, which is a little embarrassing = {q} hat etwas zurückgebracht: {u}. Alles sauberer als vorher, was ein wenig peinlich ist
+{q} has brought something back: {u}. There is jam in it, as thanks = {q} hat etwas zurückgebracht: {u}. Ein Glas Marmelade gab es dazu, zum Dank
+{q} has brought something back: {u}. It is cleaner than before, which is a little embarrassing = {q} hat etwas zurückgebracht: {u}. Sauberer als vorher, was ein wenig peinlich ist
 #: ~lend yes
 {q} blushes and gives it back at once: {u} = {q} wird rot und gibt es sofort zurück: {u}
 #: ~lend no
@@ -428,7 +428,7 @@ It is forty metres. They are taking the car = Es sind vierzig Meter. Sie nehmen 
 #: ~adv 1
 Dear {p}, you were right, about {r} and everything else. I tell everybody that it was my idea. {q} = Hallo {p}, das mit {r} war der richtige Rat, und der Rest auch. Ich erzähle allen, es sei meine Idee gewesen. {q}
 #: ~adv 0
-Dear {p}, I did what you said, and {r} laughed. Not in a good way. Next time I will ask the hedge. {q} = Hallo {p}, ich habe getan, was du gesagt hast, und {r} hat gelacht. Nicht auf gute Art. Beim nächsten Mal frage ich die Hecke. {q}
+Dear {p}, I did what you said, and {r} laughed. Not in a good way. Next time I will ask the hedge. {q} = Hallo {p}, ich habe getan, was du gesagt hast, und {r} hat gelacht. Leider über mich. Beim nächsten Mal frage ich die Hecke. {q}
 #: ~v cake
 There is cake = Es gibt Kuchen
 {q} is standing at the door with a cake. It leans a little, like everything that is made with love. = {q} steht mit einem Kuchen vor der Tür. Er ist ein wenig schief, wie alles, was mit Liebe gemacht ist.
@@ -448,10 +448,10 @@ Of course = Na klar
 Rather not = Lieber nicht
 #: ~v borrow a
 {q} promises to take good care of it. The last one said that, too = {q} verspricht, gut darauf aufzupassen. Das hat der Letzte auch gesagt
-{q} quite understands. The whole lane will understand by this evening = {q} versteht das gut. Bis heute Abend versteht es die ganze Straße
+{q} quite understands. The whole lane will understand by this evening = {q} hat volles Verständnis. Bis heute Abend weiß die ganze Straße Bescheid
 #: ~v noise
 About the music = Wegen der Musik
-{q} has not slept, and one can see it. {q2} knows all the words by now. = {q} hat nicht geschlafen, und das sieht man. Inzwischen sitzen alle Strophen.
+{q} has not slept, and one can see it. {q2} knows all the words by now. = {q} hat nicht geschlafen, und das sieht man. Dafür kann {q2} jetzt alle Strophen.
 {q} likes music, especially the kind that stops. = {q} mag Musik, vor allem die, die aufhört.
 #: ~v noise o
 We are sorry = Das tut uns leid
@@ -501,13 +501,13 @@ We are coming = Wir kommen
 Not tonight = Heute nicht
 #: ~v party a
 {q} runs ahead to hide the good glasses = {q} läuft voraus, um die guten Gläser zu verstecken
-{q} will put some aside. That was not a promise, that was a warning = {q} hebt etwas auf. Das war kein Versprechen, sondern eine Warnung
+{q} will put some aside. That was not a promise, that was a warning = {q} hebt euch etwas auf. Das war kein Versprechen, sondern eine Warnung
 #: ~v job
 A chair is free = Ein Stuhl ist frei
 Where {q} works ({u}) somebody has left, and nobody has noticed yet. {p} could start tomorrow. = Wo {q} arbeitet ({u}), ist jemand gegangen, und noch hat es niemand bemerkt. {p} könnte morgen anfangen.
 #: ~v job o
 {p} takes it = {p} nimmt an
-We like the mornings as they are = Uns gefallen die Vormittage, wie sie sind
+We like the mornings as they are = Uns gefallen die Vormittage so, wie sie sind
 #: ~v job a
 {q} shows the way to the coffee. The rest one can learn = {q} zeigt den Weg zum Kaffee. Der Rest lässt sich lernen
 {q} can understand that, and yawns = {q} kann das verstehen und gähnt
@@ -519,7 +519,7 @@ Off you go = Na los
 Not today = Heute nicht
 #: ~v child a
 One can hear them as far as the pond. That is how one knows that all is well = Man hört sie bis zum Teich. Daran merkt man, dass alles gut ist
-{q} leaves the stick here. In case somebody changes their mind = {q} lässt den Stock da. Falls es sich jemand anders überlegt
+{q} leaves the stick here. In case somebody changes their mind = {q} lässt den Stock da. Falls ihr es euch anders überlegt
 #: ~v love
 Flowers for {r} = Blumen für {r}
 {q} has rehearsed a sentence, and it is gone. There are flowers instead. = {q} hat einen Satz geübt, und jetzt ist er weg. Dafür gibt es Blumen.
@@ -550,7 +550,7 @@ It is jam now. A lot of jam = Jetzt ist es Marmelade. Sehr viel Marmelade
 #: ~knock 0
 A small collection = Eine kleine Sammlung
 {q} is collecting for a bench by the pond. One can have one’s name on it, very small. = {q} sammelt für eine Bank am Teich. Wer will, steht mit Namen darauf, sehr klein.
-Give $20 = 20 $ geben
+Give $20 = 20 $ geben
 Sit on the wall instead = Lieber auf der Mauer sitzen
 There is a bench now. One has to know where the name is = Es gibt jetzt eine Bank. Man muss wissen, wo der Name steht
 {q} sits down on the wall to try it out, and says nothing for a long time = {q} setzt sich zur Probe auf die Mauer und sagt lange nichts
@@ -565,7 +565,7 @@ An hour later a quarter of a cake is standing on the doorstep = Eine Stunde spä
 Locked out = Ausgesperrt
 {q} is standing outside in slippers. The key is inside, and so is the soup. = {q} steht in Hausschuhen draußen. Der Schlüssel ist drinnen, die Suppe auch.
 Come in and wait = Komm rein und warte
-Try the window = Das Fenster probieren
+Try the window = Versuch es am Fenster
 {q} may wait here for the locksmith. He is also waiting for somebody = {q} darf hier auf den Schlüsseldienst warten. Der wartet auch auf jemanden
 The window is open now. It will stay open for a while = Das Fenster ist jetzt offen. Es bleibt auch noch eine Weile offen
 #: ~knock 3
@@ -577,7 +577,7 @@ The cat goes next door and asks there = Die Katze geht nach nebenan und fragt do
 It drank, sat in the armchair for an hour and left by the front door = Sie hat getrunken, eine Stunde im Sessel gesessen und das Haus durch die Vordertür verlassen
 #: ~knock 4
 A raffle = Eine Tombola
-{q} is selling tickets for $5. First prize is a goose, or its weight in jam. = {q} verkauft Lose für 5 $. Der Hauptgewinn ist eine Gans oder ihr Gewicht in Marmelade.
+{q} is selling tickets for $5. First prize is a goose, or its weight in jam. = {q} verkauft Lose für 5 $. Der Hauptgewinn ist eine Gans oder ihr Gewicht in Marmelade.
 One ticket, please = Ein Los, bitte
 No goose, thank you = Keine Gans, danke
 Nothing this time. The goose looks relieved = Diesmal nichts. Die Gans sieht erleichtert aus
@@ -667,7 +667,7 @@ Ottilie Wren/Bruno Wren = Ottilie Wren/Bruno Wren
 Knows eleven lullabies, three of them loud. = Kennt elf Schlaflieder, drei davon laut.
 She once looked after a child who never slept. Today he is a night watchman. = Sie hat einmal auf ein Kind aufgepasst, das nie schlief. Heute ist es Nachtwächter.
 She writes to all her children on their birthdays. There are sixty-two. Nobody has ever asked about hers. = Sie schreibt all ihren Kindern zum Geburtstag. Es sind zweiundsechzig. Nach ihrem hat noch niemand gefragt.
-It is on Sunday. She mentioned it the way one mentions the weather. = Er ist am Sonntag. Sie hat es erwähnt, wie man das Wetter erwähnt.
+It is on Sunday. She mentioned it the way one mentions the weather. = Ihr eigener ist am Sonntag. Sie hat es erwähnt, wie man das Wetter erwähnt.
 Write to all sixty-two = Allen zweiundsechzig schreiben
 Bake something small = Etwas Kleines backen
 The post came with a wheelbarrow. She read until it was light = Die Post kam mit der Schubkarre. Sie hat gelesen, bis es hell wurde
@@ -701,9 +701,9 @@ Now he has written a prescription for himself. He cannot read it. = Jetzt hat er
 Read it to him = Das Rezept vorlesen
 Take his bag away = Die Tasche wegnehmen
 It said two weeks by the sea. He has sent a card, and one cannot read that either = Darauf stand: zwei Wochen am Meer. Er hat eine Karte geschickt, und die kann man auch nicht lesen
-He sat by the pond without it for a whole afternoon. Somebody had hiccups, and he let them = Er saß einen ganzen Nachmittag ohne sie am Teich. Jemand hatte Schluckauf, und er hat es zugelassen
+He sat by the pond without it for a whole afternoon. Somebody had hiccups, and he let them = Er saß einen ganzen Nachmittag ohne Tasche am Teich. Jemand hatte Schluckauf, und er hat es zugelassen
 #: ~crew new
-{p} has given up the round. Somebody new is doing it now: {q} = {p} hat die Runde aufgegeben. Jetzt macht das jemand Neues: {q}
+{p} has given up the round. Somebody new is doing it now: {q} = {p} hat den Job an den Nagel gehängt. Jetzt macht ihn jemand Neues: {q}
 # the weekly paper
 #: ~ad
 Found: one glove. The other one may get in touch. = Gefunden: ein Handschuh. Der andere darf sich melden.
@@ -726,7 +726,7 @@ The Hedge = Die Hecke
 The weekly paper of the lane = Die Wochenzeitung der Straße
 Number {n} · Day {m} = Nummer {n} · Tag {m}
 Read “The Hedge” = „Die Hecke“ lesen
-It is said = Man sagt
+It is said = Man munkelt
 Small ads = Kleinanzeigen
 The stars = Die Sterne
 The hedge has grown by a finger’s width. Otherwise it was a quiet week. = Die Hecke ist einen Fingerbreit gewachsen. Sonst war es eine ruhige Woche.
@@ -734,14 +734,14 @@ On Saturday at three: {t} = Am Samstag um drei: {t}
 Take part = Mitmachen
 {p} is taking part = {p} macht mit
 {p} has won. There is a cup, and {$} = {p} hat gewonnen. Es gibt einen Pokal und {$}
-{p} came second. {q} won, by a crumb = {p} kam auf Platz zwei. {q} hat gewonnen, um einen Krümel
+{p} came second. {q} won, by a crumb = {p} kam auf Platz zwei. {q} hat gewonnen, um Haaresbreite
 {p} took part. {q} won = {p} hat mitgemacht. {q} hat gewonnen
 {p} moved away = {p} ist weggezogen
 Forks are standing in our lawn, in neat rows. Across the road {q} is watering something that is not thirsty = In unserem Rasen stecken Gabeln, in ordentlichen Reihen. Gegenüber gießt {q} etwas, das keinen Durst hat
 {p} has pulled out {n} forks. One of them had a name on it: {q} = {p} hat {n} Gabeln herausgezogen. Auf einer stand ein Name: {q}
 {q} has discovered something very interesting in the hedge = {q} hat in der Hecke etwas sehr Spannendes entdeckt
 Pull out the forks = Die Gabeln herausziehen
-@Forks in the lawn = die Gabeln im Rasen
+@Forks in the lawn = der Rasen voller Gabeln
 One can eat in the garden now. = Jetzt kann man im Garten essen.
 {q} goes very quiet and then goes home = {q} wird ganz still und geht dann nach Hause
 {q} knows it now, too. It will be all over the lane by noon = {q} weiß es jetzt auch. Bis Mittag weiß es die ganze Straße
@@ -793,7 +793,7 @@ On holiday = Verreist
 That was true = Das stimmte
 That was nonsense = Das war Unsinn
 Day {n}, from {q} = Tag {n}, von {q}
-Nobody here for whom {p} would cross the road, or change sides. = Für niemanden hier würde {p} über die Straße gehen, und wegen niemandem die Straßenseite wechseln.
+Nobody here for whom {p} would cross the road, or change sides. = {p} würde hier für niemanden durchs Feuer gehen und wegen niemandem die Straßenseite wechseln.
 Visit them = Hingehen
-Click somebody to see who belongs to whom. = Klick jemanden an und sieh, wer zu wem gehört.
+Click somebody to see who belongs to whom. = Klick jemanden an, um zu sehen, wer zu wem gehört.
 `);

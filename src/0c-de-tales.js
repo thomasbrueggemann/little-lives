@@ -61,7 +61,7 @@ It becomes the longest conversation of the week. Both of them think that they ha
 Said “no”, and meant it = „Nein“ gesagt und auch so gemeint
 # ~glasses 👓
 Found = Gefunden
-{p} has been looking for the glasses for two days. They were in the fridge. The butter has been found as well, among the books. = {p} sucht seit zwei Tagen die Brille. Sie lag im Kühlschrank. Die Butter ist auch wieder da, sie stand zwischen den Büchern.
+{p} has been looking for the glasses for two days. They were in the fridge. The butter has been found as well, among the books. = {p} hat zwei Tage lang die Brille gesucht. Sie lag im Kühlschrank. Die Butter ist auch wieder da, sie stand zwischen den Büchern.
 Buy three spare pairs, $90 = Drei Ersatzbrillen kaufen, $90
 Now {p} owns four pairs of glasses and is looking for all four. The new ones are rather bold. = Jetzt hat {p} vier Brillen und sucht alle vier. Die neuen sind ziemlich mutig.
 Laugh about it together = Zusammen darüber lachen
@@ -76,16 +76,16 @@ Our song = Unser Lied
 Nod, and hum the boat song = Nicken und das Bootslied summen
 {q} hums along bravely. It is a lovely song. It just happened to somebody else. = {q} summt tapfer mit. Es ist ein schönes Lied. Es ist nur jemand anderem passiert.
 Ask who was on the boat = Fragen, wer auf dem Boot war
-After an hour it turns out to have been a film. By then things have been said about boats that cannot be taken back. = Nach einer Stunde kommt heraus, dass es ein Film war. Bis dahin sind Dinge über Boote gefallen, die man nicht zurücknehmen kann.
+After an hour it turns out to have been a film. By then things have been said about boats that cannot be taken back. = Nach einer Stunde kommt heraus, dass es ein Film war. Bis dahin sind Sätze über Boote gefallen, die man nicht zurücknehmen kann.
 Choose a new one, right now = Ein neues aussuchen, sofort
-The next song on the radio counts. It is the jingle of a carpet shop. They dance to it very slowly. = Das nächste Lied im Radio zählt. Es ist die Werbung für ein Teppichhaus. Sie tanzen ganz langsam dazu.
+The next song on the radio counts. It is the jingle of a carpet shop. They dance to it very slowly. = Es gilt, was als Nächstes im Radio kommt. Es ist die Werbung für ein Teppichhaus. Die beiden tanzen ganz langsam dazu.
 #+
-Shares a love song about carpets = Teilt sich ein Liebeslied über Teppiche
+Shares a love song about carpets = Hat ein gemeinsames Liebeslied über Teppiche
 # ~bailiff 💡
 Valuation = Schätzung
 A man from the bank has come to value the furniture. He has been standing in front of the lamp for ten minutes. His eyes are wet. = Ein Herr von der Bank will die Möbel schätzen. Seit zehn Minuten steht er vor der Lampe. Er hat feuchte Augen.
 Sell it to him = Die Lampe verkaufen
-His grandmother had one like that. He pays $140 and carries it out like a newborn child. It is rather dark now, but at least it is paid for. = Seine Großmutter hatte genau so eine. Er zahlt $140 und trägt sie hinaus wie ein Neugeborenes. Es ist jetzt etwas dunkel, aber bezahlt dunkel.
+His grandmother had one like that. He pays $140 and carries it out like a newborn child. It is rather dark now, but at least it is paid for. = Seine Großmutter hatte genau so eine. Er zahlt $140 und trägt sie hinaus wie ein Neugeborenes. Es ist jetzt etwas dunkel, aber immerhin bezahlt.
 Offer him some soup = Suppe anbieten
 He eats three plates and writes on his form: “Nothing of value, except the company.” Half of the bill is settled. = Er isst drei Teller und schreibt ins Formular: „Nichts von Wert, außer der Gesellschaft.“ Die halbe Rechnung ist erledigt.
 Cry with him = Mitweinen
@@ -94,17 +94,17 @@ It does both of them good. Nobody can say afterwards what it was about. He has l
 Cried with a man from the bank = Mit einem Herrn von der Bank geweint
 # ~boss 🍷
 Quite informal = Ganz zwanglos
-{p}’s boss is coming to dinner tonight, “quite informally”. A list of foods that are out of the question arrived this morning. It has two pages. = Heute Abend kommt {p.s} Boss zum Essen, „ganz zwanglos“. Am Morgen kam eine Liste mit Speisen, die nicht infrage kommen. Sie hat zwei Seiten.
+{p}’s boss is coming to dinner tonight, “quite informally”. A list of foods that are out of the question arrived this morning. It has two pages. = Heute Abend kommt {p.s} Chef zum Essen, „ganz zwanglos“. Am Morgen kam eine Liste mit Speisen, die nicht infrage kommen. Sie hat zwei Seiten.
 Cook in style, $70 = Groß kochen, $70
-Four courses, and the boss has a second helping of everything on the list. On Monday {p}’s name comes up, in a good sentence. = Vier Gänge, und von allem, was auf der Liste steht, nimmt der Boss zweimal. Am Montag fällt {p.s} Name, in einem guten Satz.
+Four courses, and the boss has a second helping of everything on the list. On Monday {p}’s name comes up, in a good sentence. = Vier Gänge, und von allem, was auf der Liste steht, nimmt der Chef zweimal. Am Montag fällt {p.s} Name, in einem guten Satz.
 Order pizza and call it regional = Pizza bestellen und als regional ausgeben
-“What region exactly?” asks the boss. “From here to the motorway,” says {p}. The boss writes it down. = „Welche Region genau?“, fragt der Boss. „Von hier bis zur Autobahn“, sagt {p}. Der Boss schreibt es sich auf.
+“What region exactly?” asks the boss. “From here to the motorway,” says {p}. The boss writes it down. = „Welche Region genau?“, fragt der Chef. „Von hier bis zur Autobahn“, sagt {p}. Der Chef schreibt es sich auf.
 Report the whole house ill = Das ganze Haus krankmelden
-At eight the bell rings. It is the boss, with soup. At the window stand several healthy people. = Um acht klingelt es. Es ist der Boss, mit Suppe. Am Fenster stehen mehrere gesunde Menschen.
+At eight the bell rings. It is the boss, with soup. At the window stand several healthy people. = Um acht klingelt es. Es ist der Chef, mit Suppe. Am Fenster stehen mehrere gesunde Menschen.
 #+
-The soufflé rises, falls and takes the evening with it. The boss pats {p} on the shoulder, as one does at funerals. = Das Soufflé geht auf, fällt zusammen und nimmt den Abend mit. Der Boss klopft {p} auf die Schulter wie auf einer Beerdigung.
-“I am from that region,” says the boss. = „Aus der Region bin ich“, sagt der Boss.
-Had the boss to dinner = Den Boss zum Essen dagehabt
+The soufflé rises, falls and takes the evening with it. The boss pats {p} on the shoulder, as one does at funerals. = Das Soufflé geht auf, fällt zusammen und nimmt den Abend mit. Der Chef klopft {p} auf die Schulter wie auf einer Beerdigung.
+“I am from that region,” says the boss. = „Aus der Region bin ich“, sagt der Chef.
+Had the boss to dinner = Den Chef zum Essen dagehabt
 # ~rolls 🥐
 Two hundred = Zweihundert
 The baker has delivered two hundred rolls. Somebody had ordered two. The van has gone, and the rolls are still warm. = Der Bäcker hat zweihundert Brötchen geliefert. Bestellt waren zwei. Der Wagen ist weg, die Brötchen sind noch warm.
@@ -166,7 +166,7 @@ There it hangs now, as a warning, and because March really is the best month. = 
 Ask for a share of the sales = Eine Beteiligung am Verkauf verlangen
 They pay $150 and ask carefully whether anything is planned for next year. = Sie zahlen $150 und fragen vorsichtig, ob für nächstes Jahr etwas geplant ist.
 Take them a cake = Kuchen vorbeibringen
-They eat it with their helmets on. It is a joke. It is only partly a joke. = Sie essen ihn mit Helm. Das ist ein Scherz. Es ist nur zum Teil ein Scherz.
+They eat it with their helmets on. It is a joke. It is only partly a joke. = Sie essen ihn mit Helm. Das ist ein Scherz. Aber nur zum Teil.
 #+
 “Fire belongs to everybody,” they write back. = „Feuer gehört allen“, schreiben sie zurück.
 Is the month of March at the fire brigade = Ist der März im Feuerwehrkalender
@@ -175,7 +175,7 @@ No alarm clock = Kein Wecker
 {p} does not have to be anywhere. {h3} was up at six all the same and has sorted the spices by temperament. = {p} muss nirgendwohin. Um sechs war {p?er|sie} trotzdem wach und hat die Gewürze nach Temperament sortiert.
 Stay in pyjamas on principle = Aus Prinzip im Schlafanzug bleiben
 At noon it is a statement. In the evening it is comfortable. The statement can wait until tomorrow. = Mittags ist es eine Haltung. Abends ist es bequem. Die Haltung kann bis morgen warten.
-Write down what the boss should have been told = Aufschreiben, was der Boss mal hätte hören sollen
+Write down what the boss should have been told = Aufschreiben, was der Chef mal hätte hören sollen
 It comes to eleven pages, and good ones. On page nine {p} forgives somebody by mistake. = Es werden elf Seiten, und zwar gute. Auf Seite neun verzeiht {p} aus Versehen jemandem.
 Ring somebody who knows somebody = Jemanden anrufen, der jemanden kennt
 Somebody knows somebody who needs somebody. {p} can start tomorrow, one step lower, with a better chair. = Jemand kennt jemanden, der jemanden braucht. {p} kann morgen anfangen, eine Stufe tiefer, mit besserem Stuhl.
@@ -195,15 +195,15 @@ A minute later the path is clear. One of the pots turns out to be jam. = Eine Mi
 Was brought five soups in one morning = An einem Vormittag fünf Suppen bekommen
 # ~dishes 🥘
 Seven casseroles = Sieben Aufläufe
-Nobody on the lane knows what to say about {q}. So they bring casseroles. There are seven now, and none of the dishes has a name on it. = Im Markweg weiß niemand, was man zu {q} sagen soll. Also bringen alle Auflauf. Es sind jetzt sieben, und auf keiner Form steht ein Name.
+Nobody on the lane knows what to say about {q}. So they bring casseroles. There are seven now, and none of the dishes has a name on it. = Seit {q} nicht mehr da ist, weiß im Markweg niemand, was man sagen soll. Also bringen alle Auflauf. Es sind jetzt sieben, und auf keiner Form steht ein Name.
 Eat with everybody who comes = Mit allen essen, die kommen
 In the end nine people are sitting in the kitchen, telling the same story about {q}. It is different every time. = Am Ende sitzen neun Leute in der Küche und erzählen dieselbe Geschichte über {q}. Sie geht jedes Mal anders.
-Put a plate aside for {q} = {q} einen Teller aufheben
+Put a plate aside for {q} = Einen Teller für {q} hinstellen
 It stands there until the evening. Then somebody eats it standing up and washes the plate very carefully. = Er steht da bis zum Abend. Dann isst ihn jemand im Stehen leer und spült ihn sehr gründlich.
 Take the dishes back, door by door = Die Formen zurückbringen, Tür für Tür
 It takes {p} all afternoon. At every door there is a chair, and a sentence that begins with “Do you remember”. = {p} braucht den ganzen Nachmittag. An jeder Tür gibt es einen Stuhl und einen Satz, der mit „Weißt du noch“ anfängt.
 #+
-Put a plate aside for {q} once more = {q} noch einmal einen Teller aufgehoben
+Put a plate aside for {q} once more = Noch einmal einen Teller für {q} hingestellt
 Heard at seven doors what {q} was like = An sieben Türen gehört, wie {q} war
 # ~shoe 👞
 Size 47 = Größe 47
@@ -375,7 +375,7 @@ There are four in the phone book. The third one says nothing for a long time. Th
 Seven o’clock = Punkt sieben
 It is seven, and the telephone does not ring. It does not ring on the next day either. On the third day it is {p} who dials. = Es ist sieben, und das Telefon klingelt nicht. Am nächsten Tag auch nicht. Am dritten Tag ist es {p}, {p?der|die} wählt.
 Say that seven o’clock is always free = Sagen, dass um sieben immer frei ist
-“Good,” she says. “I have already knitted something.” Since then the evening has had a fixed point. = „Gut“, sagt sie. „Ich hab nämlich schon was gestrickt.“ Seitdem hat der Abend einen festen Punkt.
+“Good,” she says. “I have already knitted something.” Since then the evening has had a fixed point. = „Gut“, sagt sie. „Ich hab nämlich schon was gestrickt.“ Seitdem hat der Abend einen Fixpunkt.
 Invite her for Sunday = Für Sonntag einladen
 She is very small and brings a very large cake. She walks through all the rooms. “So this is where I have been ringing,” she says. = Sie ist sehr klein und bringt einen sehr großen Kuchen mit. Sie geht durch alle Zimmer. „Hier habe ich also immer angerufen“, sagt sie.
 #+
@@ -454,7 +454,7 @@ Say that you have given up dancing = Sagen, dass man nicht mehr tanzt
 “So have I,” says {q}. “I sit down in time to the music.” {h7} will be there at four, on the dot. = „Ich auch nicht“, sagt {q}. „Ich sitze im Takt.“ Um vier steht {q?er|sie} vor der Tür, auf die Minute.
 # ~tea1 💃
 The last waltz = Der letzte Walzer
-The hall is empty, and the band is packing up. {p} and {q} are still dancing. It is hardly dancing any more. They are holding on to each other and swaying. = Der Saal ist leer, die Kapelle packt ein. {p} und {q} tanzen noch. Tanzen kann man es kaum noch nennen. Sie halten sich aneinander fest und schwanken.
+The hall is empty, and the band is packing up. {p} and {q} are still dancing. It is hardly dancing any more. They are holding on to each other and swaying. = Der Saal ist leer, die Kapelle packt ein. {p} und {q} tanzen noch. Tanzen kann man es kaum noch nennen. Sie halten sich aneinander fest und wiegen sich.
 Say it = Endlich aussprechen
 “At our age,” says {p}, “one should not wait for the next song.” {q} has switched off the hearing aid. {h7} knew it anyway. = „In unserem Alter“, sagt {p}, „sollte man nicht aufs nächste Lied warten.“ {q} hat das Hörgerät aus. {q?Er|Sie} wusste es auch so.
 Say thank you for the dance = Für den Tanz danken
@@ -498,7 +498,7 @@ Refuse = Ablehnen
 “I see,” says {q} and leaves wet footprints on the way out. It is not raining. = „Verstehe“, sagt {q} und hinterlässt auf dem Weg nach draußen nasse Fußspuren. Es regnet nicht.
 # ~alibi1 🏊
 Twenty-five metres = Fünfundzwanzig Meter
-{p} has found out where {q} is on Tuesdays: in the small pool, between two six-year-olds, with armbands. {h7} never learned to swim. The test is today. = {p} hat herausgefunden, wo {q} dienstags ist: im Nichtschwimmerbecken, zwischen zwei Sechsjährigen, mit Schwimmflügeln. {q?Er|Sie} hat es nie gelernt. Heute ist die Prüfung.
+{p} has found out where {q} is on Tuesdays: in the small pool, between two six-year-olds, with armbands. {h7} never learned to swim. The test is today. = {p} hat herausgefunden, wo {q} dienstags ist: im Nichtschwimmerbecken, zwischen zwei Sechsjährigen, mit Schwimmflügeln. {q?Er|Sie} hat nie schwimmen gelernt. Heute ist die Prüfung.
 Sit in the stands and cheer = Auf der Tribüne sitzen und jubeln
 {q} arrives a quarter of an hour after everybody else. {p} is hoarse for two days. = {q} kommt eine Viertelstunde nach allen anderen an. {p} ist zwei Tage lang heiser.
 Never say a word about it = Nie ein Wort darüber verlieren
@@ -547,7 +547,7 @@ Ask her for the key = Den Schlüssel zurückverlangen
 She puts it on the table and looks at the boiler, not at {p}. The door closes without a sound. That was her work, too. = Sie legt ihn auf den Tisch und sieht den Boiler an, nicht {p}. Die Tür schließt ohne einen Laut. Auch das war ihre Arbeit.
 #+
 Wilma Kranz has come home, with her suitcase = Wilma Kranz ist wieder zu Hause, mitsamt Koffer
-Put this roof on herself. Goes up there now and then = Dieses Dach selbst gedeckt. Sieht ab und zu oben nach
+Put this roof on herself. Goes up there now and then = Hat dieses Dach selbst gedeckt. Sieht dort ab und zu nach dem Rechten
 # ~tap4 📓
 Where the pipes run = Wo die Rohre laufen
 On the table lies a notebook: “In case I cannot come one day.” It says where every pipe runs, and which step one has to skip on Christmas Eve. = Auf dem Tisch liegt ein Heft: „Falls ich mal nicht mehr kann.“ Darin steht, wo jedes Rohr läuft und welche Stufe man an Heiligabend auslassen muss.
@@ -685,7 +685,7 @@ Take the box and lend the money = Den Karton nehmen und das Geld leihen
 Take only the box = Nur den Karton nehmen
 “Of course,” says {q}, a little too quickly. {p} reads until four in the morning. In every letter it is just about to stop raining. = „Klar“, sagt {q}, etwas zu schnell. {p} liest bis vier Uhr früh. In jedem Brief hört es gleich auf zu regnen.
 Take neither = Beides ablehnen
-In the morning the box is standing on the step all the same. It rained in the night, and somebody has wrapped it in a coat. = Am Morgen steht der Karton trotzdem auf der Stufe. Nachts hat es geregnet, und jemand hat ihn in einen Mantel gewickelt.
+In the morning the box is standing on the step all the same. It rained in the night, and somebody has wrapped it in a coat. = Am Morgen steht der Karton trotzdem vor der Tür. Nachts hat es geregnet, und jemand hat ihn in einen Mantel gewickelt.
 # ~sib3 📄
 The last letter = Der letzte Brief
 The last letter in the box is to {q}: “I was never your father. I only wished I were. Your ears are your own.” {p} has known since yesterday. {q} does not know. = Der letzte Brief im Karton ist an {q}: „Ich war nie dein Vater. Ich wäre es nur gern gewesen. Deine Ohren sind deine eigenen.“ {p} weiß es seit gestern. {q} weiß es nicht.
@@ -700,13 +700,13 @@ Told {q} the truth about the ears = {q} die Wahrheit über die Ohren gesagt
 Burned a letter that was for somebody else = Einen Brief verbrannt, der für jemand anderen bestimmt war
 # ~sib4 🪑
 Somebody who knows about the raisins = Jemand, der das mit den Rosinen weiß
-{q} is thinking of moving on, to a town where nobody knows {h5}. {h7} tells {p} about it and looks at the lamp the whole time. = {q} überlegt weiterzuziehen, in eine Stadt, wo {q?ihn|sie} niemand kennt. {q?Er|Sie} erzählt es {p} und sieht dabei die ganze Zeit die Lampe an.
+{q} is thinking of moving on, to a town where nobody knows {h5}. {h7} tells {p} about it and looks at the lamp the whole time. = {q} will vielleicht weiterziehen, in eine Stadt, wo {q?ihn|sie} niemand kennt. {q?Er|Sie} erzählt es {p} und sieht dabei die ganze Zeit die Lampe an.
 “Move in here” = „Zieh hier ein“
 The suitcase is unpacked in ten minutes. Anybody who wants to know who is related to whom in this house had better bring some time. = Der Koffer ist in zehn Minuten ausgepackt. Wer wissen will, wer in diesem Haus mit wem verwandt ist, muss Zeit mitbringen.
 “Stay on the lane” = „Bleib im Markweg“
 A few doors away is far enough for secrets and near enough for sugar. = Ein paar Türen weiter ist weit genug für Geheimnisse und nah genug für Zucker.
 “The sea is said to be nice” = „Am Meer soll es schön sein“
-{q} laughs with {h6} mouth only. In the morning there is a shoe box on the step. In it is an ear made of clay. = {q} lacht nur mit dem Mund. Am Morgen steht ein Schuhkarton auf der Stufe. Darin liegt ein Ohr aus Ton.
+{q} laughs with {h6} mouth only. In the morning there is a shoe box on the step. In it is an ear made of clay. = {q} lacht nur mit dem Mund. Am Morgen steht ein Schuhkarton vor der Tür. Darin liegt ein Ohr aus Ton.
 #+
 {q} belongs to the family, whatever the letters say = {q} gehört zur Familie, egal was in den Briefen steht
 Has somebody a few doors away with the same ears = Hat ein paar Türen weiter jemanden mit denselben Ohren
@@ -715,7 +715,7 @@ Has somebody a few doors away with the same ears = Hat ein paar Türen weiter je
 The good pan = Die gute Pfanne
 It is over between {p} and {q}. {q}’s brother is at the door. He is very large and is holding a very small box. “The record player,” he says. “And the good pan.” = Zwischen {p} und {q} ist es aus. Vor der Tür steht {q.s} Bruder. Er ist sehr groß und hält eine sehr kleine Kiste. „Der Plattenspieler“, sagt er. „Und die gute Pfanne.“
 Give him both = Beides herausgeben
-He carries it out and comes back once more. “I am not supposed to say hello,” he says. “So: hello.” = Er trägt alles hinaus und kommt noch einmal zurück. „Ich soll nicht grüßen“, sagt er. „Also: Grüße.“
+He carries it out and comes back once more. “I am not supposed to say hello,” he says. “So: hello.” = Er trägt alles hinaus und kommt noch einmal zurück. „Ich soll keinen Gruß ausrichten“, sagt er. „Also: schönen Gruß.“
 Only the pan = Nur die Pfanne
 He looks at the record player, at {p} and at the record player. “I was never here,” he says. = Er sieht den Plattenspieler an, dann {p}, dann den Plattenspieler. „Ich war gar nicht hier“, sagt er.
 Make him a coffee = Einen Kaffee machen
@@ -725,13 +725,13 @@ A single trout = Eine einzelne Forelle
 At the till in Halfpenny Market stands {q}, with a new haircut and a single trout. Both of them say that they are doing very well. = An der Kasse im Pfennigmarkt steht {q}, mit neuer Frisur und einer einzelnen Forelle. Beide sagen, es gehe ihnen ausgezeichnet.
 Praise the haircut = Die Frisur loben
 It is a good haircut. That is exactly why {p} cannot find {h2} change. = Es ist eine gute Frisur. Genau deshalb findet {p} das Kleingeld nicht.
-Buy two trout, so that it shows = Zwei Forellen kaufen, so dass man es sieht
+Buy two trout, so that it shows = Zwei Forellen kaufen, damit man es sieht
 {p} eats trout for two, two days running. It has a great many bones. = {p} isst zwei Tage lang Forelle für zwei. Sie hat sehr viele Gräten.
 Hide behind the tinned peas = Hinter den Erbsendosen verschwinden
 One tin falls over. Then all of them do. {q} helps to pick them up. Neither of them says a word about it. = Eine Dose fällt um. Dann fallen alle um. {q} hilft beim Aufheben. Darüber verliert keiner von beiden ein Wort.
 # ~ex2 ✉️
 Half a page = Eine halbe Seite
-A letter from {q}, half a page, much of it crossed out. Held up to the lamp one can still read it. It is about the pan, and then it is not about the pan any more. = Ein Brief von {q}, eine halbe Seite, vieles durchgestrichen. Gegen die Lampe gehalten kann man es noch lesen. Es geht um die Pfanne, und dann geht es nicht mehr um die Pfanne.
+A letter from {q}, half a page, much of it crossed out. Held up to the lamp one can still read it. It is about the pan, and then it is not about the pan any more. = Ein Brief von {q}, eine halbe Seite, vieles durchgestrichen. Gegen die Lampe gehalten, lässt es sich noch lesen. Es geht um die Pfanne, und dann geht es nicht mehr um die Pfanne.
 Answer what was crossed out = Auf das Durchgestrichene antworten
 {p} crosses everything out as well, to be on the safe side. It becomes quite a thick envelope. = {p} streicht vorsichtshalber auch alles durch. Es wird ein ziemlich dicker Umschlag.
 Answer the rest = Auf den Rest antworten
@@ -740,7 +740,7 @@ Do not answer = Nicht antworten
 Nothing is a long letter, too, and {q} always used to read between the lines. = Nichts ist auch ein langer Brief, und {q} hat schon immer zwischen den Zeilen gelesen.
 # ~ex3 🍳
 Too much for one = Für eine Person zu viel
-{q} is at the door with the pan. There is something in it. “It was too much for one,” says {h4}. = {q} steht mit der Pfanne vor der Tür. Es ist etwas darin. „Es war für eine Person zu viel“, sagt {q?er|sie}.
+{q} is at the door with the pan. There is something in it. “It was too much for one,” says {h4}. = {q} steht mit der Pfanne vor der Tür. Da ist etwas drin. „Es war für eine Person zu viel“, sagt {q?er|sie}.
 “Come in” = „Komm rein“
 They eat straight from the pan, with two forks. Then they do the washing-up. It takes until half past two. = Sie essen direkt aus der Pfanne, mit zwei Gabeln. Dann spülen sie ab. Es dauert bis halb drei.
 “Stay for dinner. Only for dinner” = „Bleib zum Essen. Nur zum Essen“
@@ -767,7 +767,7 @@ The present is a fish = Das Gastgeschenk ist ein Fisch
 Cook the fish together = Den Fisch zusammen kochen
 It lasts for two days. One has to apologise to it first, {r} explains. Nobody here had ever thought of that. = Er reicht für zwei Tage. Vorher muss man sich bei ihm entschuldigen, erklärt {r}. Daran hatte hier noch nie jemand gedacht.
 Show {r} the house, with all the switches = {r} das Haus zeigen, mit allen Schaltern
-{r} switches the light on and off eleven times, once for everybody at home. = {r} macht das Licht elfmal an und aus, einmal für jeden zu Hause.
+{r} switches the light on and off eleven times, once for everybody at home. = {r} macht das Licht elfmal an und aus, einmal für jeden auf Skarholm.
 # ~guest2 🌊
 Too quiet = Zu still
 At night {r} sits on the edge of the bath and lets the tap run. One cannot sleep without the sea, says {h9}. It is so loud here, without any sound. = Nachts sitzt {r} auf dem Wannenrand und lässt das Wasser laufen. Ohne Meer kann man nicht schlafen, sagt {r?er|sie}. Es ist so laut hier, ohne jedes Geräusch.
@@ -803,14 +803,14 @@ By the evening there are sixty. Thirty people live on the lane. One signature is
 Sell them the flower bed, $900 = Das Blumenbeet verkaufen, $900
 The money comes at once. So do the looks over the fence. = Das Geld kommt sofort. Die Blicke über den Zaun auch.
 Demand a bigger roundabout = Einen größeren Kreisverkehr verlangen
-The council is confused. Nobody has ever wanted that. A commission is set up. = Die Gemeinde ist verwirrt. Das wollte noch nie jemand. Eine Kommission wird gegründet.
+The council is confused. Nobody has ever wanted that. A commission is set up. = Die Gemeinde ist verwirrt. Das wollte noch nie jemand. Eine Kommission wird eingesetzt.
 # ~round1 🍪
 Against it = Dagegen
 Half the lane is sitting in {p}’s living room and is against it. Against what, nobody can say exactly any more. {q} would like to know whether there are biscuits. = Der halbe Markweg sitzt in {p.s} Wohnzimmer und ist dagegen. Wogegen, weiß keiner mehr so genau. {q} wüsste gern, ob es Kekse gibt.
 Make a speech = Eine Rede halten
 “This lane is crooked,” says {p}, “and so are we.” People rise to their feet, some of them because of the biscuits. = „Dieser Weg ist krumm“, sagt {p}, „und wir sind es auch.“ Die Leute stehen auf, manche wegen der Kekse.
 Bake biscuits, a great many = Kekse backen, sehr viele
-A movement needs something in its hands. By ten o’clock everybody is against roundabouts in general. = Eine Bewegung braucht etwas in der Hand. Um zehn sind alle gegen Kreisverkehre überhaupt.
+A movement needs something in its hands. By ten o’clock everybody is against roundabouts in general. = Eine Bewegung braucht etwas in der Hand. Um zehn sind alle grundsätzlich gegen Kreisverkehre.
 #+
 After four minutes {p} loses the thread and picks it up at the wrong end. Now somebody is in favour. = Nach vier Minuten verliert {p} den Faden und findet ihn am falschen Ende wieder. Jetzt ist jemand dafür.
 # ~round2 📐
@@ -910,7 +910,7 @@ Nobody has seen the cat for nine days. Now it is lying in {p}’s laundry basket
 Keep them until they can climb = Behalten, bis sie klettern können
 After four days they can, preferably up {p}. One of them stays. The striped one, of course. = Nach vier Tagen können sie es, am liebsten an {p} hinauf. Eins bleibt. Natürlich das gestreifte.
 One for each household = Für jeden Haushalt eins
-{q} gets Little Cleopatra, and the gentleman gets Ludwig the Second. The mother goes on eating everywhere. = {q} bekommt Klein-Kleopatra und der Herr Ludwig den Zweiten. Die Mutter isst weiterhin überall.
+{q} gets Little Cleopatra, and the gentleman gets Ludwig the Second. The mother goes on eating everywhere. = {q} bekommt Klein-Kleopatra und der Herr Ludwig den Zweiten. Die Mutter frisst weiterhin überall.
 #+
 Had four cats in the laundry = Vier Katzen in der Wäsche gehabt
 The ginger cat with the three names had kittens in the laundry basket = Die rote Katze mit den drei Namen hat im Wäschekorb Junge bekommen
@@ -923,7 +923,7 @@ Ask Barnaby in = Barnaby hereinbitten
 Put the note with the letters = Den Zettel zu den Briefen legen
 Now there are forty-one. The last one is about a hedge. Read slowly, it is the most beautiful of all. = Jetzt sind es einundvierzig. Der letzte handelt von einer Hecke. Langsam gelesen ist er der schönste von allen.
 Show Theo everything = Theo alles zeigen
-Theo reads for an hour. “He should write a novel,” he says at last, and is jealous of quite the wrong man. = Theo liest eine Stunde lang. „Der sollte einen Roman schreiben“, sagt er schließlich und ist auf ganz den Falschen eifersüchtig.
+Theo reads for an hour. “He should write a novel,” he says at last, and is jealous of quite the wrong man. = Theo liest eine Stunde lang. „Der sollte einen Roman schreiben“, sagt er schließlich und ist auf genau den Falschen eifersüchtig.
 #+
 Barnaby Bramble has written to Clara. The ink is violet, and the handwriting is that of the forty letters she got from Elias. = Barnaby Bramble hat Clara geschrieben. Die Tinte ist violett, und es ist dieselbe Handschrift wie in den vierzig Briefen, die sie von Elias hat.
 Owns forty-one letters in violet ink = Besitzt einundvierzig Briefe in violetter Tinte
@@ -1020,7 +1020,7 @@ Thursdays = Donnerstags
 Every Thursday Casper is at “football”. His boots stay clean. Today Odile followed him. Drums were coming from Saga Lindqvist’s cellar, and a man was counting in. = Jeden Donnerstag ist Casper „beim Fußball“. Die Schuhe bleiben sauber. Heute ist Odile ihm nachgegangen. Aus Saga Lindqvists Keller kam ein Schlagzeug, und ein Mann zählte ein.
 Ask him who won = Fragen, wer gewonnen hat
 “Nobody,” says Casper. “It is not that kind of game.” He looks as if he had slept well. = „Keiner“, sagt Casper. „So ein Spiel ist das nicht.“ Er sieht aus, als hätte er gut geschlafen.
-Sit down on the cellar steps = Auf die Kellertreppe setzen
+Sit down on the cellar steps = Sich auf die Kellertreppe setzen
 Odile sits in the dark for an hour. Two people are playing badly, but in time. She is home before him. = Odile sitzt eine Stunde im Dunkeln. Zwei Leute spielen schlecht, aber im selben Takt. Sie ist vor ihm wieder zu Hause.
 Give him a loaf for the football = Ein Brot mitgeben, für den Fußball
 On Friday the basket is back. In it is an almond cake, and this time nobody has cut off the burnt edge. = Am Freitag ist der Korb wieder da. Darin liegt ein Mandelkuchen, und diesmal hat niemand die verbrannte Kante abgeschnitten.
@@ -1052,7 +1052,7 @@ Through in two minutes. They are giving away samples there, and {p} gets the who
 Now this one has stopped. The first one has been home for ages. = Jetzt steht diese. Die erste ist längst zu Hause.
 Stay, on principle = Aus Prinzip stehen bleiben
 # =🐦
-A pigeon has flown into the kitchen and sat down. It seems to be waiting for the menu. = Eine Taube ist in die Küche geflogen und hat sich gesetzt. Sie wartet anscheinend auf die Karte.
+A pigeon has flown into the kitchen and sat down. It seems to be waiting for the menu. = Eine Taube ist in die Küche geflogen und hat sich gesetzt. Sie wartet anscheinend auf die Speisekarte.
 Serve it something = Etwas servieren
 It eats, bows and leaves a ring on the table. It is a real one: $90. = Sie isst, verbeugt sich und lässt einen Ring auf dem Tisch liegen. Er ist echt: $90.
 The next day there are eight of them. One has brought a child. = Am nächsten Tag sind es acht. Eine hat ein Kind dabei.
@@ -1064,7 +1064,7 @@ It takes an hour. At the end the voice says thank you, for itself as well. = Es 
 The second question is about windows. So is the third. = Die zweite Frage handelt von Fenstern. Die dritte auch.
 Hang up = Auflegen
 # =📜
-{p} has found a recipe of Grandmother’s. It says “plenty”, and there is not a single number in it. = {p} hat ein Rezept der Großmutter gefunden. Darin steht „reichlich“ und keine einzige Zahl.
+{p} has found a recipe of Grandmother’s. It says “plenty”, and there is not a single number in it. = {p} hat ein Rezept von Großmutter gefunden. Darin steht „reichlich“ und keine einzige Zahl.
 Cook it = Nachkochen
 It tastes of a kitchen in which one was once small. = Es schmeckt nach einer Küche, in der man mal klein war.
 It turns into a brick. The “plenty” belonged to the salt. = Es wird ein Ziegelstein. Das „reichlich“ galt dem Salz.
@@ -1086,7 +1086,7 @@ The coat that has been hanging on the hook for years does not belong to anybody 
 Put it on and go out = Anziehen und ausgehen
 Three strangers greet {p} warmly. One of them pays back $60. = Drei Fremde grüßen {p} herzlich. Einer zahlt $60 zurück.
 A stranger asks {p} where {h} has been all these years, and cries. = Ein Fremder fragt {p}, wo {p?er|sie} all die Jahre gewesen sei, und weint.
-Say good morning to it = Guten Morgen sagen
+Say good morning to it = Dem Mantel Guten Morgen sagen
 # =💡
 A light bulb needs changing. The chair for it has three good legs. = Eine Glühbirne muss gewechselt werden. Der Stuhl dafür hat drei gute Beine.
 Be quick = Schnell sein
@@ -1121,11 +1121,11 @@ Cheer it on = Anfeuern
 {p} has found a library book. It is nineteen years overdue. = {p} hat ein Buch aus der Bücherei gefunden. Es ist seit neunzehn Jahren überfällig.
 Take it back = Zurückbringen
 The librarian shows {p} the gap on the shelf. They have kept it free. = Die Bibliothekarin zeigt {p} die Lücke im Regal. Die hat man all die Jahre frei gehalten.
-It costs $45 and a look. = Es kostet $45 und einen Blick.
+It costs $45 and a look. = Das macht $45 und einen strengen Blick.
 Read it first = Vorher lesen
 # =🥚
 The breakfast egg has two yolks. That means luck, or a lot of egg. = Das Frühstücksei hat zwei Dotter. Das bringt Glück, oder viel Ei.
-Bet on luck = Auf das Glück setzen
+Bet on luck = Aufs Glück setzen
 On the way to the letter box {p} finds $50. = Auf dem Weg zum Briefkasten findet {p} $50.
 {p} buys a lottery ticket. On the way home it rains, but only on {h1}. = {p} kauft ein Los. Auf dem Heimweg regnet es, aber nur auf {p?ihn|sie}.
 Eat it = Aufessen
@@ -1196,8 +1196,8 @@ Go and lift something = Hingehen und etwas stemmen
 {p} can only open doors with {h2} foot now. = {p} kann Türen jetzt nur noch mit dem Fuß öffnen.
 Train the sofa instead = Lieber das Sofa trainieren
 # =♟️
-In the park an old gentleman has been waiting since nine for somebody to play chess with. His queen is a salt cellar. = Im Park wartet ein alter Herr seit neun auf jemanden zum Schach. Seine Dame ist ein Salzstreuer.
-Sit down with him = Dazusetzen
+In the park an old gentleman has been waiting since nine for somebody to play chess with. His queen is a salt cellar. = Im Park wartet ein alter Herr seit neun auf einen Schachpartner. Seine Dame ist ein Salzstreuer.
+Sit down with him = Sich dazusetzen
 {p} takes the salt cellar. He gives {h1} his hand and a peppermint. = {p} schlägt den Salzstreuer. Er gibt {p?ihm|ihr} die Hand und ein Pfefferminz.
 Checkmate in four moves. “Salted,” he says. = Matt in vier Zügen. „Gesalzen“, sagt er.
 Only watch for a while = Nur eine Weile zuschauen
@@ -1226,7 +1226,7 @@ It was a spoon. Now it is silent, almost grateful. = Es war ein Löffel. Jetzt s
 Four screws are left over, and it now hums in a minor key. = Vier Schrauben bleiben übrig, und jetzt brummt er in Moll.
 Let it finish = Ausreden lassen
 # =🎂
-Today is somebody’s birthday. {p} is quite sure of that, only not whose. = Heute hat jemand Geburtstag. Da ist sich {p} ganz sicher, nur nicht, bei wem.
+Today is somebody’s birthday. {p} is quite sure of that, only not whose. = Heute hat jemand Geburtstag. Da ist sich {p} ganz sicher, nur nicht, wer.
 Congratulate everybody = Allen gratulieren
 At the fourth attempt {q} bursts into tears. Everybody else had forgotten. = Beim vierten Versuch bricht {q} in Tränen aus. Alle anderen hatten es vergessen.
 It was {q}. It was yesterday. = Es war {q}. Es war gestern.
@@ -1259,7 +1259,7 @@ Measure the two of them = Die beiden vermessen
 On the path lies the most beautiful stone that {p} has ever seen. = Auf dem Weg liegt der schönste Stein, den {p} je gesehen hat.
 Put it in your pocket = Einstecken
 It is of no use at all. But now the pocket has a meaning. = Er nützt überhaupt nichts. Aber die Tasche hat jetzt einen Sinn.
-At home it is grey. It was the light. = Zu Hause ist er grau. Es war das Licht.
+At home it is grey. It was the light. = Zu Hause ist er grau. Es lag am Licht.
 Leave it for the next person = Liegen lassen, für die Nächsten
 # =🎼
 The choir is looking for somebody who can hold a note. = Der Chor sucht jemanden, der einen Ton halten kann.
@@ -1269,7 +1269,7 @@ It is a good note. It is only from a different song. = Es ist ein guter Ton. Nur
 Turn the pages = Die Noten umblättern
 # =🪛
 The shelf has eleven parts. The instructions have 64 pages. = Das Regal hat elf Teile. Die Anleitung hat 64 Seiten.
-Do it without = Auch so versuchen
+Do it without = Ohne Anleitung versuchen
 It stands. It is a chair, but it stands. = Es steht. Es ist ein Stuhl, aber es steht.
 One part is left over. On it is written “important”. = Ein Teil bleibt übrig. Darauf steht „wichtig“.
 Read all of them = Alle Seiten lesen
@@ -1307,7 +1307,7 @@ Chapter {n} of the {f} family has been written. It is in the family book = Kapit
 # ~down
 {p} and {q} are arguing about a hedge. Nobody has asked the hedge = {p} und {q} streiten über eine Hecke. Die Hecke hat niemand gefragt
 {p} wants the ladder back from {q} = {p} will die Leiter von {q} zurück
-{q} parked in front of {p}’s gate. Now there is a sign, and the sign has a footnote = {q} stand vor {p.s} Einfahrt. Jetzt gibt es ein Schild, und das Schild hat eine Fußnote
+{q} parked in front of {p}’s gate. Now there is a sign, and the sign has a footnote = {q} hat vor {p.s} Einfahrt geparkt. Jetzt gibt es ein Schild, und das Schild hat eine Fußnote
 {p} and {q} both claim to have invented the same potato salad = {p} und {q} behaupten beide, denselben Kartoffelsalat erfunden zu haben
 # ~one
 {p} has taken up the trumpet = {p} hat mit Trompete angefangen

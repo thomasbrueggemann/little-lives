@@ -11,19 +11,19 @@ memoboard|die Küchentafel|Für Familien, die sich meistens im Vorbeigehen treff
 sideboard|die Anrichte|Hier wohnen die guten Teller. Sie kommen selten raus.
 dinnergong|der Essensgong|Beendet jedes Gespräch im Haus.
 buffet|der Buffettisch|Offiziell geht niemand ein drittes Mal.
-bottlerack|das Flaschenregal|Wird mit Geduld besser. Das können wenige.
+bottlerack|das Flaschenregal|Wird mit Geduld besser. Das kann nicht jeder von sich sagen.
 towelrail|der Handtuchwärmer|Die besten drei Minuten eines Wintermorgens.
 bathmat|die Badematte|Für den kältesten Schritt des Tages.
-footbath|das Fußbad|Was auch immer heute war, es ging durch die Füße.
+footbath|das Fußbad|Egal, was heute war: Die Füße mussten mit.
 medcab|das Medizinschränkchen|Pflaster, Tropfen und ein Schlüssel, den niemand kennt.
 toothmug|die Zahnputzablage|Für jeden eine Bürste. So die Theorie.
 laundrybasket|der Wäschekorb|Drei Punkte von der Badezimmertür aus.
 dryer|der Wäschetrockner|Zwei Socken gehen hinein. Wir stellen keine Fragen.
 linencup|der Wäscheschrank|Spannbettlaken werden hier nicht gefaltet. Sie werden bezwungen.
-sofabed|das Schlafsofa|Am Tag ein Sofa, in der Nacht eine Meinung über Gäste.
+sofabed|das Schlafsofa|Tagsüber ein Sofa, für Gäste nachts ein Wink mit dem Zaunpfahl.
 sofabedo|das ausgeklappte Schlafsofa
 clockradio|der Radiowecker|Weckt alle mit den Staumeldungen.
-nightlight|das Nachtlicht|Ein kleiner Mond für die Fußleiste. Er leuchtet, wenn alle anderen aus sind.
+nightlight|das Nachtlicht|Ein kleiner Mond für die Fußleiste. Er leuchtet, wenn alle anderen Lichter aus sind.
 valet|der stumme Diener|Weiß am Abend, was du am Morgen trägst.
 bedtray|das Frühstückstablett|Für Menschen, die geliebt werden oder krank sind oder beides.
 extinguisher|der Feuerlöscher|Alle gehen daran vorbei. Eines Abends dann nicht.
@@ -32,11 +32,11 @@ shoecup|der Schuhschrank|Hausschuhe an, Tag aus.
 coathooks|die Garderobe|Ein Blick, und du weißt, wer zu Hause ist.
 doorchime|der Türgong|Vier Melodien, eine davon erträglich.
 guestbook|das Gästebuch|„Schöner Abend. Was war in der Suppe?“
-heightchart|die Messlatte|Auf Zehenspitzen wurde schon versucht.
+heightchart|die Messlatte|Der Trick mit den Zehenspitzen ist bekannt.
 blanketbox|der Deckenkorb|Genug für alle. Eine ist immer länger als die anderen.
 roomfan|der Standventilator|Bringt die Hitze von der einen Seite des Zimmers auf die andere.
 ironstove|der Kanonenofen|Frisst Holz und gibt Abende zurück.
-windowseat|die Fensterbank zum Sitzen|Wünscht sich hinten ein Fenster und davor Regen.`;
+windowseat|die Fensterbank zum Sitzen|Hätte gern ein Fenster im Rücken und dahinter Regen.`;
   const acts = String.raw`lampsw|Licht
 drinkpl|Pflanzen gießen
 freshfl|Frische Blumen hinstellen
@@ -48,7 +48,7 @@ cleartb|Abräumen
 tablejig|Auf dem Tisch puzzeln
 leanct|Sich anlehnen und reden
 prepveg|Gemüse schneiden
-lierug|Auf den Teppich legen
+lierug|Sich auf den Teppich legen
 beatrug|Draußen ausklopfen
 smooth|Ecke glatt streichen
 windclock|Uhr aufziehen
@@ -96,7 +96,7 @@ fanvoice|In den Ventilator sprechen`;
   const lines = String.raw`{p} hat die Pflanzen gegossen und sich bei einer entschuldigt
 {p} hat die Pflanze gegossen. Sie tut, als wäre nichts gewesen
 {p} hat alle Pflanzen gegossen. Eine davon war aus Plastik
-Frische Blumen. {p} hat die alten mit ein paar freundlichen Worten hinausgebracht
+Frische Blumen. {p} hat die alten mit ein paar freundlichen Worten verabschiedet
 {p} hat Blumen hingestellt, ohne Grund. Jetzt suchen alle nach dem Grund
 {p} hat das Bild lange angesehen und ist jetzt sicher, dass es verkehrt herum hängt
 {p} hat jetzt ein Lieblingsbild und steht davor wie im Museum, nur in Socken
@@ -105,16 +105,16 @@ Es hängt wieder gerade. Die Wand, sagt {p}, ist ein anderes Thema
 {q} hat etwas über Füße auf Tischen gesagt. {p} denkt darüber nach, mit den Füßen auf dem Tisch
 {p} hat die Füße hochgelegt. Die Füße hatten es nötig, sagt {p}
 {p} kennt jetzt elf Arten, eine Serviette zu falten, und wird keine davon benutzen
-{p} hat den Tisch abgeräumt. Darunter war ein Tisch
+{p} hat den Tisch abgeräumt. Zum Vorschein kam ein Tisch
 {p} hat den Tisch abgeräumt. Das hielt bis zur nächsten Tasse
 {p} ist mit dem Puzzle auf dem Tisch fertig, bis auf ein Teil. Das Sofa wird verhört
 Das Puzzle ist fertig! {p} bittet alle, den Tisch bis zum Frühjahr nicht zu berühren
 {p} hat an der Arbeitsplatte gelehnt und {q} geholfen, durch Zusehen
 {p} hat das Gemüse geschnitten und ein sehr kleines Stück Finger
-{p} hat alles in gleich große Stückchen geschnitten. Das nächste Essen wird es danken
+{p} hat alles in gleich große Stückchen geschnitten. Dem nächsten Essen wird das guttun
 {p} hat auf dem Teppich gelegen und alles kennengelernt, was darin wohnt
 {p} hat auf dem Teppich gelegen und an der Decke einen Riss gefunden, der wie ein Onkel aussieht
-{p} hat den Teppich geklopft. Es ging um den Teppich, sagt {p}
+{p} hat den Teppich geklopft. Es ging dabei wirklich nur um den Teppich, sagt {p}
 Der Teppich ist geklopft. Drei Knöpfe und ein halber Keks lassen grüßen
 {p} hat den Teppich geklopft, und siehe da, er hat ein Muster
 {p} ist über die Teppichecke gestolpert und hat sie angesehen, als wäre es Absicht gewesen
@@ -137,7 +137,7 @@ Der Fisch wurde heute zum {n}. Mal gefüttert. Er sagt nichts, aber er wird rund
 {p} hat die zweite Socke gefunden. Sie lag die ganze Zeit in der Schublade und las
 {p} hat eine Kanne Tee für eine Person gekocht. Es war ein langer Abend
 Der Tee ist fertig. {p} wusste noch, wer Zucker nimmt
-{p} hat Tee für {n} Leute gekocht. Kurz hat niemand etwas gesagt, und darum geht es bei Tee
+{p} hat Tee für {n} Leute gekocht. Kurz hat niemand etwas gesagt, und genau darum geht es beim Tee
 {p} hat eine Wärmflasche und will vom Leben nichts weiter
 Der Deckel war nicht drauf. {p} ist jetzt Obst, die Decke auch
 {p} hat aus den Resten einen Smoothie gemixt. Er ist braun, aber er meint es gut
@@ -146,14 +146,14 @@ Der Deckel war nicht drauf. {p} ist jetzt Obst, die Decke auch
 {p} hat den Müll rausgebracht. Der Beutel hatte schon vor, allein zu gehen
 {p} hat den Müll rausgebracht, nach nur vier Erinnerungen
 {p} hat den Müll rausgebracht und dabei die halbe Straße getroffen
-{p} hat die Tonnen geleert und das Pfand mitgebracht. Verbrechen lohnt sich nicht, Flaschen schon
+{p} hat die Tonnen geleert und das Pfand mitgebracht. Geld stinkt nicht, {p} schon ein wenig
 {p} und {q} werden sich beim Joghurtbecher nicht einig. Er steht jetzt zwischen den Tonnen
 {p} und {q} haben die richtige Tonne für einen Teebeutel mit Faden, Schild und Klammer gefunden
 {p} hat die Reste eingefroren und auf alles „Suppe“ geschrieben
 Es stand „Suppe“ drauf. Es war keine Suppe. {p} isst es trotzdem
 {p} hat etwas aus dem März aufgewärmt. Der März war ein guter Monat
 {p} hat an jedem Glas gerochen und das Alphabet durcheinandergeniest
-{p} erkennt Kreuzkümmel jetzt mit der Nase. Das nächste Essen wird davon hören
+{p} erkennt Kreuzkümmel jetzt am Geruch. Das nächste Essen bekommt es zu spüren
 An der Tafel steht etwas für {q}. {p} hat einen Pfeil dazugemalt, damit man es nicht übersieht
 {p} hat die Tafel gelesen. „Müll!“ steht da, von {q}, zweimal unterstrichen
 {q} hat {p} etwas an die Tafel gemalt. Es ist ein Pferd oder eine Entschuldigung
@@ -165,13 +165,13 @@ Heute saßen alle etwas gerader. {p} hatte den Tisch richtig gedeckt
 Der Gong hat gesprochen. Niemand kann sagen, er hätte nichts gehört
 Das Buffet ist eröffnet. {p} sagt, es sei genug für alle da, und sieht dabei niemanden an
 Das Buffet ist so gut, dass die Gäste langsam essen, um bis ans Ende zu kommen
-{q} war zum dritten Mal am Buffet, mit einem anderen Gang
-{p} hat eine Flasche hingelegt und ihr gesagt, sie soll sich Zeit lassen. Jetzt sind es {n}
+{q} war zum dritten Mal am Buffet, diesmal mit verstelltem Gang
+{p} hat eine Flasche eingelagert und ihr gesagt, sie soll sich Zeit lassen. Jetzt sind es {n}
 {p} hat eine Flasche geöffnet, die noch ein paar Tage gebraucht hätte, und weiß jetzt, warum
-{p} hat eine Flasche geöffnet. Sie ist jung und hat Meinungen
-{p} hat eine Flasche geöffnet, die {n} Tage hier lag. Sie hat sie gut genutzt
-Eine sehr gute Flasche. {p} und {q} haben das Etikett angesehen, als hätten sie es selbst angebaut
-{n} Tage im Dunkeln, und dann das. {p} erzählt {q} vom Sommer der Flasche
+{p} hat eine Flasche geöffnet. Sie ist jung und hat zu allem eine Meinung
+{p} hat eine Flasche geöffnet, die {n} Tage hier lag. Sie hat die Zeit gut genutzt
+Eine sehr gute Flasche. {p} und {q} haben das Etikett gelesen, als hätten sie auch die Trauben gelesen
+{n} Tage im Dunkeln, und dann das. {p} erzählt {q}, was das damals für ein Sommer war
 {p} kam im warmen Handtuch aus dem Bad und ist für schlechte Nachrichten nicht zu sprechen
 {p} hat die Füße gebadet und ein wenig auch den Boden
 {p} hat den Füßen ein Bad gegönnt. Die Füße haben die Entschuldigung angenommen
@@ -179,11 +179,11 @@ Eine sehr gute Flasche. {p} und {q} haben das Etikett angesehen, als hätten sie
 {p} hat im Schränkchen nur den Schlüssel gefunden, den niemand kennt
 {p} hat ein Pflaster aufgeklebt. Es gab keine Wunde, aber es hat geholfen
 {p} hat etwas aus dem Schränkchen genommen. Es schmeckt, als würde es wirken
-{p} hat die Zahnbürste {q.s} benutzt. Das wissen nur {p} und die Bürste
+{p} hat {q.s} Zahnbürste benutzt. Das wissen nur {p} und die Bürste
 {p} hat ohne Aufforderung Zähne geputzt. Die Familie misst vorsichtshalber Fieber
 {p} hat die Wäsche sortiert. Die rote Socke wurde in Gewahrsam genommen
-{n} von 6 Socken für {p}. Die anderen wohnen jetzt auf dem Boden
-{n} von 6. {p} nennt es Training, die Familie nennt es Flur
+{p} versenkt {n} von 6 Socken. Die anderen wohnen jetzt auf dem Boden
+{n} von 6. {p} nennt es Training, die Familie nennt es Unordnung
 {n} von 6! {p} hat sich vor der Wäsche verbeugt
 Der Trockner ist fertig. Eine Socke kam nicht zurück
 Die Wäsche ist trocken, warm und voller kleiner Blitze
@@ -194,12 +194,12 @@ Die Wäsche ist trocken, warm und voller kleiner Blitze
 {p} hat das Schlafsofa ausgeklappt und sucht jetzt einen Finger, zwei Münzen und die Fernbedienung
 Das Sofa ist jetzt ein Bett. {p} sagt, es sei bequem, und zwar aus der Küche
 {p} hat das Bett eingeklappt. Es hat nur einmal gebissen
-Der Wecker ist losgegangen, und kurz danach auch {p}
-{p} wurde vom Wecker geweckt. Er liegt jetzt in einer anderen Ecke
+Erst ging der Wecker los, dann ging {p} in die Luft
+{p} wurde vom Wecker geweckt. Der liegt jetzt in einer anderen Ecke
 Das Radio hat {p} mit einem Lied geweckt, das den ganzen Tag bleibt
 {p} hat im Dunkeln schlecht geträumt und {q} geweckt. Ein kleines Licht im Zimmer hätte geholfen
 {p} hat die Kleidung für morgen herausgelegt. Sie sieht wacher aus als {p}
-{p} hat das Haus in Sachen verlassen, die zusammenpassen. Es wurde bemerkt
+{p} hat das Haus in Sachen verlassen, die zusammenpassen. Es ist aufgefallen
 {p} hat {q} Frühstück ans Bett gebracht. Die Krümel sind für immer eingezogen
 {p} hat {q} Frühstück ans Bett gebracht, mit Blume. {q} überlegt, was heute für ein Tag ist
 Der Feuerlöscher ist wieder voll. {p} fühlt sich sicher und ein bisschen enttäuscht
@@ -217,13 +217,13 @@ Vor der Tür war niemand. {q} hat zweimal nachgesehen, und {p} ist grundlos auß
 {q} ist {n} cm gewachsen, einen davon auf Zehenspitzen
 {p} liegt unter einer Decke und ist nur noch mit Kakao zu erreichen
 {p} und {q} teilen sich eine Decke. Über die Grenze wird noch verhandelt
-{p} stand vor dem Ventilator. Es war nicht heiß. {p} ist jetzt etwas kalt und sehr frei
+{p} stand vor dem Ventilator. Es war nicht heiß. {p} friert jetzt ein wenig und fühlt sich sehr frei
 {p} steht vor dem Ventilator und sagt „aah“, solange die Luft reicht
-{p} hat durch den Ventilator zur Familie gesprochen. Sie kommen in Frieden
+{p} hat durch den Ventilator zur Familie gesprochen: Wir kommen in Frieden
 Es sollte ein Imbiss werden. {p} macht das Fenster auf
 {p} hat auf dem Ofen etwas geröstet und zu heiß gegessen, wie es sich gehört
 {p} hat für {n} Leute etwas geröstet. Das Zimmer riecht nach einem Winter, den man gern gehabt hätte
-{p} hat am Fensterplatz gesessen und eine Wand angesehen. Die Wand hat nicht zurückgeschaut
+{p} hat auf der Fensterbank gesessen und eine Wand angesehen. Die Wand hat nicht zurückgeschaut
 {p} hat eine Weile aus dem Fenster gesehen. Die Straße hat die Prüfung bestanden
 {p} hat dem Wetter von innen zugesehen, und das ist die richtige Seite`;
   const rest = String.raw`This one on = Diese an
@@ -239,7 +239,7 @@ Puzzle on = Weiterpuzzeln
 Spread out a jigsaw = Ein Puzzle ausbreiten
 Trip over the rug = Über den Teppich stolpern
 Has a favourite picture and will not say why = Hat ein Lieblingsbild und verrät nicht, warum
-Somebody has put the flowers on the list of things that somebody should do = Die Blumen stehen jetzt auf der Liste der Dinge, die jemand tun müsste
+Somebody has put the flowers on the list of things that somebody should do = Die Blumen stehen jetzt auf der Liste der Dinge, um die sich mal jemand kümmern müsste
 One of the plants has given up standing = Eine der Pflanzen hat das Stehen aufgegeben
 The clock has stopped. Nobody noticed when = Die Uhr ist stehen geblieben. Niemand weiß, wann
 Something in the house says “beep”. Once an hour, at night = Etwas im Haus macht „piep“. Einmal pro Stunde, nachts
@@ -266,7 +266,7 @@ Raise a glass = Anstoßen
 Stand up straight = Gerade stehen
 See who is at the door = Nachsehen, wer an der Tür ist
 A bad dream = Ein schlechter Traum
-{x} has pushed something off the furniture, slowly and with eye contact = {x} hat etwas vom Möbel geschoben, langsam und mit Blickkontakt
+{x} has pushed something off the furniture, slowly and with eye contact = {x} hat etwas heruntergeschoben, langsam und mit Blickkontakt
 {x} is lying on the jigsaw. Some of the sky is under the sofa now = {x} liegt auf dem Puzzle. Ein Teil vom Himmel liegt jetzt unter dem Sofa
 Wake up = Aufwachen
 the cat = die Katze
@@ -284,8 +284,8 @@ Food cooked in this room turns out better = Was in diesem Raum gekocht wird, sch
 The kitchen stays clean longer = Die Küche bleibt länger sauber
 Coming home does everybody good = Nach Hause zu kommen tut allen gut
 Shows who is at home = Zeigt, wer zu Hause ist
-Westward = Westwärts
-Three blind clocks = Drei blinde Uhren
+Westward = Fast Westminster
+Three blind clocks = Drei müde Töne
 The cuckoo’s cousin = Die Cousine des Kuckucks
 Just ding dong = Einfach nur Dingdong
 There is no room to unfold the sofa bed. It needs two free tiles in front = Zum Ausklappen ist kein Platz. Das Schlafsofa braucht davor zwei freie Felder

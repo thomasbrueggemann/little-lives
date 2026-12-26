@@ -21,11 +21,11 @@ Somebody heard that the children here still play outside. = Es hieß, hier spiel
 #: ~stin_one
 One wanted a fresh start, preferably with a porch. = Ein Neuanfang sollte es sein, am liebsten mit Vordach.
 The last flatmate practised tuba. = Die letzte Mitbewohnerin übte Tuba.
-There was a breakup, and then there was an advertisement. = Erst gab es eine Trennung, dann eine Anzeige.
+There was a breakup, and then there was an advertisement. = Erst gab es eine Trennung, dann ein Inserat.
 A first place of one’s own, with one of everything. = Die erste eigene Bleibe, von allem genau ein Stück.
 #: ~stin_two
 They wanted a kitchen where two can stand at once. = Sie wollten eine Küche, in der zwei gleichzeitig stehen können.
-They married the idea of this house before anything else. = In dieses Haus haben sie sich verliebt, noch vor allem anderen.
+They married the idea of this house before anything else. = Erst haben sie sich in dieses Haus verliebt, alles andere kam später.
 Both wanted the window seat, so they found a house with two. = Beide wollten den Fensterplatz, also suchten sie ein Haus mit zwei.
 The last neighbours knew their timetable by heart. = Die alten Nachbarn kannten ihren Tagesablauf auswendig.
 #: ~stout_sea
@@ -41,7 +41,7 @@ The commute had started to have its own commute. = Der Arbeitsweg hatte inzwisch
 #: ~stout_gran
 A grandmother with eleven rooms and one cat has asked for company. = Eine Großmutter mit elf Zimmern und einer Katze wünscht sich Gesellschaft.
 An uncle cannot manage the stairs any more, and they can. = Ein Onkel schafft die Treppe nicht mehr, sie schon.
-The family farm needs hands, and these are some. = Der Hof der Familie braucht Hände, und hier sind welche.
+The family farm needs hands, and these are some. = Auf dem Hof der Familie wird jede Hand gebraucht, und hier sind welche frei.
 A sister has had twins and is not sleeping. Help is coming. = Die Schwester hat Zwillinge und schläft nicht. Hilfe ist unterwegs.
 #: ~stout_quiet
 It was too quiet here. Nobody had noticed. = Hier war es zu ruhig. Es hatte nur niemand bemerkt.
@@ -51,12 +51,12 @@ The hills are calling, at some volume. = Die Berge rufen, und zwar ziemlich laut
 #: ~stout_inherit
 There is a mill to be inherited. It does not turn, but it has a view. = Es gibt eine Mühle zu erben. Sie dreht sich nicht, hat aber Aussicht.
 An inheritance came in: a flat above a sweet shop. = Es gab etwas zu erben: eine Wohnung über einem Süßwarenladen.
-A cousin left them a house, with all the doors sticking. = Ein Vetter hat ihnen ein Haus vermacht, alle Türen klemmen.
+A cousin left them a house, with all the doors sticking. = Ein Vetter hat ihnen ein Haus vermacht, in dem alle Türen klemmen.
 An aunt’s orchard cannot pick itself. = Der Obstgarten der Tante pflückt sich nicht von allein.
 #: ~stout_feud
 One of the two had to go, and {q} has the better hedge. = Für beide war die Straße zu klein, und {q} hat die bessere Hecke.
 After the business with {q}, the street got rather short. = Nach der Sache mit {q} wurde die Straße ziemlich kurz.
-{q} waves too cheerfully, and that was the last straw. = {q} winkt viel zu fröhlich, das hat das Fass zum Überlaufen gebracht.
+{q} waves too cheerfully, and that was the last straw. = {q} winkt viel zu fröhlich. Das hat das Fass zum Überlaufen gebracht.
 #: ~stteen
 There is a course on making cheese, and it is far away. = Es gibt einen Käsekurs, und der ist weit weg.
 A ship needed a cook who could make toast. = Ein Schiff suchte jemanden, der Toast machen kann.
@@ -78,7 +78,7 @@ It turned out that the world is mostly the same, only without the soup. = Die We
 The money ran out just as the homesickness came in. = Das Geld ging genau dann aus, als das Heimweh kam.
 There is a job closer to home after all. = Näher an daheim fand sich dann doch eine Stelle.
 Somebody missed their own bed, and said so. = Jemand hat das eigene Bett vermisst und es auch gesagt.
-The course finished, and there was nowhere else to put the diploma. = Der Kurs war vorbei, und das Diplom musste irgendwo hin.
+The course finished, and there was nowhere else to put the diploma. = Der Kurs war vorbei, und das Diplom musste irgendwohin.
 #: ~stwhy
 Because there was an empty room and it was getting on everybody’s nerves. = Weil ein Zimmer leer stand und das allen auf die Nerven ging.
 Because the first one needed somebody to blame. = Weil das erste Kind jemanden braucht, dem es die Schuld geben kann.
@@ -140,18 +140,18 @@ A bicycle = Ein Fahrrad
 {q}’s bicycle has a flat tyre and a meeting in an hour. = Das Rad von {q} hat einen Platten und in einer Stunde einen Termin.
 Patch it = Flicken
 Point to the bus = Auf den Bus zeigen
-It holds. It will hold until exactly the corner = Er hält. Er hält genau bis zur Ecke
+It holds. It will hold until exactly the corner = Der Flicken hält. Genau bis zur Ecke
 The bus is late, {q} says, as if it were our fault = Der Bus kommt zu spät, sagt {q}, als wäre das unsere Schuld
 #: ~knock 15
 Wrong house = Falsches Haus
 {q} has a key that does not fit and is sure it used to. = {q} hat einen Schlüssel, der nicht passt, und schwört, dass er früher gepasst hat.
 Explain gently = Behutsam erklären
 Offer tea = Tee anbieten
-The right door is two along. {q} thanks the hedge as well = Die richtige Tür ist zwei weiter. {q} dankt auch der Hecke
+The right door is two along. {q} thanks the hedge as well = Die richtige Tür ist zwei Häuser weiter. {q} dankt auch der Hecke
 {q} drinks two cups and leaves the key behind = {q} trinkt zwei Tassen und lässt den Schlüssel liegen
 #: ~knock 16
 Too many courgettes = Zu viele Zucchini
-{q} is giving away courgettes. It is not a question. = {q} verschenkt Zucchini. Es ist keine Frage.
+{q} is giving away courgettes. It is not a question. = {q} verschenkt Zucchini. Ablehnen ist nicht vorgesehen.
 Take the lot = Alle nehmen
 Take one = Eine nehmen
 There will be courgettes until spring = Bis zum Frühling gibt es Zucchini
@@ -161,7 +161,7 @@ The fuse = Die Sicherung
 {q}’s lights have gone out and the soup is half cooked in the dark. = Bei {q} ist das Licht ausgefallen, und im Dunkeln steht eine halb gare Suppe.
 Go and look = Nachsehen
 Lend a candle = Eine Kerze leihen
-It was the toaster. The toaster will not be asked again = Es war der Toaster. Er wird nicht mehr gefragt
+It was the toaster. The toaster will not be asked again = Es war der Toaster. Eine zweite Chance bekommt er nicht
 {q} eats by candlelight and calls it a dinner party = {q} isst bei Kerzenschein und nennt es ein Festessen
 #: ~knock 18
 A survey = Eine Umfrage
@@ -181,7 +181,7 @@ It rhymes “hedge” with “sledge” seven times. It is lovely = Siebenmal re
 The hedge = Die Hecke
 {q} suggests cutting the hedge between you, on Sunday, at dawn. = {q} schlägt vor, die Hecke zu schneiden, Sonntag im Morgengrauen.
 At a civil hour = Zu einer anständigen Zeit
-Bring the shears = Die Schere holen
+Bring the shears = Die Heckenschere holen
 Agreed: ten o’clock, with biscuits = Abgemacht: zehn Uhr, mit Keksen
 The hedge has never looked so surprised = So überrascht sah die Hecke noch nie aus
 #: ~knock 21
@@ -197,7 +197,7 @@ Snails = Schnecken
 Not from us = Nicht von uns
 Look together = Gemeinsam nachsehen
 {q} nods slowly and takes the bucket across the road = {q} nickt langsam und trägt den Eimer über die Straße
-They came from everywhere. One wears a small flag = Sie kommen von überall. Eine trägt ein Fähnchen
+They came from everywhere. One wears a small flag = Sie kommen von überall her. Eine trägt ein Fähnchen
 #: ~knock 23
 The last slice = Das letzte Stück
 {q} has a slice of tart and nobody to share it with. = {q} hat ein Stück Tarte und niemanden zum Teilen.
@@ -211,7 +211,7 @@ A cat up a tree = Katze auf dem Baum
 Fetch a ladder = Leiter holen
 Cats manage = Katzen schaffen das
 The cat climbs down as soon as the ladder arrives = Kaum ist die Leiter da, klettert die Katze herunter
-She does. {q} stays to watch, just in case = Tut sie. {q} bleibt zur Sicherheit
+She does. {q} stays to watch, just in case = Schafft sie. {q} bleibt zur Sicherheit noch da
 #: ~knock 25
 Umbrellas = Regenschirme
 {q} has found an umbrella and is asking everybody. = {q} hat einen Schirm gefunden und fragt überall herum.
@@ -228,7 +228,7 @@ It is called Gerald now, and it is in ink = Er heißt jetzt Gerhard, mit Tinte
 {q} draws a tree with a question mark = {q} zeichnet einen Baum mit Fragezeichen
 #: ~knock 27
 Chess by post = Schach auf der Schwelle
-{q} has a chess board with one move made and wants the next one. = {q} bringt ein Schachbrett mit einem gemachten Zug und will den nächsten.
+{q} has a chess board with one move made and wants the next one. = {q} kommt mit einem Schachbrett, hat schon gezogen und will jetzt den Gegenzug.
 Make a move = Ziehen
 No time = Keine Zeit
 {q} frowns at it all the way home = {q} grübelt den ganzen Heimweg darüber
@@ -256,7 +256,7 @@ More water, less singing. {q} agrees to half = Mehr Wasser, weniger Gesang. {q} 
 {q} is already on the way, rehearsing = {q} ist schon unterwegs und probt
 #: ~knock 31
 Lost child of the moon = Der Stern
-{q}’s nephew has made a paper star and is giving it to every house. = Der Neffe von {q} hat einen Papierstern gebastelt und verteilt ihn an jedes Haus.
+{q}’s nephew has made a paper star and is giving it to every house. = Der Neffe von {q} hat einen Papierstern gebastelt und bietet ihn jedem Haus an.
 Put it in the window = Ins Fenster hängen
 Thank you, no = Nein danke
 The window looks better for it = Das Fenster sieht gleich besser aus
@@ -280,6 +280,6 @@ The step = Die Stufe
 {q} has tripped on our step and would like it to be known. = {q} ist über unsere Stufe gestolpert und möchte, dass man das weiß.
 Apologise = Sich entschuldigen
 It has always been there = Die war schon immer da
-{q} accepts, and limps a little less = {q} nimmt an und humpelt etwas weniger
+{q} accepts, and limps a little less = {q} nimmt die Entschuldigung an und humpelt etwas weniger
 So has {q}, somebody says, and that does not help = {q} auch, sagt jemand, was nicht hilft
 `);

@@ -2,10 +2,10 @@
    The rules for these lines are at the top of 0b-de.js. */
 DE_MORE.push(String.raw`
 # ---------- the aspiration bar and what it does ----------
-{p} is on top of the world. Nothing can spoil this mood now = {p} schwebt auf Wolke sieben. Diese Laune verdirbt jetzt nichts mehr
+{p} is on top of the world. Nothing can spoil this mood now = {p} könnte die ganze Welt umarmen. Diese Laune verdirbt jetzt nichts mehr
 {p} is in the red. A wish come true would help, and soon = {p} ist im roten Bereich. Ein erfüllter Wunsch würde helfen, und zwar bald
 Sing a cushion to sleep = Ein Kissen in den Schlaf singen
-{p} is singing a cushion to sleep = {p} singt ein Sofakissen in den Schlaf
+{p} is singing a cushion to sleep = {p} singt ein Kissen in den Schlaf
 Flirt with the mailbox = Mit dem Briefkasten flirten
 {p} is flirting with the mailbox = {p} flirtet mit dem Briefkasten
 Sell old teabags = Alte Teebeutel verkaufen
@@ -28,7 +28,7 @@ Listen = Zuhören
 {p} is not well yet, but well enough = {p} geht es noch nicht gut, aber gut genug
 Fell apart, and was put back together = Zusammengeklappt und wieder aufgerichtet
 The tree felt how {p} is doing. It only grew bills: {$} = Der Baum hat gemerkt, wie es {p} geht. Gewachsen sind nur Rechnungen: {$}
-That went down the wrong way. {p} feels three days older = Das ging nach hinten los. {p} fühlt sich drei Tage älter
+That went down the wrong way. {p} feels three days older = Das ging in die falsche Kehle. {p} fühlt sich drei Tage älter
 The machine ran backwards. {p} is completely drained = Die Maschine lief rückwärts. {p} ist völlig ausgelaugt
 The cap was hungry. {p} forgot some {t} = Die Mütze hatte Hunger. {p} hat etwas verlernt: {t}
 
@@ -41,7 +41,7 @@ That could have gone better. {p} is now an elder = Das hätte besser laufen kön
 Grew up well = Glücklich älter geworden
 Grew up badly = Unglücklich älter geworden
 Grow up well = Glücklich älter werden
-{p} growing up badly = {p} wird unglücklich älter
+{p} growing up badly = Aus {p} wird nichts
 
 # ---------- wants and fears ----------
 Fall for somebody = Sich verknallen
@@ -78,8 +78,8 @@ There is already one on the way = Es ist schon eins unterwegs
 {p} and {q} wished for a baby. Not this time = {p} und {q} haben sich ein Baby gewünscht. Diesmal nicht
 {p} is expecting a baby! = {p} erwartet ein Baby!
 A baby is on the way = Ein Baby ist unterwegs
-{p}’s belly is showing. From now on at home, on full pay = Bei {p} sieht man schon einen Bauch. Ab jetzt zu Hause, bei vollem Lohn
-{p}’s belly is showing = Bei {p} sieht man schon einen Bauch
+{p}’s belly is showing. From now on at home, on full pay = Bei {p} sieht man schon den Bauch. Ab jetzt zu Hause, bei vollem Lohn
+{p}’s belly is showing = Bei {p} sieht man schon den Bauch
 {p} can feel it: the baby comes today = {p} spürt es: Heute kommt das Baby
 Feel sick = Übelkeit
 Have the baby = Das Baby bekommen
@@ -104,7 +104,7 @@ The fire has reached the {o} = Das Feuer hat {o.den} erreicht
 Something is in the house, and it is not in a good mood = Etwas ist im Haus, und es hat keine gute Laune
 Haunt = Spuken
 {p}’s ghost has been at the fridge = Der Geist von {p} war am Kühlschrank
-{p}’s ghost blew out the {o} = Der Geist von {p} hat {o.den} ausgepustet. Kaputt
+{p}’s ghost blew out the {o} = Der Geist von {p} hat {o.den} durchbrennen lassen
 {p}’s ghost shorted out the {o} = Der Geist von {p} hat {o.dem} einen Kurzschluss verpasst
 {p}’s ghost switched on the {o} = Der Geist von {p} hat {o.den} eingeschaltet
 {p}’s ghost woke {q} = Der Geist von {p} hat {q} geweckt
@@ -136,7 +136,7 @@ A decent visit. Decent is not enough = Ein ordentlicher Besuch. Ordentlich reich
 Decent is not enough. = Ordentlich reicht nicht.
 A very good visit = Ein sehr guter Besuch
 A splendid visit = Ein glänzender Besuch
-Runs the old school on the hill. Notices dust. = Leitet die alte Schule auf dem Hügel. Bemerkt Staub.
+Runs the old school on the hill. Notices dust. = Leitet die alte Schule auf dem Hügel. Sieht jedes Staubkorn.
 Invite the headteacher = Schulleitung einladen
 The headteacher comes at five. Cook something good, tidy up and be charming = Die Schulleitung kommt um fünf. Koch etwas Gutes, räum auf und sei charmant
 The headteacher rang the bell, and nobody was at home = Die Schulleitung hat geklingelt, und niemand war zu Hause

@@ -4,9 +4,9 @@ DE_MORE.push(String.raw`
 It is the middle of the night, and somebody in black is coming down the lane = Mitten in der Nacht kommt jemand in Schwarz die Straße entlang
 Small things = Kleinigkeiten
 {n} wishes came true. = {n} Wünsche sind in Erfüllung gegangen.
-Meanwhile, {n} small things. = Inzwischen {n} Kleinigkeiten.
+Meanwhile, {n} small things. = Nebenbei {n} Kleinigkeiten.
 {q} has put a covered dish on the doorstep. The note says: “Supper. I am coming for the dish tomorrow at ten” = {q} hat eine zugedeckte Schüssel vor die Tür gestellt. Auf dem Zettel steht: „Abendessen. Die Schüssel hole ich morgen um zehn ab“
-{p} is coming for the dish and would not say no to a chair = {p} kommt wegen der Schüssel und würde zu einem Stuhl nicht nein sagen
+{p} is coming for the dish and would not say no to a chair = {p} kommt wegen der Schüssel und würde zu einem Stuhl nicht Nein sagen
 A love letter to {q} is on its way. The first four attempts are in the wastepaper basket = Ein Liebesbrief an {q} ist unterwegs. Die ersten vier Versuche liegen im Papierkorb
 A love letter to {q} is on its way. The envelope was closed, opened and closed again = Ein Liebesbrief an {q} ist unterwegs. Der Umschlag war zu, dann wieder offen, dann wieder zu
 `);
