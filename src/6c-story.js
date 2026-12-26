@@ -153,7 +153,7 @@ function storyTime(H) {
 const ownTale = () => { const h = G.homes.find(h => h.id === G.home); return h?.tale || (G.myst?.elias && G.home === 1 ? 'apple' : null); };
 
 /* ---------- deeds: what people did, and who might hear of it ---------- */
-const deed = (k, who, n = 12) => { const l = G.plot.deeds; if (l[0]?.k === k && l[0].t > G.t - 60) return; l.unshift({ k, who, t: G.t }); l.length = Math.min(l.length, n); };
+const deed = (k, who, n = 24) => { const l = G.plot.deeds; if (l[0]?.k === k && l[0].t > G.t - 60) return; l.unshift({ k, who, t: G.t }); l.length = Math.min(l.length, n); };
 const recent = (k, days) => G.plot.deeds.find(d => d.k === k && d.t > G.t - days * 1440);
 const SHAME = { accident: ['💦', 'An unfortunate accident'], faint: ['😵', 'Fell asleep on the floor'], demoted: ['📉', 'Was sent one step down at work'], badgrade: ['📝', 'Brought home a grade nobody framed'], repo: ['📦', 'The bailiff took something'] };
 listen('ev', (_, p, k, a) => {

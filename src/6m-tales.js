@@ -193,11 +193,11 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
   const HUSH = { loss: 2.2, breakup: 1.2, taken: 1.2, fired: .9, fire: .8, burgled: .6, repo: .6, marry: .6, baby: .7, party: .3 }, idle = () => G.t - G.tl.act > 2160, ago = k => day() - (F().t?.[k] ?? -999), soon = k => PLOTS[k].near || k === 'coat';
   /** v: how the last days were, below 0 hard · hush: something has only just happened */
   const sky = () => { const l = fam().filter(big); let v = 0; for (const p of l) { for (const m of p.mem) if (m.day > day() - 5) v += m.good ? .6 : -1.3; v += clamp((p._mood - 35) / 40, -1, 1); } return { v: v / (l.length || 1) - (G.money < 200) - (G.billDay != null && day() - G.billDay > 2) / 2, hush: G.plot.deeds.some(d => G.t < d.t + (HUSH[d.k] || 0) * 1440) }; };
-  newPlot = function () {
+  newPlot = function (now) { // now: only what answers to something that has just happened
     const P = G.plot, S = G.tl, W = sky(), c = [], said = [...new Set(S.log.map(e => e.k))].filter(k => PLOTS[k] && !PLOTS[k].card).slice(0, 3).map(talesKind), arcs = P.on.filter(x => talesKind(x.k)[0] > 2).length; if (P.on.length > 3) return null;
     const young = S.log.some(e => PLOTS[e.k]?.tl?.[0] > 2 && !e.s && e.t > G.t - 5760);
     for (const k in PLOTS) {
-      const K = PLOTS[k], [z, m, th] = talesKind(k); if (K.card || running(k) || P.done[k] != null && !(K.again && rested1(k, K.tl || m < 0 || soon(k) ? K.again : Math.max(K.again, 35))) || !K.own && (soon(k) ? ago(k) < 25 : G.t < P.fresh || ago(k) < [45, 45, 60, 90][z])) continue;
+      const K = PLOTS[k], [z, m, th] = talesKind(k); if (now && (K.own || !soon(k)) || K.card || running(k) || P.done[k] != null && !(K.again && rested1(k, K.tl || m < 0 || soon(k) ? K.again : Math.max(K.again, 35))) || !K.own && (soon(k) ? ago(k) < 25 : G.t < P.fresh || ago(k) < [45, 45, 60, 90][z])) continue;
       if (!K.own && !soon(k) && (W.hush && (m < 1 || z > 2) || z > 2 && K.tl && (arcs > 1 || young))) continue; let who; try { who = K.if(); } catch (e) { console.error(k, e); } if (!who) continue;
       c.push([K.own ? 9 : rnd() ** (1 / ((K.w || .1) * (soon(k) ? 6 : 1) * (W.v < -.7 ? m > 0 ? 4.5 : m < 0 ? .12 : 1 : W.v > 1.5 ? m > 0 ? .6 : m < 0 ? 3.2 : 1 : 1) * (said.some(t => t[2] === th) ? .15 : 1) * (m < 0 && said[0]?.[1] < 0 ? .1 : 1) * (z < 3 ? 1 : (arcs ? 1 : 2.5) * (idle() ? .4 : 1)) * (ago(k) < 100 ? .3 : 1))), k, who]);
     }
@@ -212,7 +212,9 @@ const talesKind = k => PLOTS[k]?.tl || TALES_OLD[k] || [3, 0, 'own'], talesFacts
     if (!P.next) { P.next = G.t + (ownTale() ? 0 : 900); P.fresh = Math.max(P.fresh, G.t + 1000); S.card = G.t + 2600; if (P.next > G.t) return; }
     const here = x => { const l = x.who.map(byId).filter(p => p?.hh); return G.t > x.t + 2880 ? !l[0]?.away : !l.some(p => p.away); };
     const due = P.on.filter(x => G.t >= x.t && here(x) && (!W.hush || x.v.heir || PLOTS[x.k].own || talesKind(x.k)[1] > 0)).sort((a, b) => a.t - b.t);
-    for (let i = 0; i < 6; i++) { const x = own || !W.hush && G.t > S.card && (!due.length || G.t > S.card + 2880) && card() || due.shift() || newPlot(); if (!x || tellPlot(x)) return; own = 0; }
+    /** what the player has just done is answered before older threads go on, but never twice in a row */
+    let hot = !own && P.deeds.some(d => d.t > G.t - 5760) && !(S.log[0] && PLOTS[S.log[0].k] && soon(S.log[0].k));
+    for (let i = 0; i < 6; i++) { const x = own || hot && newPlot(1) || !W.hush && G.t > S.card && (!due.length || G.t > S.card + 2880) && card() || due.shift() || newPlot(); if (!x || tellPlot(x)) return; own = hot = 0; }
   };
   /** a question is on the table: log it, say what was decided the last time, keep the next one away for a while */
   const told = o => {
