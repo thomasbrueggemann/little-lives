@@ -86,10 +86,11 @@ function laneAsk1(k,q,p,x){
 carHook('askAgain',(g,a)=>{if(a[0]!=='lane')return g(a);const q=byId(a[1]),p=byId(a[3]);if(q&&p&&LANEVISIT[a[2]]){if(q.away){q.away=null;}laneAsk1(a[2],q,p,a[4]);}});
 /** what was brought changes hands at the door, is carried in and put down */
 function laneTake(p,q,pr,go){
-  stopAll(p);enqueue(p,{n:'Take it in',ic:pr==='lanecake'?'🍰':'💐',auto:true,gen:function*(a){
+  const c=p._cur?.a,keep=[...(c&&!c.auto&&c.o&&!c.paid?[c]:[]),...p._q.filter(a=>!a.auto)];stopAll(p);enqueue(p,{n:'Take it in',ic:pr==='lanecake'?'🍰':'💐',auto:!keep.length,gen:function*(a){
     stopAll(q);enqueue(q,{n:'Visit',ic:'🚪',auto:true,gen:function*(b){pose(b,'lanehold',pr);let w=0;while(a._cur&&!a._got&&w<40)w+=yield;b.face=angTo(b,a.x,a.z);pose(b,'lanegive',pr);for(w=0;!a._got&&w<6;)w+=yield;pose(b,'lanegive');yield*wait(b,1);pose(b,'idle');}});
     a._got=0;if(!(yield*goto(a,[doorCell().inn])))return;a.face=angTo(a,q.x,q.z);pose(a,'lanegive');yield*wait(a,1.5);a._got=1;a._carry=pr;pose(a,'lanegive',pr);snd('drop',a);yield*wait(a,1);const t=L.objs.find(o=>isA(o,'table'))||L.objs.find(o=>isA(o,'counter'));if(t)yield*goto(a,cellsAround(t));a._carry=null;if(t)a.face=angTo(a,...center(t));pose(a,'lanegive',pr);yield*wait(a,2);pose(a,'idle');if(go&&!G.trip)goHome(q);
   }});
+p._q.push(...keep); // then back to what the player had asked for
 }
 const laneRingAct=(k,pid,x)=>({n:'Visit',ic:'🚪',auto:false,save:['lanering',k,pid,x],gen:function*(a){
   const d=doorCell(),pr=LANEVISIT[k].prop;if(pr)a._carry=pr;yield*goto(a,[d.out]);pose(a,pr?'lanehold':'wave',pr||null);bubble(a,'👋');snd('bell');yield*wait(a,3);for(let w=0;(modal||G.event)&&w<40;)w +=yield;const p=byId(pid)?.away?fam().find(q=>grown(q)&&!q.away):byId(pid);a._carry=null;if(!p||G.trip||G.event){goHome(a);return;}a.face=angTo(a,p.x,p.z);rel(a,p).met=rel(p,a).met=1;laneAsk1(k,a,p,x);yield*wait(a,1);
