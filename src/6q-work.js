@@ -378,7 +378,7 @@ const loanMax = () => Math.round(clamp(500 + fam().filter(p => p.job && !p.job.p
 function bankDay() {
   const B = G.bank, W = G.work, was = sharePrice(); W.sh = Math.round(clamp(was * (chance(.035) ? rnd(.6, .8) : chance(.04) ? rnd(1.12, 1.3) : rnd(.955, 1.05)), 20, 900) * 10) / 10; if (!B) return;
   if (B.save) { const v = Math.min(45, Math.round(B.save * .004)); B.save += v; } if (B.ins) { if (G.money < INSURE) { B.ins = 0; note('No money for the insurance any more. It said goodbye politely', '☂️', null, 1); } else pay(-INSURE); }
-  if (B.loan) { const v = Math.min(B.loan, B.inst); if (G.money >= v) { pay(-v); B.loan -= v; if (!B.loan) { note('The loan is paid off. The bank sent a pencil', '🏦'); B.inst = 0; for (const p of fam()) if (grown(p)) p.aspS = clamp(p.aspS + 10); } } else { B.loan = Math.round(B.loan * 1.03 + 5); note('The instalment could not be paid. The bank has written it down, with interest', '🏦', null, 1); } }
+  if (B.loan) { const v = Math.min(B.loan, B.inst); if (G.money >= v || B.save >= v) { if (G.money >= v) pay(-v); else B.save -= v; B.loan -= v; if (!B.loan) { note('The loan is paid off. The bank sent a pencil', '🏦'); B.inst = 0; for (const p of fam()) if (grown(p)) p.aspS = clamp(p.aspS + 10); } } else { B.loan = Math.round(B.loan * 1.03 + 5); note('The instalment could not be paid. The bank has written it down, with interest', '🏦', null, 1); } }
   if (B.n && Math.abs(W.sh / was - 1) > .15) note(W.sh > was ? `Toothpick shares have jumped to ${money(W.sh)}` : `Toothpick shares have fallen to ${money(W.sh)}`, '📈', null, W.sh < was); if (B.rent && day() % 3 === 0) { G.bill = (G.bill || 0) + B.rent; G.billDay = G.billDay ?? day(); }
 }
 /** the insurance pays for what burns or is carried away */

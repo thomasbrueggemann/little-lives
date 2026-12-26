@@ -869,7 +869,7 @@ const genOf = p => { const f = (q, n) => !q || n > 9 ? 0 : G.st.root?.includes(q
 const TITLES = [[0, 'Newcomers'], [6, 'Locals'], [14, 'Known faces'], [22, 'Pillars of the community'], [30, 'Legends of the lane']], goalN = () => Object.keys(G.goals).length, townTitle = () => TITLES.filter(t => t[0] <= goalN()).pop()[1];
 function checkGoals() {
   for (const p of fam()) if (p.job && !p.job.pt && p.job.level === 9) { const l = G.st.tops || (G.st.tops = []); if (!l.includes(p.job.t)) l.push(p.job.t); }
-  for (const p of fam()) ev(p, G.money >= 20000 && 'worth');
+  for (const p of fam()) ev(p, G.money + (G.bank?.save || 0) >= 20000 && 'worth');
   for (const [k, t, ic, v, f] of GOALS) { if (G.goals[k]) continue; let ok; try { ok = f(); } catch (e) { console.error('goal ' + k, e); } if (!ok) continue; const was = townTitle(); G.goals[k] = day() + 1; pay(v); for (const p of fam()) if (big(p)) p.aspPts += v; note(`Goal reached: ${t}. +${money(v)} and ${v} points each`, ic); snd('goal'); if (townTitle() !== was) { const o = Object.values(OBJ).find(o => o.hon === goalN()); note(`The street calls you ${townTitle().toLowerCase()} now${o ? `. New under Buy, Career: ${o.n}` : ''}`, '🏘️'); } }
 }
 const PHONE = {
@@ -968,7 +968,7 @@ function hourly(H) {
   if (H === 8 && G.stock < 5 && !G.deliver) note('The fridge is almost empty. Order groceries at the fridge or by phone', '🛒');
   if (H === 9) for (const [k, v] of [['cleaner', 60], ['gardener', 35]]) if (G.subs[k]) { if (G.money >= v) { if (call(k, 60)) pay(-v); } else { G.subs[k] = false; note(`No money for ${SVC[k].n} any more`, '💸', null, 1); } }
   if (H === 10) {
-    if (D && D % 3 === 0) { const tax = Math.round(Math.max(0, G.money - 15000) * .07 + Math.max(0, G.money - 60000) * .05), B = houseBill(); G.bill = (G.bill || 0) + B.house + B.live + B.tax + tax; G.billDay = G.billDay ?? D; note(tax ? `Bills have arrived: ${money(G.bill)}, with ${money(tax)} wealth tax. Click the mailbox to pay` : B.eased ? `Bills have arrived: ${money(G.bill)}. The town has let you off part of them. Click the mailbox to pay` : `Bills have arrived: ${money(G.bill)} (house ${money(B.house)}, living ${money(B.live)}, tax on wages ${money(B.tax)}). Click the mailbox to pay`, '✉️'); }
+    if (D && D % 3 === 0) { const W = G.money + (G.bank?.save || 0), tax = Math.round(Math.max(0, W - 15000) * .07 + Math.max(0, W - 60000) * .05), B = houseBill(); G.bill = (G.bill || 0) + B.house + B.live + B.tax + tax; G.billDay = G.billDay ?? D; note(tax ? `Bills have arrived: ${money(G.bill)}, with ${money(tax)} wealth tax. Click the mailbox to pay` : B.eased ? `Bills have arrived: ${money(G.bill)}. The town has let you off part of them. Click the mailbox to pay` : `Bills have arrived: ${money(G.bill)} (house ${money(B.house)}, living ${money(B.live)}, tax on wages ${money(B.tax)}). Click the mailbox to pay`, '✉️'); }
     if (G.billDay != null && D - G.billDay === 3) note('The bills are overdue. In two days the bailiff takes something', '✉️', null, 1);
     if (G.billDay != null && D - G.billDay >= 5 && !G.out) bailiff();
     for (const p of fam()) { if (p.pension && (p.age === 'elder' || !p.job)) pay(p.pension); if (p.job && (onLeave(p) || p.offD === D && holidayPaid(p)) && !jobOff(p).includes(weekday())) pay(jobPay(p)); }
