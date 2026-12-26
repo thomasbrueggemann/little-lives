@@ -171,8 +171,8 @@ Object.assign(ACTS, {
     const c = [[o.x, o.z], ...cellsAround(o)].filter(q => walkable(...q)); if (!(yield* goto(p, c)) || !L.objs.includes(o)) return; p.face = angTo(p, o.x + .5 + .01, o.z + .5); const kid = p.age === 'child' || p.pers.playful > 7; let n = 0;
     yield* wait(p, 40, { pose: 'stomp', r: { fun: kid ? 1.5 : -.1, energy: -.25, hygiene: -.4 }, tick: dt => { n += dt; if (n > 1.15) { n = 0; snd('squash', p); bugDust(o, 5); o.q = (o.q || 3) - (chance(.62) ? 1 : 0); if (chance(.14)) bubble(p, pick(kid ? ['👟', '😆', '💥'] : ['👟', '😤', '🪲'])); } }, until: () => !L.objs.includes(o) || o.q <= 0 }); if (o.q <= 0) bugsGone(o, p, 'foot'); p._foul = 1;
   } },
-  spray: { n: 'Spray the beetles ($8)', ic: '🧴', ok: p => big(p) && p.age !== 'child' && G.money >= 8, gen: function* (p, o) {
-    if (!(yield* goto(p, cellsAround(o))) || !L.objs.includes(o)) return; if (p.hh) pay(-8); p.face = angTo(p, o.x + .5, o.z + .5);
+  spray: { n: 'Spray the beetles ($8)', ic: '🧴', ok: p => big(p) && p.age !== 'child' && G.money >= 8, gen: function* (p, o, x, A = {}) {
+    if (!(yield* goto(p, cellsAround(o))) || !L.objs.includes(o)) return; if (p.hh && !A.paid) { pay(-8); A.paid = 1; } p.face = angTo(p, o.x + .5, o.z + .5);
     yield* wait(p, 5, { pose: 'spray', prop: 'spray', tick: dt => { if (chance(dt * 7)) burst(p.x + Math.sin(p.face) * .55, .55 + wyOf(p.z), wzOf(p.z) + Math.cos(p.face) * .55, 3, ['#ffffff', '#e4f6df'], { v: .4, up: -.1, g: .5, size: .14, glow: .5, life: .8 }); if (chance(dt * 1.2)) snd('hiss', p); } }); bugsGone(o, p, 'spray');
   } },
 });
