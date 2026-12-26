@@ -28,9 +28,9 @@ const SHOPKIND={chair:'chair|stuhl',armchair:'armchair|easy chair|sessel',sofa:'
   fireplace:'fire|chimney|kamin|feuer',vase:'flowers|blumen',tallvase:'flowers|blumen|vase',stairs:'stairs|treppe'};
 /** who takes part, for activities that are not for everybody: l toddler, c child, t teenager, a adult, e elder */
 const SHOPAGES={cribsleep:'l',pottysit:'l',pushcart:'l',windmobile:'l',highfeed:'l',babymat:'l',toys:'lc',crayons:'c',homework:'ct',hide:'ct',elixir:'ae',bills:'ae',busker:'ae',keepart:'ae',job:'a',novel:'tae',coffee:'tae',drink:'tae',studymech:'tae',tinker:'tae',hang:'tae',iron:'tae',mend:'tae',spray:'tae',photo:'tae'};
-const SHOPSKILL={cooking:'meal dinner grill soup studycook bake makejam helpcook brew',mechanical:'repair studymech tinker pinball',charisma:'speech drink',body:'dance workout swim kite bury',logic:'stargaze chess homework',creativity:'novel paint piano guitar toys photo letter crayons diary',cleaning:'studyclean laundry hang iron'};
+const SHOPSKILL={cooking:'spice smoothie setbuffet meal dinner grill soup studycook bake makejam helpcook brew',mechanical:'repair studymech tinker pinball',charisma:'speech drink',body:'dance workout swim kite bury',logic:'stargaze chess homework',creativity:'novel paint piano guitar toys photo letter crayons diary',cleaning:'studyclean laundry hang iron'};
 /** work that a thing makes, and what goes with every thing of its kind: no reason to buy it */
-const SHOPCHORE=new Set('mend repair scrub clean admire water curtain newpic petclear groceries wash bills takedown putaway weed musicoff petthink'.split(' '));
+const SHOPCHORE=new Set('mend repair scrub clean admire water curtain newpic petclear groceries wash bills takedown putaway weed musicoff petthink lampsw drinkpl hangit smooth beatrug cleartb windclock battery hat unhat gazepic refill foldback foamplay freshfl leanct'.split(' '));
 const shopBy={};for(const s in SHOPSKILL)for(const k of SHOPSKILL[s].split(' '))shopBy[k]=s;
 const shopActs=t=>(OBJ[t].acts||[]).filter(k=>ACTS[k]),shopAge=k=>PLAYG[k]?.a||PLAYS[k]?.a||SHOPAGES[k]||'lctae',shopSk=k=>ACTS[k].sk||PLAYG[k]?.sk||PLAYS[k]?.sk||shopBy[k];
 const shopFact={};
@@ -140,7 +140,7 @@ const SHOPPLACE={wall:'Hangs on a wall',top:'Stands on a table or a counter',cei
     const was=$('#goodcard')?.dataset.t;gc(t);const e=$('#goodcard');if(!e||!t||was===t)return;const d=OBJ[t],F=shopFacts(t),n=shopOwn().get(t)||0,line=(ic,s)=>e.append(el('p','gline',`<i>${ic}</i><span>${s}</span>`));if(d.gen)line('🎲','No two alike');
     const c=tool?.t===t?tool.c:$(`#goods [data-t="${t}"]`)?.dataset.c;if(+c)e.querySelector('img').src=thumb(t,+c);
     const acts=F.acts.filter(k=>typeof ACTS[k].n==='string');if(acts.length)line(ACTS[acts[0]].ic||'👉',acts.slice(0,3).map(k=>`<u>${ACTS[k].n}</u>`).join(' · ')+(acts.length>3?` <u>+${acts.length-3}</u>`:''));
-    const who=shopFor(t),two=(d.slots||[]).length;if(who)line('👤',`<u>${who}</u>`);if(two>1)line('👥',`<u>Room for ${two}</u>`);if(SHOPPLACE[d.layer])line('📌',`<u>${SHOPPLACE[d.layer]}</u>`);
+    if(d.use)line('✨',`<u>${d.use}</u>`);const who=shopFor(t),two=(d.slots||[]).length;if(who)line('👤',`<u>${who}</u>`);if(two>1)line('👥',`<u>Room for ${two}</u>`);if(SHOPPLACE[d.layer])line('📌',`<u>${SHOPPLACE[d.layer]}</u>`);
     const pro=fam().filter(p=>p.job&&JOBS[p.job.k]?.sk.some(s=>F.sk.has(s)));if(pro.length)line('💼',`<u>Useful at work for ${pro.map(p=>esc(p.first)).join(', ')}</u>`);
     if(n)line('🏠',`<u>${n} in the house already</u>`);if(shopNew(t)&&!shopMem.seen.includes(t)){shopMem.seen.push(t);shopKeep();$(`#goods [data-t="${t}"] .hnew`)?.remove()}
   };

@@ -4,7 +4,7 @@
    ============================================================ */
 
 /* ---------- where things go: 'top' stands on a table, 'ceil' hangs under the ceiling, 'win' at a window ---------- */
-const HOMEFLAT={table:1,coffee:1,counter:1,desk:1,dresser:1,nightstand:1,fireplace:1},homeTops={};
+const HOMEFLAT={table:1,coffee:1,counter:1,desk:1,dresser:1,nightstand:1,fireplace:1,sideboard:1,dryer:1,shoecup:1},homeTops={};
 const homeAt=(x,z)=>L.objs.find(o=>{if(OBJ[o.type].layer)return false;const[w,d]=foot(o);return x>=o.x&&x<o.x+w&&z>=o.z&&z<o.z+d;});
 /** how high the top of the thing at this tile is, or 0 when nothing can stand on it. Measured once for every kind */
 function homeTop(x,z){
