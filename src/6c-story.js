@@ -183,7 +183,7 @@ const LEAFLET = {
   burgled: (p, f) => [`The burglar thanks the ${f} family for the open window`], marry: p => [`${p.first} got married. The rice was cooked, by mistake`], breakup: p => [`${p.first} is single again and has bought a very small saucepan`], baby: (p, f) => [`There is a baby at the ${f} house. It has already complained about the street`], ghost: (p, f) => [`At the ${f} house the lights were on at midnight. Nobody was holding them`], baddate: p => [`${p.first} was seen alone with two desserts`],
   accident: p => [`${p.first} did not quite make it, and we are not going to say where`], faint: p => [`${p.first} fell asleep standing up. The street clapped`], demoted: p => [`${p.first} now works closer to the exit`], repo: (p, f) => [`The ${f} family now has more room, says the bailiff`],
 };
-function leaflet() { const P = G.plot, S = P.said = P.said || {}, d = P.deeds.find(d => LEAFLET[d.k] && !(S[d.k] > day() - 12) && d.t > G.t - 2880), p = d && info(d.who[0]); if (!p) return; S[d.k] = day(); wag(pick(LEAFLET[d.k](p, G.fam))); note('The street leaflet writes about you. It is in the news', '🗞️'); }
+function leaflet() { const P = G.plot, S = P.said = P.said || {}, d = P.deeds.find(d => LEAFLET[d.k] && !(S[d.k] > day() - 12) && d.t > G.t - 2880), p = d && info(d.who[0]); if (!p) return; S[d.k] = day(); const t = pick(LEAFLET[d.k](p, G.fam)); wag(t); note(t, '🗞️'); } // the headline itself, not that there is one
 
 /* ---------- the album takes its own pictures ---------- */
 const PIC_ROOM = 170000, shots = []; let lens2 = null; // letters all the pictures of a save may take up together
