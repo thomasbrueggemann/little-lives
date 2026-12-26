@@ -3,7 +3,7 @@
    what, how loud] now and then (* = own voice). FUNAT: the same as then, by thing */
 const FUNSND={
   fgrip:{then:[.55,.6,'fwhirr',1]},fstep:{beat:[5.4,'thud1',1,.5],then:[1.4,4,'blip',.7]},fgrab:{act:'piece'},fbowl:{act:'froll'},fpup:{then:[2,5,'*ooh',.6]},fwand:{act:'whizz1',then:[6,14,'*hum',.4]},
-  fpump:{act:'fpump1'},fsplash:{then:[3,8,'*giggle',.6]},fhop:{then:[2.5,6,'*giggle',.7]},ftug:{then:[2,5,'*ooh',.8]},fbrush:{beat:[13,'fbrush1',.5,.6]},fpull:{beat:[1.5,'clonk',1,.5]},fsnip:{then:[1.6,4,'fsnip1',1]},fstir:{then:[1.1,1.3,'slosh',.6]},fsell:{then:[8,18,'*ooh',.6]},fnote:{then:[1.4,3.5,'scribble',.8]},fpin:{then:[2,5,'piece',.7]},
+  fpump:{act:'fpump1'},fsplash:{then:[3,8,'*giggle',.6]},fhop:{then:[2.5,6,'*giggle',.7]},ftug:{act:'*grunt',then:[2,5,'*ooh',.8]},fbrush:{beat:[13,'fbrush1',.5,.6]},fpull:{beat:[1.5,'clonk',1,.5]},fsnip:{then:[1.6,4,'fsnip1',1]},fstir:{then:[1.1,1.3,'slosh',.6]},fsell:{then:[8,18,'*ooh',.6]},fnote:{then:[1.4,3.5,'scribble',.8]},fpin:{then:[2,5,'piece',.7]},
 };
 const FUNAT={fpaint:[1.2,3,'fsquish',1],fradio:[1.4,3.4,'static',.9]};
 {
@@ -21,7 +21,7 @@ const FUNAT={fpaint:[1.2,3,'fsquish',1],fradio:[1.4,3.4,'static',.9]};
   playHook('music',f=>{f();if(!A.c||A.c.state!=='running'||!G||!L||!A.on||mode!=='live'||!speed||modal||speed>2)return;const now=A.c.currentTime;
     for(const o of L.objs)if(o.type==='ffrog'&&o.gn>2&&(hour()>18||hour()<7)&&!(o._rib>now)){if(o._rib)snd('frib',{x:center(o)[0],z:center(o)[1]},0,1);o._rib=now+rnd(1.2,5);}
     for(const p of G.people){if(p.away||!p._r)continue;const S=FUNSND[p._pose],T=!S&&FUNAT[p._use?.type];if(!S&&!T||hear(p.x,p.z).k<.05)continue;let m=mem.get(p);if(!m)mem.set(p,m={});const u=p._r.act??-1;
-      if(S?.act&&u>=.42&&!(m.u>=.42))snd(S.act,p);m.u=u;if(S?.beat){const b=S.beat,n=Math.floor((p._r.tt||0)*b[0]/Math.PI);if(n!==m.n&&m.q===p._pose&&chance(b[2]))snd(b[1],p,0,b[3]);m.n=n;}m.q=p._pose;
+      if(S?.act&&u>=.42&&!(m.u>=.42))say(p,S.act,1);m.u=u;if(S?.beat){const b=S.beat,n=Math.floor((p._r.tt||0)*b[0]/Math.PI);if(n!==m.n&&m.q===p._pose&&chance(b[2]))snd(b[1],p,0,b[3]);m.n=n;}m.q=p._pose;
       const l=S?S.then:T;if(l){if(!(m.t>now-9))m.t=now+rnd(l[0]);else if(now>=m.t){m.t=now+rnd(l[0],l[1]);say(p,l[2],l[3]);}}}
   });
   // what jolts, climbs or falls is nothing for the heavily pregnant (see the end of 7f-play.js)
