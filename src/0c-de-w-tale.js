@@ -35,3 +35,7 @@ It is a neat line, drawn with a ruler. The next morning somebody has written “
 Kenji has work again and has told nobody that he had none. Vera has made him a sandwich, as she has for six weeks. Today there is a note in it. “I know. I also know that the library is closed on Mondays. Where did you go on Mondays?” = Kenji hat wieder Arbeit und niemandem erzählt, dass er keine hatte. Vera hat ihm ein Brot gemacht, wie seit sechs Wochen. Heute liegt ein Zettel drin. „Ich weiß es. Ich weiß auch, dass die Bibliothek montags zu hat. Wo warst du montags?“
 {p} will not look for anything new for a week, unless you say so. = {p} sucht eine Woche lang nichts Neues, außer du willst es.
 `);
+DE_MORE.push(String.raw`
+Is an elder now, and does not mind at all = Gehört jetzt zu den Alten und hat gar nichts dagegen
+Grew old with a stone in the shoe = Mit einem Stein im Schuh alt geworden
+`);
