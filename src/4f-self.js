@@ -90,70 +90,25 @@ const SELFHAND = {
   write: { c: [[.09, -.1, .25, 'up'], [.045, .035, .27, 'down']], wob: 1 }, sketch: { c: [[.09, -.1, .25, 'up'], [.04, .04, .28, 'down']], wob: 2 }, sketchup: { c: [[.09, -.1, .25, 'up'], [.04, .04, .28, 'down']], wob: 2 },
   fiddle: { c: [[.12, -.03, .25, 'in'], [.05, .06, .2, 'down']], wob: 1 }, sort: { c: [[.15, -.09, .26, 'up'], [.05, .035, .28, 'down']], wob: 3 }, knit: { c: [[.075, .01, .2, 'in'], [.075, .01, .2, 'in']], wob: 1.5 }, cards: { c: [[.07, .02, .24, 'cup'], [.06, -.02, .25, 'cup']], wob: 3 },
   spy: { f: [[.052, .058, .15, 'face'], [.052, .058, .15, 'face']] }, mix: { c: [[.07, .0, .27, 'cup'], [.06, .09, .25, 'cup']] }, grumble: { c: [[-.08, -.1, .165, 'back'], [-.08, -.15, .185, 'back']] }, paper: { c: [[.19, -.02, .27, 'in'], [.19, -.02, .27, 'in']] }, photo: { c: [[.08, -.05, .22, 'in'], [.08, -.05, .22, 'in']] }, warm: { c: [[.035, -.06, .21, 'cup'], [.045, -.06, .21, 'cup']] },
-  desperate: { h: [[.02, -.03, .13, 'cup'], [.012, .0, .145, 'cup']] },
-  // small habits while standing
-  hips: { h: [[.155, .1, .02, 'back'], [.155, .1, .02, 'back']] }, fold: { c: [[-.08, -.1, .165, 'back'], [-.08, -.145, .18, 'back']] }, behind: { h: [[.035, .05, -.15, 'down'], [.02, .08, -.17, 'down']] }, pockets: { h: [[.14, -.03, .075, 'down'], [.14, -.03, .075, 'down']] }, clasp: { h: [[.018, .05, .16, 'cup'], [.018, .075, .17, 'cup']] }, knees: { h: [[.12, .1, .3, 'down'], [.12, .1, .3, 'down']] }, lap: { h: [[.03, .13, .2, 'down'], [.03, .15, .2, 'down']] },
-  // small moments
-  yawn: { f: [, [-.01, -.075, .14, 'face']] }, watch: { c: [[-.02, .02, .22, 'back'], null] }, scratch: { f: [, [.06, .13, .03, 'face']] }, chin: { f: [, [-.005, -.12, .11, 'face']] }, dust: { h: [, [.09, -.02, .13, 'down']] }, nose: { f: [, [.0, -.01, .15, 'face']] }, twirl: { f: [, [.1, .0, .06, 'face']] },
 };
-const SELFKEEP = { clasp: 1, hips: 2, fold: 3, pockets: 4 }; // the same ways of standing in idleHands
 const _selfv = new THREE.Vector3();
 { const f = armTo; armTo = function (p, k, to, how, dt, on) {
   const r = p._r, w = p._show, M = r.me; let H = null;
-  if (M && !p._v?.path.length && !p._busySoc && !p._hold) { const g = M.g && !(k === 'L' && HELD[r.propName]) ? SELFHAND[M.g.k] : null; H = SELFHAND[w === 'sitread' || w === 'read' ? r.propName : w === 'gaze' && r.propName === 'photo' ? 'photo' : w === 'warm' && r.propName === 'mug' ? 'warm' : w]; if (g && (w === 'idle' || w === 'sit' || w === 'gaze' || w === 'slump') && !r.propName) { const l = (g.c || g.h || g.f)[k === 'L' ? 0 : 1]; if (l) H = g; } if (!H && M.hand && !r.propName && (w === 'idle' || w === 'sit' || w === 'walk')) H = SELFHAND[M.hand]; }
-  else if (M?.hand && w === 'walk' && !r.propName && !p._carry && !p._hold && !p._busySoc) H = SELFHAND[M.hand];
-  if (H && (w === 'idle' || w === 'walk') && H === SELFHAND[M.hand] && SELFKEEP[M.hand]) { // where hips, pockets and belly are, idleHands knows
-    const n = SELFKEEP[M.hand], g = r.g.position, cs = cos(p._f), sn = sin(p._f), was = [r.stand, r.side], i = k === 'L' ? 0 : 1; if (w === 'walk' && n === 4 && (/skirt|kilt/.test(p.look.bottom) || isDress(p.look))) return f(p, k, to, how, dt, on);
-    r.stand = n; r.side = n === 2 && i ? -1 : 1; const a = idleHands(r, p, (x, y, z) => new THREE.Vector3(g.x + x * cs + z * sn, y + g.y, g.z - x * sn + z * cs), null)[i]; [r.stand, r.side] = was; return f(p, k, a[0], a[1], dt, a);
-  }
+  if (M && !p._v?.path.length && !p._busySoc && !p._hold) H = SELFHAND[w === 'sitread' || w === 'read' ? r.propName : w === 'gaze' && r.propName === 'photo' ? 'photo' : w === 'warm' && r.propName === 'mug' ? 'warm' : w];
   const l = H && (H.c || H.h || H.f)[k === 'L' ? 0 : 1];
   if (l) {
     const s = k === 'L' ? 1 : -1, q = r.P.q, c = .35 + .65 * q, W = H.wob && k === 'R' ? H.wob : 0, a = r.tt * 5; to = new THREE.Vector3(s * l[0], l[1], l[2]);
     if (H.wob > 1 && k === 'L' && w === 'knit') to.x += sin(a) * .012; if (W) { to.x += sin(a) * .012 * W; to.y += cos(a * .77) * .008 * W; }
-    if (H.f) to.applyMatrix4(r.H.matrixWorld); else if (H.c) { to.multiplyScalar(c); to.applyMatrix4(r.b.chest.matrixWorld); } else { const cs = cos(p._f), sn = sin(p._f), x = to.x * (.45 + .55 * q) * r.P.w, z = H === SELFHAND.lap ? Math.max(to.z * c, (r.front?.[0] || 0) + .035) : to.z * c; to.set(r.g.position.x + x * cs + z * sn, r.y + r.P.hip + to.y * q + r.g.position.y, r.g.position.z - x * sn + z * cs); }
+    if (H.f) to.applyMatrix4(r.H.matrixWorld); else if (H.c) { to.multiplyScalar(c); to.applyMatrix4(r.b.chest.matrixWorld); } else { const cs = cos(p._f), sn = sin(p._f), x = to.x * (.45 + .55 * q) * r.P.w, z = to.z * c; to.set(r.g.position.x + x * cs + z * sn, r.y + r.P.hip + to.y * q + r.g.position.y, r.g.position.z - x * sn + z * cs); }
     how = l[3]; on = 1;
   } return f(p, k, to, how, dt, on);
 }; }
 
-/* ---------- habits on top of standing, walking and sitting ----------
-   r.me = { st: how one stands, wk: how one walks, si: how one sits, m: mood, hand: what the hands do, g: a small moment { k, u } } */
-const SELFSTAND = {
-  hips: (T, t, r) => { T.chest[0] = -.05; T.head[0] = -.03; }, fold: (T, t, r) => { T.head[0] = .05; T.armL[2] = -.1; T.armR[2] = .1; }, behind: T => { T.chest[0] = -.07; T.spine[0] = -.02; }, pockets: (T, t, r) => { T.chest[0] = .07; T.head[0] = .03; }, clasp: (T, t) => { T.head[0] = .1; T.chest[0] = .03; },
-  bounce(T, t, r) { const s = Math.max(0, sin(t * 3.4)); r.bob = s * .022; T.footL[0] = T.footR[0] = s * .22; T.legL[0] = T.legR[0] = -s * .05; T.armL[0] += s * .1; T.armR[0] += s * .1; T.foreL[0] = T.foreR[0] = -1.35; T.armL[2] = .16; T.armR[2] = -.16; T.head[2] = sin(t * 1.7) * .1; },
-  lean(T, t, r) { const s = r.seed > 3 ? 1 : -1, o = sin(t * .16 + r.seed) > 0 ? 1 : -1, d = s * o; T.root[2] = d * .07; T.legL[2] = -d * .07; T.legR[2] = -d * .07; T.spine[2] = -d * .1; T.chest[0] = .09; T[d > 0 ? 'legR' : 'legL'][0] = -.16; T[d > 0 ? 'shinR' : 'shinL'][0] = .34; T.head[2] = d * .05; },
-  rock(T, t, r) { const s = sin(t * 1.5); T.root[2] = s * .06; T.legL[2] = T.legR[2] = -s * .06; T.head[2] = -s * .1; T.head[1] = sin(t * .4) * .35; T.armL[0] = s * .2; T.armR[0] = -s * .2; },
-};
-const SELFWALK = {
-  bouncy(T, t, r) { r.bob += abs(sin(r.phase)) * .03; T.armL[0] *= 1.35; T.armR[0] *= 1.35; T.head[2] = cos(r.phase) * .07; T.chest[0] = -.02; }, neat(T) { T.armL[0] *= .55; T.armR[0] *= .55; T.chest[0] = -.03; T.chest[1] *= .5; },
-  heavy(T) { T.head[0] = .16; T.chest[0] = .13; T.armL[2] = .24; T.armR[2] = -.24; T.armL[0] *= 1.15; T.armR[0] *= 1.15; T.foreL[0] -= .3; T.foreR[0] -= .3; }, shy(T) { T.head[0] = .2; T.chest[0] = .08; T.armL[0] *= .4; T.armR[0] *= .4; T.armL[2] = .02; T.armR[2] = -.02; }, lazy(T, t, r) { T.chest[0] = .1; T.head[0] = .06; T.head[2] = cos(r.phase) * .05; T.root[2] = cos(r.phase) * .03; },
-};
-const SELFSIT = {
-  crossed(T, t, r) { const L = r.seed > 3; const a = L ? 'legL' : 'legR', b = L ? 'shinL' : 'shinR', c = L ? 'footL' : 'footR', s = L ? -1 : 1; T[a][0] = -1.72; T[a][2] = s * .3; T[b][0] = 1.36 + sin(t * .9) * .04; T[c][0] = .3 + sin(t * 1.7) * .12; T.chest[0] = -.03; }, upright(T) { T.legL[2] = .03; T.legR[2] = -.03; T.chest[0] = -.04; T.spine[0] = -.02; },
-  slouch(T, t) { T.legL[0] = T.legR[0] = -1.4; T.shinL[0] = T.shinR[0] = .95; T.footL[0] = T.footR[0] = .1; T.legL[2] = .17; T.legR[2] = -.17; T.spine[0] = -.1; T.chest[0] = -.05; T.head[0] = .1; }, knee(T, t) { const s = Math.max(0, sin(t * 11)); T.footR[0] = -s * .16; T.legR[0] -= s * .035; T.shinR[0] += s * .02; T.chest[0] = .1; },
-  /** in a skirt: knees together, one ankle in front of the other */
-  ankles(T, t, r) { const L = r.seed > 3; T.legL[2] = -.02; T.legR[2] = .02; T[L ? 'shinL' : 'shinR'][0] = 1.28; T[L ? 'shinR' : 'shinL'][0] = 1.5; T.shinL[2] = -.25; T.shinR[2] = .25; T.footL[0] = T.footR[0] = .08; T.chest[0] = -.03; },
-  tailor(T, t, r) { playLotus(T, r); r.up = (r.back ? .13 : .06) * r.P.q; T.spine[0] = 0; T.chest[0] = -.03; }, // the shins lie on the seat; pointing down they went through every cushion
-};
-const SELFMOOD = {
-  grief(T) { T.head[0] = .46; T.chest[0] += .2; T.spine[0] += .08; T.armL[0] *= .4; T.armR[0] *= .4; }, love(T, t) { T.head[2] += sin(t * 1.1) * .12; T.chest[2] += sin(t * 1.1) * .05; T.head[0] = -.06; }, triumph(T) { T.chest[0] -= .1; T.head[0] = -.16; T.armL[0] *= 1.25; T.armR[0] *= 1.25; }, worn(T, t) { T.head[0] = .22; T.chest[0] += .1; T.armL[0] *= .5; T.armR[0] *= .5; }, sore(T) { T.head[0] = .14; T.chest[0] += .07; T.armL[2] = .2; T.armR[2] = -.2; },
-};
-/** d how long · k(T, u, r) what the body adds, u from 0 to 1 · sit: also when sitting */
-const selfBell = u => sin(Math.PI * clamp(u, 0, 1)) ** .6;
-const SELFGEST = {
-  yawn: { d: 2.6, sit: 1, k(T, u, r) { const b = selfBell(u); T.head[0] -= b * .3; T.chest[0] -= b * .1; r.face.o = b * .95; r.face.tired = b * .8; } }, watch: { d: 2, sit: 1, k(T, u) { const b = selfBell(u); T.head[0] += b * .34; T.head[1] = b * .12; } },
-  tap: { d: 3.4, k(T, u, r) { T.footR[0] = -Math.max(0, sin(u * 38)) * .3; T.head[1] = sin(u * 4) * .3; } }, scratch: { d: 1.7, sit: 1, k(T, u) { T.head[2] -= selfBell(u) * .16; T.head[0] += .05; } }, chin: { d: 3.2, sit: 1, k(T, u) { const b = selfBell(u); T.head[1] = b * .28; T.head[0] -= b * .06; } },
-  neck: { d: 2.6, sit: 1, k(T, u) { const b = selfBell(u); T.head[2] = sin(u * 6.28) * .42 * b; T.head[0] += cos(u * 6.28) * .18 * b; T.chest[2] += sin(u * 6.28) * .05; } }, shrug: { d: 1, sit: 1, k(T, u, r) { const b = selfBell(u); T.armL[2] += b * .25; T.armR[2] -= b * .25; T.foreL[0] -= b * .9; T.foreR[0] -= b * .9; T.head[2] = b * .14; } },
-  look: { d: 2.8, sit: 1, k(T, u) { T.head[1] = sin(u * 6.28) * .75; T.chest[1] = sin(u * 6.28) * .2; } }, sigh: { d: 2, sit: 1, k(T, u) { const b = selfBell(u); T.chest[0] += (u < .4 ? -b * .1 : b * .16); T.head[0] += u < .4 ? -b * .08 : b * .22; } }, dust: { d: 1.8, k(T, u) { T.head[0] += selfBell(u) * .4; T.chest[0] += selfBell(u) * .12; } },
-  sway: { d: 5, sit: 1, k(T, u) { const s = sin(u * 25) * selfBell(u); T.chest[2] += s * .08; T.head[2] -= s * .16; T.root[2] += s * .02; T.footR[0] -= Math.max(0, s) * .15; } }, hop: { d: .8, k(T, u, r) { const s = abs(sin(u * 6.28)); r.bob += s * .07; T.legL[0] -= s * .1; T.legR[0] -= s * .1; T.shinL[0] += s * .2; T.shinR[0] += s * .2; } }, nose: { d: 1.1, sit: 1, k(T, u) { T.head[0] -= selfBell(u) * .1; } },
-  twirl: { d: 2.8, sit: 1, k(T, u) { T.head[2] -= selfBell(u) * .14; T.head[1] += sin(u * 3) * .15; } }, arms: { d: 2.6, k(T, u) { const b = selfBell(u); T.armL[2] = .1 + b * 2.7; T.armR[2] = -.1 - b * 2.7; T.chest[0] -= b * .14; T.head[0] -= b * .12; } },
-};
-{ const own = (n, tab, key) => { const f = POSE[n]; POSE[n] = function (T, t, r) { f(T, t, r); const M = r.me; if (!M || M.at !== n) return; let h = M[key]; if (n === 'idle' && (M.fe || r.stand === 3)) r.stand = 0; /* a feeling has its own hands, and only who is cross folds the arms */ if (n === 'sit' && r.skirt && (h === 'crossed' || h === 'slouch' || h === 'tailor')) h = 'ankles'; if (n === 'sit' && r.seats && h === 'tailor') h = 'upright'; if (h && tab[h]) tab[h](T, t, r); if (M.m && SELFMOOD[M.m]) SELFMOOD[M.m](T, t, r); const g = M.g, D = g && SELFGEST[g.k]; if (D && n !== 'walk' && (n === 'idle' || D.sit)) D.k(T, g.u, r); }; }; own('idle', SELFSTAND, 'st'); own('walk', SELFWALK, 'wk'); own('sit', SELFSIT, 'si');
-  const f = POSE.cook; POSE.cook = function (T, t, r) { f(T, t, r); if (!r.me?.dc) return; const s = sin(t * 3.2); T.root[2] = s * .07; T.legL[2] = -s * .07; T.legR[2] = -s * .07; T.chest[2] = -s * .09; T.head[2] = s * .1; T.legL[0] = Math.max(0, s) * -.22; T.shinL[0] = Math.max(0, s) * .42; T.legR[0] = Math.max(0, -s) * -.22; T.shinR[0] = Math.max(0, -s) * .42; }; } // who dances at the stove
-/** what p's body is up to: called for everybody in view, every frame. selfHabits and selfMoment are in 6n-self.js */
+/* ---------- what else the body is up to; how people stand, walk and sit is in 4k-moves.js ----------
+   r.me = { at: the pose, g: a small moment that somebody else has caused } */
+{
+  const f = POSE.cook; POSE.cook = function (T, t, r) { f(T, t, r); if (!r.me?.dc) return; const s = sin(t * 3.2); const F = Motion.still(), q = r.P.q; T.root[2] = s * .1; r.sx = -s * .06 * q; r.bob = -.02 * q; T.chest[2] = -s * .13; T.head[2] = s * .1; F.L[1] = Math.max(0, s - .4) * .09 * q; F.R[1] = Math.max(0, -s - .4) * .09 * q; r.lk = 1e-9; }; } // who dances at the stove
 { const f = bodyTo; bodyTo = function (p, dt) {
-  f(p, dt); const r = p._r; if (!p.me || p.age === 'baby' || p.age === 'toddler') { if (r) r.me = null; return; } if (p._gait && p._show === 'walk') p._show = p._gait; const w = p._show, n = w === 'gallop' || w === 'strut' ? '' : w, M = r.me || (r.me = { at: '', n: rnd(4, 14) }), still = (n === 'idle' || n === 'sit') && !p._hold && !p._busySoc && !r.propName && !p._carry && !p.ill;
-  const fe = feelOf(p); if (M.at !== n || M.fe !== fe) { M.at = n; M.fe = fe; M.t = 0; M.g = null; M.st = M.si = M.hand = null; M.dc = n === 'cook' && hasQuirk(p, 'hotpot'); if (n === 'idle' || n === 'sit' || n === 'walk') { M.m = FEELWAY[fe]?.m || moodOf(p); M.h = selfHabits(p); M.wk = M.h.wk; if (n === 'sit') { M.si = M.h.si; } if (n === 'walk' && M.h.wh && !p._carry && !r.propName) M.hand = M.h.wh; } }
-  if (!speed || !still) { if (M.g && !still) M.g = null; if (M.hand && n !== 'walk') M.hand = null; return; } M.t += dt * Math.min(2, PACE[speed]);
-  if (M.t > 1.6 && !M.st && n === 'idle') { M.st = M.h.st; M.hand = M.h.sh; } if (M.t > 2 && n === 'sit' && !M.hand) M.hand = M.h.ih || '-';
-  if (M.g) { M.g.u += dt * Math.min(2, PACE[speed]) / SELFGEST[M.g.k].d; if (M.g.u >= 1) M.g = null; } else if (speed < 3 && (M.n -= dt * PACE[speed]) < 0) { M.n = M.fe ? rnd(3, 8) : rnd(7, 20); const k = selfMoment(p, n); if (k && SELFGEST[k] && (n === 'idle' || SELFGEST[k].sit)) M.g = { k, u: 0 }; }
+  f(p, dt); const r = p._r; if (!p.me || little(p)) { if (r) r.me = null; return; } if (p._gait && p._show === 'walk') p._show = p._gait; const n = p._show, M = r.me || (r.me = { at: '' });
+  if (M.at !== n) { M.at = n; M.dc = n === 'cook' && hasQuirk(p, 'hotpot'); } if (M.g) { if ((n === 'idle' || n === 'sit') && Motion.PH['i:' + M.g.k]) Motion.play(p, 'i:' + M.g.k); M.g = null; }
 }; }

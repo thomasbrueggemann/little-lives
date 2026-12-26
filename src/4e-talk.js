@@ -107,12 +107,9 @@ mouth:(c,t,hd)=>[,[hd(-.01,-.075,.125),'face']],eyes:(c,t,hd)=>[[hd(.05,.01,.12)
 };
 const nodP=(T,t,k=1)=>{T.head[0]+=Math.max(0,sin(t*3.1))*.13*k};
 /** how somebody listens: everybody has a habit */
-const MVHARK=[T=>{armsP(T,.02,.1,-.2)},null,null,T=>{armsP(T,.02,.1,-.2);T.head[2]=.1},null],MVHARKH=[null,MVH.crossed,MVH.chin,null,MVH.hips];
-const mvHarkOf=c=>c.sit?0:(c.p.id*3+(c.p.pers.outgoing>5?0:1)+(c.p.pers.nice<4?1:0))%5;
-const mvHark=(T,t,r,c)=>{MVHARK[mvHarkOf(c)]?.(T);nodP(T,t);T.head[1]=sin(t*.4)*.05},mvHarkH=(c,t,hd)=>MVHARKH[mvHarkOf(c)]?.(c,t,hd)||[];
-/** talking hands, three gestures that take turns */
-const MVTELL=[(T,t)=>{armP(T,'R',-.5+sin(t*2.6)*.22,.22,-1.2+sin(t*1.9)*.3);armP(T,'L',-.12,.12,-.45)},(T,t)=>{const s=abs(sin(t*2.8));armP(T,'R',-.55-s*.12,-.02,-1.35+s*.3);armP(T,'L',-.5,-.02,-1.35)},(T,t)=>{armsP(T,-.35-sin(t*1.8)*.15,.42+sin(t*1.8)*.12,-1.1,-.3)}];
-const mvTell=(T,t,r,c)=>{r.free='LR';MVTELL[Math.floor(t/2.5+(c.p?.id||0))%3](T,t);T.head[0]=sin(t*3.1)*.06;T.head[2]=sin(t*1.3)*.06;T.chest[1]=sin(t*.9)*.06};
+const mvHark=(T,t,r,c)=>{if(!c.sit)armsP(T,.02,.1,-.2);T.head[1]=sin(t*.4)*.05},mvHarkH=()=>[]; // the rest is in 4k-moves.js: t:
+/** talking: the hands speak with every sentence, t: in 4k-moves.js */
+const mvTell=(T,t,r,c)=>{if(!c.sit)armsP(T,.02,.08,-.28);T.head[0]=sin(t*3.1)*.03;T.head[2]=sin(t*1.3)*.05;T.chest[1]=sin(t*.9)*.05};
 const fwdLean=(T,k)=>{T.spine[0]+=k*.6;T.chest[0]+=k*.4;T.head[0]-=k*.6};
 const mvBoth=f=>({a:f,b2:f});
 Object.assign(MOVE,{

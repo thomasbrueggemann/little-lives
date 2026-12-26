@@ -86,7 +86,7 @@ function poolBody(p,dt){
     if(S&&S<9&&!fl&&(v.rp=(v.rp||0)+left*(mv>.001?1:.45))>.55){v.rp=0;const f=[sin(p._f),cos(p._f)],lie=POOLLIE[show]?.5:.1;poolRipple(v.x+f[0]*lie,v.z+f[1]*lie,show==='splash'||show==='help'?1.5:mv>.001?1:.5);if(show==='splash'||show==='crawl'||show==='help')burst(v.x+f[0]*.55,POOLY+.04,v.z+f[1]*.55,show==='splash'?10:3,['#e6f6fc','#ffffff'],{v:.8,up:show==='splash'?1.6:.7,size:.03,life:.6})}
   }
   if(!fl&&!J&&POOLLIE[show]!==undefined)y=POOLY+POOLLIE[show]*r.P.q-r.P.hip;else if(!fl&&!J)y=W;
-  v.bx=v.x;v.bz=v.z;r.gy=0;r.phase+=mv*4.3/r.P.q;p._show=show;p._sy=y;r.hop=0;r.back=0;p._f+=turnTo(face-p._f)*(1-Math.exp(-dt*8*Math.max(1,speed)));const lie=show==='airlie'?1.62-r.P.tall/2:0;r.g.position.set(v.x+sin(p._f)*lie,0,v.z+cos(p._f)*lie);r.g.rotation.y=p._f;poolGear(p);return true;
+  v.bx=v.x;v.bz=v.z;r.gy=0;r.phase+=mv*4.3/r.P.q*(r.gk||1);r.go=mv;p._show=show;p._sy=y;r.hop=0;r.back=0;p._f+=turnTo(face-p._f)*(1-Math.exp(-dt*8*Math.max(1,speed)));const lie=show==='airlie'?1.62-r.P.tall/2:0;r.g.position.set(v.x+sin(p._f)*lie,0,v.z+cos(p._f)*lie);r.g.rotation.y=p._f;poolGear(p);return true;
 }
 /** armbands for whoever cannot swim yet, blades under the shoes on the ice */
 function poolGear(p,ice){
