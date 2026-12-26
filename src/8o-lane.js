@@ -166,7 +166,7 @@ function laneFrame(dt,t){
 /** whoever has been watched for a while has a habit one knows */
 function laneNotice(a,s,dt){a._see=(a._see||0)+ dt;if(a._see>2.5&&LANEHABIT.includes(s.k))laneState().seen[a.real.id]=1;}
 buildHook('syncView',(g,dt,t)=>{g(dt,t);if(G?.lv)laneFrame(dt,t);});
-buildHook('clearWorld',g=>{laneClear();g();});
+buildHook('clearWorld',g=>{laneClear();laneQueue.length=0;g();});
 
 /* ---------- a click on somebody out there ---------- */
 /** the double under this point of the screen */

@@ -38,6 +38,12 @@ function whim(p, k, o) {
   const u = day() - (G.wu?.[o.type] ?? -3); if (u > 1) f *= 1 + Math.min(u - 1, 5) * .45;
   return clamp(f, .08, 5);
 }
+/* what animals, hobbies and the garden put on the list (petWill, ownWill) is capped like everything else */
+const WHIMMORE = /^(pet|my|outdo):/;
+function whimCap(p, c) {
+  if (!p.hh) return; const H = G.wh;
+  for (const e of c) { const k = e[1]?.key; if (!k || !WHIMMORE.test(k)) continue; const s = p.sat?.[k]; if (s > 15) e[0] /= 1 + Math.pow((s - 15) / 75, 1.4); if (H?.n > 240) { const sh = (H[k] || 0) / H.n; if (sh > .06) e[0] /= 1 + (sh - .06) * 40; } }
+}
 /** of the things that are about as tempting, one: needs pick among the best three, pleasures from a wider handful */
 function whimPick(c) {
   const t = c[0];
@@ -45,10 +51,35 @@ function whimPick(c) {
   let sum = 0, n = 0; while (n < 9 && c[n] && c[n][0] > t[0] * .3) sum += c[n][0] * c[n++][0];
   let r = rnd() * sum; for (let i = 0; i < n; i++) if ((r -= c[i][0] * c[i][0]) <= 0) return c[i]; return t;
 }
+/* what one is good at, lives from, loves or wishes for comes round every day or two, and what stands about
+   unused is remembered by somebody. Without this it is one choice among forty and hardly ever the one taken */
+const CALL = { art: ['paint', 'pottery', 'crayons', 'numbers'], music: ['piano', 'guitar'], sport: ['train', 'workout', 'hoop', 'swim', 'poolplay', 'pooldive', 'my:jog'], cook: ['whisk', 'meal', 'dinner'], words: ['read', 'typewrite'], nature: ['water', 'pickveg', 'fish'], games: ['chess', 'pinball'], science: ['stargaze'], tinker: ['tinker', 'shipkit'] };
+const CALLOF = {}; for (const h in CALL) for (const k of CALL[h]) CALLOF[k] = h;
+const CALLJOB = { art: 'art', music: 'music', radio: 'music', culinary: 'cook', athletics: 'sport', science: 'science' };
+function callings(p) {
+  const s = new Set(Object.keys(CALL).filter(h => hobbyLv(p, h) >= 4).sort((a, b) => hobbyLv(p, b) - hobbyLv(p, a)).slice(0, 2)), S = p.skills;
+  if (CALLJOB[p.job?.t]) s.add(CALLJOB[p.job.t]);
+  if (S.creativity >= 5) s.add(hobbyLv(p, 'music') > hobbyLv(p, 'art') ? 'music' : 'art'); if (S.cooking >= 5) s.add('cook'); if (S.body >= 5) s.add('sport');
+  for (const w of p.wants || []) if (w.k.startsWith('do:') && CALLOF[w.k.slice(3)]) s.add(CALLOF[w.k.slice(3)]);
+  return s;
+}
+/** an entry of decide()'s list that is overdue, or null */
+function whimDue(p, c) {
+  const n = p.needs, h = hour(); if (!p.hh || little(p) || G.out || G.event || h < 7 || h > 23 || Math.min(n.hunger, n.bladder, n.energy, n.hygiene) < -10 || bedtime(p)) return null;
+  const D = day(), U = G.wu || {}, type = e => e[3]?.type, key = e => e[2] || e[1]?.key;
+  // the longest untouched thing first, so that the guitar gets its turn beside the piano
+  const oldest = l => l.sort((a, b) => (U[type(a)] ?? -3) - (U[type(b)] ?? -3) || b[0] - a[0])[0];
+  for (const k of callings(p)) {
+    const gap = D - (p.cl?.[k] ?? D - 2); if (gap < 1 || !chance(gap > 1 ? .6 : .2)) continue;
+    const l = c.filter(e => CALLOF[key(e)] === k); if (l.length) return oldest(l);
+  }
+  if (chance(.07)) { const l = c.filter(e => type(e) && WHIMKIND[key(e)] && D - (U[type(e)] ?? -3) > 3); if (l.length) return oldest(l); }
+  return null;
+}
 buildHook('everyMinute', g => {
   g(); if (!L || G.out) return; const H = G.wh ||= { n: 0 }, U = G.wu ||= {}, D = day();
   for (const p of G.people) {
-    if (!p.hh || p.away) continue; const a = p._cur?.a, k = a?.key; if (!WHIMKIND[k] || asleep(p)) continue;
+    if (!p.hh || p.away) continue; const a = p._cur?.a, k = a?.key; if (CALLOF[k] && !asleep(p)) (p.cl ||= {})[CALLOF[k]] = D; if (!k || !WHIMKIND[k] && !WHIMMORE.test(k) || asleep(p)) continue;
     if (a.o) U[a.o.type] = D; const S = p.sat ||= {}; S[k] = (S[k] || 0) + 1; H[k] = (H[k] || 0) + 1; H.n++;
   }
 });

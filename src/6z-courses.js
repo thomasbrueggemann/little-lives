@@ -14,8 +14,8 @@ const coW = (T, t) => Math.sin(t * 9) * .5 + Math.sin(t * 5.3) * .5;
 const COG = {
   look: [T => { T.head[0] = .12; T.chest[0] = -.04; }, (t, k) => [[k.hd(.085, -.09, .22), 'cup'], [k.hd(-.085, -.09, .22), 'cup']]],
   chin: [(T, t) => { T.head[0] = .14; T.head[2] = .14 + Math.sin(t * .7) * .06; T.chest[0] += .05; }, (t, k, hi) => [[k.body(.07 * k.q, hi - .27 * k.q, .2 * k.q), 'down'], [k.hd(-.02, -.12, .11), 'face']]],
-  stretch: [(T, t) => { const s = Math.sin(t * 1.6) * .15; T.armL[0] = T.armR[0] = -.1; T.armL[2] = 2.55 + s; T.armR[2] = -2.55 + s; T.foreL[0] = T.foreR[0] = -.15; T.chest[0] = -.14; T.head[0] = -.22; }, null],
-  cheer: [(T, t) => { const s = Math.abs(Math.sin(t * 6)) * .5; T.armL[0] = T.armR[0] = -.3; T.armL[2] = 2.2 + s; T.armR[2] = -2.2 - s; T.foreL[0] = T.foreR[0] = -.3; T.head[0] = -.2; }, null],
+  stretch: [(T, t) => { const s = Math.sin(t * 1.6) * .15; T.armL[0] = T.armR[0] = -.1; T.armL[2] = 2.55 + s; T.armR[2] = -2.55 + s; T.foreL[0] = T.foreR[0] = -.15; T.chest[0] = -.14; T.head[0] = -.22; }, (t, k, hi) => { const w = Math.sin(t * 1.6) * .05 * k.q; return [[k.body(.4 * k.q + w, hi + .3 * k.q, -.02), 'up'], [k.body(-.4 * k.q - w, hi + .3 * k.q, -.02), 'up']]; }],
+  cheer: [(T, t) => { const s = Math.abs(Math.sin(t * 6)) * .5; T.armL[0] = T.armR[0] = -.3; T.armL[2] = 2.2 + s; T.armR[2] = -2.2 - s; T.foreL[0] = T.foreR[0] = -.3; T.head[0] = -.2; }, (t, k, hi) => { const w = Math.abs(Math.sin(t * 6)) * .1 * k.q; return [[k.body(.3 * k.q, hi + .34 * k.q + w, .08 * k.q), 'up'], [k.body(-.3 * k.q, hi + .34 * k.q + w, .08 * k.q), 'up']]; }],
   groan: [(T, t) => { T.head[0] = .32; T.head[1] = Math.sin(t * 2.4) * .22; T.chest[0] += .16; }, (t, k, hi) => [[k.body(.12 * k.q, hi - .36 * k.q, .24 * k.q), 'down'], [k.hd(.01, .05, .13), 'face']]],
   lean: [(T, t) => { T.chest[0] += .2; T.head[0] = .24; T.head[1] = Math.sin(t * .9) * .12; }, (t, k, hi) => { const w = coW(0, t) * .03; return [[k.body(.1 * k.q + w, hi - .16 * k.q, .4 * k.q), 'in'], [k.body(-.1 * k.q - w, hi - .15 * k.q + Math.abs(w), .4 * k.q), 'in']]; }],
   wipe: [(T, t) => { T.chest[0] += .1; T.head[0] = .2; T.chest[1] = Math.sin(t * 4) * .09; }, (t, k, hi) => [[k.body(.14 * k.q, hi - .2 * k.q, .36 * k.q), 'in'], [k.body(-.1 * k.q + Math.cos(t * 7) * .1 * k.q, hi - .14 * k.q + Math.sin(t * 7) * .07 * k.q, .4 * k.q), 'down']]],
@@ -23,7 +23,7 @@ const COG = {
   scratch: [(T, t) => { T.head[2] = -.14; T.head[0] = .08; }, (t, k, hi) => [[k.body(.14 * k.q, hi - .34 * k.q, .2 * k.q), 'down'], [k.hd(-.07, .14 + Math.sin(t * 11) * .012, .02), 'face']]],
   flourish: [(T, t) => { const s = Math.sin(t * 2.2); T.armL[0] = -.5; T.armL[2] = .9 + s * .35; T.foreL[0] = -.7; T.head[2] = s * .12; T.head[0] = -.08; T.chest[1] = s * .12; }, null],
   blow: [(T, t) => { T.head[0] = .1; T.chest[0] += .1 + Math.max(0, Math.sin(t * 3)) * .08; }, (t, k, hi) => [[k.body(.13 * k.q, hi - .3 * k.q, .26 * k.q), 'down'], [k.hd(-.02, -.1, .24), 'cup']]],
-  shake: [(T, t) => { T.armR[0] = -.7; T.foreR[0] = -1.1 + Math.sin(t * 22) * .3; T.armR[2] = -.2; T.head[0] = .2; T.head[1] = -.2; }, null],
+  shake: [(T, t) => { T.armR[0] = -.7; T.foreR[0] = -1.1 + Math.sin(t * 22) * .3; T.armR[2] = -.2; T.head[0] = .2; T.head[1] = -.2; }, (t, k, hi) => [[k.body(.2 * k.q, hi - .08 * k.q + Math.sin(t * 22) * .07 * k.q, .34 * k.q), 'in'], [k.body(-.14 * k.q, hi - .36 * k.q, .22 * k.q), 'down']]],
   nod: [(T, t) => { T.head[0] = .05 + Math.abs(Math.sin(t * 4.2)) * .2; T.root[2] = Math.sin(t * 2.1) * .06; T.chest[1] = Math.sin(t * 2.1) * .09; }, null],
 };
 /** the movement "this gesture while doing that", made when it is first wanted */
@@ -126,9 +126,9 @@ function* coEnd(p, k, D, C, base, o) {
     q = near[0] || null; coStep(p, base, null, [D.end[0], D.end[1]]); if (q) { p.face = SIT[base] ? p.face : angTo(p, q.x, q.z); }
   }
   snd(bad ? 'bad' : 'want', p);
-  let told = 0;
+  let told = S.told || 0; // (a game saved in this moment must not thank twice: S is the saved p.co)
   yield* wait(p, 3.5, { tick: (dt, t) => {
-    if (t < 1 || told) return; told = 1;
+    if (t < 1 || told) return; told = S.told = 1;
     if (bad) { bubble(p, pick(['😤', '🙄', '😮‍💨'])); p.needs.fun = clamp(p.needs.fun - 3); return; }
     if (q) { bubble(q, child ? '🥰' : C.m === 3 ? '👏' : '🙂'); changeRel(q, p, C.m === 3 || child ? 3 : 1.2, 1); changeRel(p, q, 2, 1); q.needs.fun = clamp(q.needs.fun + 3); }
     p._smile = G.t + 10;
