@@ -202,6 +202,20 @@ function caught(p, q) {
     if (!w._hold && (G.opts.will || !w.hh)) { stopAll(w); enqueue(w, socialAct('slap', c, true)); }
   }
 }
+/** two who cannot bear each other any more */
+const sour = (a, b) => rel(a, b).d + rel(b, a).d < -80 && rel(a, b).l + rel(b, a).l < 50;
+/** after three evenings like that one of the couple brings it up. An answer changes something; without one it may simply end */
+function crisis(p, q) {
+  const A = rel(p, q), B = rel(q, p), over = () => { A.sour = B.sour = 0; };
+  dialog({ ic: '🥀', title: `${p.first} and ${q.first}`, text: `“We have not said one kind word to each other for days,” says ${p.first} to the kitchen table. ${q.first} is standing right behind it.`, esc: () => { over(); if (chance(.4)) breakUp(p, q); else note(`Nobody answers ${p.first}. One can hear the fridge`, '🥀', p, 1); }, buttons: [
+    ['Talk it out', () => { over(); if (chance(.45 + (A.l + B.l) / 400 + (p.skills.charisma + q.skills.charisma) * .015 + (p.pers.nice + q.pers.nice - 10) * .02)) { for (const R of [A, B]) { R.f = 0; R.d = Math.max(R.d, 5); R.l = clamp(R.l + 12); } for (const [x, y] of [[p, q], [q, p]]) remember(x, '🪴', `Talked all evening with ${y.first} and stayed`, 1); note(`${p.first} and ${q.first} talk until the soup is cold. It is a beginning`, '🪴', p); } else { for (const R of [A, B]) R.d = clamp(R.d + 15); note(`${p.first} and ${q.first} talk it over. The neighbours now know everything, too`, '🗯️', p, 1); } }],
+    ['Three days of peace and quiet', () => { over(); A.room = B.room = day() + 3; note(`${p.first} and ${q.first} go round each other for three days, politely`, '🚪', p); }, 'ghost'],
+    ['Separate', () => { over(); breakUp(p, q); }, 'ghost']] });
+}
+listen('hourly', (_, H) => {
+  if (H === 6) for (const p of fam()) for (const i in p.rel) { const R = p.rel[i]; if (!R.room) continue; if (R.room < day()) { delete R.room; continue; } R.d = clamp(R.d + 16); R.l = clamp(R.l + 3); }
+  if (H < 18 || H > 21 || G.out || G.trip || G.event || modal) return; for (const p of fam()) { const q = partnerOf(p); if (!q?.hh || p.id > q.id) continue; const R = rel(p, q); if (H === 18) R.sour = sour(p, q) && !(R.room > day()) ? (R.sour || 0) + 1 : 0; if (R.sour > 2 && !p.away && !q.away && !asleep(p) && !asleep(q)) return rel(p, q).d <= rel(q, p).d ? crisis(p, q) : crisis(q, p); }
+});
 /** once an hour anger that has run out turns back into something better */
 function coolOff() { for (const p of G.people) for (const i in p.rel) { const R = p.rel[i]; if (!R.f || R.f > G.t) continue; R.f = 0; const q = byId(+i); if (!q) continue; R.d = clamp(R.d + 18); R.l = clamp(R.l + 5); if (p.hh || q.hh) note(`${p.first} is no longer furious with ${q.first}`, '🕊️', p); } }
 
