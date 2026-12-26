@@ -17,7 +17,7 @@ Apprenticeship: {n} day until full pay = Lehre: noch {n} Tag bis zum vollen Lohn
 Yes = Ja
 No = Nein
 Later on = Später
-The <b>telephone</b> brings nearly everything: pizza, a repairer, party guests, a dog or a cat, a loan. <b>Town</b> knows places to go, news, goals and who lives where. Holidays begin at Marrow Junction. = Über das <b>Telefon</b> kommt fast alles: Pizza, Reparaturdienst, Partygäste, Hund oder Katze, ein Kredit. Unter <b>Stadt</b> findest du Ausflüge, Neues, Ziele und wer wo wohnt. Urlaub beginnt am Bahnhof Markdorf.
+The <b>telephone</b> brings nearly everything: pizza, a repairer, party guests, a dog or a cat, a loan. <b>Town</b> knows places to go, news, goals and who lives where. Holidays begin at Marrow Junction. = Über das <b>Telefon</b> kommt fast alles: Pizza, Reparaturdienst, Partygäste, Hund oder Katze, ein Kredit. Unter <b>Stadt</b> gibt es Ausflüge, Neues und Ziele, und du siehst, wer wo wohnt. Der Urlaub beginnt am Bahnhof Markdorf.
 Under Buy there is a counter for a shop of your own. The family book under Story remembers what everybody else would rather forget. = Unter „Kaufen“ steht eine Theke für den eigenen Laden. Das Familienbuch unter „Story“ merkt sich, was alle anderen lieber vergessen würden.
 # ---------- the same things inside a sentence, without their "A": "The hole is in the way" ----------
 @Hole = das Loch

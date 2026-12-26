@@ -161,9 +161,9 @@ const lifeWant = p => LIFEWANTS[p.asp]?.[p.lw % 3];
 function ev(p, k, a = null) {
   if (!p.hh || little(p)) return; if (STIRS[k]) (p.hot || (p.hot = {}))[k] = G.t;
   for (const w of [...p.wants]) if (w.k === k && (w.a == null || w.a === a)) {
-    p._at = p.wants.indexOf(w); p.wants.splice(p._at, 1); p.aspPts += w.pt; p.wantsDone++; p.aspS = clamp(p.aspS + w.pt / 55); (p.wd || (p.wd = {}))[k] = day(); if (G.event && (p.id === G.event.host || G.event.ids.includes(p.id))) score(6); wantCard(p, w, 1) || note(`${p.first}: ${w.tx}. +${w.pt} points`, w.ic, p); float(p, '★ ' + w.pt, '#e8b429'); snd('want'); sparkle(p, ['#ffe28a', '#fff3c4', ASPS[p.asp].c]); const n = newWant(p); if (n) p.wants.push(n); ui('wants');
+    p._at = p.wants.indexOf(w); p.wants.splice(p._at, 1); p.aspPts += w.pt; p.wantsDone++; p.aspS = clamp(p.aspS + w.pt / 55); (p.wd || (p.wd = {}))[k] = day(); if (G.event && (p.id === G.event.host || G.event.ids.includes(p.id))) score(6); wantCard(p, w, 1) || note(`${p.first}: ${w.tx}. +${w.pt.toLocaleString('en-US')} points`, w.ic, p); float(p, '★ ' + w.pt, '#e8b429'); snd('want'); sparkle(p, ['#ffe28a', '#fff3c4', ASPS[p.asp].c]); const n = newWant(p); if (n) p.wants.push(n); ui('wants');
   }
-  for (const f of [...p.fears]) if (f.k === k && (f.a == null || f.a === a)) { p.fears.splice(p.fears.indexOf(f), 1); p.aspPts = Math.max(0, p.aspPts - f.pt); p.aspS = clamp(p.aspS - f.pt / 45); wantCard(p, f, 0) || note(`${p.first}’s worry came true: ${f.tx}. −${f.pt} points`, f.ic, p, 1); snd('fear'); ui('wants'); }
+  for (const f of [...p.fears]) if (f.k === k && (f.a == null || f.a === a)) { p.fears.splice(p.fears.indexOf(f), 1); p.aspPts = Math.max(0, p.aspPts - f.pt); p.aspS = clamp(p.aspS - f.pt / 45); wantCard(p, f, 0) || note(`${p.first}’s worry came true: ${f.tx}. −${f.pt.toLocaleString('en-US')} points`, f.ic, p, 1); snd('fear'); ui('wants'); }
   const lw = lifeWant(p); if (lw && !p.lifeDone && lw.f(p)) { p.lifeDone = true; p.aspPts += 15000; p.aspS = 100; remember(p, '👑', `Life wish: ${lw.t}`, 1); note(`${p.first} fulfilled a life wish: ${lw.t}. +15,000 points`, '👑', p); snd('fanfare'); }
 }
 

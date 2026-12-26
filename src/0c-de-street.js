@@ -54,7 +54,7 @@ An inheritance came in: a flat above a sweet shop. = Es gab etwas zu erben: eine
 A cousin left them a house, with all the doors sticking. = Ein Vetter hat ihnen ein Haus vermacht, alle Türen klemmen.
 An aunt’s orchard cannot pick itself. = Der Obstgarten der Tante pflückt sich nicht von allein.
 #: ~stout_feud
-One of the two had to go, and {q} has the better hedge. = Einer von beiden musste weg, und {q} hat die bessere Hecke.
+One of the two had to go, and {q} has the better hedge. = Für beide war die Straße zu klein, und {q} hat die bessere Hecke.
 After the business with {q}, the street got rather short. = Nach der Sache mit {q} wurde die Straße ziemlich kurz.
 {q} waves too cheerfully, and that was the last straw. = {q} winkt viel zu fröhlich, das hat das Fass zum Überlaufen gebracht.
 #: ~stteen
@@ -76,7 +76,7 @@ A sister and a sunny balcony, and cards every evening. = Eine Schwester, ein son
 #: ~stback
 It turned out that the world is mostly the same, only without the soup. = Die Welt ist wohl überall gleich, nur ohne die Suppe.
 The money ran out just as the homesickness came in. = Das Geld ging genau dann aus, als das Heimweh kam.
-There is a job closer to home after all. = Näher an zu Hause gibt es doch eine Stelle.
+There is a job closer to home after all. = Näher an daheim fand sich dann doch eine Stelle.
 Somebody missed their own bed, and said so. = Jemand hat das eigene Bett vermisst und es auch gesagt.
 The course finished, and there was nowhere else to put the diploma. = Der Kurs war vorbei, und das Zeugnis musste irgendwo hin.
 #: ~stwhy
@@ -180,7 +180,7 @@ It rhymes “hedge” with “sledge” seven times. It is lovely = Siebenmal re
 #: ~knock 20
 The hedge = Die Hecke
 {q} suggests cutting the hedge between you, on Sunday, at dawn. = {q} schlägt vor, die Hecke zu schneiden, Sonntag im Morgengrauen.
-At a civil hour = Zu anständiger Zeit
+At a civil hour = Zu einer anständigen Zeit
 Bring the shears = Die Schere holen
 Agreed: ten o’clock, with biscuits = Abgemacht: zehn Uhr, mit Keksen
 The hedge has never looked so surprised = So überrascht sah die Hecke noch nie aus
@@ -238,7 +238,7 @@ Jam jars = Marmeladengläser
 {q} is looking for empty jars, with lids that match. = {q} sucht leere Gläser mit passenden Deckeln.
 Search the cupboard = Im Schrank suchen
 We have none = Keine da
-Six jars and one lid. {q} is overjoyed with the lid = Sechs Gläser und ein Deckel. Über den Deckel ist {q} begeistert
+Six jars and one lid. {q} is overjoyed with the lid = Sechs Gläser und ein Deckel. Den Deckel findet {q} großartig
 {q} looks past us into the cupboard = {q} schaut an uns vorbei in den Schrank
 #: ~knock 29
 Music lesson = Übungsstunde
