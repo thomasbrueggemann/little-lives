@@ -1,7 +1,5 @@
-/* ============================================================
-   Things for living room, kitchen, bath, bedroom and hall that each do something of their own.
-   Models: 3j-rooms.js · what one does with them: 6zz-rooms2.js · German: 0c-de-w-rooms.js
-   ============================================================ */
+/* Things for living room, kitchen, bath, bedroom and hall that each do something of their own.
+   Models: 3j-rooms.js · what one does with them: 6zz-rooms2.js · German: 0c-de-w-rooms.js */
 {const F=[{at:[0,1]}],W={layer:'wall',w:1,d:1},T={layer:'top',w:1,d:1};
 Object.assign(OBJ,{
   /* kitchen and dining room */
