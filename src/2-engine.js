@@ -321,7 +321,7 @@ sun.castShadow = true; sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; s
 Object.assign(sun.shadow.camera, { left: -23, right: 23, top: 21, bottom: -21, near: 10, far: 95 });
 scene.add(sun, sun.target);
 scene.fog = new THREE.Fog('#cfe3ee', 60, 250);
-const lampLights = Array.from({ length: NLAMPS }, () => { const l = new THREE.PointLight('#ffc98a', 0, 8.5, 1.5); scene.add(l); return l; });
+const lampLights = Array.from({ length: NLAMPS }, () => { const l = new THREE.PointLight('#ffdab0', 0, 8.5, 1.5); scene.add(l); return l; });
 
 const SKYKEYS = [ // hour, top, horizon, ground, sun colour, sun power, outdoor, indoor, exposure. A low sun hardly reaches the lawn, so mornings and evenings get more of both
   [0, '#13224a', '#2b3f69', '#171e2b', '#a6bdf4', .46, 1.5, '#2e3a5e', 1.25],
