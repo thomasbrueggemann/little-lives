@@ -74,7 +74,7 @@ const ASPS = {
 const LIFEWANTS = {
   family: [{ t: 'Raise three children', f: p => kidsOf(p).filter(k => grown(k) || k.age === 'teen').length >= 3 }, { t: 'See two grandchildren born', f: p => grandkidsOf(p).length >= 2 }, { t: 'See two children grow into adults', f: p => kidsOf(p).filter(grown).length >= 2 }],
   romance: [{ t: 'Share a first kiss with four people', f: p => (p.kissed || []).length >= 4 }, { t: 'Go on six great dates', f: p => (p.st.date || 0) >= 6 }, { t: 'Go steady with three people', f: p => (p.st.steady || 0) >= 3 }],
-  fortune: [{ t: 'Reach the top of a career', f: p => p.job && !p.job.pt && p.job.level >= 9 }, { t: 'Have $60,000 in the bank', f: () => G.money >= 60000 }, { t: 'Earn $20,000 in wages', f: p => (p.st.earned || 0) >= 20000 }],
+  fortune: [{ t: 'Reach the top of a career', f: p => p.job && !p.job.pt && p.job.level >= 9 }, { t: 'Have $20,000 in the bank', f: () => G.money + (G.bank?.save || 0) >= 20000 }, { t: 'Earn $10,000 in wages', f: p => (p.st.earned || 0) >= 10000 }],
   knowledge: [{ t: 'Master three skills', f: p => Object.values(p.skills).filter(s => s >= 10).length >= 3 }, { t: 'Reach level 5 in all seven skills', f: p => Object.values(p.skills).every(s => s >= 5) }, { t: 'Meet a ghost and discover a comet', f: p => p.st.ghost && p.st.comet }],
   popularity: [{ t: 'Have eight friends at once', f: p => friendsOf(p).length >= 8 }, { t: 'Throw five great parties', f: p => (p.st.party || 0) >= 5 }, { t: 'Have three best friends at once', f: p => G.people.filter(q => q !== p && isBest(p, q) && !p.rel[q.id].kin).length >= 3 }],
   pleasure: [{ t: 'Make thirty wishes come true', f: p => (p.wantsDone || 0) >= 30 }, { t: 'Eat fifteen splendid meals', f: p => (p.st.feast || 0) >= 15 }, { t: 'Have eight wonderful outings', f: p => (p.st.outing || 0) >= 8 }],
@@ -221,7 +221,7 @@ const OBJ = {
   roses: { n: 'Rose bush', cat: 'garden', p: 60, w: 1, d: 1, env: 3, cols: ['#d9486b', '#f5d35e', '#f7f3ea'], acts: ['admire'], d1: 'Mind the thorns.' },
   hedge: { n: 'Hedge', cat: 'garden', p: 40, w: 1, d: 1, env: 1, cols: ['#4f8f4f'], acts: [], d1: 'Good hedges, good neighbours.' },
   hottub: { n: 'Hot tub', cat: 'garden', p: 2800, w: 2, d: 2, env: 6, cols: ['#a9713f', '#7d8a96'], slots: [{ on: [-.5, .12, -.5, 0, 'soak'] }, { on: [.5, .12, -.5, 0, 'soak'] }, { on: [-.5, .12, .5, 2, 'soak'] }, { on: [.5, .12, .5, 2, 'soak'] }], acts: ['soak'], d1: 'Seats four. Solves most problems.' },
-  moneytree: { n: 'Penny tree', cat: 'reward', asp: 6000, p: 0, w: 1, d: 1, env: 6, cols: ['#6bbf73'], slots: [{ at: [0, 1] }], acts: ['harvest'], d1: 'Grows back every day. The bank would like a cutting.' },
+  moneytree: { n: 'Penny tree', cat: 'reward', asp: 6000, p: 0, w: 1, d: 1, env: 6, cols: ['#6bbf73'], slots: [{ at: [0, 1] }], acts: ['harvest'], d1: 'Grows back every day. A second tree gives only half of it, a third a quarter.' },
   elixir: { n: 'Youth in a bottle', cat: 'reward', asp: 10000, p: 0, w: 1, d: 1, env: 6, cols: ['#4aa3d8'], slots: [{ at: [0, 1] }], acts: ['elixir'], d1: 'Three days younger per sip. Five sips. Tastes of pencil.' },
   energizer: { n: 'The Recharger', cat: 'reward', asp: 8000, p: 0, w: 1, d: 1, env: 6, cols: ['#e8604c'], slots: [{ on: [0, .15, 0, 0, 'shower'] }], acts: ['recharge'], d1: 'Fills every need, once a day. Nobody has asked from where.' },
   trophy: { n: 'Golden snail', cat: 'reward', asp: 2500, p: 0, w: 1, d: 1, env: 20, cols: ['#e3b23c'], acts: ['admire'], d1: 'Nobody knows why. Everybody is impressed.' },

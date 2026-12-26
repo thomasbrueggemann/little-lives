@@ -120,4 +120,6 @@ FEARS.push(
 /* ---------- a day off: four days of work earn one ---------- */
 /** the next day with work ahead */
 function nextShift(p) { const off = jobOff(p); if (workday(p) && p.jDay !== day() && hour() < jobH(p)[0] - .8) return day(); for (let i = 1; i < 8; i++) if (!off.includes((weekday() + i) % 7)) return day() + i; return -1; }
-PHONE.dayoff = { n: 'Take a day off', nm: p => `Take a day off (${Math.floor((p || selP())?.vac || 0)} left)`, ic: '🏖️', ok: p => !!p.job && !onLeave(p) && (p.vac || 0) >= 1 && p.offD !== nextShift(p), f: p => { const d = nextShift(p); if (d < 0) return; p.vac--; p.offD = d; note(`${p.first} takes ${DAYS[(d + 5) % 7]} off, on full pay`, '🏖️', p); } };
+PHONE.dayoff = { n: 'Take a day off', nm: p => `Take a day off (${Math.floor((p || selP())?.vac || 0)} left)`, ic: '🏖️', ok: p => !!p.job && !onLeave(p) && (p.vac || 0) >= 1 && p.offD !== nextShift(p), f: p => { const d = nextShift(p); if (d < 0) return; p.vac--; p.offD = p.offV = d; note(`${p.first} takes ${DAYS[(d + 5) % 7]} off, on full pay`, '🏖️', p); } };
+/** away on a holiday every working day costs one of these days (offV: the one already taken by telephone). Whoever has none left is not paid */
+function holidayPaid(p) { const H = G.out?.hol; if (!H || p.away || p.offV === day() || jobOff(p).includes(weekday())) return true; if ((p.vac || 0) >= 1) { p.vac--; return true; } if (!H.bare) { H.bare = 1; note(`${p.first} has no days off left. This one is not paid`, '🏖️', p); } return false; }

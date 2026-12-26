@@ -137,7 +137,7 @@ function mailRound(H) {
   }
   const D = G.hearts.day, on = (k, n, c) => !(D[k] > day() - n) && chance(c), sad = () => { const l = []; for (const q of towns()) if (grown(q) && atHome(q)) for (const p of fam()) if (pines(q, p)) l.push([q, p]); return l.length && pick(l); };
   if (H < 12 && on('letter', 4, .3)) { const x = sad(); if (x && !G.hearts.mail.some(m => m.a === x[0].id)) { D.letter = day(); letterFrom(x[0].first, pick(COURT)(...x)); G.hearts.mail.push({ a: x[0].id, b: x[1].id, s: G.t, t: G.t + 4300, k: 'due' }); recall(x[1], '💌', `Got a love letter from ${x[0].first}`, 1); } }
-  if (H > 10 && !G.event && on('visit', 3, .12)) { const x = sad(), [q, p] = x || []; if (x && !p.away && !asleep(p) && !present().some(o => !o.hh && !o.svc)) { D.visit = day(); invite(q, pick(EXCUSE)); q.visit = G.t + 150; enqueue(q, hoverAct(p)); } }
+  if (H > 10 && !G.event && on('visit', 3, .12)) { const x = sad(), [q, p] = x || []; if (x && !p.away && !asleep(p) && !present().some(o => !o.hh && !o.svc)) { D.visit = day(); invite(q, EXCUSE[(q.exc = q.exc == null ? irnd(0, EXCUSE.length - 1) : q.exc + 1) % EXCUSE.length]); q.visit = G.t + 150; enqueue(q, hoverAct(p)); } }
 }
 const EXCUSE = ['is returning a bowl. It is not one of yours', 'wants to borrow sugar and has brought sugar', 'happened to be passing, for the fourth time', 'would like to know whether the street is loud enough'];
 const HOVER = [(q, p) => `${q.first} is admiring the lamp next to ${p.first}. For eleven minutes now`, (q, p) => `${q.first} asks ${p.first} about the weather and then about the weather tomorrow`, (q, p) => `${q.first} says goodbye to ${p.first} and stays where ${they(q)} is`];
@@ -203,6 +203,20 @@ function caught(p, q) {
     if (!w._hold && (G.opts.will || !w.hh)) { stopAll(w); enqueue(w, socialAct('slap', c, true)); }
   }
 }
+/** two who cannot bear each other any more */
+const sour = (a, b) => rel(a, b).d + rel(b, a).d < -80 && rel(a, b).l + rel(b, a).l < 50;
+/** after three evenings like that one of the couple brings it up. An answer changes something; without one it may simply end */
+function crisis(p, q) {
+  const A = rel(p, q), B = rel(q, p), over = () => { A.sour = B.sour = 0; };
+  dialog({ ic: '🥀', title: `${p.first} and ${q.first}`, text: `“We have not said one kind word to each other for days,” says ${p.first} to the kitchen table. ${q.first} is standing right behind it.`, esc: () => { over(); if (chance(.4)) breakUp(p, q); else note(`Nobody answers ${p.first}. One can hear the fridge`, '🥀', p, 1); }, buttons: [
+    ['Talk it out', () => { over(); if (chance(.45 + (A.l + B.l) / 400 + (p.skills.charisma + q.skills.charisma) * .015 + (p.pers.nice + q.pers.nice - 10) * .02)) { for (const R of [A, B]) { R.f = 0; R.d = Math.max(R.d, 5); R.l = clamp(R.l + 12); } for (const [x, y] of [[p, q], [q, p]]) remember(x, '🪴', `Talked all evening with ${y.first} and stayed`, 1); note(`${p.first} and ${q.first} talk until the soup is cold. It is a beginning`, '🪴', p); } else { for (const R of [A, B]) R.d = clamp(R.d + 15); note(`${p.first} and ${q.first} talk it over. The neighbours now know everything, too`, '🗯️', p, 1); } }],
+    ['Three days of peace and quiet', () => { over(); A.room = B.room = day() + 3; note(`${p.first} and ${q.first} go round each other for three days, politely`, '🚪', p); }, 'ghost'],
+    ['Separate', () => { over(); breakUp(p, q); }, 'ghost']] });
+}
+listen('hourly', (_, H) => {
+  if (H === 6) for (const p of fam()) for (const i in p.rel) { const R = p.rel[i]; if (!R.room) continue; if (R.room < day()) { delete R.room; continue; } R.d = clamp(R.d + 16); R.l = clamp(R.l + 3); }
+  if (H < 18 || H > 21 || G.out || G.trip || G.event || modal) return; for (const p of fam()) { const q = partnerOf(p); if (!q?.hh || p.id > q.id) continue; const R = rel(p, q); if (H === 18) R.sour = sour(p, q) && !(R.room > day()) ? (R.sour || 0) + 1 : 0; if (R.sour > 2 && !p.away && !q.away && !asleep(p) && !asleep(q)) return rel(p, q).d <= rel(q, p).d ? crisis(p, q) : crisis(q, p); }
+});
 /** once an hour anger that has run out turns back into something better */
 function coolOff() { for (const p of G.people) for (const i in p.rel) { const R = p.rel[i]; if (!R.f || R.f > G.t) continue; R.f = 0; const q = byId(+i); if (!q) continue; R.d = clamp(R.d + 18); R.l = clamp(R.l + 5); if (p.hh || q.hh) note(`${p.first} is no longer furious with ${q.first}`, '🕊️', p); } }
 
@@ -247,4 +261,4 @@ function offBirth(a, b) {
   for (const q of fam()) if (a.parents.includes(q.id) || b.parents.includes(q.id)) { setKin(q, k, 'family'); rel(q, k).met = rel(k, q).met = 1; ev(q, 'grandchild'); remember(q, '👶', `Became a grandparent: ${k.first}`, 1); note(b.rel ? `${full(a)} and ${b.first} have a baby: ${k.first}` : `${full(a)} has a baby: ${k.first}`, '👶', q); } news(b.rel ? `${full(a)} and ${full(b)} have a baby, ${k.first}` : `${full(a)} has a baby, ${k.first}`, '👶');
 }
 /** bellies of the neighbours; families you have played wait for you */
-function townBellies() { for (const p of towns()) { if (!p.preg || homeOf(p)?.played) continue; if (G.t < p.preg.t) { const s = bellyOf(p); if (s !== (p.look.preg || 0) && atHome(p)) { p.look.preg = s; dropRig(p._r); p._r = null; } continue; } const f = info(p.preg.by) || { look: p.look, parents: [] }; p.preg = null; delete p.look.preg; dropRig(p._r); p._r = null; if (membersOf(homeOf(p) || { id: -1 }).length < 8) offBirth(p, f); } }
+function townBellies() { for (const p of towns()) { if (!p.preg || homeOf(p)?.played) continue; if (G.t < p.preg.t) { const s = bellyOf(p); if (s !== (p.look.preg || 0) && atHome(p)) { p.look.preg = s; dropRig(p._r); p._r = null; } continue; } const f = info(p.preg.by) || { look: p.look, parents: [] }; p.preg = null; delete p.look.preg; dropRig(p._r); p._r = null; if (membersOf(homeOf(p) || { id: -1 }).length < 8) offBirth(p, f); else news(`${full(p)} has a baby. There are eight in that house already, so the cot stands at the grandparents’ by the sea`, '👶'); } }

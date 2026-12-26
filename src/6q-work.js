@@ -62,6 +62,14 @@ function workHours(j) { const h = JOBS[j.t].h; return j.c === 'half' ? [h[0], h[
 function workRate(p) { const j = p.job; return (j.pt ? .4 : j.c === 'half' ? .55 : j.c === 'app' ? .65 : 1) * (1 + (j.rise || 0)) * (p.deg?.t === j.t ? 1.1 : 1); }
 /** a pension grows with the working days of a whole life */
 function pensionOf(p) { return Math.round(JOBS[p.job.t].pay[p.job.level] * clamp(.1 + (p.wdays || 0) * .012, .14, .45) / 10) * 10; }
+/** whoever grows old in a job is asked, and stays in it until there is an answer */
+function askRetire(p) {
+  const v = pensionOf(p), T = JOBS[p.job.t].t[p.job.level], stay = () => { delete p.ret; if (p.job.c === 'half') { delete p.job.c; ui('all'); } };
+  dialog({ ic: '🌅', title: `${p.first} and the alarm clock`, text: `${p.first} earns ${money(Math.round(JOBS[p.job.t].pay[p.job.level] * (1 + (p.job.rise || 0))))} a day as ${T}. A pension would be ${money(v)} a day, for life, and nobody has to get up for it.`, esc: () => { delete p.ret; }, buttons: [['Stay on', stay],
+    ['Half days', () => { delete p.ret; p.job.c = 'half'; note(`${p.first} works half days from now on`, JOBS[p.job.t].ic, p); ui('all'); }],
+    ['Retire', () => { delete p.ret; p.pension = v; p.job = null; remember(p, '🌅', 'Retired', 1); note(`${p.first} retires with a pension of ${money(v)} a day`, '🌅', p); snd('fanfare'); ui('all'); }]] });
+}
+listen('hourly', (_, H) => { if (H < 9 || H > 21 || G.out || G.trip || G.event || modal) return; for (const p of fam()) if (p.ret) { if (p.age !== 'elder' || !p.job || p.job.pt) delete p.ret; else if (!p.away && !asleep(p)) return askRetire(p); } });
 /** where somebody would begin in career k: old experience, a neighbouring career, a diploma, a good school report */
 function workStart(p, k) {
   let lv = p.pastJob?.[k] ?? 0, why = lv ? 'Experience counts' : ''; const up = (n, w) => { if (n > lv) { lv = n; why = w; } };
@@ -69,7 +77,7 @@ function workStart(p, k) {
   return [lv, why];
 }
 function workTake(p, k, lv, c) {
-  const J = JOBS[k], pt = p.age !== 'adult'; if (p.job && !p.job.pt) (p.pastJob = p.pastJob || {})[p.job.t] = Math.max(0, p.job.level - 1);
+  const J = JOBS[k], pt = p.age !== 'adult'; if (p.age === 'elder' && p.job && !p.job.pt) p.pension = pensionOf(p); if (p.job && !p.job.pt) (p.pastJob = p.pastJob || {})[p.job.t] = Math.max(0, p.job.level - 1);
   p.job = { t: k, level: lv, perf: 0, ...(pt && { pt: 1 }), ...(c && !pt && { c }) }; p.jDay = p.jBack = day(); p.idle = 0; ev(p, 'job'); remember(p, '💼', `Started as ${J.t[lv]}`, 1); workStaff(k); ui('all');
 }
 /** the vacancies of today, the same all day long */
@@ -105,10 +113,10 @@ function workTold(p, t) {
 }
 carHook('jobReady', (g, p) => g(p) && (p.job.good || 0) >= workGood(p.job.level + 1));
 carHook('promote', (g, p) => { const t = g(p); p.job.perf = 25; p.job.good = 0; return t; });
-carHook('fire', (g, p) => { const J = p.job, v = J.pt || !(J.n >= 7 - jobOff(p).length) ? 0 : jobPay(p) * clamp(Math.floor(J.n / 4), 0, 4); if (!J.pt) (p.pastJob = p.pastJob || {})[J.t] = Math.max(0, J.level - 2); g(p); p.idle = 0; if (v) { pay(v); note(`${p.first} gets ${money(v)} of severance pay and a cardboard box`, '📦', p); } });
+carHook('fire', (g, p) => { if (p.age === 'elder' && !p.job.pt) p.pension = pensionOf(p); const J = p.job, v = J.pt || !(J.n >= 7 - jobOff(p).length) ? 0 : jobPay(p) * clamp(Math.floor(J.n / 4), 0, 4); if (!J.pt) (p.pastJob = p.pastJob || {})[J.t] = Math.max(0, J.level - 2); g(p); p.idle = 0; if (v) { pay(v); note(`${p.first} gets ${money(v)} of severance pay and a cardboard box`, '📦', p); } });
 carHook('comeHome', (g, p) => {
   const k = p.away?.k, J = k === 'work' && p.job, n = p.needs, add = (a, v) => n[a] = clamp(n[a] + v);
-  if (J) { J.n = (J.n || 0) + 1; p.wdays = (p.wdays || 0) + 1; if (p._mood > 20) J.good = (J.good || 0) + 1; if (J.pace === 'hard') { J.perf += 10; add('energy', -14); add('fun', -10); } else if (J.pace === 'easy') { J.perf = Math.max(-99, J.perf - 13); add('energy', 10); add('fun', 10); } else if (J.pace === 'social') { J.perf -= 4; add('social', 12); } if (J.c === 'half') { J.perf -= 8; for (const a of ['energy', 'hunger', 'fun', 'comfort']) add(a, 14); } }
+  if (J) { J.n = (J.n || 0) + 1; p.wdays = (p.wdays || 0) + 1; if (p._mood > 20) J.good = (J.good || 0) + (J.prep ? 2 : 1); /* prepared for because somebody asked for it: counts twice */ delete J.prep; if (J.pace === 'hard') { J.perf += 15; add('energy', -14); add('fun', -10); } else if (J.pace === 'easy') { J.perf = Math.max(-99, J.perf - 13); add('energy', 10); add('fun', 10); } else if (J.pace === 'social') { J.perf -= 4; add('social', 12); } if (J.c === 'half') { J.perf -= 8; for (const a of ['energy', 'hunger', 'fun', 'comfort']) add(a, 14); } }
   g(p); if (J) workAfter(p, J); else if (k === 'class') classOut(p); else if (k === 'truant') slipOut(p); else if (k === 'odd') oddJobOut(p); else if (k === 'school') schAfter(p);
 });
 function workAfter(p, J) {
@@ -155,7 +163,7 @@ ACTS.worktask = {
   gen: function* (p, o) {
     const s = o.type === 'computer' ? null : findSeat(p, true), ok = o.type === 'computer' ? yield* use(p, o) : s ? yield* use(p, s.o, s.si) : yield* goto(p, cellsAround(o)); if (!ok) return; yield* ownSpot(p); const J = p.job && p.job.task !== day() ? p.job : null, S = !J && p.study; if (!J && !S) return;
     yield* wait(p, 40, { pose: o.type === 'computer' ? 'type' : p._on ? 'sitread' : 'read', prop: o.type === 'computer' ? null : 'book', skill: JOBS[(J || S).t].sk[J ? 0 : 1], rate: .5, r: { fun: -.08 } });
-    if (J && p.job === J) { J.task = day(); J.perf = clamp(J.perf + 12, -99, 120); bubble(p, WORKTASK[J.t][1]); float(p, '+', '#2f8f83'); ev(p, 'do:worktask'); } else if (S && p.study === S) { S.cw = day(); S.w = (S.w || 0) + 1; bubble(p, '📐'); }
+    if (J && p.job === J) { J.task = day(); J.perf = clamp(J.perf + (drifting(p) ? 5 : 20), -99, 120); if (!drifting(p)) J.prep = 1; bubble(p, WORKTASK[J.t][1]); float(p, '+', '#2f8f83'); ev(p, 'do:worktask'); } else if (S && p.study === S) { S.cw = day(); S.w = (S.w || 0) + 1; bubble(p, '📐'); }
   },
 };
 for (const t in OBJ) if (t === 'computer' || ['table', 'bookcase'].includes(OBJ[t].as || t) && OBJ[t].acts.includes('homework')) OBJ[t].acts = [...OBJ[t].acts, 'worktask'];
@@ -378,7 +386,7 @@ const loanMax = () => Math.round(clamp(500 + fam().filter(p => p.job && !p.job.p
 function bankDay() {
   const B = G.bank, W = G.work, was = sharePrice(); W.sh = Math.round(clamp(was * (chance(.035) ? rnd(.6, .8) : chance(.04) ? rnd(1.12, 1.3) : rnd(.955, 1.05)), 20, 900) * 10) / 10; if (!B) return;
   if (B.save) { const v = Math.min(45, Math.round(B.save * .004)); B.save += v; } if (B.ins) { if (G.money < INSURE) { B.ins = 0; note('No money for the insurance any more. It said goodbye politely', '☂️', null, 1); } else pay(-INSURE); }
-  if (B.loan) { const v = Math.min(B.loan, B.inst); if (G.money >= v) { pay(-v); B.loan -= v; if (!B.loan) { note('The loan is paid off. The bank sent a pencil', '🏦'); B.inst = 0; for (const p of fam()) if (grown(p)) p.aspS = clamp(p.aspS + 10); } } else { B.loan = Math.round(B.loan * 1.03 + 5); note('The instalment could not be paid. The bank has written it down, with interest', '🏦', null, 1); } }
+  if (B.loan) { const v = Math.min(B.loan, B.inst); if (G.money >= v || B.save >= v) { if (G.money >= v) pay(-v); else B.save -= v; B.loan -= v; if (!B.loan) { note('The loan is paid off. The bank sent a pencil', '🏦'); B.inst = 0; for (const p of fam()) if (grown(p)) p.aspS = clamp(p.aspS + 10); } } else { B.loan = Math.round(B.loan * 1.03 + 5); note('The instalment could not be paid. The bank has written it down, with interest', '🏦', null, 1); } }
   if (B.n && Math.abs(W.sh / was - 1) > .15) note(W.sh > was ? `Toothpick shares have jumped to ${money(W.sh)}` : `Toothpick shares have fallen to ${money(W.sh)}`, '📈', null, W.sh < was); if (B.rent && day() % 3 === 0) { G.bill = (G.bill || 0) + B.rent; G.billDay = G.billDay ?? day(); }
 }
 /** the insurance pays for what burns or is carried away */

@@ -27,8 +27,8 @@ function housePlan(front,rooms2,open,things,o){
 }
 /** what they are called where one chooses a house, and what is left of the savings */
 const READYHOMES={
-  hut:['The log cabin','One room, one fire, one view',9800,1],rock:['The stone cottage','Two bedrooms, thick walls, roses over the gate',6200,2],surf:['The beach house','Two bedrooms, sand between the floorboards, a hot tub',5400,2],red:['The red house','Two storeys, two bedrooms, flowers on both sides',5200,2],
-  town:['The narrow house','Three storeys on very little ground',4300,3],farm:['The farmhouse','Half-timbered, with a barn for the car',3800,3],home:['The family house','Three bedrooms, a garage, a swing',3200,4],court:['The courtyard house','One storey around a pool',2400,3],
+  hut:['The log cabin','One room, one fire, one view',5400,1],rock:['The stone cottage','Two bedrooms, thick walls, roses over the gate',3400,2],surf:['The beach house','Two bedrooms, sand between the floorboards, a hot tub',3000,2],red:['The red house','Two storeys, two bedrooms, flowers on both sides',2900,2],
+  town:['The narrow house','Three storeys on very little ground',2400,3],farm:['The farmhouse','Half-timbered, with a barn for the car',2100,3],home:['The family house','Three bedrooms, a garage, a swing',1800,4],court:['The courtyard house','One storey around a pool',1500,3],
   glass:['The glass house','Concrete, terrace, pool, garage. No curtains',1500,3],villa:['The villa','Pool, columns, a balcony to wave from',900,5],manor:['The manor','Eleven rooms and nobody to dust them',300,5],
 };
 /** new families do not all want the same three houses */
