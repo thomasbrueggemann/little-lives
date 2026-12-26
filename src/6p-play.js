@@ -409,7 +409,7 @@ padgame 2 🎮 {p} beat {q}. The pad was at fault, says {q}
 marbles 1 🔮 {p} beat {p} three times
 marbles 2 🔮 {p} won two marbles from {q}, one of them the green one
 hoop 1 🏀 {p} scored six times out of forty and only counts the six
-hoop 2 🏀 {p} beat {q}. Both can no longer lift their arms
+hoop 2 🏀 {p} beat {q}. Neither can lift an arm any more
 football 1 ⚽ {p} scored against an empty goal and celebrated properly
 football 2 ⚽ {p} won against {q}. The flower bed came second to last
 football 3 ⚽ {p} scored the winner. The neighbours have the ball
@@ -465,7 +465,7 @@ micro 2 🍲 Dinner for {p}: hot at the edges, winter in the middle
 whisk 0 🍪 {p} switched the mixer on first and added the flour second
 whisk 2 🍪 {p} baked biscuits. The shape is a cat, or a map
 whisk 4 🍪 {p} baked biscuits so good that they are being counted
-sew 0 🧵 {p} sewed a pair of trousers and the own sleeve to it
+sew 0 🧵 {p} sewed a pair of trousers, and one shirt sleeve to go with them
 sew 1 🧵 {p} is still sewing. {n} per cent are trousers
 sew 2 🧵 {p} sewed three cushions and sold two
 sew 4 🧵 {p} sewed a dress that somebody bought off the ironing board
@@ -481,11 +481,11 @@ pottery 1 🏺 {p} made an ashtray. Nobody smokes
 pottery 2 🏺 {p} made a pot that stands, if one leans it on something
 pottery 4 🏺 {p} made a vase, and it sold before it was dry
 shipkit 0 🤧 {p} sneezed. The mast is somewhere in the carpet
-shipkit 1 ⛵ The ship is {n} per cent finished. {p} is holding the breath
+shipkit 1 ⛵ The ship is {n} per cent finished. {p} is not breathing
 shipkit 4 ⛵ {p} pulled the thread and the sails went up. Nobody spoke for a moment
 chem 0 💥 {p} has lost both eyebrows and one theory
 chem 2 ⚗️ {p} turned something blue. It had been blue before
-chem 3 ⚗️ {p} drank the wrong glass and cleaned the whole house in thoughts
+chem 3 ⚗️ {p} drank the wrong glass and cleaned the whole house, but only in the mind
 chem 4 ⚗️ {p} found a glue that really holds. A firm pays for it, and for the chair
 crystal 0 📻 {p} listened to a very good crackle
 crystal 1 📻 {p} heard a weather report for a sea nobody here lives by
@@ -507,7 +507,7 @@ cuddly 4 🧸 {p} is far too old for {q}. The door was closed
 cuddlysew 2 🪡 {p} sewed the ear back on. {q} did not flinch
 kite 1 🪁 {p}’s kite flew, mostly downwards
 kite 2 🪁 {p}’s kite stood in the sky for a while and looked at the town
-kite 4 🪁 {p}’s kite flew so high that a pigeon asked for the way
+kite 4 🪁 {p}’s kite flew so high that a pigeon asked it the way
 cycle 0 🩹 {p} can almost ride a bicycle. Two plasters and a great deal of will
 cycle 2 🚲 {p} rode three times round the house and saw everything twice
 hoover 0 🧹 {p} vacuumed and found out what the marble bag was for
@@ -556,10 +556,10 @@ solo 4 🎶 {p} played, and outside somebody stood still
 jam 0 🎶 {p} and the others began together. After that it was every man for himself
 jam 2 🎶 {p} and the others played, and at one point it was music
 jam 4 🎶 {p} and the others played as if they had never done anything else
-gig 0 🎤 {x} played. The guests asked for the way home
+gig 0 🎤 {x} played. The guests asked the way home
 gig 2 🎤 {x} played for the guests. The hat brought {$}
 gig 4 🎤 {x} played, and nobody went to the buffet. The hat brought {$}
-street 0 🪙 {p} earned {$} by the street. Part of it was for stopping
-street 2 🪙 {p} earned {$} by the street and one wave from the bus
-street 4 🪙 {p} earned {$} by the street. Somebody missed the bus for it
+street 0 🪙 {p} earned {$} in the street. Part of it was for stopping
+street 2 🪙 {p} earned {$} in the street, and one wave from the bus
+street 4 🪙 {p} earned {$} in the street. Somebody missed the bus for it
 `;

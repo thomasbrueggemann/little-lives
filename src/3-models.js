@@ -209,11 +209,11 @@ function canvasTex(w, h, draw, linear) {
 const texMat = {};
 const speck = (x, w, h, n, c, s = 2, sy = s) => { x.fillStyle = c; for (let i = 0; i < n; i++) x.fillRect(rnd(w), rnd(h), s, sy); };
 /** draws colour and height side by side so grooves and grout really catch the light */
-function pbr(w, h, draw, rough, bump, snow) {
+function pbr(w, h, draw, rough, bump, snow, color) {
   const hc = document.createElement('canvas'); hc.width = w; hc.height = h; const hx = hc.getContext('2d'); hx.fillStyle = '#fff'; hx.fillRect(0, 0, w, h);
   const map = canvasTex(w, h, x => draw(x, hx, w, h));
   const bm = new THREE.CanvasTexture(hc); bm.wrapS = bm.wrapT = THREE.RepeatWrapping; bm.anisotropy = 4;
-  return stdMat({ map, bumpMap: bm, bumpScale: bump, roughness: rough }, { snow });
+  return stdMat({ map, bumpMap: bm, bumpScale: bump, roughness: rough }, { snow, color });
 }
 function floorMat(id) {
   if (texMat['f' + id]) return texMat['f' + id];

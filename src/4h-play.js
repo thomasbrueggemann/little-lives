@@ -7,7 +7,8 @@
 const playUp=new THREE.Vector3(0,1,0),playM=new THREE.Matrix4(),playQ=new THREE.Quaternion(),playV=new THREE.Vector3(),ease=u=>{u=clamp(u,0,1);return u*u*(3-2*u);},mix3=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],clamp(k,0,1)));
 /** turns the y axis of a thing to y and its front to z */
 const playLay=(y,z)=>{const Y=new THREE.Vector3(...y).normalize(),Z=new THREE.Vector3(...z),X=new THREE.Vector3().crossVectors(Y,Z).normalize();Z.crossVectors(X,Y);return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,Z));};
-const playLotus=T=>{T.legL[0]=T.legR[0]=-2.45;T.legL[1]=.68;T.legR[1]=-.68;T.legL[2]=1.39;T.legR[2]=-1.39;T.shinL[0]=T.shinR[0]=2.55;T.footL[0]=T.footR[0]=.5;T.spine[0]=.1;},playKneel=(T,r)=>{T.legL[0]=T.legR[0]=-.12;T.shinL[0]=T.shinR[0]=1.69;T.footL[0]=T.footR[0]=.7;r.drop=.415*r.P.q;},playStand=(T,w=.16)=>{T.legL[2]=w;T.legR[2]=-w;T.legL[0]=T.legR[0]=-.16;T.shinL[0]=T.shinR[0]=.3;T.footL[0]=T.footR[0]=-.14;},playArms=(T,a=-.6,f=-1.1)=>{T.armL[0]=T.armR[0]=a;T.foreL[0]=T.foreR[0]=f;};
+/* cross-legged; whoever wears something that hangs over the knees sits on the heels, or they come through the cloth */
+const playLotus=(T,r)=>{if(r.seats){T.legL[0]=T.legR[0]=-1.27;T.legL[2]=.03;T.legR[2]=-.03;T.shinL[0]=T.shinR[0]=2.62;T.footL[0]=T.footR[0]=.95;T.spine[0]=.05;r.bob=.115*r.P.q;return;}T.legL[0]=T.legR[0]=-2.45;T.legL[1]=.68;T.legR[1]=-.68;T.legL[2]=1.39;T.legR[2]=-1.39;T.shinL[0]=T.shinR[0]=2.55;T.footL[0]=T.footR[0]=.5;T.spine[0]=.1;},playKneel=(T,r)=>{T.legL[0]=T.legR[0]=-.12;T.shinL[0]=T.shinR[0]=1.69;T.footL[0]=T.footR[0]=.7;r.drop=.415*r.P.q;},playStand=(T,w=.16)=>{T.legL[2]=w;T.legR[2]=-w;T.legL[0]=T.legR[0]=-.16;T.shinL[0]=T.shinR[0]=.3;T.footL[0]=T.footR[0]=-.14;},playArms=(T,a=-.6,f=-1.1)=>{T.armL[0]=T.armR[0]=a;T.foreL[0]=T.foreR[0]=f;};
 Object.assign(POSE,{
   cardplay(T,t,r){sitLegs(T);playArms(T);T.head[0]=.2;T.head[1]=sin(t*.5+r.seed)*.3*(sin(t*.21+r.seed)>.3?1:0);T.chest[0]=.06;if(r.act>=0)T.chest[0]+=sin(r.act*Math.PI)*.12;},
   dicey(T,t,r){sitLegs(T);playArms(T);T.head[0]=.12;T.chest[2]=r.act>=0&&r.act<.6?sin(t*16)*.03:0;T.head[1]=sin(t*.4+r.seed)*.25;},
@@ -16,10 +17,10 @@ Object.assign(POSE,{
   foos(T,t,r){playStand(T,.14);T.chest[0]=.2;T.head[0]=.28;T.root[2]=sin(t*3.1+r.seed)*.05;T.chest[1]=sin(t*5.3)*.1;playArms(T,-.6,-1);},
   racket(T,t,r){const u=r.act,s=u>=0?sin(u*Math.PI):0;playStand(T,.2);r.bob=-.03+abs(sin(t*4+r.seed))*.025;T.root[1]=u>=0?(u<.4?-.45*ease(u / .4):-.45+.9*ease((u-.4) / .25)):0;T.chest[1]=T.root[1]*.5;T.head[1]=-T.root[1];T.chest[0]=.14+s*.1;playArms(T,-.5,-1.2);},
   smash(T,t,r){POSE.racket(T,t,r);const u=r.act;if(u>=0){r.bob+=sin(u*Math.PI)*.14;T.head[0]=-.3*sin(u*Math.PI);}},
-  padsit(T,t,r){playLotus(T);playArms(T);const k=sin(t*.8+r.seed);T.chest[2]=k*.12;T.chest[0]=.16+(sin(t*.37+r.seed)>.5?.14:0);T.head[0]=-.06;T.head[2]=k*.1;if(r.act>=0){T.chest[0]=-.1;T.head[0]=-.2;r.bob=abs(sin(t*9))*.03;}},
-  puzzle(T,t,r){playLotus(T);playArms(T,-.7,-.8);T.chest[0]=.3;T.head[0]=.25;T.head[1]=sin(t*.5+r.seed)*.25;},
-  lotus(T,t,r){playLotus(T);playArms(T,-.4,-1);T.head[1]=sin(t*.4+r.seed)*.2;T.head[0]=.05;},
-  lotusread(T,t,r){playLotus(T);T.armL[0]=T.armR[0]=-.62;T.foreL[0]=T.foreR[0]=-1.25;T.armL[2]=-.12;T.armR[2]=.12;T.head[0]=.34;},
+  padsit(T,t,r){playLotus(T,r);playArms(T);const k=sin(t*.8+r.seed);T.chest[2]=k*.12;T.chest[0]=.16+(sin(t*.37+r.seed)>.5?.14:0);T.head[0]=-.06;T.head[2]=k*.1;if(r.act>=0){T.chest[0]=-.1;T.head[0]=-.2;r.bob=abs(sin(t*9))*.03;}},
+  puzzle(T,t,r){playLotus(T,r);playArms(T,-.7,-.8);T.chest[0]=.3;T.head[0]=.25;T.head[1]=sin(t*.5+r.seed)*.25;},
+  lotus(T,t,r){playLotus(T,r);playArms(T,-.4,-1);T.head[1]=sin(t*.4+r.seed)*.2;T.head[0]=.05;},
+  lotusread(T,t,r){playLotus(T,r);T.armL[0]=T.armR[0]=-.62;T.foreL[0]=T.foreR[0]=-1.25;T.armL[2]=-.12;T.armR[2]=.12;T.head[0]=.34;},
   floor(T,t,r){playKneel(T,r);T.spine[0]=.2;T.head[0]=.3;T.head[1]=sin(t*.6+r.seed)*.15;playArms(T,-.9,-.6);},
   hop(T,t,r){const s=abs(sin(t*5.2));r.bob=s*.2*r.P.q;T.legL[0]=-.95;T.shinL[0]=1.75;T.legR[0]=-.3*(1-s);T.shinR[0]=.62*(1-s);T.footR[0]=.25*s;T.armL[2]=.95+sin(t*5)*.2;T.armR[2]=-.95+sin(t*5)*.2;T.head[0]=.2;},
   skip(T,t,r){const f=t*6.2,s=Math.max(0,sin(f));r.bob=s*.13*r.P.q;T.legL[0]=T.legR[0]=-.22*(1-s);T.shinL[0]=T.shinR[0]=.46*(1-s);T.footL[0]=T.footR[0]=-.2+.5*s;playArms(T,-.12,-.75);T.armL[2]=.3;T.armR[2]=-.3;T.head[0]=-.05;},
@@ -91,7 +92,7 @@ const HANDS={
   smash:(p,t,k)=>{const u=p._r.act,R=u<0?[-.24,1.1,.34]:u<.4?mix3([-.24,1.1,.34],[-.3,1.6,-.12],ease(u / .4)):mix3([-.3,1.6,-.12],[-.05,1.42,.52],ease((u-.4) / .24));return[[k.body(.28,k.y+(u>=0?1.4:1.02)*k.q,.3*k.q),'in'],[k.body(R[0]*k.q,k.y+R[1]*k.q,R[2]*k.q),'in']];},
   padsit:(p,t,k)=>{const y=k.hip+.24*k.q+(p._r.act>=0?.3*k.q:0),z=.33*k.q;return[[k.body(.075,y,z),'in'],[k.body(-.075,y,z),'in']];},
   puzzle:(p,t,k)=>{const a=t*.45+p.id,s=a % 1,x=Math.floor(a),e=sin(s*Math.PI);return[[k.body(.2,.37,.4),'down'],[k.body(-.16,.38,.38).lerp(k.body(-.05+sin(x*5)*.16,.37+e*.06,.55+sin(x*3)*.08),ease(s*1.6)),'down']];},
-  lotus:(p,t,k)=>[[k.body(.24*k.q,k.hip+.12*k.q,.26*k.q),'down'],[k.body(-.24*k.q,k.hip+.12*k.q,.26*k.q),'down']],
+  lotus:(p,t,k)=>{const x=p._r.seats?.1:.24,z=p._r.seats?.22:.26,y=p._r.seats?.08:.12;return[[k.body(x*k.q,k.hip+y*k.q,z*k.q),'down'],[k.body(-x*k.q,k.hip+y*k.q,z*k.q),'down']];},
   lotusread:(p,t,k)=>[[k.ch(.125,-.045,.262*(.35+.65*k.q)),'up'],[k.ch(-.125,-.045,.262*(.35+.65*k.q)),'up']],
   skip:(p,t,k)=>[[k.body(.32*k.q,k.y+.95*k.q+cos(t*6.2)*.03,.1),'in'],[k.body(-.32*k.q,k.y+.95*k.q+cos(t*6.2)*.03,.1),'in']],
   dribble:(p,t,k)=>{const u=p._r.act;if(u<0)return[k.L,[k.body(-.2,k.y+(.72+.16*sin(t*7))*k.q,.36*k.q),'down']];if(u>.55)return[[k.body(.1,k.y+1.75*k.q,.3*k.q),'fwd'],[k.body(-.1,k.y+1.75*k.q,.3*k.q),'fwd']];const e=ease(u / .45),y=k.y+lerp(.95,1.78,e)*k.q,z=lerp(.34,.2,e)*k.q;return[[k.body(.115,y,z),'in'],[k.body(-.115,y,z),'in']];},

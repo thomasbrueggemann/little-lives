@@ -47,7 +47,9 @@ const workFill = (t, v) => t.replace(/\{(\w)\}/g, (m, k) => v[k] ?? m), workLine
 const isPupil = p => schoolAge(p), workAdult = p => p.age === 'adult' && p.hh;
 
 /* ---------- saves, contracts, pay ---------- */
-Object.assign(HF, { biz: null, bank: null });
+Object.assign(HF, { biz: null, bank: null, bossD: null, bossNo: 0, help: 0 });
+/* the boss was invited by this household: whoever comes back to it finds the invitation for the next evening */
+{ const f = switchHome; switchHome = function (id) { const was = G.home; f(id); if (G.home !== was && G.bossD) G.bossD = { host: G.bossD.host, id: G.bossD.id, t: Math.max(G.bossD.t, (day() + (hour() < 17 ? 0 : 1)) * 1440 + 18.5 * 60) }; }; }
 function workInit(G) {
   if (G.work) return; G.work = { v: 1, seen: [], glut: {}, came: 0 };
   for (const p of G.people) { // seven steps have become ten
@@ -189,7 +191,7 @@ carHook('decide', (g, p) => {
 });
 /** what the boss does at dinner, and what customers do in a shop */
 function workGuest(q) { if (q._cust) return shopAct(q); const E = G.event; if (E?.k !== 'boss' || !E.ids.includes(q.id)) return null; E.k = 'school'; try { return headAct(q); } finally { E.k = 'boss'; } }
-carHook('endEvent', g => { const E = G.event, l = E && evLevel(E.s); g(); if (E?.k === 'boss') { const p = byId(E.host), b = byId(E.ids[0]); if (!p?.job || !b) return; p.job.perf = clamp(p.job.perf + [-35, -10, 12, 35, 60][l], -99, 120); if (l > 2) { p.job.good = (p.job.good || 0) + l - 2; p.job.rise = Math.min(.3, (p.job.rise || 0) + .05); note(`${b.first} has raised the pay of ${p.first} by 5%`, '🍷', p); } } });
+carHook('endEvent', g => { const E = G.event, l = E && evLevel(E.s); g(); if (E?.k === 'boss') { const p = byId(E.host), b = byId(E.ids[0]); if (!p?.job || !b) return; p.job.perf = clamp(p.job.perf + [-35, -10, 12, 35, 60][l], -99, 120); if (l > 2) { p.job.good = (p.job.good || 0) + l - 2; p.job.rise = Math.min(.3, (p.job.rise || 0) + .05); note(`${b.first} has raised ${p.first}’s pay by 5%`, '🍷', p); } } });
 
 /* ---------- school years ---------- */
 const SUBJECTS = { maths: ['Maths', '➗', 'logic'], writing: ['Writing', '✒️', 'creativity'], nature: ['Nature study', '🐸', 'logic'], sport: ['Sport', '🤸', 'body'], music: ['Music lessons', '🎶', 'creativity'], woodwork: ['Woodwork', '🪚', 'mechanical'], kitchen: ['School kitchen', '🥣', 'cooking'], debate: ['Debating', '🗣️', 'charisma'] };
@@ -309,7 +311,7 @@ function shopRules() {
 /** one visit from the kerb to the kerb; whoever was interrupted goes on where the visit stood */
 function shopAct(q) {
   const c = q._cust, o = c.o, S = SHOP[o.type], B = G.biz; if (!B || !L.objs.includes(o) || (!B.open && !c.paid)) { shopLeave(q); return null; }
-  return { n: 'Shop', ic: '🛍️', key: 'cust', auto: false, save: ['cust', o.id, c.paid], gen: function* (p) { try { yield* shopVisit(p, c, o, S, B); } finally { if (o._w === p.id) o._w = 0; if (p._cust === c && c.st === 'out') p._cust = null; } } };
+  return { n: 'Shop', ic: '🛍️', key: 'cust', auto: false, get save() { return ['cust', o.id, c.paid]; }, gen: function* (p) { try { yield* shopVisit(p, c, o, S, B); } finally { if (o._w === p.id) o._w = 0; if (p._cust === c && c.st === 'out') p._cust = null; } } };
 }
 RESUME.cust = (q, id, paid) => { const o = objById(id); if (!o || paid || !G.biz?.open) { goHome(q); return null; } q._cust = { o, st: 'come', t: G.t }; if (SHOP[o.type].chair) o._w = q.id; return shopAct(q); };
 const shopSay = (q, k, v) => { const t = workLine(k, v); if (t && !(G.biz.said > G.t - 200)) { G.biz.said = G.t; note(t, '🏪', q); } };

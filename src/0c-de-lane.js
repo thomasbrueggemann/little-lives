@@ -408,7 +408,7 @@ the tent = das Zelt
 the wheelbarrow = die Schubkarre
 the punch bowl = die Bowleschüssel
 the waffle iron = das Waffeleisen
-the big saucepan = die große Pfanne
+the big saucepan = der große Topf
 #: ~lend back
 {q} has brought something back: {u}. There is jam in it, as thanks = {q} hat etwas zurückgebracht: {u}. Darin steht ein Glas Marmelade, zum Dank
 {q} has brought something back: {u}. It is cleaner than before, which is a little embarrassing = {q} hat etwas zurückgebracht: {u}. Alles sauberer als vorher, was ein wenig peinlich ist
@@ -426,9 +426,9 @@ It is late. Even the clock is yawning = Es ist spät. Sogar die Uhr gähnt
 #: ~drive
 It is forty metres. They are taking the car = Es sind vierzig Meter. Sie nehmen das Auto
 #: ~adv 1
-Dear {p}, you were right, about {r} and everything else. I tell everybody that it was my idea. {q} = Liebe Grüße an {p}! Das mit {r} war der richtige Rat, und der Rest auch. Ich erzähle allen, es sei meine Idee gewesen. {q}
+Dear {p}, you were right, about {r} and everything else. I tell everybody that it was my idea. {q} = Hallo {p}, das mit {r} war der richtige Rat, und der Rest auch. Ich erzähle allen, es sei meine Idee gewesen. {q}
 #: ~adv 0
-Dear {p}, I did what you said, and {r} laughed. Not in a good way. Next time I will ask the hedge. {q} = An {p}: Ich habe getan, was du gesagt hast, und {r} hat gelacht. Nicht auf gute Art. Beim nächsten Mal frage ich die Hecke. {q}
+Dear {p}, I did what you said, and {r} laughed. Not in a good way. Next time I will ask the hedge. {q} = Hallo {p}, ich habe getan, was du gesagt hast, und {r} hat gelacht. Nicht auf gute Art. Beim nächsten Mal frage ich die Hecke. {q}
 #: ~v cake
 There is cake = Es gibt Kuchen
 {q} is standing at the door with a cake. It leans a little, like everything that is made with love. = {q} steht mit einem Kuchen vor der Tür. Er ist ein wenig schief, wie alles, was mit Liebe gemacht ist.
@@ -639,7 +639,7 @@ There is one room at home that he does not clean. It is locked, and he polishes 
 A model railway is in there. It was his brother’s, and it stopped between two stations. = Darin steht eine Modelleisenbahn. Sie gehörte seinem Bruder und ist zwischen zwei Bahnhöfen stehen geblieben.
 He has found the fault. It is one loose wire. He does not know whether he wants it to run. = Er hat den Fehler gefunden. Es ist ein loser Draht. Er weiß nicht, ob er will, dass sie fährt.
 Switch it on together = Gemeinsam einschalten
-Leave it as it is = Alles lassen, wie es ist
+Leave it as it is = So lassen
 It goes round again. After the fourth time he smiled = Sie fährt wieder im Kreis. Nach der vierten Runde hat er gelächelt
 He leaves the door open now. That is enough for him, and for the train = Er lässt die Tür jetzt offen. Das reicht ihm, und dem Zug auch
 #: ~crew fixer
@@ -795,5 +795,5 @@ That was nonsense = Das war Unsinn
 Day {n}, from {q} = Tag {n}, von {q}
 Nobody here for whom {p} would cross the road, or change sides. = Für niemanden hier würde {p} die Straße überqueren oder die Straßenseite wechseln.
 Visit them = Hingehen
-Tap somebody to see who they belong to. = Tippe jemanden an und sieh, wer zu wem gehört.
+Click somebody to see who belongs to whom. = Klick jemanden an und sieh, wer zu wem gehört.
 `);

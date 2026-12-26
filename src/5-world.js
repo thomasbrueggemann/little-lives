@@ -96,7 +96,7 @@ function rebuildWalls() {
     const w = L.walls[k], h = k[0] === 'h', [x, z] = k.slice(1).split(',').map(Number), lo = low[k], top = lo ? LOWH : WALLH, n = lvl(z), Qd = QD[n], Sh = SH[n], on = n <= topSeen();
     const ends = [0, 1].map(e => { const vx = h ? x + e : x, vz = h ? z : z + e, col = h ? wk('h', x + (e ? 1 : -1), z) : wk('v', x, z + (e ? 1 : -1)), perp = h ? [wk('v', vx, vz), wk('v', vx, vz - 1)] : [wk('h', vx, vz), wk('h', vx - 1, vz)]; const pw = perp.filter(q => L.walls[q]); return { col: L.walls[col], colLow: low[col], perp: pw.length, perpLow: pw.every(q => low[q]) }; });
     const P = (a, y, s) => h ? [x + a, y, z + s * WT / 2] : [x + s * WT / 2, y, z + a];
-    const nA = h ? [0, 0, -1] : [-1, 0, 0], nB = h ? [0, 0, 1] : [1, 0, 0], MA = paperMat(w.a || 'siding'), MB = paperMat(w.b || 'siding');
+    const nA = h ? [0, 0, -1] : [-1, 0, 0], nB = h ? [0, 0, 1] : [1, 0, 0], pm0 = n ? paperUp : paperMat, MA = pm0(w.a || 'siding'), MB = pm0(w.b || 'siding');
     const draw = (Z, segs, H, real) => { for (let [a0, a1, y0, y1] of segs) {
       if (y0 >= H) continue; y1 = Math.min(y1, H); const u0 = (h ? x : z) + a0, u1 = (h ? x : z) + a1; let A0 = a0, A1 = a1, c0 = a0 > 0, c1 = a1 < 1;
       if (a0 === 0) { if (!ends[0].col && ends[0].perp) A0 = -WT / 2; c0 = ends[0].col ? ends[0].colLow && !lo : !ends[0].perp || (ends[0].perpLow && !lo); }

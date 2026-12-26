@@ -107,7 +107,7 @@ function kinGuard() {
   const now = fam(); if (kinSeen) for (const [id, q] of kinSeen) if (!now.some(p => p.id === id) && !G.tree[id] && !q.far && !q._left && !q.ghost) kinBack(q, 'had left the family without a reason');
   kinSeen = new Map(fam().map(p => [p.id, p]));
   for (const p of kinSeen.values()) {
-    delete p._left; const a = p.away; const lost = a && a.k !== 'car' && !a.car && !(a.k === 'home' && G.out) && !(a.until && G.t < a.until + 900);
+    delete p._left; const a = p.away; const lost = a && a.k !== 'car' && !a.car && !((a.k === 'home' || a.k === 'lost') && G.out) && !(a.until && G.t < a.until + 900);
     p._stuck = lost ? (p._stuck || 0) + 1 : 0; if (p._stuck > 45) kinBack(p, `was away (${a.k}) with no way back`);
   }
 }
