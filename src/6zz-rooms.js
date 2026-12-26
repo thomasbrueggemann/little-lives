@@ -155,15 +155,17 @@ function roomClock(o){const u=o._m?.userData;if(!u)return;if(roomStopped(o)){if(
 const roomDoing=[];
 /** one small thing at a time: after it p leaves the furniture alone for some hours, and the whole house for a while */
 let roomPause=0;const roomDid=p=>{p._rmT=G.t+rnd(140,280);roomPause=G.t+rnd(12,30);};
+/** free will thinks of the small things only every other time, and not at all while p has a pause: that also keeps it fast */
+let roomAsk=0;buildHook('decide',(g,p)=>{roomAsk=p._rmT>G.t||chance(.45)?1:0;try{return g(p);}finally{roomAsk=0;}});
 /** turns a table like ROOMACT into acts and gives them to their things. on: types, or what they are used like (as) */
-function roomAdd(T){for(const k in T){const D=T[k],g=D.gen||roomBy(D.by);ROOMACT[k]=D;ACTS[k]={n:D.n,ic:D.ic,ok:(p,o)=>roomMine()&&!o.fire&&!o.broken&&D.ok(p,o),*gen(p,o,x,A){if(A?.auto&&!D.free)roomDid(p);if(D.oft)playOft(p,k,1);yield*g(p,o,x,A);},...(D.nm&&{nm:D.nm}),...(D.to&&{to:D.to}),...(D.v&&{v:1}),...(D.ad&&{ad:D.ad,auto:(p,o)=>(!D.free&&p._rmT>G.t?-99:0)+(D.auto?D.auto(p,o):0)})};if(D.taste)TASTE[k]=D.oft?p=>D.taste(p)*playOft(p,k)**D.oft:D.taste;if(D.ready)roomDoing.push(k);}
+function roomAdd(T){for(const k in T){const D=T[k],g=D.gen||roomBy(D.by);ROOMACT[k]=D;ACTS[k]={n:D.n,ic:D.ic,ok:(p,o)=>!(roomAsk&&!D.free)&&roomMine()&&!o.fire&&!o.broken&&D.ok(p,o),*gen(p,o,x,A){if(A?.auto&&!D.free)roomDid(p);if(D.oft)playOft(p,k,1);yield*g(p,o,x,A);},...(D.nm&&{nm:D.nm}),...(D.to&&{to:D.to}),...(D.v&&{v:1}),...(D.ad&&{ad:D.ad,auto:(p,o)=>(!D.free&&p._rmT>G.t?-99:0)+(D.auto?D.auto(p,o):0)})};if(D.taste)TASTE[k]=D.oft?p=>D.taste(p)*playOft(p,k)**D.oft:D.taste;if(D.ready)roomDoing.push(k);}
   for(const t in OBJ){const d=OBJ[t],k=roomKind(t),put=a=>{d.acts||=[];if(!d.acts.includes(a))d.acts.push(a);};if(d.sys&&t!=='sofabedo')continue;for(const a in T){const l=T[a].on;if(l.includes(t)||l.includes(k))put(a);}if(d.light&&(d.cat==='light'||roomFlame(t))&&!d.fire)put('lampsw');}}
 roomAdd(ROOMACT);
 let roomList=[],roomListT=-99,roomListV=-1;
 /** what wants doing in the house: [act, thing]. Looked up every ten minutes */
 function roomTodo(){if(roomListT>G.t-10&&roomListT<=G.t&&roomListV===lotVer)return roomList;roomListT=G.t;roomListV=lotVer;roomList=[];for(const o of L.objs){if(o.fire||o.broken||o._hid)continue;for(const k of OBJ[o.type].acts){const D=ROOMACT[k];if(D?.ready&&D.ready(o))roomList.push([k,o]);}}return roomList;}
-buildHook('ownWill',(g,p,c)=>{g(p,c);if(!p.hh||!big(p)||!roomMine()||dueSoon(p)||hour()<6)return;const rest=p._rmT>G.t||roomPause>G.t||bedtime(p)||hour()<7;let b=null,bs=2.5;
-  for(const[k,o]of roomTodo()){if(p._bad[o.id]>G.t-90||!L.objs.includes(o))continue;const D=ROOMACT[k];if(rest&&!D.free||!!G.event!==!!D.party)continue;let w=D.w(p,o);if(!(w>0)||!ACTS[k].ok(p,o)||!D.ready(o)||G.people.some(q=>q!==p&&q._cur?.a.o===o))continue;w=w/(1+way(p,o)*.018)*rnd(.7,1.3);if(w>bs){bs=w;b=[k,o];}}if(b)c.push([bs,objAct(b[0],b[1],true)]);});
+buildHook('ownWill',(g,p,c)=>{g(p,c);if(!p.hh||!big(p)||!roomMine()||dueSoon(p)||hour()<6)return;const rest=p._rmT>G.t||roomPause>G.t||bedtime(p)||hour()<7;if(rest&&chance(.5))return;let b=null,bs=2.5;
+  for(const[k,o]of roomTodo()){if(p._bad[o.id]>G.t-90||!L.objs.includes(o))continue;const D=ROOMACT[k];if(rest&&!D.free||!!G.event!==!!D.party)continue;let w=D.w(p,o);if(!(w>0)||!D.ok(p,o)||!D.ready(o)||G.people.some(q=>q!==p&&q._cur?.a.o===o))continue;w=w/(1+way(p,o)*.018)*rnd(.7,1.3);if(w>bs){bs=w;b=[k,o];}}if(b)c.push([bs,objAct(b[0],b[1],true)]);});
 
 /* ---------- time passes ---------- */
 buildHook('everyMinute',g=>{g();if(!L)return;roomUp=new Set();let up=0,at=0;for(const p of G.people){if(p.away||p._carried)continue;if(p.hh)at++;if(asleep(p)||little(p))continue;roomUp.add(roomAt(Math.floor(p.x),Math.floor(p.z)));if(p.hh)up++;}const h=hour();roomNight=!G.out&&at>0&&!up&&(h>20||h<8)?1:0;if(roomMine())roomTrips();});
