@@ -12,6 +12,7 @@ The house is full = Das Haus ist voll
 {p} and {q} are a couple. {r} would come with one suitcase, and between the two of them it would be over. = {p} und {q} sind ein Paar. {r} käme mit einem Koffer, und zwischen den beiden wäre es vorbei.
 Ask {p} in all the same = {p} trotzdem hereinbitten
 {p} has a baby. There are eight in that house already, so the cot stands at the grandparents’ by the sea = {p} hat ein Baby bekommen. Im Haus wohnen schon acht, also steht das Bettchen bei den Großeltern am Meer
+Save $50,000 = 50.000 $ ansparen
 it would be over with {p} = mit {p} wäre es dann vorbei
 too early, give it a day or two = zu früh, lieber noch ein, zwei Tage warten
 {p} cannot get out to the street any more. In the way: {t} = {p} kommt nicht mehr auf die Straße. Im Weg: {t}
