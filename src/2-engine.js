@@ -24,7 +24,7 @@ const roomTexData = new Uint8Array((LW + 2) * (LD + 2) * 3 * 4);
 const roomTex = new THREE.DataTexture(roomTexData, LW + 2, (LD + 2) * 3, THREE.RGBAFormat);
 roomTex.magFilter = roomTex.minFilter = THREE.NearestFilter; roomTex.needsUpdate = true;
 const U = {
-  uRoom: { value: roomTex }, uTime: { value: 0 }, uSnow: { value: 0 }, uShel: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, // uShel: x, z, width, depth of what stands dry under glass in the garden, width < 0 = open sides
+  uRoom: { value: roomTex }, uTime: { value: 0 }, uSnow: { value: 0 }, uShel: { value: new THREE.Matrix4().multiplyScalar(0) }, // uShel, three columns: x, z, width, depth of what stands dry under glass in the garden, width < 0 = open sides
   uStep: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 0, -1)) }, // people on the stairs: x, z, height of the feet, storey (1.4: more than a third of the way into the light of the next one), < 0 = nobody
   uOut: { value: new THREE.Color(1, 1, 1) }, uIn: { value: new THREE.Color(1, 1, 1) },
   uLR: { value: new Array(NLAMPS).fill(-1) }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uLA: { value: new THREE.Color(0, 0, 0) },
@@ -44,7 +44,7 @@ const GLSL_SKY = `uniform vec3 uTop,uHor,uSunC,uDir;
 vec3 skyCol(vec3 d){ return (mix(uHor,uTop,pow(max(d.y,0.),.5))+uSunC*pow(max(dot(d,uDir),0.),6.)*.16)*1.3; }
 `;
 const FRAG_PARS = GLSL_NOISE + GLSL_SKY + `
-uniform sampler2D uRoom; uniform vec4 uShel[3],uStep[3]; uniform float uTime,uSnow,uSn; uniform vec3 uOut,uIn,uSunCol,uLA; uniform float uLR[${NLAMPS}];
+uniform sampler2D uRoom; uniform mat4 uShel; uniform vec4 uStep[3]; uniform float uTime,uSnow,uSn; uniform vec3 uOut,uIn,uSunCol,uLA; uniform float uLR[${NLAMPS}];
 varying vec3 vWP; varying vec4 vKR; varying vec3 vG;
 float bareUnder(){float a=1.;if(vWP.y<1.66)for(int i=0;i<3;i++){vec4 e=uShel[i];vec2 d=min(vWP.xz-e.xy,e.xy+abs(e.zw)-vWP.xz);float k=min(d.x,d.y);if(k>0.)a*=1.-(e.z<0.&&vWP.y<.07?smoothstep(.1,.85,k+.5*vn(vWP*2.6)-.25)*.9:smoothstep(0.,.05,k));}return a;}
 // the room a surface belongs to; right on the line of a wall the indoor side wins, so wall ends stay clean

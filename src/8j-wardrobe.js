@@ -118,16 +118,20 @@ function sameClothes() {
    A new outfit is sewn while the game goes on, one piece per picture; when it is ready, its owner turns round once and has it on. */
 let tailorT = -1;
 function sewn(p,k,now) {
-  if (now || !p._r?.tt) return buildRig(fitLook(p,k),p.age,p.g);if (p._sew?.k !== k || p._sew.w !== p._try) p._sew = { k,w: p._try,l: fitLook(p,k) };if (tailorT === frameNo) return null;tailorT = frameNo;const n = needle = { n: 1 };
+  if (now || !p._r?.tt && !p._r?.raw) { p._sew = null;return buildRig(fitLook(p,k),p.age,p.g);} if (p._sew?.k !== k || p._sew.w !== p._try) p._sew = { k,w: p._try,l: fitLook(p,k) };if (tailorT === frameNo) return null;tailorT = frameNo;const n = needle = { n: 1 };
   try { return buildRig(p._sew.l,p.age,p.g);} catch (e) { if (e !== n) throw e;return null;} finally { needle = null;}
 }
 function wearRig(p,r,k,l) {
   const o = p._r;p._wear = k;p._r = r;r.look1 = l;for (const q of ['elder','phase','cur','y','lay','tt','fNow','spin']) r[q] = o[q];if (o.propName) setProp(r,o.propName);dropRig(o);peopleG.add(r.g);p._sew = null;p._chic = big(p) && k !== 'try' ? fitScore(p,l) * 2 : 0;
 }
+/** somebody has just come: a piece per picture, more if they are small ones, in the clothes for the occasion. now: whole at once */
+function sewNew(p,bed,now) {
+  if (!now && tailorT === frameNo) return;const k = fitNow(p,bed),t = performance.now();let r;do { tailorT = -1;r = sewn(p,k,now);} while (!r && performance.now() - t < 6);tailorT = frameNo;if (r) { r.tried = p._try;wearRig(p,r,k,p._sew?.l || fitLook(p,k));}
+}
 const RESTFACE = { low: [.5,0,0,.12,0],high: [.1,0,.12,0,.08] },FACE_AT = { cry: 'sorrow',shy: 'shyness',flirt: 'love',argue: 'anger',kneel: 'love',tired: 'weary' };
 /** called for everybody in every picture */
 function changeFor(p,bed) {
-  const k = fitNow(p,bed),T = p._turn,now = performance.now(),r0 = p._r;if (!r0.look1) { r0.look1 = p.look;if (p._chic === undefined) p._chic = big(p) ? fitScore(p,p.look) * 2 : 0;} r0.look2 = p._fcT > now ? p._fc : FACE_AT[p._pose];r0.rest = p._mood < -25 ? RESTFACE.low : p._mood > 70 ? RESTFACE.high : null;if (T) { const u = (now - T.t) / T.d;if (u > .45 && T.r) { wearRig(p,T.r,T.k,T.l);T.r = null;puff(p,T.l);} if (!T.n && (p._on || p._v?.path.length)) { T.n = 1;if (p._r.spin) p._f += p._r.spin.a;} /* on a seat, or on the way there, nobody turns round */ p._r.spin = u < 1 && !T.n ? { a: u * u * (3 - 2 * u) * Math.PI * 2,u } : null;if (u >= 1) p._turn = null;return;}
+  if (p._r.raw) sewNew(p,bed,mode !== 'live');if (p._r.raw) return;const k = fitNow(p,bed),T = p._turn,now = performance.now(),r0 = p._r;if (!r0.look1) { r0.look1 = p.look;if (p._chic === undefined) p._chic = big(p) ? fitScore(p,p.look) * 2 : 0;} r0.look2 = p._fcT > now ? p._fc : FACE_AT[p._pose];r0.rest = p._mood < -25 ? RESTFACE.low : p._mood > 70 ? RESTFACE.high : null;if (T) { const u = (now - T.t) / T.d;if (u > .45 && T.r) { wearRig(p,T.r,T.k,T.l);T.r = null;puff(p,T.l);} if (!T.n && (p._on || p._v?.path.length)) { T.n = 1;if (p._r.spin) p._f += p._r.spin.a;} /* on a seat, or on the way there, nobody turns round */ p._r.spin = u < 1 && !T.n ? { a: u * u * (3 - 2 * u) * Math.PI * 2,u } : null;if (u >= 1) p._turn = null;return;}
   if (k === (p._wear || null) && !(k === 'try' && p._try !== p._r.tried) && !p._r.worn) return;const hid = bed || k === 'swim' || p._r.worn || !p._r.tt || p._pose === 'sleep',r = sewn(p,k,!p._r.tt || mode !== 'live');if (!r) return;const l = p._sew?.l || fitLook(p,k);r.tried = p._try;
   if (hid || p._on || p._pose !== 'idle' && p._pose !== 'model' && p._pose !== 'cook' && p._pose !== 'talk' || calm.matches) { const was = p._r.tt;wearRig(p,r,k,l);if (was && !hid) puff(p,l);return;}
   p._turn = { r,k,l,t: now,d: 850 / clamp(speed || 1,1,2.5) };

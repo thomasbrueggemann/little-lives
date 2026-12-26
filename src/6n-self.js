@@ -197,7 +197,7 @@ const selfHas = S => Array.isArray(S.at) ? S.at.some(t => L.objs.some(o => isA(o
 /* ---------- what people do with nothing but themselves ----------
    h hobby · b how tempting it always is · f how much fun it promises · w instead: a function that gives the pull, 0 for never · fit how well it suits somebody as a habit
    at where · ps pose (sit: the one when seated) · pr thing in the hand · m minutes · r needs per minute · sk skill and rate · bb thoughts · snd a sound now and then · end what comes of it · go a course of its own */
-const selfBig = p => p.age !== 'child', selfLight = () => !hourDark(), selfCrowd = (p, r = 6) => present().filter(q => q !== p && big(q) && !asleep(q) && !q._hold && dist(p, q) < r && roomAt(q.x, q.z) === roomAt(p.x, p.z));
+const selfBig = p => p.age !== 'child', selfLight = () => !hourDark(), selfCrowd = (p, r = 6) => { let rm; return G.people.filter(q => !q.away && q !== p && big(q) && !asleep(q) && !q._hold && dist(p, q) < r && roomAt(q.x, q.z) === (rm ??= roomAt(p.x, p.z))); };
 const selfFace = (p, q) => { p.face = angTo(p, q.x, q.z); }, selfCheer = (q, n) => q.needs.fun = clamp(q.needs.fun + n);
 /** who watches it, and what they think of it */
 function selfWatch(p, good = 4, bad = -1) { for (const q of selfCrowd(p)) { const y = q.pers.playful + q.pers.nice > 9; selfCheer(q, y ? good : bad); bubble(q, y ? pick(['😄', '😂', '👏']) : pick(['🤨', '🙄', '😐'])); if (!q._cur && !q._on) selfFace(q, p); selfFeel(p, q, y ? 1.5 : -.5); } }
@@ -286,7 +286,7 @@ const PASTIMES = {
   /* ---------- because of a quirk ---------- */
   plants: { n: 'Talk to the plant', ic: '🪴', q: 'plants', b: 8, at: ['plant', 'roses', 'veg', 'xmas', 'tree', 'hedge'], ps: 'talk', m: [8, 16], r: { social: 1.4, fun: .8 }, bb: ['🪴', '😊', '💧', '🤫'], voice: 'hum' },
   sock: { n: 'Look for the second sock', ic: '🧦', q: 'sock', w: p => hour() > 5 && hour() < 11 && p.me.so !== day() ? 11 : 0, *go(p) { p.me.so = day(); for (let i = 0; i < 3; i++) { const g = selfNear(p, 5); if (!g.length || !(yield* goto(p, [g[0]]))) return; yield* wait(p, 4, { pose: i === 1 ? 'ponder' : 'crouch' }); bubble(p, i < 2 ? '🧦' : chance(.35) ? '🎉' : '🤷'); } } },
-  biscuit: { n: 'Get up for a biscuit', ic: '🍪', q: 'biscuit', w: () => 0, at: ['fridge'], *go(p, c) { p._gait = 'sneak'; try { if (!(yield* selfGo(p, this, c))) return; } finally { p._gait = null; } if (G.stock >= 1) G.stock--; snd('open', p); yield* wait(p, 9, { pose: 'drink', prop: 'toast' in PROPS ? 'toast' : null, r: { hunger: 2, fun: 1 }, tick: dt => { if (chance(dt * .3)) bubble(p, pick(['🍪', '🤫'])); } }); } },
+  biscuit: { n: 'Get up for a biscuit', ic: '🍪', q: 'biscuit', w: () => 0, at: ['fridge'], *go(p, c, A = {}) { p._gait = 'sneak'; try { if (!(yield* selfGo(p, this, c))) return; } finally { p._gait = null; } if (G.stock >= 1 && !A.paid) { G.stock--; A.paid = 1; } snd('open', p); yield* wait(p, 9, { pose: 'drink', prop: 'toast' in PROPS ? 'toast' : null, r: { hunger: 2, fun: 1 }, tick: dt => { if (chance(dt * .3)) bubble(p, pick(['🍪', '🤫'])); } }); } },
   list: { n: 'Write a list', ic: '📋', q: 'list', w: p => hour() < 13 && p.me.li !== day() ? 11 : 0, at: 'seat', table: 1, ps: 'write', pr: 'pad', m: [10, 18], r: { fun: .5 }, bb: ['📋', '☑️', '🧐'], end(p) { p.me.li = day(); } },
   curtain: { n: 'Watch the street through the curtain', ic: '👀', q: 'curtain', b: 6.5, at: 'window', ps: 'spy', m: [14, 26], r: { fun: .9, social: .4 }, bb: ['👀', '🤫', '🏘️', '🐈'], ok: selfLight, end(p) { const q = pick(towns().filter(q => big(q) && p.rel[q.id]?.met)); if (q && chance(.4)) learnQuirk(p, q); } },
   coins: { n: 'Count the small change', ic: '🪙', q: 'coins', b: 6, at: 'seat', table: 1, ps: 'sort', m: [12, 22], r: { fun: .9 }, sk: ['logic', .25], bb: ['🪙', '💰', '4️⃣', '🧮'], end(p) { if (p.hh && !G.out && p.me.co !== day()) { p.me.co = day(); pay(irnd(1, 4)); } } },
@@ -311,7 +311,7 @@ RESUME.self = (p, k, au) => PASTIMES[k] && p.me && k !== 'wander' ? selfDo(k, !!
 for (const k in PASTIMES) if (PASTIMES[k].h) HOBBY_OF['my:' + k] = PASTIMES[k].h;
 /** one of the pastimes, from the way there to what comes of it */
 function* selfGen(p, k, S, A) {
-  const f = p.me.f; if (f.rm === k && hour() < 13) riteDone(p, 'rm'); if (f.re === k && hour() > 17) riteDone(p, 're'); if (S.go) { yield* S.go(p, {}); return; } const c = {};
+  const f = p.me.f; if (f.rm === k && hour() < 13) riteDone(p, 'rm'); if (f.re === k && hour() > 17) riteDone(p, 're'); if (S.go) { yield* S.go(p, {}, A); return; } const c = {};
   if (!(yield* selfGo(p, S, c))) { p._bad['my:' + k] = G.t; if (!A.auto) bubble(p, '🤷'); return; } const t0 = G.t, ps = typeof S.ps === 'function' ? S.ps(p) : c.seat && S.sit || S.ps; let sn = rnd(2, 5), was = 0;
   yield* wait(p, rnd(...S.m), { pose: ps, prop: S.pr, r: S.r, skill: S.sk?.[0], rate: S.sk?.[1], tick: (dt, t) => { was = t; if (S.bb && chance(dt * .1)) bubble(p, pick(S.bb)); if (S.snd && (sn -= dt) < 0) { sn = rnd(3, 8); snd(S.snd, p); } if (S.voice && chance(dt * .1)) Voice.act(p, S.voice, .5); S.tick?.(p, dt, c); }, until: () => worn(p) || S.r?.fun > 0 && S.h && p.needs.fun > 97 && G.t - t0 > 25 }); if (was > 4) S.end?.(p, c);
 }
@@ -340,7 +340,7 @@ function ownWill(p, c) {
 
 /* ---------- quirks ----------
    n what the panel says · t what it does · odd: one of the funny ones · w how well it fits (scales, person) · x pull of activities · soc of things to do with others · each: every minute, k = what p is doing, a = asleep */
-const selfClose = (p, r) => present().filter(q => q !== p && big(q) && dist(p, q) < r && lvl(q.z) === lvl(p.z));
+const selfClose = (p, r) => G.people.filter(q => !q.away && q !== p && big(q) && dist(p, q) < r && lvl(q.z) === lvl(p.z));
 const QUIRKS = {
   tenor: { n: 'Sings in the shower', t: 'Showers are more fun, for some people', ic: '🚿', odd: 1, w: P => .4 + P.outgoing * .12, x: { shower: 1.15, bath: 1.15 }, each(p, k) { if (k !== 'shower' && k !== 'bath') return; selfCheer(p, 1); if (chance(.3)) { bubble(p, pick(['🎶', '🎵', '🧼'])); Voice.act(p, 'sing', .5); for (const q of selfClose(p, 7)) if (!asleep(q) && chance(.4)) { const g = q.pers.nice > 4; selfCheer(q, g ? 1 : -1); bubble(q, g ? '🎶' : '🙉'); } } } },
   plants: { n: 'Talks to plants', t: 'Plants are company, and they never interrupt', ic: '🪴', odd: 1, w: P => .5 + (10 - P.outgoing) * .08 },

@@ -106,7 +106,7 @@ Somebody’s trousers are still in the tree = Irgendjemandes Hose hängt noch im
 # ---------- fences ----------
 Fences = Zäune
 Picket fence = Lattenzaun
-The classic. Keeps in the children and the neighbours’ opinion out, or was it the other way round. = Der Klassiker. Hält die Kinder drinnen und die Meinung der Nachbarn draußen, oder war es umgekehrt.
+The classic. Keeps in the children and the neighbours’ opinion out, or was it the other way round. = Der Klassiker. Hält die Kinder drinnen und die Meinung der Nachbarn draußen, oder war es umgekehrt?
 Ranch fence = Koppelzaun
 Three boards and a lot of horizon. = Drei Bretter und viel Horizont.
 Privacy fence = Sichtschutzzaun
@@ -135,7 +135,7 @@ Gate = Tor
 Drag along the ground. Then choose “Gate” and click a piece of the fence. = Zieh am Boden entlang. Dann wähle „Tor“ und klick ein Stück Zaun an.
 Drag along the fence. = Zieh am Zaun entlang.
 Take it away = Abreißen
-Click a piece of fence, or any free edge. Click a gate to close it for good. = Klick ein Stück Zaun oder eine freie Kante an. Ein Klick auf ein Tor macht es für immer zu.
+Click a piece of fence, or any free edge. Click a gate to close it for good. = Klick ein Stück Zaun oder eine freie Kante an. Klick auf ein Tor, und es bleibt für immer zu.
 Nobody can get from the street to the front door any more. Put a gate in = Von der Straße kommt niemand mehr zur Haustür. Bau ein Tor ein
 Garage & garden = Garage & Garten
 Garage door = Garagentor

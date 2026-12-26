@@ -9,7 +9,8 @@ const idx = (x, z) => z * LW + x, inLot = (x, z) => x >= 0 && z >= 0 && x < LW &
 const STOREY = 40, FLOORH = 2.8, NLV = 3, ROWS = (NLV - 1) * STOREY + LD;
 const lvl = z => Math.max(0, Math.floor(z / STOREY)), wyOf = z => lvl(z) * FLOORH, wzOf = z => z - lvl(z) * STOREY; // storey, height of its floor, z in the world
 const newLot = () => ({ floor: new Array(LW * LD).fill(0), walls: {}, objs: [], nid: 1 });
-const wk = (o, x, z) => o + x + ',' + z;         // 'h3,4' north edge of cell · 'v3,4' west edge
+const WKH = new Array(16640).fill(''), WKV = WKH.slice(); // names that were asked for before: putting them together costs more than looking up the wall
+const wk = (o, x, z) => { const i = (z + 2) * 128 + x + 32; if (i < 0 || i >= 16640 || x < -32 || x > 95 || x % 1 || z % 1) return o + x + ',' + z; const T = o === 'h' ? WKH : WKV; return T[i] ||= Object.keys({ [(o === 'h' ? 'h' : 'v') + x + ',' + z]: 1 })[0]; }; // 'h3,4' north edge of cell · 'v3,4' west edge
 const edgeTo = (x, z, dx, dz) => dx === 1 ? wk('v', x + 1, z) : dx === -1 ? wk('v', x, z) : dz === 1 ? wk('h', x, z + 1) : wk('h', x, z);
 /** a group with one layer for each storey: things are added with the z of the simulation, and their layer lifts them into place */
 function layered() {
@@ -195,6 +196,7 @@ function findPath(sx, sz, goals) {
   if (!any || sx < PX || sx >= PX + PW || sz < 0 || sz >= PD) return null;
   const push = (d, i) => { let c = hn++; while (c) { const p = (c - 1) >> 1; if (heapD[p] <= d) break; heapD[c] = heapD[p]; heapI[c] = heapI[p]; c = p; } heapD[c] = d; heapI[c] = i; };
   const go = (j, i, nd) => { if (pathS[j] !== me || nd < D[j]) { pathS[j] = me; D[j] = nd; F[j] = i; push(nd, j); } };
+  const slant = (x, z, i, d, dx, dz) => { if (cost[pi(x + dx, z)] < 4 && cost[pi(x, z + dz)] < 4 && canStep(x + dx, z, 0, dz) && canStep(x, z + dz, dx, 0)) { const j = pi(x + dx, z + dz); go(j, i, d + 1.42 * cost[j]); } };
   const s = pi(sx, sz); pathS[s] = me; D[s] = 0; F[s] = -1; push(0, s);
   while (hn) {
     const d = heapD[0], i = heapI[0]; if (--hn) { const ld = heapD[hn], li = heapI[hn]; let c = 0; for (; ;) { let n = 2 * c + 1; if (n >= hn) break; if (n + 1 < hn && heapD[n + 1] < heapD[n]) n++; if (ld <= heapD[n]) break; heapD[c] = heapD[n]; heapI[c] = heapI[n]; c = n; } heapD[c] = ld; heapI[c] = li; }
@@ -202,7 +204,7 @@ function findPath(sx, sz, goals) {
     const x = i % PW + PX, z = Math.floor(i / PW);
     const e = canStep(x, z, 1, 0), w = canStep(x, z, -1, 0), so = canStep(x, z, 0, 1), n = canStep(x, z, 0, -1);
     if (e) go(i + 1, i, d + cost[i + 1]); if (w) go(i - 1, i, d + cost[i - 1]); if (so) go(i + PW, i, d + cost[i + PW]); if (n) go(i - PW, i, d + cost[i - PW]);
-    for (const [dx, dz, a, b] of [[1, 1, e, so], [1, -1, e, n], [-1, 1, w, so], [-1, -1, w, n]]) if (a && b && canStep(x + dx, z, 0, dz) && canStep(x, z + dz, dx, 0) && cost[pi(x + dx, z)] < 4 && cost[pi(x, z + dz)] < 4) { const j = pi(x + dx, z + dz); go(j, i, d + 1.42 * cost[j]); }
+    if (e && so) slant(x, z, i, d, 1, 1); if (e && n) slant(x, z, i, d, 1, -1); if (w && so) slant(x, z, i, d, -1, 1); if (w && n) slant(x, z, i, d, -1, -1);
     const up = links.get(i); if (up) for (const [j, c] of up) if (cost[j] > 0) go(j, i, d + c);
   }
   return null;
@@ -316,7 +318,8 @@ const carDummy = i => geoObj('cardum' + i, () => { const c = ['#c9553f', '#3f6f8
 /** a car drives in, optionally stops at x, then leaves */
 function sendCar(color = '#e9e4d6', stopX, wait = 0, model) {
   const [k, hat] = model ? [model] : wait === 6 && color === '#d9362f' ? ['carpip', 'pizza'] : CARLOOK[color] || [pick(['carjun', 'carjun', 'carpip', 'carbarge'])], g = buildCar(k, color, 1), c = { g, k, x: -45, stop: stopX, wait, v: 9, len: CARS[k].L }; carStand(g, -45, ROADZ, Math.PI / 2); const d = carDummy(irnd(0, 3)), s = CARS[k].seats[0]; d.position.set(s[0], s[1], s[2]); g.add(d);
-  if (hat) { const h = carHat(hat); h.position.set(0, carSkin(carShape(k).outer, 'y', 0, -.3) + .02, -.3); g.add(h); } scene.add(g); cars.push(c); return c;
+  if (hat) { const h = carHat(hat); h.position.set(0, carSkin(carShape(k).outer, 'y', 0, -.3) + .02, -.3); g.add(h); } while (cars.length > 11) { const i = cars.findIndex(q => q.own == null && q.x <= -44); if (i < 0) break; scene.remove(cars[i].g); cars.splice(i, 1); } // nobody draws (a long simulation): the oldest car still waiting at the edge of the map turns round
+  scene.add(g); cars.push(c); return c;
 }
 const carStand = (g, x, z, f) => { g.position.set(x, .012, z); g.rotation.y = f; };
 /** how far a car swings out at x to pass those that are parked at the pavement */

@@ -75,7 +75,7 @@ function step(dt, t) {
   } else { cam.tyaw = .32 + Math.sin(t * .05) * .5; setSky(18.9, W); }
   if (film) filmCamera(dt); if (!film) { updateCamera(dt); liftCamera(dt); } if (tvAny && (tvT -= dt) < 0) { tvT = .09; drawTV(t); } updateLamps(0, dt); updateCars(mode === 'live' || !G ? dt * (speed ? Math.min(3, speed === 1 ? 1 : 2.5) : 0) : 0); updateParticles(dt); renderFrame(); develop(); updateOvers(dt); tickThoughts(dt); updateUI(dt);
 }
-function loop(now) { requestAnimationFrame(loop); if (!lastT) { lastT = now; return; } const ms = now - lastT; lastT = now; try { step(Math.min(ms / 1000, .1), now / 1000); } catch (e) { if (!loop.e || loop.e !== e.message) { loop.e = e.message; console.error(e); } } autoQuality(ms); music(); }
+function loop(now) { requestAnimationFrame(loop); if (!lastT) { lastT = now; return; } const ms = now - lastT; lastT = now; autoQuality(ms); /* before the picture: a change of size empties it */ try { step(Math.min(ms / 1000, .1), now / 1000); sewFaces(); } catch (e) { if (!loop.e || loop.e !== e.message) { loop.e = e.message; console.error(e); } } music(); }
 
 /* ---------- start ---------- */
 Object.assign(RESUME, resumers);

@@ -5,7 +5,7 @@
 const thingFor = { '🍔': 'fridge', '🚽': 'toilet', '🚿': 'shower', '🛏️': 'bed1', '🎮': 'tv', '🛋️': 'sofa' };
 /** the picture that goes with a want: whoever it is about, the thing it is about, or its sign */
 function wishPic(w) { const q = typeof w.a === 'number' && byId(w.a), t = typeof w.a === 'string' && OBJ[w.a] && !OBJ[w.a].layer ? w.a : null; return q ? `<span class="wp who"><img src="${portrait(q)}" alt=""><i>${w.ic}</i></span>` : t ? `<span class="wp who"><img class="thing" src="${thumb(t, 0)}" alt=""><i>${w.ic}</i></span>` : `<span class="wp"><i>${w.ic}</i></span>`; }
-const cardFace = (w, fear) => `${wishPic(w)}<span class="wt">${esc(w.tx)}</span><b>${fear ? '−' : ''}${w.pt}${sweetsOn(w)}</b>`, cardBack = (w, fear) => `<span class="wback"><i>${fear ? '⛈️' : '⭐'}</i><b>${fear ? '−' : '+'}${w.pt}</b>${sweetsOn(w)}</span>`;
+const cardFace = (w, fear) => `${wishPic(w)}<span class="wt">${esc(w.tx)}</span><b>${fear ? '−' : ''}${w.pt.toLocaleString('en-US')}${sweetsOn(w)}</b>`, cardBack = (w, fear) => `<span class="wback"><i>${fear ? '⛈️' : '⭐'}</i><b>${fear ? '−' : '+'}${w.pt.toLocaleString('en-US')}</b>${sweetsOn(w)}</span>`;
 const TOLD = ['It was about time.', 'One off the list. The list gets longer anyway.', 'Somebody is humming.', 'Told you so.', 'Worth every minute of it.', 'Do not get used to it.'], OHNO = ['Everybody saw it coming. Everybody but one.', 'That one goes into the diary, underlined.', 'It could have been worse. Not by much.', 'Breathe in. Breathe out. Blame the cat.'];
 const wcards = []; let wcard = null;
 /** a want or fear of p has just come true: turns the card over. Gives false when nobody would see it, and the usual message has to do */

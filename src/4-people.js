@@ -6,26 +6,30 @@ const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; retu
 const smax = (a, b, k) => -smin(-a, -b, k);
 const sstep = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 const sdS = (x, y, z, r) => Math.sqrt(x * x + y * y + z * z) - r;
-const sdE = (x, y, z, a, b, c) => { const k0 = Math.sqrt(x * x / (a * a) + y * y / (b * b) + z * z / (c * c)), k1 = Math.sqrt(x * x / (a ** 4) + y * y / (b ** 4) + z * z / (c ** 4)); return k1 < 1e-6 ? -Math.min(a, b, c) : k0 * (k0 - 1) / k1; };
+const sdE = (x, y, z, a, b, c) => { const a2 = a * a, b2 = b * b, c2 = c * c, x2 = x * x, y2 = y * y, z2 = z * z, k0 = Math.sqrt(x2 / a2 + y2 / b2 + z2 / c2), k1 = Math.sqrt(x2 / (a2 * a2) + y2 / (b2 * b2) + z2 / (c2 * c2)); return k1 < 1e-6 ? -Math.min(a, b, c) : k0 * (k0 - 1) / k1; };
 const sdC = (x, y, z, ax, ay, az, bx, by, bz, r1, r2 = r1) => { const dx = bx - ax, dy = by - ay, dz = bz - az, px = x - ax, py = y - ay, pz = z - az, t = Math.max(0, Math.min(1, (px * dx + py * dy + pz * dz) / (dx * dx + dy * dy + dz * dz))), qx = px - dx * t, qy = py - dy * t, qz = pz - dz * t; return Math.sqrt(qx * qx + qy * qy + qz * qz) - (r1 + (r2 - r1) * t); };
 /** smooth repeatable noise for clumps of hair */
 const NZ = Float32Array.from({ length: 512 }, (_, i) => { const v = Math.sin(i * 91.7 + 3.1) * 43758.55; return v - Math.floor(v); });
 const nz2 = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f *= f * (3 - 2 * f); g *= g * (3 - 2 * g); const a = i + j * 57, A = NZ[a & 511], B = NZ[a + 1 & 511], C2 = NZ[a + 57 & 511], D = NZ[a + 58 & 511]; return A + (B - A) * f + (C2 - A + (A - B - C2 + D) * f) * g; };
 
+let netD = null, netV = null; // the work space of meshSDF, kept: a new one for every shape is a megabyte or two for the garbage collector
 /** surface nets: turns a distance function into a smooth mesh. sym = the shape mirrors at x 0, so only half is worked out */
 function meshSDF(f, lo, hi, h, cull, sym, raw) { // raw: the caller settles the vertices and normals itself
   const n = [0, 1, 2].map(i => Math.ceil((hi[i] - lo[i]) / h) + 1); let x0 = lo[0]; const half = Math.ceil(hi[0] / h); if (sym) { n[0] = 2 * half + 1; x0 = -half * h; }
-  const [nx, ny, nz] = n, y0 = lo[1], z0 = lo[2], nq = nx * ny, D = new Float32Array(nq * nz), BL = 6, r1 = h * BL * .87 * 1.35, r2 = h * 1.74 * 1.4, xe = sym ? half + 1 : nx;
+  const [nx, ny, nz] = n, y0 = lo[1], z0 = lo[2], nq = nx * ny, D = netD && netD.length >= nq * nz ? netD : new Float32Array(nq * nz), BL = 6, wx = Math.ceil(nx / BL), wy = Math.ceil(ny / BL), wz = Math.ceil(nz / BL), near = new Uint8Array((wx + 1) * (wy + 1) * (wz + 1)), r1 = h * BL * .87 * 1.35, r2 = h * 1.74 * 1.4, xe = sym ? half + 1 : nx;
   for (let k = 0; k < nz; k += BL) for (let j = 0; j < ny; j += BL) for (let i = 0; i < xe; i += BL) {
-    const c = f(x0 + (i + 3) * h, y0 + (j + 3) * h, z0 + (k + 3) * h), far = Math.abs(c) > r1;
+    const c = f(x0 + (i + 3) * h, y0 + (j + 3) * h, z0 + (k + 3) * h), far = Math.abs(c) > r1; near[i / BL + (wx + 1) * (j / BL + (wy + 1) * (k / BL))] = far ? c < 0 ? 2 : 4 : 1;
     for (let k1 = k; k1 < k + BL && k1 < nz; k1 += 3) for (let j1 = j; j1 < j + BL && j1 < ny; j1 += 3) for (let i1 = i; i1 < i + BL && i1 < xe; i1 += 3) {
       const e = far ? c : f(x0 + (i1 + 1) * h, y0 + (j1 + 1) * h, z0 + (k1 + 1) * h), F2 = far || Math.abs(e) > r2;
       for (let c2 = k1; c2 < k1 + 3 && c2 < nz; c2++) for (let b = j1; b < j1 + 3 && b < ny; b++) for (let a = i1, o = i1 + nx * b + nq * c2; a < i1 + 3 && a < xe; a++, o++) D[o] = F2 ? e : f(x0 + a * h, y0 + b * h, z0 + c2 * h);
     }
   }
   if (sym) for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) { const o = nx * j + nq * k; for (let i = 0; i < half; i++) D[o + nx - 1 - i] = D[o + i]; }
-  const V = new Int32Array(nq * nz).fill(-1), P = [], N = [], I = [], O = [], e = h * .3, v = new Float32Array(8), xc = sym ? half : nx - 1;
-  for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0, o = nx * j + nq * k; i < xc; i++, o++) {
+  const V = netV && netV.length >= nq * nz ? netV : new Int32Array(nq * nz).fill(-1), P = [], N = [], I = [], O = [], e = h * .3, v = new Float32Array(8), xc = sym ? half : nx - 1; netD = netV = null;
+  // a block is looked through if it, or one it touches further on, lies near the surface or on the other side of it
+  for (let k = 0; k < wz; k++) for (let j = 0; j < wy; j++) for (let i = 0; i < wx; i++) { const o = i + (wx + 1) * (j + (wy + 1) * k), y1 = wx + 1, z1 = y1 * (wy + 1), m = near[o] | near[o + 1] | near[o + y1] | near[o + y1 + 1] | near[o + z1] | near[o + z1 + 1] | near[o + z1 + y1] | near[o + z1 + y1 + 1]; if (m & 1 || m === 6) near[o] |= 8; }
+  for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0, o = nx * j + nq * k, w = (wx + 1) * ((j / BL | 0) + (wy + 1) * (k / BL | 0)); i < xc; i++, o++) {
+    if (i % BL === 0 && !(near[w + i / BL] & 8)) { i += BL - 1; o += BL - 1; continue; }
     const s0 = D[o] < 0; if (s0 === D[o + 1] < 0 && s0 === D[o + nx] < 0 && s0 === D[o + nx + 1] < 0 && s0 === D[o + nq] < 0 && s0 === D[o + nq + 1] < 0 && s0 === D[o + nq + nx] < 0 && s0 === D[o + nq + nx + 1] < 0) continue;
     v[0] = D[o]; v[1] = D[o + 1]; v[2] = D[o + nx]; v[3] = D[o + nx + 1]; v[4] = D[o + nq]; v[5] = D[o + nq + 1]; v[6] = D[o + nq + nx]; v[7] = D[o + nq + nx + 1];
     let sx = 0, sy = 0, sz = 0, c = 0;
@@ -34,7 +38,7 @@ function meshSDF(f, lo, hi, h, cull, sym, raw) { // raw: the caller settles the 
     for (let it = raw ? 2 : 0; it < 2; it++) {
       const a = f(x + e, y - e, z - e), b = f(x - e, y - e, z + e), c1 = f(x - e, y + e, z - e), d = f(x + e, y + e, z + e);
       gx = a - b - c1 + d; gy = -a - b + c1 + d; gz = -a + b - c1 + d; const L = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1; gx /= L; gy /= L; gz /= L;
-      if (!it) { const s = clamp((a + b + c1 + d) * .25, -h * .5, h * .5); x -= gx * s; y -= gy * s; z -= gz * s; }
+      if (!it) { const s = clamp((a + b + c1 + d) * .25, -h * .5, h * .5); x -= gx * s; y -= gy * s; z -= gz * s; if (s < h * .04 && s > -h * .04) break; } // it hardly moved: the direction measured here is the normal
     }
     V[o] = P.length / 3; P.push(x, y, z); N.push(gx, gy, gz); O.push(o);
     if (sym) { const m = nx * j + nq * k + nx - 2 - i; V[m] = P.length / 3; P.push(-x, y, z); N.push(-gx, gy, gz); O.push(m); }
@@ -47,6 +51,7 @@ function meshSDF(f, lo, hi, h, cull, sym, raw) { // raw: the caller settles the 
     if (s !== D[o + nx] < 0) quad(V[o], V[o - nq], V[o - nq - 1], V[o - 1], !s);
     if (s !== D[o + nq] < 0) quad(V[o], V[o - 1], V[o - 1 - nx], V[o - nx], !s);
   }
+  for (const o of O) V[o] = -1; netD = D; netV = V;
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g;
 }
 const EDGES = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
@@ -54,11 +59,14 @@ const EDGES = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [
 /** like geo(), for shapes that depend on a person: remembers the last few hundred and lets old ones go */
 const shapeKeys = new Set();
 function shape(k, f) {
+  if (rough && !geoCache[k]) { rough = 2; return standIn(); }
   shapeKeys.delete(k); shapeKeys.add(k);
   if (shapeKeys.size > 360) { const o = shapeKeys.values().next().value, g = geoCache[o]; shapeKeys.delete(o); delete geoCache[o]; if (g) for (const q of [g].flat()) q.dispose(); }
   if (needle && !geoCache[k] && needle.n-- < 1) throw needle; return geo(k, f);
 }
 let needle = null; // {n}: how many new shapes may be made before the tailor puts the work down
+/** 1: whatever is not there yet is left out, a speck of dust stands in for it. 2: something was left out */
+let rough = 0; const standIn = () => geo('standin', () => { const g = new THREE.BufferGeometry(); for (const [n, v] of [['position', 3], ['normal', 3], ['skinIndex', 4], ['skinWeight', 4], ['aE', 1]]) g.setAttribute(n, new THREE.BufferAttribute(n === 'skinIndex' ? new Uint16Array(v * 3) : new Float32Array(v * 3).fill(n === 'normal' || n === 'aE' ? 1 : 0), v)); for (let i = 0; i < 3; i++) g.attributes.skinWeight.array[i * 4] = 1; g.setIndex([0, 1, 2]); g[0] = g[1] = g; return g; });
 
 
 /* ---------- proportions ---------- */
@@ -102,18 +110,20 @@ function bodyFns(P) {
   };
   const torso = torsoOf(0), neck = (x, y, z) => sdC(x, y, z, 0, 1.36 * q, -.026 * t, 0, 1.56 * q, -.002, (P.nr + .006) * t, P.nr * t);
   // limbs: radius follows the muscle along the bone
-  const limb = (px, y, z, ax, ay, az, bx, by, bz, R) => { const dx = bx - ax, dy = by - ay, dz = bz - az, t2 = clamp(((px - ax) * dx + (y - ay) * dy + (z - az) * dz) / (dx * dx + dy * dy + dz * dz), 0, 1), x1 = px - ax - dx * t2, y1 = y - ay - dy * t2, z1 = z - az - dz * t2; return Math.sqrt(x1 * x1 + y1 * y1 + z1 * z1) - R(t2); };
+  const limb = (px, y, z, ax, ay, az, bx, by, bz, R, far = 1e9) => { const dx = bx - ax, dy = by - ay, dz = bz - az, t2 = clamp(((px - ax) * dx + (y - ay) * dy + (z - az) * dz) / (dx * dx + dy * dy + dz * dz), 0, 1), x1 = px - ax - dx * t2, y1 = y - ay - dy * t2, z1 = z - az - dz * t2; const l = Math.sqrt(x1 * x1 + y1 * y1 + z1 * z1); return l - .1 * t > far ? l - .1 * t : l - R(t2); }; // no limb is thicker than .1 t: what lies past `far` does not need its exact radius
   const am = (fr ? .89 : big ? 1.05 : .95) * t * la, lm = t * lt, bump = (u, c, s) => Math.exp(-(((u - c) / s) ** 2)), wr = .0222 * P.hand;
   const ru = u => (.0316 + .0135 * bump(u, .13, .22) + .0068 * bump(u, .55, .2)) * am, rf = u => lerp((.0262 + .0115 * bump(u, .2, .25) + .005 * (1 - u)) * am, wr, sstep(.45, 1, u));
   const rt = u => (.0455 + (fr ? .0405 : .036) * (1 - u) ** .9 + .0045 * bump(u, .5, .25)) * lm, rs = u => (.0312 + .0095 * bump(u, 0, .15) + (fr ? .0175 : .0195) * bump(u, .3, .2)) * lm;
-  const arm = (x, y, z) => { const ax = Math.abs(x); return smin(limb(ax, y, z, P.shx, P.shy, 0, P.el[0], P.el[1], -.006 * t, ru), limb(ax, y, z, P.el[0], P.el[1], -.006 * t, P.wr[0], P.wr[1], 0, rf), .007 * t); };
-  const bare = (x, y, z) => { const ax = Math.abs(x), u = (y - P.knee) / q + .11, calf = u > -.15 && u < .15 ? (1 - u * u * 44) ** 2 : 0, d = smin(limb(ax, y, z, P.hx, P.hip, -.002, .09 * w, P.knee, .006 * t, rt), limb(ax, y, z + .01 * t * calf, .09 * w, P.knee, .002 * t, .094 * w, P.ank, -.012 * t, rs) + .28 * Math.max(0, z) * sstep(P.ank, .2 * q, y) * sstep(P.knee, .4 * q, y), .011 * t); return Math.abs(y - P.knee) < .08 * q ? smin(d, sdE(ax - .09 * w, y - P.knee - .004 * q, z - .019 * t, .027 * lm, .036 * lm, .023 * lm), .016 * t) : d; };
+  // far: whoever asks takes the smaller of this and something else, so past `far` any larger number will do. The arm is one straight line from the shoulder to the wrist, and `off` is how far that line is away
+  const sA = Math.sin(APOSE), cA = Math.cos(APOSE), offArm = (ax, y) => Math.abs((ax - P.shx) * cA + (y - P.shy) * sA) - .1 * t;
+  const arm = (x, y, z, far = 1e9) => { const ax = Math.abs(x), off = offArm(ax, y); if (off > far) return off; const low = (ax - P.shx) * sA + (P.shy - y) * cA > P.a, a = low ? limb(ax, y, z, P.el[0], P.el[1], -.006 * t, P.wr[0], P.wr[1], 0, rf) : limb(ax, y, z, P.shx, P.shy, 0, P.el[0], P.el[1], -.006 * t, ru), f2 = a + .007 * t; return smin(a, low ? limb(ax, y, z, P.shx, P.shy, 0, P.el[0], P.el[1], -.006 * t, ru, f2) : limb(ax, y, z, P.el[0], P.el[1], -.006 * t, P.wr[0], P.wr[1], 0, rf, f2), .007 * t); };
+  const bare = (x, y, z) => { const ax = Math.abs(x), u = (y - P.knee) / q + .11, calf = u > -.15 && u < .15 ? (1 - u * u * 44) ** 2 : 0, low = y < P.knee, shin = f2 => limb(ax, y, z + .01 * t * calf, .09 * w, P.knee, .002 * t, .094 * w, P.ank, -.012 * t, rs, f2) + .28 * Math.max(0, z) * sstep(P.ank, .2 * q, y) * sstep(P.knee, .4 * q, y), a = low ? shin(1e9) : limb(ax, y, z, P.hx, P.hip, -.002, .09 * w, P.knee, .006 * t, rt), d = smin(a, low ? limb(ax, y, z, P.hx, P.hip, -.002, .09 * w, P.knee, .006 * t, rt, a + .011 * t) : shin(a + .011 * t), .011 * t); return Math.abs(y - P.knee) < .08 * q ? smin(d, sdE(ax - .09 * w, y - P.knee - .004 * q, z - .019 * t, .027 * lm, .036 * lm, .023 * lm), .016 * t) : d; };
   // what trousers follow: no knee cap, no hollow below it
   const rg = u => (u < .3 ? lerp(.0462, .0525, sstep(0, .3, u)) : lerp(.0525, .0345, sstep(.3, 1, u) * .5 + (u - .3) / 1.4)) * lm, rh = u => (.046 + (fr ? .0405 : .036) * (1 - u) ** .9 + .0045 * bump(u, .5, .25)) * lm;
-  const leg = (x, y, z) => { const ax = Math.abs(x), u = (y - P.knee) / q + .11; return smin(limb(ax, y, z, P.hx, P.hip, -.002, .09 * w, P.knee, .004 * t, rh), limb(ax, y, z + (u > -.2 && u < .2 ? .006 * t * (1 - u * u * 25) ** 2 : 0), .09 * w, P.knee, .003 * t, .094 * w, P.ank, -.012 * t, rg), .006 * t); };
+  const leg = (x, y, z) => { const ax = Math.abs(x), u = (y - P.knee) / q + .11, z1 = z + (u > -.2 && u < .2 ? .006 * t * (1 - u * u * 25) ** 2 : 0), low = y < P.knee, a = low ? limb(ax, y, z1, .09 * w, P.knee, .003 * t, .094 * w, P.ank, -.012 * t, rg) : limb(ax, y, z, P.hx, P.hip, -.002, .09 * w, P.knee, .004 * t, rh), f2 = a + .006 * t; return smin(a, low ? limb(ax, y, z, P.hx, P.hip, -.002, .09 * w, P.knee, .004 * t, rh, f2) : limb(ax, y, z1, .09 * w, P.knee, .003 * t, .094 * w, P.ank, -.012 * t, rg, f2), .006 * t); };
   // what sleeves follow: no forearm belly, so cloth tapers evenly from the shoulder to the wrist
   const su = u => lerp(.0465, .0398, u) * am, sf = u => lerp(.0398 * am, wr, .7 * u + .3 * sstep(0, 1, u));
-  const sleeve = (x, y, z) => { const ax = Math.abs(x); return smin(limb(ax, y, z, P.shx, P.shy, 0, P.el[0], P.el[1], -.006 * t, su), limb(ax, y, z, P.el[0], P.el[1], -.006 * t, P.wr[0], P.wr[1], 0, sf), .007 * t); };
+  const sleeve = (x, y, z, far = 1e9) => { const ax = Math.abs(x), off = offArm(ax, y); if (off > far) return off; return smin(limb(ax, y, z, P.shx, P.shy, 0, P.el[0], P.el[1], -.006 * t, su), limb(ax, y, z, P.el[0], P.el[1], -.006 * t, P.wr[0], P.wr[1], 0, sf), .007 * t); };
   return { torso, torsoOf, neck, arm, sleeve, leg, bare };
 }
 /** a garment: the closed cloth, and where it is cut open (keep > 0). Meshed closed and then clipped, so every edge is a clean line */
@@ -197,11 +207,11 @@ function clothFns(P, F, top, bottom) {
   const neckCut = (x, y, z, r, dy) => sdE(x, y - (1.47 * q + dy * q), z - .02, r * t, .075 * t, r * 1.05 * t);
   /** o = how far the cloth stands off, sl = sleeve length, so = extra sleeve width.
       The cut takes the arm only: the side of the chest next to it stays, or a hole opens there when the arm is raised */
-  const cuffKeep = (sl, off, trunk) => (x, y, z) => { const al = along(x, y); if (al <= sl - .05) return 1; const d = F.sleeve(x, y, z); return d < (off + .02) * t && Math.max(d - off * t + .002, .0095 * t) < trunk(x, y, z) ? sl - al : 1; };
+  const cuffKeep = (sl, off, trunk) => (x, y, z) => { const al = along(x, y); if (al <= sl - .05) return 1; const d = F.sleeve(x, y, z, (off + .02) * t); return d < (off + .02) * t && Math.max(d - off * t + .002, .0095 * t) < trunk(x, y, z) ? sl - al : 1; };
   const mk = ({ o, loose, sl, so = 0, hem, nk, nd = 0, k = .03, nape = 0 }) => { const T1 = F.torsoOf(f ? loose * .6 : loose), drape = drapeOf(P), cuff = sl && cuffKeep(sl, o + so, (x, y, z) => drape(T1(x, y, z), x, y, z, loose) - o * t); return cutCloth((x, y, z) => {
     let d = drape(T1(x, y, z), x, y, z, loose) - (o + nape * sstep(1.3 * q, 1.37 * q, y)) * t; if (y < 1.0 * q) d = smin(d, F.leg(x, y, z) - (o + .002) * t, .05 * t);
     if (hem < .89) d = fallOf(P, o, hem)(d, x, y, z);
-    if (sl) { const al = along(x, y); d = smin(d, smax(F.sleeve(x, y, z) - (o * .8 + so * sstep(.02 * q, .12 * q, al)) * t, al - sl - sleeveEnd(d, t), .006), k * t); }
+    if (sl) { const al = along(x, y); d = smin(d, smax(F.sleeve(x, y, z, d + (k + o + so) * t) - (o * .8 + so * sstep(.02 * q, .12 * q, al)) * t, al - sl - sleeveEnd(d, t), .006), k * t); }
     return smax(d, hem * q - .03 - y, .006); }, (x, y, z) => Math.min(y - hem * q, nk ? neckCut(x, y, z, nk, nd) : 1, sl ? cuff(x, y, z) : 1)); };
   const cone = (x, y, z, s0, s1, r0, r1, wav, n, dep) => { const s = sstep(s0 * q, s1 * q, y), R1 = Math.max(r0 + (r1 - r0) * s, hipR(P, y)) * t + wav * t * s * Math.sin(Math.atan2(x, z) * n + Math.PI / 2); return (Math.hypot(x * .92, (z + .013 * t) / dep) - R1) * .75 + .55 * Math.max(0, y - .9 * q); };
   const armhole = (x, y, z, r) => sdE(Math.abs(x) - P.shx - .012 * t, y - P.shy + .02 * q, z, r * t, .085 * t, .12 * t);
@@ -252,6 +262,7 @@ function skin(g, P, mode) {
   for (let i = 0, o = 0; i < p.count; i++, o += 4) {
     const x = A[i * 3], y = A[i * 3 + 1], z = A[i * 3 + 2], ax = Math.abs(x), R1 = x > 0 ? 0 : 1;
     if (mode === 'skirt' && y < 1.0 * q) { const s = sstep(1.0 * q, .8 * q, y), l = sstep(-.09 * P.w, .09 * P.w, x); si[o] = BI.root; sw[o] = 1 - s; si[o + 1] = BI.legL; sw[o + 1] = s * l; si[o + 2] = BI.legR; sw[o + 2] = s * (1 - l); continue; }
+    if (i & 1 && x && x === -A[i * 3 - 3] && y === A[i * 3 - 2] && z === A[i * 3 - 1] && !(mode === 'skirt' && y < 1.0 * q)) { for (let c = 0; c < 4; c++) { const b = si[o - 4 + c]; si[o + c] = b >= BI.legL ? b + (R1 ? 3 : -3) : b >= BI.armL ? b + (R1 ? 3 : -3) : b; sw[o + c] = sw[o - 4 + c]; } continue; } // the twin of the vertex before
     // keep the side of the chest from following the arm, and the other way round; wide enough that the cloth of the armpit does not fold through itself when the arm goes forward
     const xm = (P.shx + (P.shy - y) * Math.tan(APOSE) + .08 * t) / 2 + .012 * t, below = sstep(P.shy - .005 * q, P.shy - .06 * q, y), sb = (.07 + .05 * sstep(.02 * t, -.04 * t, z)) * t, arm = sstep(xm - sb, xm + sb, ax), fa = lerp(1, arm, below), ft = lerp(1, 1 - arm, below); let m = 9;
     for (let k = 0; k < n; k++) { const s = seg[k]; D[k] = sdC(ax, y, z, s[1], s[2], 0, s[3], s[4], 0, s[5]); W[k] = k === 4 || k === 5 ? fa : ft; if (W[k] > .4 && D[k] < m) m = D[k]; }
@@ -377,12 +388,13 @@ function headF(m, nr) {
   return (x, y, z) => {
     const ax = Math.abs(x); let d = S0(x, y, z); if (y > .075 || z < -.075) return y > .075 ? d : smin(d, neck(x, y, z), .02);
     if (y < .05) {   // the lower face is ONE surface, drawn as half widths and front depth from below the eyes to the jaw edge; cheeks, chin and the mouth are gentle swellings of it, so that there is no seam or hollow between them
-      const t1 = sstep(-.008, -.092, y), t2 = clamp((-.056 - y) / (-.056 - cy + .008), 0, 1), w = lerp(lerp(wc, wj, t1), wch, t2 ** 1.9) * (1 - .09 * sstep(-.014, .022, y)), dz = z - .014;
+      const t1 = sstep(-.008, -.092, y), t2 = clamp((-.056 - y) / (-.056 - cy + .008), 0, 1), w = lerp(lerp(wc, wj, t1), wch, t2 ** 1.9) * (1 - .09 * sstep(-.014, .022, y)), dz = z - .014, kf = lerp(.019, .005, sstep(.004, -.026, y));
+      if (!(z <= .014 && Math.max((Math.max(ax / w, -dz / .05) - 1) * Math.min(w, .05) * .9, y - .02) > d + kf)) { // else it lies too far off to change anything
       const zf = .064 - .005 * t2 + .0024 * bell((y - m.my) / .027) * bell(x / .04) + (.0032 + .0014 * chin) * bell((y - cy - .004) / .016) * bell(x / (wch * 1.5)), zr = z > .014 ? zf : .05;
       const u = Math.abs(x) / w, v = Math.abs(dz) / zr, e = (u ** 2.7 + v ** 2.7) ** (1 / 2.7), at = (x0, y0, sx, sy) => bell((Math.abs(x) - x0) / sx) * bell((y - y0) / sy);
-      const swell = z > .014 ? (apple * at(.033, -.035, .02, .019) + (.022 + .014 * cheek) * at(.052, -.022, .019, .018) + .055 * lean * at(.058, -.044, .02, .021) - sunk * at(.048, -.052, .022, .025) + jowl * at(.03, -.077, .016, .014)) * sstep(.014, .034, z) : 0;
+      const swell = z > .014 ? (apple * at(.033, -.035, .02, .019) + (.022 + .014 * cheek) * at(.052, -.022, .019, .018) + .055 * lean * at(.058, -.044, .02, .021) - (old ? sunk * at(.048, -.052, .022, .025) - jowl * at(.03, -.077, .016, .014) : 0)) * sstep(.014, .034, z) : 0;
       const yb = cy - .0105 + (jy - .02 - cy + .0105) * clamp((.064 - z) / .058, 0, 1) ** 1.15;                        // under side: the jaw line rises to its angle below the ear
-      d = smin(d, smax(smax((e - 1 - swell) * Math.min(w, zr) * .9, yb - y, .014), y - .02, .02), lerp(.019, .005, sstep(.004, -.026, y)));
+      d = smin(d, smax(smax((e - 1 - swell) * Math.min(w, zr) * .9, yb - y, .014), y - .02, .02), kf); }
     }
     d = smin(d, sdC(ax, y, z, .0505 * W, -.015, .036, .0585 * W, -.009, .01, .0085, .005), .03);
     if (z > .02) {
@@ -412,7 +424,9 @@ function headF(m, nr) {
 
 /* ---------- hair ---------- */
 /** strand coordinate, same as in the hair shader */
-const flowS = ([px, zb, zf, md], x, y, z) => { // md = 1 pulled back, 2 curly, below that combed from a parting, and how far the front of long hair falls back
+let flowF, flowX, flowY, flowZ, flowR; // the last answer: shape and hem of a style ask for the same place one after the other
+const flowS = (fl, x, y, z) => fl === flowF && x === flowX && y === flowY && z === flowZ ? flowR : (flowF = fl, flowX = x, flowY = y, flowZ = z, flowR = flowOf(fl, x, y, z));
+const flowOf = ([px, zb, zf, md], x, y, z) => { // md = 1 pulled back, 2 curly, below that combed from a parting, and how far the front of long hair falls back
   if (md === 1) return .085 * Math.atan2(x, y - .042 + (px > .5 ? .11 : 0)); if (md > 1) return x * .7 + z * .7; const dx = Math.abs(x - px); if (md) z += md * sstep(-.03, -.135, y) * sstep(-.11, -.03, z);
   let s = z > zf ? zf + .08 * Math.atan2(z - zf, dx) : z < zb ? zb - .08 * Math.atan2(zb - z, dx) : z; if (md) s += .8 * dx * (1 - sstep(-.01, .045, y)) * sstep(-.02, .045, z); return x < px ? 2 * zb - .2513 - s : s; };
 /** ridges of strands that lie together, 0 in the furrows */
@@ -436,8 +450,8 @@ function hairOf(style, m, over = 0) { // over: long hair ends inside a hood (1),
   /** cap: hair of depth side..top over the skull, trimmed at the hairline, round the ears and at the nape */
   const cap = ({ side, top, lift = 0, nape = -.066, er = .031, amp = .003, fl, front = 0, y0 = .02, rag = .006, ramp = .03, clean = .0012 }) => {
     const cut = (x, y, z) => { const c = Math.max(line(x, y, z, lift), burn(y, z), nape - y, er ? er - ear(x, y, z) : -1); return c > .03 || c < -.03 ? c : c + (nz2(flowS(fl, x, y, z) * 95, 3) - .5) * rag * .6 * (y < -.03 ? 1 : .5); };
-    const f = (x, y, z) => { const o = (lerp(side, top, sstep(y0, .1, y)) + front * sstep(.0, .07, z) * sstep(.05, .1, y)) * (.08 + .92 * sstep(-.001, ramp, Math.min(depth(x, y, z, lift), y - nape))); const s = flowS(fl, x, y, z); return S0(x, y, z) - o - amp * (nz2(s * 70, y * 9 + z * 7) - .5) * .8 - (amp ? (tuft(s * .75, y + z * .6) - .55) * (amp * .7 + .0008) : 0); };
-    return { cut, raw: f, f: (x, y, z) => { const s = S0(x, y, z); if (s > .085) return s - .04; const c = cut(x, y, z); return c > .05 ? c : smax(f(x, y, z), c, .007); }, hem: (x, y, z) => { const e = -cut(x, y, z); return clean ? e * 1.5 + clean : e; } };
+    const f = (x, y, z, s0 = S0(x, y, z)) => { const o = (lerp(side, top, sstep(y0, .1, y)) + front * sstep(.0, .07, z) * sstep(.05, .1, y)) * (.08 + .92 * sstep(-.001, ramp, Math.min(depth(x, y, z, lift), y - nape))); const s = flowS(fl, x, y, z); return s0 - o - amp * (nz2(s * 70, y * 9 + z * 7) - .5) * .8 - (amp ? (tuft(s * .75, y + z * .6) - .55) * (amp * .7 + .0008) : 0); };
+    return { cut, raw: f, f: (x, y, z) => { const s = S0(x, y, z); if (s > .085) return s - .04; const c = cut(x, y, z); return c > .05 ? c : smax(f(x, y, z, s), c, .007); }, hem: (x, y, z) => { const e = -cut(x, y, z); return clean ? e * 1.5 + clean : e; } };
   };
   /** hanging hair: a shell from the crown to a length; the opening is a curve that falls from the parting past the temples */
   const hang = ({ o, len, wide = 0, back = 0, open = .05, fall = -.03, amp = .004, fl, curl = 0, wave = 0, rag = .02, lift = 0, bang = null }) => {
@@ -624,8 +638,8 @@ function buildRig(l0, age, g) {
   const one = isDress(T), key = [age, g === 'f' && P.f, P.bu + 'b' + P.pr, T.top, one ? '' : T.bottom].join(), K = clothFns(P, F, T.top, one ? null : T.bottom), q = P.q, X = P.wr[0] + .05, hh = .0132 * Math.max(.62, P.t), wx = 1 + .1 * Math.max(0, P.bu), lo = [-X, .05 * q, -.25 * P.t * wx - .02], hi = [X, 1.62 * q, .24 * P.t * wx + .02], G0 = new THREE.Matrix4();
   const bareArm = K.top && (K.cut ? !K.cut.sl : /^(tank|sundress|swimsuit)$/.test(T.top));
   const body = shape('body' + key, () => {
-    const f = (x, y, z) => { let d = F.torso(x, y, z); if (y > .7 * q) d = smin(d, F.arm(x, y, z), .032 * P.t); if (y < 1.05 * q) d = smin(d, F.bare(x, y, z), .03 * P.t); return y > 1.25 * q ? smin(d, F.neck(x, y, z), .04 * P.t) : d; };
-    const under = (x, y, z) => (K.top && K.top(x, y, z) < -.007) || (K.bottom && K.bottom(x, y, z) < -.007);
+    const f = (x, y, z) => { let d = F.torso(x, y, z); if (y > .7 * q) d = smin(d, F.arm(x, y, z, d + .032 * P.t), .032 * P.t); if (y < 1.05 * q) d = smin(d, F.bare(x, y, z), .03 * P.t); return y > 1.25 * q ? smin(d, F.neck(x, y, z), .04 * P.t) : d; };
+    const inside = (f, x, y, z) => f && (f.solid ? f.solid(x, y, z) < -.007 && f.keep(x, y, z) > .007 : f(x, y, z) < -.007), under = (x, y, z) => inside(K.top, x, y, z) || inside(K.bottom, x, y, z);
     const short = (K.skirt || K.dress) && !under(.09 * P.w, P.knee - .07 * q, 0), hide = (x, y, z) => !(short && y < .74 * q) && under(x, y, z); // a short skirt leaves the thighs there to be looked at from below the hem
     const m = skin(meshSDF(f, lo, hi, hh, bareArm ? (x, y, z) => hide(x, y, z) && !(y > 1.1 * q && K.top.keep(x, y, z) < .04 && Math.abs(x) > .06 * P.t) : hide, 1), P), hand = handGeo(), s = P.hand, parts = [[m, G0, null]];
     if (bareArm) offArm(m, P, K.top);

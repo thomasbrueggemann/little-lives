@@ -40,11 +40,11 @@ const streetBuilt=new Map();
 function streetLot(h,far){
   streetOwn(h);const m=membersOf(h),has=streetKeep(h),sig=[G.plot,h.n,h.k,h.sty,m.map(p=>p.id+p.age).join(),has.join(),far?1:0].join('|'),key=h.id+(far?'f':'');let c=streetBuilt.get(key);
   if(c?.sig!==sig){const was=L,R=Math.random;let a=h.id*7919+homeHash(h.n);Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296;};
-    try{let l=(HOUSES[h.k]||HOUSES.cottage)(m);L=l;computeRooms();const floor=l.floor.slice(),outside=floor.map((_,i)=>!roomAt(i%LW,Math.floor(i/LW))),fronts=Object.entries(l.walls).flatMap(([k,w])=>['a','b'].filter(q=>/^fr/.test(w[q])).map(q=>[k,q,w[q]]));
+    try{homeBare=!h.dr;let l=(HOUSES[h.k]||HOUSES.cottage)(m);homeBare=0;L=l;computeRooms();const floor=l.floor.slice(),outside=floor.map((_,i)=>!roomAt(i%LW,Math.floor(i/LW))),fronts=Object.entries(l.walls).flatMap(([k,w])=>['a','b'].filter(q=>/^fr/.test(w[q])).map(q=>[k,q,w[q]]));
       l=L=homeDecor(h,l);floor.forEach((f,i)=>{if(outside[i])l.floor[i]=f;});for(const[k,q,p]of fronts)if(l.walls[k])l.walls[k][q]=p;computeRooms();refreshBlock();
-      for(const t of has){if(STREETYARD[t])streetYard(t,h.id*53+homeHash(t));else if(!far&&(t==='catbed'||!L.objs.some(o=>o.type===t))){const o=squeeze(t);if(o)o.c=homeHash(h.id+t)%OBJ[t].cols.length;}}
+      for(const t of has){if(STREETYARD[t])streetYard(t,h.id*53+homeHash(t));else if(!far&&(t==='catbed'||!L.objs.some(o=>o.type===t))){let o=squeeze(t);if(!o&&h.dr){const w=L.objs.filter(q=>OBJ[q.type].layer==='wall');L.objs=L.objs.filter(q=>!w.includes(q));o=squeeze(t);const c=o?cellsOf(o).map(String):[];L.objs.push(...w.filter(q=>!c.includes(q.x+','+q.z)));}/* pictures give way */if(o)o.c=homeHash(h.id+t)%OBJ[t].cols.length;}}
       c={sig,s:JSON.stringify(l,(k,v)=>k[0]==='_'?undefined:v)};streetBuilt.set(key,c);
-    }finally{Math.random=R;L=was;if(L){computeRooms();refreshBlock();}}
+    }finally{homeBare=0;Math.random=R;L=was;if(L){computeRooms();refreshBlock();}}
   }
   return JSON.parse(c.s);
 }

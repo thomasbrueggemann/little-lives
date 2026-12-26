@@ -51,7 +51,7 @@ Object.assign(MODEL, {
 
 /* ---------- what there is upstairs ---------- */
 /** the highest storey with anything built on it */
-function topLvl(l = L) { let t = 0, i = l.floor.length; while (i > LW * STOREY && !l.floor[i - 1]) i--; if (i > LW * STOREY) t = lvl(Math.floor((i - 1) / LW)); for (const k in l.walls) { const z = +k.slice(k.indexOf(',') + 1); if (z >= STOREY && lvl(z) > t) t = lvl(z); } return t; }
+const wallZ = {}; function topLvl(l = L) { let t = 0, i = l.floor.length; while (i > LW * STOREY && !l.floor[i - 1]) i--; if (i > LW * STOREY) t = lvl(Math.floor((i - 1) / LW)); for (const k in l.walls) { const z = wallZ[k] ??= +k.slice(k.indexOf(',') + 1); if (z >= STOREY && lvl(z) > t) t = lvl(z); } return t; }
 const decked = (x, z) => inLot(x, z) && !!(L.floor[idx(x, z)] || roomOf[idx(x, z)]);
 /** openings above stairs (tile index: the stair), and the edges there that stay free of railings */
 let holes = new Map(), gates = new Set(), holeSig = '';
