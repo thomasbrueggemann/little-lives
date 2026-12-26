@@ -11,7 +11,7 @@ const roomWake=(q,ic)=>{if(!asleep(q)||little(q))return 0;stopAll(q);if(q._on)re
 /** the walk to the street and back, with something to throw away */
 function*roomToStreet(p,g){p._gear=g;try{if(!(yield*goto(p,[[CURB[0]-3,LD],[CURB[0]+3,LD],[CURB[0],LD]])))return false;p.face=0;yield*wait(p,1.2,{pose:'crouch'});}finally{p._gear=null;}snd('thud',p);return true;}
 const roomBeds=()=>L.objs.filter(o=>isA(o,'bed1')||isA(o,'bed2')).reduce((s,o)=>s+OBJ[o.type].slots.length,0),roomBinCap=o=>o.type==='sortbin'?26:12;
-const roomBottles=o=>o.bt||[0,0,0,0],ROOMMSG={love:'💗',shop:'📌',draw:'🖍️'},roomMsg=(p,o)=>o.qm?.find(m=>m[1]===p.id);
+const roomBottles=o=>o.bt||[0,0,0,0].map(()=>day()),ROOMMSG={love:'💗',shop:'📌',draw:'🖍️'},roomMsg=(p,o)=>o.qm?.find(m=>m[1]===p.id);
 /** a sofa becomes a bed and the other way round: the back stays where it is */
 const roomFolded=o=>{const open=o.type==='sofabedo',f=dirOf(o.r);return{type:open?'sofabed':'sofabedo',r:o.r,x:o.x+(open?Math.max(0,-f[0]):Math.min(0,f[0])),z:o.z+(open?Math.max(0,-f[1]):Math.min(0,f[1]))};};
 function roomFold(o){const n=roomFolded(o);if(!canPlace(n.type,n.x,n.z,o.r,o)||o._u?.some(Boolean))return false;objG.remove(o._m);Object.assign(o,n,{_u:[],_x:null});meshObj(o);blockDirty=true;refreshBlock();lotVer++;return true;}
