@@ -1,16 +1,14 @@
-/* ============================================================
-   The catalogue: finding one thing among many hundreds.
+/*    The catalogue: finding one thing among many hundreds.
    shopFacts(t) says what a thing is good for, shopFind() searches and filters, shopDraw()
    draws the shelf. New things need nothing here: whatever is missing in OBJ has a default.
-   Optional in OBJ: wd words to be found by ("knife|messer"), ages who it is for ('lctae').
-   ============================================================ */
+   Optional in OBJ: wd words to be found by ("knife|messer"), ages who it is for ('lctae'). */
 /** what is remembered in this browser, for every family: favourites, what was bought last, new things that were looked at */
 const shopMem=(()=>{let d={};try{d=JSON.parse(store.get('shop')||'{}')||{}}catch(e){}const l=k=>Array.isArray(d[k])?d[k].filter(x=>typeof x==='string'):[];return{fav:l('fav'),rec:l('rec'),seen:l('seen')}})(),
   shopKeep=()=>store.set('shop',JSON.stringify(shopMem));
 const homeShop={q:'',o:0,big:0,n:0,f:{},c:{}};
 const SHOPSTEP=innerWidth>1800?64:40;
 
-/* ---------- colours ---------- */
+/* colours */
 const SHOPCOL={red:['Red','#c93d38'],orange:['Orange','#e08a3a'],yellow:['Yellow','#e8c14a'],green:['Green','#5f9450'],blue:['Blue','#3f78b5'],purple:['Purple','#8661b0'],pink:['Pink','#e59ab0'],brown:['Brown','#8a5a35'],beige:['Beige','#e6d6b4'],black:['Black','#26282c'],grey:['Grey','#9299a0'],white:['White','#f8f7f2']};
 /** the colour somebody would name when they see this one */
 function shopHue(hex){
@@ -20,7 +18,7 @@ function shopHue(hex){
   if(h<168)return s<.16?'grey':'green';if(h<250)return s<.17?'grey':h<186&&l<.42?'green':'blue';return h<305?'purple':l>.45?'pink':'purple';
 }
 
-/* ---------- what a thing is ---------- */
+/* what a thing is */
 /** words for the kinds of things, in both languages: a beanbag has no "armchair" in its name */
 const SHOPKIND={chair:'chair|stuhl',armchair:'armchair|easy chair|sessel',sofa:'sofa|couch|settee',bench:'bench|bank',table:'table|dining table|tisch|esstisch',coffee:'coffee table|low table|couchtisch|sofatisch|tisch',counter:'counter|worktop|kitchen|arbeitsplatte|theke',
   nightstand:'nightstand|bedside table|side table|nachttisch|beistelltisch|tischchen',desk:'desk|schreibtisch|tisch',computer:'computer|pc|rechner|desk|schreibtisch',fridge:'fridge|refrigerator|kuhlschrank',stove:'stove|cooker|oven|hob|herd|ofen',ksink:'sink|spule|spulbecken|waschbecken',cupboard:'cupboard|wall cupboard|hangeschrank|schrank',
@@ -46,7 +44,7 @@ function shopFacts(t){
 const shopOlds=new Set('00405r06107f0bb0e90h80hr0hu0i00ll0tg0v50wr10710i10t12q1671jp1np1sc1sy1v921y2382a02bt2cn2dq2ee2gl2jh2oe2ow2p72py2tu2ul2vb2xo2y12y230r31533u3523f23hm3mo3oj3ty3w63wd3yw40y41f43u44a4594bg4e94ec4ge4gm4hb4is4m94om4tb4y452b5a15av5cw5eo5ju5kv5n35re5x95xw5yr65l68b68i68m6ci6dg6hg6jk6mm6pl6t06wn6wp6xt6z374j75b76o7747b77cc7eg7gz7h47h77hb7jr7ld7pu7q57td7tv7wo7zc7zn81i82184r89389m8aq8ew8h08i98lv8mp8qb8sk8uj8yl93993j94596k9949b49bq9by9c39g39h19hp9jp9u79uja21a2za5aa6ua6va6wa6xahaaicamuao6atxavmayeb27b41b4qb4yb7wb93bc6bdibdrbebbhwblcbm3bphbu7c37cabcaqcc1ce5cg4cgmcguchjckucl0cl3cmfcw2cz6d6cd85dbjddyddzde2dirdl2dn4domdoxdqbdtbdvbdvcdvudzwe2he73e9zea2ediee7egtehqeo9ex2ey4ey9f1kf4jf4mf6hfaafaufawfecfh3fhefksfmifmjfmyfp8fqbfu4fwhfyxfyzg2pg5hg6jg75ge7gerghrgnygp1gtngvbgwjgx2gyrh02h1hh23h2wh5jh6uhduhe5hjzhllhoqhr0hs8htahtqhtxhz9i2ki8fia9ie7if5igtijmijsikmil5ilhinbisciw1j5oj6jjdkjegjf8jfxjj6jkpjl9jlyjssjsxjtrjvdjwijzgk0rk1gk1jk48k6ukgskhqkiaklqkn8knvkq3ku6kybkyfkzvl1el24l2cl2jl77l87l92lcvldnlgilk6lkfllsln8lnelojlolltem0wm3sm6em7cm7umc7mgrmhjmiamq9msumx9n1hn59n88n8lnf1nignitnj5njmnk4nopnq4nqgnuanvmo0no3go50o58o9ioagob8ochocqoiioijokqoo6oofoqjor0ouhoyvozfp0kp0sp1ip2np3opbnpcdpe3pfhphbppypr2pr9pysq01q2aq31q3tq6pq6tq75q9jqclqhuqjwqn0qppqqpqyzr02r0ir30r3pr7mralrb3rc2rdyre8rfdrfnrk6rnprryruzrxwrzrs0hs0vs26s9nsamsbksc5sd1sf3sk2skbskvsw1syisz6t2bt2yt35t68tb7tfrth8tivtlktratt8ttntywu2hu5zu91ua3uamublue8uf3ugquj2ul3ullunwuoyuqyus2uscuuruv8uw4uzqv1ev1lv3tv3zv4gv5ov9yvd8vf5vj5vkkvupvvgvx1vzbw6iw7bwb2wbhwc6wdzwinwj2wjlwktwkxwobwpbwqqwrfwu4x06x07x23x2bx5ux6wxarxc9xcvxdoxdxxeexi7xiyxjbxl9xlfxm6xooxp3xquxskxsqxtaxtvxu2y6vy87ya6yc8ycryejyg4yh6ypfyroywhz81z85z8qzd0zeizlfzm8zmszpmzqzzthzu8'.match(/.../g));
 const shopCode=t=>(homeHash(t)%46656).toString(36).padStart(3,'0'),shopNew=t=>!shopOlds.has(shopCode(t));
 
-/* ---------- searching ---------- */
+/* searching */
 const shopNorm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u00ad’']/g,'').replace(/ß/g,'ss');
 const SHOPSTOP=new Set(('a|an|the|for|of|with|to|something|some|thing|things|my|in|and|or|i|want|need|is|which|it|on|at|by|very|new|nice|us|me|can|that|one|our|your|you|ein|eine|einen|einem|einer|der|die|das|den|dem|des|fur|mit|zum|zur|zu|im|am|etwas|was|mein|meine|meinen|und|oder|ich|will|brauche|mochte|man|damit|auf|an|aus|von|sachen|dinge|unser|unsere|neu|schon').split('|'));
 /** uses and wishes in both languages, and what answers them: a activity, c shelf, s kind, l where it goes, n need, k skill */
@@ -100,7 +98,7 @@ function shopFind(q,list){
   return[out,A];
 }
 
-/* ---------- the filters ---------- */
+/* the filters */
 const SHOPNEED={Hunger:'🍽️',Comfort:'🛋️',Energy:'💤',Hygiene:'🧼',Bladder:'🚽',Fun:'🎈',Social:'💬',Looks:'✨'};
 /** group: [title, choices {value: [label, icon or colour]}, test (thing, value)] */
 const SHOPSIEVE={
@@ -133,7 +131,7 @@ function shopList(){
 /** the colour a thing is shown in: chosen on its card, or the one that was looked for */
 const shopTone=(t,A)=>homeShop.c[t]??Math.max(0,shopFacts(t).col.indexOf(A?.col||homeShop.f.col||'-'));
 
-/* ---------- the page about one thing ---------- */
+/* the page about one thing */
 const SHOPWHO=[['l','For the very small'],['lc','For small children'],['c','For children'],['ct','For children and teenagers'],['tae','From teenagers up'],['ae','For grown-ups']];
 const shopFor=t=>{const a=shopFacts(t).ages;if(!shopActs(t).some(k=>!SHOPCHORE.has(k))&&!OBJ[t].ages)return'';return SHOPWHO.find(([k])=>k.length===a.length&&[...k].every(c=>a.includes(c)))?.[1]||''};
 const SHOPPLACE={wall:'Hangs on a wall',top:'Stands on a table or a counter',ceil:'Hangs from the ceiling',win:'Hangs at a window'};
@@ -148,7 +146,7 @@ const SHOPPLACE={wall:'Hangs on a wall',top:'Stands on a table or a counter',cei
   };
 }
 
-/* ---------- the shelf ---------- */
+/* the shelf */
 const shopLike=t=>{const l=shopMem.fav,i=l.indexOf(t);if(i<0)l.unshift(t);else l.splice(i,1);shopKeep();snd('click');for(const e of document.querySelectorAll('#goods [data-t]'))if(e.dataset.t===t)e.classList.toggle('fav',i<0);drawToolbar()};
 /** bought: remembered for the shelf "Bought lately" */
 function homeSaw(t){shopMem.rec=[t,...shopMem.rec.filter(x=>x!==t)].slice(0,30);shopKeep()}
@@ -185,7 +183,7 @@ const belongsTo=k=>!!CATS[k]||!!BYROOM[k.slice(2)]&&k.startsWith('r:')||k in hom
   addEventListener('pointerover',e=>{if(mode!=='buy'||e.pointerType==='touch')return;const u=e.target.closest?.('#goods u[data-c]');if(u)shopTurn(u.closest('.good'),+u.dataset.c)});
 }
 
-/* ---------- the line above the shelf: search, filter, order ---------- */
+/* the line above the shelf: search, filter, order */
 let shopBar=NIL;
 const shopPaper=()=>mode==='build'&&(tool?.k==='floor'||tool?.k==='paper');
 {

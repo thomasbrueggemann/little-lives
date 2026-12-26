@@ -1,7 +1,5 @@
-/* ============================================================
-   Bathroom and stove in the eight styles: put together from the fronts,
-   tops and feet of the furniture (3c-home.js), so that they are one family
-   ============================================================ */
+/*    Bathroom and stove in the eight styles: put together from the fronts,
+   tops and feet of the furniture (3c-home.js), so that they are one family */
 {
   const{front,top,stand,crest,four,wire,lie,at,oval}=homeParts.kit,sh=shade,WH='cer:#fbfaf5',WA='water:#bfe3e6',PANE=mat('#cfe6ee',{roughness:.04,metalness:.55}),GOLD='metal:#dcb75e',PI2=Math.PI/2,N=(n,f)=>Array.from({length:n},(_,i)=>f(i)),pm=f=>[-1,1].map(f);
   /** the side of something that has no doors: w by h, z is the plane it lies on */
@@ -45,7 +43,7 @@
         s!=='el'&&s!=='mo'&&[B(.12,.15,.006,'paint:#f5d35e',-.2,1.42,z+.03),rot(B(.13,.1,.006,'paint:#fbfaf5',-.03,1.5,z+.028),0,0,.08),B(.03,.03,.012,'plas:#e8604c',-.215,1.55,z+.034),B(.03,.03,.012,'plas:#3fa7d6',-.045,1.58,z+.032)]]},
   };
   for(const s in homeS)for(const k in MAKE){MODEL[s+k]=c=>MAKE[k](s,c);OBJKIND[s+k]=k==='Frid'&&s==='mi'?'cer':homeS[s].kw}
-  /* ---------- archways: what stands in the opening. 2.1 high and .8 wide between the posts ---------- */
+  /* archways: what stands in the opening. 2.1 high and .8 wide between the posts */
   const post=(c,h=2.1,w=.07)=>pm(a=>B(w,h,.18,c,a*(.465-w/2),0)),rod=c=>lie(.012,.9,c,0,2.02,0),swag=(f,t)=>N(12,i=>{const a=i<6?-1:1,j=i%6;return wire([[a*(.41-j*.062),2.02,(i%2-.5)*.05],[a*(.4-j*.022),1.35,(i%2-.5)*.06],[a*(.395-j*.012),1.02,(i%2-.5)*.04],[a*(.4-j*.026),.03,(i%2-.5)*.06]],.03,sh(f,.92+i%3*.06),12,6)}).concat(pm(a=>R(.13,.05,.12,t,a*.36,1,0,.02)));
   homeParts.arch=Object.fromEntries(Object.entries({
     round:()=>{const g=new THREE.Shape();g.moveTo(.4,1.62);g.absarc(0,1.62,.4,0,Math.PI);g.lineTo(-.465,1.62);g.lineTo(-.465,2.16);g.lineTo(.465,2.16);g.lineTo(.465,1.62);const m=put(new THREE.ExtrudeGeometry(g,{depth:.19,bevelEnabled:false,curveSegments:18}),'paint:#f3efe6',0,0,-.095);return[m,post('paint:#f3efe6',1.62,.065),pm(a=>B(.1,.05,.21,'paint:#e4dccb',a*.42,1.58)),R(.1,.16,.22,'paint:#e4dccb',0,1.98,0,.01)]},

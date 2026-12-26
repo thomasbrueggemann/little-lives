@@ -1,7 +1,5 @@
-/* ============================================================
-   The things that exist only once, as models. STY[gen](c, R, k, t): c colour with its surface, R dice,
-   k the shape. Made when first shown; the last 90 are kept (styModel).
-   ============================================================ */
+/*    The things that exist only once, as models. STY[gen](c, R, k, t): c colour with its surface, R dice,
+   k the shape. Made when first shown; the last 90 are kept (styModel). */
 const STY={},styCache=new Map();
 {
   const TAU=Math.PI*2,ri=(a,b)=>a+R()*(b-a),pk=l=>l[R()*l.length|0],V=(x,y,z)=>new THREE.Vector3(x,y,z);const{cos,sin,sqrt,abs,min,max,round,floor,atan2,hypot,acos,pow,PI}=Math;let R;const rep=(n,f)=>{for(let i=0;i<n;)f(i++)},both=f=>{f(-1);f(1)},arr=(n,f)=>Array.from({length:n},(_,i)=>f(i));
@@ -10,7 +8,7 @@ const STY={},styCache=new Map();
   let tiny=0;const up=V(0,1,0),stick=(a,b,r0,r1,c,n=6)=>{const d=b.clone().sub(a),m=put(new THREE.CylinderGeometry(r1,r0,d.length(),n,1),c,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);m.quaternion.setFromUnitVectors(up,d.normalize());return m},tube=(p,r,c,n=24,closed)=>put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p,closed),n,r,r<.005?4:7,closed),c,0,0,0),smooth=(p,n=22)=>new THREE.SplineCurve(p.map(q=>new THREE.Vector2(...q))).getPoints(tiny?8:n).map(q=>[max(0,q.x),q.y]);
   const tex=(w,h,f,rough=.75)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d',{willReadFrequently:true}),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;const m=stdMat({map:t,roughness:rough},{snow:false});m.userData.own=1;return m},plane=(w,h,m,x,y,z)=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);q.position.set(x,y,z);return q};
 
-  /* ---------- pictures ---------- */
+  /* pictures */
   /** a frame around w × h: slim, broad, stepped, carved, or just a canvas on its stretcher */
   function frame(c,w,h,x,y,k){
     const o=[],gold='metal:#db6',bar=(f,d,z,q,g=0)=>{both(a=>o.push(bx(w+g*2+f*2,f,d,q,x,y+a*(h/2+g+f/2),z),bx(f,h+g*2,d,q,x+a*(w/2+g+f/2),y,z)))};
@@ -32,7 +30,7 @@ const STY={},styCache=new Map();
   const spots=(k)=>SPOTS[k??(R()*5|0)].map(([x,y,w,h])=>[x,y,-.4255,w-.02,h-.02]);
   STY.album=(c,k,t)=>{const f=pk([0,0,1,2]);return(OBJ[t].pics=spots(k)).flatMap(([x,y,,w,h])=>[...frame(c,w+.02,h+.02,x,y,f)[0],bx(w+.02,h+.02,.004,'fab:#ffe',x,y,-.43,.001)])};
 
-  /* ---------- plants: every leaf is a bent strip with an outline ---------- */
+  /* plants: every leaf is a bent strip with an outline */
   const lin=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]},GREEN=['#573','#464','#684','#364','#795','#576'];
   const EDGE={oval:t=>sin(PI*pow(t,.8)),lance:t=>sin(PI*pow(t,.55)),strap:t=>min(1,t*9+.45)*min(1,(1-t)*3.2),heart:t=>t<.16?.45+t*3.4:pow(1-(t-.16)/.84,.72),round:t=>sqrt(max(0,1-(2*t-1)**2)),split:t=>(t<.16?.5+t*3:pow(1-(t-.16)/.84,.6))*(t>.2&&t<.9&&sin(t*40)>.35?.36:1),drop:t=>sin(PI*pow(t,1.6))};
   class Leafage{
@@ -94,7 +92,7 @@ const STY={},styCache=new Map();
   };
   STY.season=(c)=>{const S0=typeof G!=='undefined'&&G?seasonNow():'spring',p=pot(c,ri(.075,.095),ri(.11,.14));return[...p.o,...S0==='spring'?grow('tulips',p,.5):S0==='summer'?grow('mums',p,.5,1):S0==='autumn'?grow('mums',p,.52):grow('winter',p,.5)].flat(3)};
 
-  /* ---------- vessels ---------- */
+  /* vessels */
   const vase=STY.vase=(c,k)=>{
     k??=R()*4|0;const H=ri(.17,.32),b=ri(.028,.06),m=ri(.05,.095),my=ri(.25,.62),nk=ri(.016,.04),lip=nk+ri(.004,.022),face=R()<.2?8:24,q=smooth([[b,0],[b+(m-b)*.7,my*.45],[m,my],[m*.72,my+(1-my)*.35],[nk,my+(1-my)*.7],[nk*1.04,.93],[lip,1]].map(([x,y])=>[x,y*H]),18),o=[],two=pk(['stone:#b86','cer:#eee','cer:#356','stone:#443',null,null]),cut=ri(.3,.7)*H;
     const lo=q.filter(p=>p[1]<=cut),hi=q.filter(p=>p[1]>=cut);if(two){lo.push(hi[0]);o.push(la([[0,0],...lo],two,face),la(hi,c,face))}else o.push(la([[0,0],...q],c,face));o.push(la([...q].reverse().slice(0,6).map(([x,y])=>[max(.004,x-.005),y]),'stone:#222',face));
@@ -105,7 +103,7 @@ const STY={},styCache=new Map();
     return[...o,L.mesh()];
   };
 
-  /* ---------- sculptures ---------- */
+  /* sculptures */
   STY.sculp=(c,k,t)=>{
     k??=R()*7|0;const small=OBJ[t].layer==='top',s=small?.24:.95,o=[],G=[],ph=pk([.32,.5,.62]),pc=small?'wood:#322':pk(['stone:#dcc','stone:#444','wood:#543','stone:#ba9']);if(small)o.push(bx(.13,.022,.1,pc,0,.011,0));else o.push(bx(.5,ph,.5,pc,0,ph/2,0,.012),R()<.5?bx(.56,.04,.56,shade(pc,.92),0,.02,0):null);const y0=small?.022:ph;
     if(k===0){const[p,q]=pk([[2,3],[3,2],[2,5],[1,3],[3,4]]),g=new THREE.TorusKnotGeometry(.24,ri(.045,.075),110,9,p,q);const m=put(g,c,0,.37,0);m.scale.set(1,1.12,.8);G.push(m,la([[0,0],[.06,0],[.03,.05],[0,.05]],c))}
@@ -119,7 +117,7 @@ const STY={},styCache=new Map();
     const g=G3(...G);g.scale.setScalar(s);g.position.y=y0;g.rotation.y=ri(-.35,.35);return[...o,g];
   };
 
-  /* ---------- rugs: knotted by row, with a border; a pattern never comes twice ---------- */
+  /* rugs: knotted by row, with a border; a pattern never comes twice */
   const hexes=(...l)=>l.map(q=>q.split(' ')),YARN=hexes('#edc #335 #c94 #732','#eed #a44 #456 #da5','#edc #333 #b64 #897','#eed #678 #da7 #443','#eed #c75 #464 #db5','#edc #745 #c98 #345');
   const rug=(x,w,h,base,k,rd)=>{
     const b=bare(base),P=pk(YARN),W2='#eed',f=(c,a,q,u,v)=>{x.fillStyle=c;x.fillRect(a,q,u,v)},poly=(c,p)=>{x.fillStyle=c;x.beginPath();p.forEach(([a,q],i)=>i?x.lineTo(a,q):x.moveTo(a,q));x.closePath();x.fill()},dia=(c,X,Y,a,q)=>poly(c,[[X-a,Y],[X,Y-q],[X+a,Y],[X,Y+q]]),step=(c,X,Y,s,n)=>{rep(n,i=>{const u=s*(n-i)/n,v=s*(i+1)/n;f(c,X-u,Y-v,u*2,v*2)})},m=min(w,h);
@@ -138,7 +136,7 @@ const STY={},styCache=new Map();
   STY.rug=(c,k,t)=>{const d=OBJ[t],w=d.w-(d.w===2?.14:.2),h=d.d-(d.d===1?.22:.2),s=d.w===3?170:200;if(d.round){const m=tex(w*s|0,w*s|0,(x,a,b)=>rug(x,a,b,c,k,1),.95);return[la([[0,.004],[w/2-.01,.004],[w/2,.01],[w/2-.008,.018],[w/2-.02,.018]],shade(c,.8),48),rot(put(new THREE.CircleGeometry(w/2-.006,56),m,0,.0185,0),-PI/2)]}
     const m=tex(w*s|0,h*s|0,(x,a,b)=>rug(x,a,b,c,k),.95),o=[bx(w,.014,h,shade(c,.8),0,.011,0,.005),rot(plane(w-.006,h-.006,m,0,.0186,0),-PI/2)];if(R()<.6){const g=[],n=h/.035|0;both(a=>rep(n,i=>{const q=put(new THREE.BoxGeometry(.055,.005,.013),'fab:#eec',a*(w/2+.025),.007,(i+.5)/n*h-h/2);q.rotation.y=(R()-.5)*.5;g.push(q)}));o.push(...g)}return o};
 
-  /* ---------- curtains ---------- */
+  /* curtains */
   const cloth=(x,w,h,c)=>{const b=bare(c),P=pk(YARN),k=R()*8|0;x.fillStyle=b;x.fillRect(0,0,w,h);const d=pk([P[1],P[2],'#eed']);x.fillStyle=x.strokeStyle=d;if(k===1){rep(8,i=>x.fillRect(i*w/8,0,w/8*ri(.3,.5),h))}else if(k===2){rep(26,j=>rep(8,i=>{x.beginPath();x.arc((i+(j%2)/2+.25)*w/8,(j+.5)*h/26,w*.022,0,TAU);x.fill()}))}else if(k===3){x.globalAlpha=.55;rep(8,i=>x.fillRect(i*w/8,0,w/16,h));rep(26,i=>x.fillRect(0,i*h/26,w,h/52));x.globalAlpha=1}else if(k===4){rep(46,i=>{const X=R()*w,Y=R()*h,a=R()*TAU;rep(5,j=>{x.fillStyle=i%3?d:P[2];x.beginPath();x.ellipse(X+cos(a+j*1.26)*w*.035,Y+sin(a+j*1.26)*w*.035,w*.03,w*.018,a+j*1.26,0,TAU);x.fill()})})}else if(k===5){rep(9,i=>rep(16,j=>{x.save();x.translate((i+(j%2)/2)*w/9,(j+.5)*h/16);x.rotate(j%2?.6:-.6);x.beginPath();x.ellipse(0,0,w*.016,h*.022,0,0,TAU);x.fill();x.restore()}))}else if(k===6){for(const y of[.8,.86,.94])x.fillRect(0,h*y,w,h*.03)}};
   STY.curt=(c,k)=>{
     k??=R()*6|0;const rod=pk(['metal:#ca4','metal:#444','wood:#853']),o=[],sheer=k===3,m=tex(160,320,(x,w,h)=>{cloth(x,w,h,sheer?'fab:#fff':c);if(k===5){rep(22,i=>{x.fillStyle='rgba(20,14,10,.42)';x.fillRect(0,(i+.86)*h/22,w,h/22*.14);x.fillStyle='rgba(255,255,255,.2)';x.fillRect(0,i*h/22,w,h/22*.25)})}else if(k===4)rep(7,i=>{const g=x.createLinearGradient(0,i*h/7,0,(i+1)*h/7);g.addColorStop(0,'rgba(255,255,255,.16)');g.addColorStop(.85,'rgba(0,0,0,.06)');g.addColorStop(1,'rgba(0,0,0,.4)');x.fillStyle=g;x.fillRect(0,i*h/7,w,h/7)})},.95);
@@ -150,7 +148,7 @@ const STY={},styCache=new Map();
     g.add(...o);g._w=all;return g;
   };
 
-  /* ---------- mirrors ---------- */
+  /* mirrors */
   STY.mirr=(c,k)=>{
     k??=R()*5|0;const y=1.6,M=mat('#cee',{roughness:.04,metalness:.55}),o=[],face=(pts,X=0,Y=y,z=-.42)=>{const s=new THREE.Shape(pts.map(p=>new THREE.Vector2(...p)));const m=put(new THREE.ShapeGeometry(s),M,X,Y,z);const b=put(new THREE.ExtrudeGeometry(s,{depth:.02,bevelEnabled:false}),shade(c,.8),X,Y,z-.024);o.push(m,b)},rim=(pts,t,X=0,Y=y)=>o.push(tube(pts.map(p=>V(p[0]+X,p[1]+Y,-.425)),t,c,64,true)),circ=(r,n=48,f=()=>1,e=1)=>arr(n,i=>{const a=i/n*TAU,q=r*f(a);return[cos(a)*q,sin(a)*q*e]});
     if(k===0){const e=pk([1,1,1.35]),r=e>1?.3:.36,t=ri(.012,.03);face(circ(r,48,undefined,e));rim(circ(r,48,undefined,e),t);if(R()<.4)rim(circ(r+t*2.6,48,undefined,e),t*.5)}
@@ -162,7 +160,7 @@ const STY={},styCache=new Map();
     return o;
   };
 
-  /* ---------- what else hangs on walls ---------- */
+  /* what else hangs on walls */
   STY.wallx=(c,k)=>{
     k??=R()*5|0;const o=[],P=pk(YARN),b=bare(c);
     if(k===0){const N=pk([[[0,0,.2],[-.3,.16,.13],[.3,.12,.14],[-.24,-.2,.14],[.25,-.22,.12]],[[-.27,0,.14],[.02,.1,.15],[.3,-.02,.13]],[[0,.24,.12],[0,-.04,.15],[0,-.33,.12]],[[-.22,.18,.15],[.17,.23,.12],[.24,-.07,.16],[-.14,-.16,.14],[.05,-.36,.1],[-.36,-.02,.08]]]);for(const[X,Y,r]of N){const col=[c,'cer:'+P[0],'cer:'+P[1],'cer:'+P[2]],q=R()*4|0,p=[la([[0,0],[r*.6,.002],[r,.026],[r*.985,.03],[r*.58,.01],[0,.009]],col[q],30)],m=[1,2,3,0][q];for(const a of R()<.5?[.82]:[.9,.7])p.push(to(r*a,r*.018,col[m],0,.012+(a-.58)*.045,0,TAU,30).rotateX(PI/2));const n=R()*3|0;rep(n?n*4+2:0,i=>{const a=i/(n*4+2)*TAU;p.push(el2(r*.09,col[(m+1)%4],cos(a)*r*.36,.0105,sin(a)*r*.36,1.3,.08,.7).rotateY(-a))});p.push(el2(r*.1,col[m],0,.01,0,1,.1,1));const g=G3(...p);g.rotation.set(PI/2,R()*3,0,'YXZ');const G=G3(g);g.rotation.set(PI/2,0,0);G.position.set(X,1.62+Y,-.452);o.push(G)}}
@@ -173,7 +171,7 @@ const STY={},styCache=new Map();
     return o;
   };
 
-  /* ---------- shelves with other books and other things on every board ---------- */
+  /* shelves with other books and other things on every board */
   const SPINE=['#a44','#357','#ca5','#564','#edc','#645','#334','#c74','#79a','#853','#db4','#688'];
   const board=(...a)=>{tiny=1;fill(...a);tiny=0},fill=(o,x0,x1,y,z,hm)=>{let x=x0+.012;const z1=z+.02;while(x<x1-.05){const k=R(),left=x1-x;if(k<.62){const n=min(3+R()*8|0,left/.03|0),lean=R()<.4,two=R()<.3?pk(SPINE):0;for(let i=0;i<n;i++){const w=ri(.016,.036),h=min(hm,ri(.17,.27)),d=ri(.12,.16);if(x+w>x1-.012)return;const c=two||pk(SPINE),m=bx(w,h,d,'fab:'+c,x+w/2,y+h/2,z1-(.16-d)/2*0,.003,1);if(lean&&i===n-1&&left>.2&&n>2){m.rotation.z=.2;m.position.x+=.026;x+=.04}o.push(m);if(R()<.55)o.push(bx(w*.8,h*.05,.002,R()<.5?'metal:#db6':'fab:#eec',m.position.x,y+h*(R()<.5?.78:.62),z1+d/2+.001,.0005,1));x+=w+.0012}x+=ri(.004,.03)}
       else if(k<.74&&left>.2){const n=2+R()*3|0;rep(n,i=>o.push(rot(bx(ri(.15,.19),.028,.13,'fab:'+pk(SPINE),x+.1,y+.015+i*.0285,z1,.003,1),0,(R()-.5)*.2)));if(R()<.5)o.push(el2(.026,pk(['metal:#db6','cer:#eee','stone:#888']),x+.1,y+n*.0285+.026,z1));x+=.21}

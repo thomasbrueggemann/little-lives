@@ -1,7 +1,5 @@
-/* ============================================================
-   Things of which there is only one each: what they cost, where they go, which shapes there are.
-   gen = who makes them (3m-style.js), sh = shapes one can choose (without a choice the dice decide)
-   ============================================================ */
+/*    Things of which there is only one each: what they cost, where they go, which shapes there are.
+   gen = who makes them (3m-style.js), sh = shapes one can choose (without a choice the dice decide) */
 const styFrames=['#2a2a2e','#f3efe6','#b98a55','#5b3a26','#dcb75e'],stySizes=['Small','Wide','Tall','Square','Long','Pair','Row of three'];
 {
   const F={as:'painting',cols:styFrames,km:['paint','paint','wood','wood','metal'],layer:'wall',sh:stySizes},P={gen:'plant',cols:['#c2674a','#efe9dc','#3d5a68','#2c2e35','#c9a26a'],km:['stone','cer','cer','cer','fab'],as:'plant',acts:['admire']},Q={gen:'rug',as:'rug',layer:'rug',cols:['#a8483e','#2f4f6f','#c9b48f','#5f7a5a','#2c2e35','#d99a5a'],km:['fab','fab','fab','fab','fab','fab'],sh:['Medallion','Flat weave','Diamonds','Stripes','Checks','Loose shapes','Garden']};

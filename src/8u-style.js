@@ -1,6 +1,4 @@
-/* ============================================================
-   The things that exist only once, in the hand and in the house: the seed travels with the object
-   ============================================================ */
+/*    The things that exist only once, in the hand and in the house: the seed travels with the object */
 let styNow=null; // the object whose model is just being made
 const styRoll=()=>Math.random()*1e9|0;
 /** the model for a seed: made once, kept while it is among the last ninety */
@@ -27,7 +25,7 @@ function styModel(t,c,sd,sz){
   let sea='';listen('hourly',()=>{const s=seasonNow();if(sea!==s){sea=s;for(const o of L.objs)if(OBJ[o.type].gen==='season')meshObj(o)}});
 }
 
-/* ---------- how a room hangs together: guests notice it, and so do those who live there. Every third day at most ---------- */
+/* how a room hangs together: guests notice it, and so do those who live there. Every third day at most */
 /** one: all of one style · mix: two that get on · mess: a bit of everything · nothing: too little to say */
 function styRoom(r){const l=Object.values(rooms[r]?.sty||{}).sort((a,b)=>b-a),n=l.reduce((a,b)=>a+b,0);return n<5?'':l[0]>=n*.8?'one':l.length>3&&l[0]<n*.45?'mess':l[0]+l[1]>=n*.9?'mix':'';}
 listen('hourly',(_,H)=>{
