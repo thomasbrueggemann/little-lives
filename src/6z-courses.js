@@ -171,7 +171,7 @@ for (const k in COURSE) {
       // the end of it, if it lasted long enough to have one and nothing else is waiting
       if (base && !p._abort && S.t > D.m * .45 && !coBusy(p) && L.objs.includes(o)) {
         if (!S.m) coMoment(p, k, D, S);
-        yield* coEnd(p, k, D, S, base, o);
+        yield* coEnd(p, k, D, S, p._on?.o.type && SIT[p._pose] ? 'sit' : base, o); // the cook has long sat down to eat
       }
       p.co = null;
     } finally { if (!r.done) { quit = true; it.return(); } if (p.co === S && !quit) p.co = null; if (p._r && cur && cur !== base) setProp(p._r, null); }

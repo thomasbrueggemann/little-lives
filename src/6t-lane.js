@@ -86,10 +86,11 @@ function laneAsk1(k,q,p,x){
 carHook('askAgain',(g,a)=>{if(a[0]!=='lane')return g(a);const q=byId(a[1]),p=byId(a[3]);if(q&&p&&LANEVISIT[a[2]]){if(q.away){q.away=null;}laneAsk1(a[2],q,p,a[4]);}});
 /** what was brought changes hands at the door, is carried in and put down */
 function laneTake(p,q,pr,go){
-  stopAll(p);enqueue(p,{n:'Take it in',ic:pr==='lanecake'?'🍰':'💐',auto:true,gen:function*(a){
+  const c=p._cur?.a,keep=[...(c&&!c.auto&&c.o&&!c.paid?[c]:[]),...p._q.filter(a=>!a.auto)];stopAll(p);enqueue(p,{n:'Take it in',ic:pr==='lanecake'?'🍰':'💐',auto:!keep.length,gen:function*(a){
     stopAll(q);enqueue(q,{n:'Visit',ic:'🚪',auto:true,gen:function*(b){pose(b,'lanehold',pr);let w=0;while(a._cur&&!a._got&&w<40)w+=yield;b.face=angTo(b,a.x,a.z);pose(b,'lanegive',pr);for(w=0;!a._got&&w<6;)w+=yield;pose(b,'lanegive');yield*wait(b,1);pose(b,'idle');}});
     a._got=0;if(!(yield*goto(a,[doorCell().inn])))return;a.face=angTo(a,q.x,q.z);pose(a,'lanegive');yield*wait(a,1.5);a._got=1;a._carry=pr;pose(a,'lanegive',pr);snd('drop',a);yield*wait(a,1);const t=L.objs.find(o=>isA(o,'table'))||L.objs.find(o=>isA(o,'counter'));if(t)yield*goto(a,cellsAround(t));a._carry=null;if(t)a.face=angTo(a,...center(t));pose(a,'lanegive',pr);yield*wait(a,2);pose(a,'idle');if(go&&!G.trip)goHome(q);
   }});
+p._q.push(...keep); // then back to what the player had asked for
 }
 const laneRingAct=(k,pid,x)=>({n:'Visit',ic:'🚪',auto:false,save:['lanering',k,pid,x],gen:function*(a){
   const d=doorCell(),pr=LANEVISIT[k].prop;if(pr)a._carry=pr;yield*goto(a,[d.out]);pose(a,pr?'lanehold':'wave',pr||null);bubble(a,'👋');snd('bell');yield*wait(a,3);for(let w=0;(modal||G.event)&&w<40;)w +=yield;const p=byId(pid)?.away?fam().find(q=>grown(q)&&!q.away):byId(pid);a._carry=null;if(!p||G.trip||G.event){goHome(a);return;}a.face=angTo(a,p.x,p.z);rel(a,p).met=rel(p,a).met=1;laneAsk1(k,a,p,x);yield*wait(a,1);
@@ -115,7 +116,7 @@ function laneBackAsk(p,q,e){G.owe=G.owe.filter(x=>x!==e);const ok=chance(.45+q.p
 OBJ.laneforks={n:'Forks in the lawn',d1:'One can eat in the garden now.',w:1,d:1,env:-4,p:0,cols:['#c9d2d6'],layer:'item',acts:['lanepull'],sys:1};
 MODEL.laneforks=()=>[0,1,2,3,4,5,6,7,8].flatMap(i=>{const x=(i%3-1)*.3,z=(Math.floor(i / 3)- 1)*.3;return[B(.012,.17,.006,STEEL,x,0,z),B(.05,.012,.006,STEEL,x,.17,z),...[-.021,0,.021].map(a=>B(.007,.07,.005,STEEL,x+a,.18,z))];});
 function laneForks(){
-  const S=G.lv,q=S.mad&&byId(S.mad[0]);if(!S.mad||day()<S.mad[1]||G.out||G.trip)return;S.mad=null;if(!q||q.hh||!atHome(q))return;let n=0;S.fork=q.id;
+  const S=G.lv,q=S.mad&&byId(S.mad[0]);if(!S.mad||day()<S.mad[1]||G.out||G.trip)return;S.mad=null;if(!q||q.hh||!atHome(q)||S.forkD>day()-16)return;let n=0;S.fork=q.id;S.forkD=day();
   for(let i=0;i<60&&n<3;i++){const x=irnd(1,LW-2),z=irnd(LD-7,LD-2);if(!roomAt(x,z)&&walkable(x,z)&&!L.objs.some(o=>o.x===x&&o.z===z)){addObj('laneforks',x,z);n++;}}if(n){feel(q,fam()[0],6);note(`Forks are standing in our lawn, in neat rows. Across the road ${q.first} is watering something that is not thirsty`,'🍴',q);}
 }
 ACTS.lanepull={n:'Pull out the forks',ic:'🍴',ad:{room:8},auto:p=>big(p)?3+p.pers.neat*.8:-99,ok:big,gen:function*(p,o){if(!(yield*goto(p,cellsAround(o)))||!L.objs.includes(o))return;p.face=angTo(p,o.x+.5,o.z+.5);yield*wait(p,12,{pose:'tend',r:{fun:.4},tick:dt=>{if(chance(dt*.3))bubble(p,pick(['🍴','😤','😆']));},until:()=>!L.objs.includes(o)});if(!L.objs.includes(o))return;removeObj(o);snd('drop',p);if(L.objs.some(o=>o.type==='laneforks'))return;const q=byId(G.lv.fork),n=irnd(25,29);if(q&&p.hh){const t=`${p.first} has pulled out ${n} forks. One of them had a name on it: ${q.first}`;note(t,'🍴',p);remember(p,'🍴',t,0);}}};

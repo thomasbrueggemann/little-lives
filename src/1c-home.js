@@ -85,7 +85,7 @@ for(const k in homeX){const[as,cat,p,env,cols,x]=homeX[k],b=OBJ[as]||{w:1,d:1};O
 String.raw`Ladder-back chair|The seat is real rush. So is the creak.|der Sprossenstuhl|Der Sitz ist echtes Binsengeflecht. Das Knarren auch.
 Farmhouse armchair|Built for one person and one hen.|der Bauernsessel|Gebaut für einen Menschen und ein Huhn.
 Manor sofa|Has seen three christenings and a goat.|das Gutshofsofa|Hat drei Taufen erlebt und eine Ziege.
-Farmhouse table|Seats the whole harvest, if everybody keeps their elbows in.|der Bauerntisch|Reicht für die ganze Ernte, wenn alle die Ellbogen einziehen.
+Farmhouse table|Seats the whole harvest, if everybody keeps their elbows in.|der Bauerntisch|Reicht für alle Erntehelfer, wenn sie die Ellbogen einziehen.
 Blanket chest|A table with a lid. The trumpet is still in it.|die Deckentruhe|Ein Tisch mit Deckel. Die Trompete ist noch drin.
 Milk cupboard|No milk. One drawer, and a smell of apples.|das Milchschränkchen|Keine Milch. Eine Schublade und ein Duft nach Äpfeln.
 Letter desk|For letters that begin with “My dear”.|das Briefpult|Für Briefe, die mit „Meine Liebe“ beginnen.
@@ -104,7 +104,7 @@ Plaited rug|Made from eleven old shirts.|der Flickenteppich|Aus elf alten Hemden
 Gingham curtains|Cheerful, even when it rains sideways.|der Karovorhang|Fröhlich, auch wenn es waagerecht regnet.
 Portrait of a hen|She sat for it, for three weeks.|das Hennenporträt|Sie hat dafür Modell gesessen, drei Wochen lang.
 Barn mirror|Kind to hats.|der Scheunenspiegel|Schmeichelt Hüten.
-Shell chair|One piece of plastic with very good posture.|der Schalenstuhl|Ein Stück Plastik mit sehr guter Haltung.
+Shell chair|One piece of plastic with very good posture.|der Schalenstuhl|Ein Stück Plastik mit tadelloser Haltung.
 Cube armchair|It is a cube. You will like it.|der Würfelsessel|Es ist ein Würfel. Er wird dir gefallen.
 Block sofa|So low that getting up counts as sport.|das Blocksofa|So niedrig, dass Aufstehen als Sport zählt.
 White table|Shows every crumb, and who dropped it.|der Klartisch|Zeigt jeden Krümel und wer ihn fallen ließ.
@@ -114,10 +114,10 @@ Thin desk|Too thin for drawers. The pens live in hope.|der Dünnschreibtisch|Zu 
 Platform bed|Nothing under it. Not even monsters.|das Podestbett|Nichts darunter. Nicht einmal Ungeheuer.
 Wide platform bed|Two sides, no opinions.|das Doppelpodest|Zwei Seiten, keine Meinung.
 Plain wardrobe|Contains fourteen grey jumpers.|der Glattschrank|Enthält vierzehn graue Pullover.
-Cube shelves|The books lean in the stylish direction.|das Würfelregal|Die Bücher lehnen in die elegante Richtung.
+Cube shelves|The books lean in the stylish direction.|das Würfelregal|Die Bücher kippen in die elegante Richtung.
 Smooth counter|Nobody can find the handle. It is the black line.|der Glattunterschrank|Niemand findet den Griff. Es ist der schwarze Strich.
 Black tap sink|The tap looks like a question mark. The question is who washes up.|die Schwarzhahnspüle|Der Hahn sieht aus wie ein Fragezeichen. Die Frage ist, wer abwäscht.
-Flush cupboard|Fingerprints follow within the hour.|der Glatthängeschrank|Fingerabdrücke folgen innerhalb einer Stunde.
+Flush cupboard|Fingerprints follow within the hour.|der Glatthängeschrank|Fingerabdrücke werden innerhalb einer Stunde nachgeliefert.
 Arc lamp|Leans over your shoulder and reads along.|die Bogenlampe|Beugt sich über deine Schulter und liest mit.
 Globe lamp|A small moon with a switch.|die Kugellampe|Ein kleiner Mond mit Schalter.
 Paper moon|Everybody had one once. It was never wrong.|der Papiermond|Jeder hatte mal einen. Er war nie falsch.
@@ -125,9 +125,9 @@ Slot light|Shines up, shines down, stays out of everything else.|die Schlitzleuc
 Quiet rug|Says nothing, very softly.|der Stillteppich|Sagt nichts, und das sehr weich.
 Roller blind|Goes up by itself once a year, at four in the morning.|das Rollo|Geht einmal im Jahr von selbst hoch, um vier Uhr früh.
 Line on white|Took a second. And thirty years before that.|das Linienbild|Dauerte eine Sekunde. Und dreißig Jahre davor.
-Edge mirror|Just you, with corners.|der Kantenspiegel|Nur du, mit Ecken.
+Edge mirror|Just you, with corners.|der Kantenspiegel|Nur du, mit Ecken und Kanten.
 Plywood chair|Curved by steam, and by people leaning back.|der Schichtholzstuhl|Von Dampf gebogen und von Leuten, die kippeln.
-Low lounge chair|Makes every visitor cross their legs.|der Loungesessel|In ihm schlägt jeder Besuch die Beine übereinander.
+Low lounge chair|Makes every visitor cross their legs.|der Loungesessel|Hier schlägt jeder Besuch die Beine übereinander.
 Twelve-button sofa|Somebody has counted.|das Knopfsofa|Zwölf Knöpfe. Jemand hat nachgezählt.
 Oval walnut table|No corners, no head of the table, no peace.|der Ovaltisch|Keine Ecken, kein Kopfende, keine Ruhe.
 Surfboard table|Named after a shape, not a sport.|der Surfbretttisch|Nach einer Form benannt, nicht nach einem Sport.
@@ -136,7 +136,7 @@ Compass desk|Slanting legs, straight thoughts.|der Zirkeltisch|Schräge Beine, g
 Slat-back bed|Good for leaning back and thinking about rockets.|das Lattenbett|Gut zum Anlehnen und An-Raketen-Denken.
 Walnut double bed|Lift-off nightly at eleven.|das Nussbaumbett|Abflug jeden Abend um elf.
 Walnut wardrobe|Smells of polish and optimism.|der Nussbaumschrank|Riecht nach Politur und Zuversicht.
-Room divider|Divides the room, and opinions.|der Raumteiler|Teilt den Raum und die Meinungen.
+Room divider|Divides the room, and opinions.|der Raumteiler|Teilt den Raum. An ihm scheiden sich auch die Geister.
 Walnut counter|For cheese on sticks.|der Nussbaumunterschrank|Für Käse am Spieß.
 Atomic sink|The future as seen from 1958. With hot water.|die Atomspüle|Die Zukunft, von 1958 aus gesehen. Mit warmem Wasser.
 Cocktail cupboard|Contains umbrellas, very small ones.|der Cocktailschrank|Enthält Schirme, sehr kleine.
@@ -146,7 +146,7 @@ Starburst lamp|Explodes, but politely.|die Sternenlampe|Explodiert, aber höflic
 Double cone lamp|Two cones, one switch, endless parties.|die Tütenlampe|Zwei Tüten, ein Schalter, endlose Partys.
 Boomerang rug|You throw it out, and a year later you buy it again.|der Bumerangteppich|Man wirft ihn weg und kauft ihn ein Jahr später wieder.
 Atomic curtains|The dots have no meaning. Scholars disagree.|der Punktevorhang|Die Punkte bedeuten nichts. Die Forschung ist uneins.
-Three shapes|The round one is the main character.|das Dreiformenbild|Die runde Form ist die Hauptfigur.
+Three shapes|The round one is the main character.|das Dreiformenbild|Die Hauptrolle spielt die runde.
 Tilting mirror|Agrees with you from every angle.|der Kippspiegel|Gibt dir aus jedem Winkel recht.
 Balloon-back chair|For guests who sit up straight.|der Medaillonstuhl|Für Gäste, die gerade sitzen.
 Wing armchair|The wings keep out draughts and modern ideas.|der Ohrensessel|Die Ohren halten Zugluft ab und neue Ideen.
@@ -169,8 +169,8 @@ Brass tulip|Polished on Fridays.|die Messingtulpe|Wird freitags poliert.
 Parlour carpet|It has a right way round, and you are standing on it.|der Salonteppich|Er hat eine richtige Seite, und du stehst drauf.
 Lace curtains|You can see everything from behind them.|die Spitzengardine|Dahinter sieht man alles.
 Great-aunt in oval|Her eyes follow whoever ate the last biscuit.|das Großtantenbild|Ihre Augen folgen dem, der den letzten Keks gegessen hat.
-Dressing mirror|Has been told that it is not the fairest either.|der Ankleidespiegel|Auch ihm hat man gesagt, dass er nicht der Schönste ist.
-Garden party chair|Plastic. Every uncle has broken one.|der Plastikstuhl|Jeder Onkel hat schon einen zerbrochen.
+Dressing mirror|Has been told that it is not the fairest either.|der Ankleidespiegel|Auch ihm hat man gesagt, dass es hinter den sieben Bergen Schönere gibt.
+Garden party chair|Plastic. Every uncle has broken one.|der Plastikstuhl|Jeder Onkel hat schon einen auf dem Gewissen.
 Beanbag|Getting in is easy.|der Sitzsack|Hineinkommen ist leicht.
 Pallet sofa|Two pallets, one mattress and a lot of confidence.|das Palettensofa|Zwei Paletten, eine Matratze und viel Selbstvertrauen.
 Door on trestles|The handle is still on. Please knock.|der Türtisch|Die Klinke ist noch dran. Bitte anklopfen.
@@ -195,15 +195,15 @@ Cracked mirror|Seven years of bad luck, all used up by the last tenant.|der Spru
 Gold-leg chair|It costs more if you lean back.|der Goldbeinstuhl|Kippeln kostet extra.
 Cocktail armchair|Velvet. No crumbs, please. No rivets either.|der Cocktailsessel|Samt. Bitte keine Krümel. Und keine Nieten.
 Velvet sofa|Nobody has ever eaten crisps on it and confessed.|das Samtsofa|Noch nie hat jemand gestanden, darauf Chips gegessen zu haben.
-Marble table|Weighs as much as a small horse. Cold elbows.|der Marmortisch|Wiegt so viel wie ein kleines Pferd. Kalte Ellbogen.
+Marble table|Weighs as much as a small horse. Cold elbows.|der Marmortisch|Wiegt so viel wie ein kleines Pferd und macht kalte Ellbogen.
 Marble coffee table|For books about other people’s houses.|der Marmorcouchtisch|Für Bücher über die Häuser anderer Leute.
 Gold drum|Not a drum. The children have checked.|die Goldtrommel|Keine Trommel. Die Kinder haben nachgesehen.
 Lacquer desk|For signing things.|der Lackschreibtisch|Zum Unterschreiben.
 Velvet single bed|For one person of importance.|das Samtbett|Für eine einzelne wichtige Person.
 Grand velvet bed|The cushions need a room of their own.|das Prunkbett|Die Kissen brauchen ein eigenes Zimmer.
-Lacquer wardrobe|Closes with a sound like money.|der Lackschrank|Schließt mit einem Geräusch wie Geld.
+Lacquer wardrobe|Closes with a sound like money.|der Lackschrank|Klingt beim Schließen nach Geld.
 Gilded bookcase|The books were bought by the metre.|das Goldregal|Die Bücher wurden meterweise gekauft.
-Marble counter|For a chef, or for somebody who orders in.|der Marmorunterschrank|Für Spitzenköche oder Leute, die bestellen.
+Marble counter|For a chef, or for somebody who orders in.|der Marmorunterschrank|Für Spitzenköche und für Leute, die Essen bestellen.
 Gold tap sink|The water is the same.|die Goldhahnspüle|Das Wasser ist dasselbe.
 Lacquer cupboard|Behind it: one truffle.|der Lackhängeschrank|Dahinter: ein Trüffel.
 Gilded floor lamp|Dims when somebody mentions money.|die Goldstehlampe|Wird dunkler, wenn jemand von Geld spricht.
@@ -239,7 +239,7 @@ Rope mirror|For checking your sunburn.|der Tauspiegel|Zur Kontrolle des Sonnenbr
 Canteen chair|Survived four hundred lunch breaks.|der Kantinenstuhl|Hat vierhundert Mittagspausen überlebt.
 Pipe armchair|The plumbing is only for show.|der Rohrsessel|Die Rohre sind nur zur Zierde.
 Foreman’s sofa|Looks tougher than whoever sleeps on it.|das Meistersofa|Sieht härter aus als die, die darauf schlafen.
-Long board table|Every scratch was somebody’s Tuesday.|der Bohlentisch|Jeder Kratzer war jemandes Dienstag.
+Long board table|Every scratch was somebody’s Tuesday.|der Bohlentisch|In jedem Kratzer steckt ein Dienstag.
 Factory trolley|Retired. Dreams of rails.|der Fabrikwagen|In Rente. Träumt von Schienen.
 Oil drum|Empty. Probably.|das Ölfass|Leer. Wahrscheinlich.
 Foreman’s desk|For plans, and for plans B.|der Meisterschreibtisch|Für Pläne und für Pläne B.
@@ -249,7 +249,7 @@ Locker|The last one forgot his sandwich in it.|der Spind|Der Letzte hat sein Pau
 Pipe shelves|Plumbing for literature.|das Rohrregal|Installation für Literatur.
 Steel counter|Can take a hammer. Has taken a hammer.|der Stahlunterschrank|Hält einen Hammer aus. Hat einen Hammer ausgehalten.
 Factory sink|One tap, two temperatures: no and yes.|die Fabrikspüle|Ein Hahn, zwei Temperaturen: nein und ja.
-Wire cupboard|You can see the biscuits. That is the cruel part.|der Drahtschrank|Man sieht die Kekse. Das ist das Gemeine.
+Wire cupboard|You can see the biscuits. That is the cruel part.|der Drahtschrank|Man sieht die Kekse. Das ist ja das Gemeine.
 Film lamp|For reading, or for questioning suspects.|die Filmlampe|Zum Lesen oder zum Verhören.
 Jointed lamp|Nods when you are right.|die Gelenklampe|Nickt, wenn du recht hast.
 Factory lamp|Hung over a machine. Now it hangs over soup.|die Fabriklampe|Hing über einer Maschine. Jetzt hängt sie über der Suppe.
@@ -271,7 +271,7 @@ Round bed|There is no wrong side to get out of.|das Rundbett|Man kann nicht mit 
 Rocket bed|Ten, nine, eight, asleep.|das Raketenbett|Zehn, neun, acht, eingeschlafen.
 Heirloom cradle|Five generations have screamed in it.|die Familienwiege|Fünf Generationen haben darin geschrien.
 Vanity table|Nine bulbs, one opinion: yours.|der Schminktisch|Neun Lampen, eine Meinung: deine.
-Kitchen island|All good parties end up standing around it.|die Kochinsel|Jede gute Party endet stehend um sie herum.
+Kitchen island|All good parties end up standing around it.|die Kochinsel|Bei jeder guten Party stehen am Ende alle um sie herum.
 Round-shouldered fridge|Hums the hits of 1956.|der Rundkühlschrank|Summt die Hits von 1956.
 Two-ring cooker|One ring works. They take turns.|der Doppelkocher|Eine Platte geht. Sie wechseln sich ab.
 Iron range|Your bread will be praised. You will act surprised.|der Eisenherd|Dein Brot wird gelobt. Du tust überrascht.

@@ -24,7 +24,7 @@ function oddAct(p) {
   const alone = p.needs.social < -80; if (!(inRed(p) || alone) || p.brk || G.out || p._odd > G.t - 150 || hour() < 7 || hour() > 22 || Math.min(p.needs.bladder, p.needs.hunger, p.needs.energy) < -45 || chance(.4)) return null; p._odd = G.t;
   const [n, ic, say, ps, prop, b, at] = alone ? ODD.popularity : ODD[p.asp] || ODD.growup; return { n, ic, key: 'odd', auto: true, gen: function* (a) {
     const o = at && L.objs.find(o => isA(o, at)), g = at === 'street' ? [[CURB[0] - 2, LD - 1], [CURB[0] + 2, LD - 1]] : o ? cellsAround(o) : null; if (g && !(yield* goto(a, g))) return; if (o) { const [x, z] = center(o); a.face = angTo(a, x, z); } else if (at) a.face = 0;
-    if (a._oddD !== day()) { a._oddD = day(); note(say(a), ic, a, 1); } for (const q of present()) if (q !== a && big(q) && !asleep(q) && dist(q, a) < 6 && roomAt(q.x, q.z) === roomAt(a.x, a.z)) bubble(q, pick(['😳', '🤨', '😬']));
+    if (!(a._oddD > day() - 4)) { a._oddD = day(); note(say(a), ic, a, 1); } for (const q of present()) if (q !== a && big(q) && !asleep(q) && dist(q, a) < 6 && roomAt(q.x, q.z) === roomAt(a.x, a.z)) bubble(q, pick(['😳', '🤨', '😬']));
     yield* wait(a, 24, { pose: ps, prop, r: { fun: .5, social: alone ? 1.2 : .3 }, tick: dt => { if (chance(dt * .25)) bubble(a, pick(b)); } }); if (at === 'street') pay(irnd(1, 4));
   } };
 }
@@ -89,8 +89,10 @@ const STIRS = {
   fired: { job: 5 }, demoted: { promo: 3 }, badgrade: { grade: 4 }, promo: { earn: 2, party: 2 }, fight: { 'soc:argue': 3, 'soc:sorry': 3 }, lostfriend: { 'soc:sorry': 4, friend: 2 }, cheated: { 'soc:argue': 9 }, breakup: { meet: 3, 'do:dance': 2, 'do:bath': 2 }, died: { 'soc:hug': 4 }, fire: { newdish: .2 },
   meet: { friend: 3 }, crush: { love: 5, 'soc:kiss': 3, date: 3 }, love: { steady: 3, 'soc:kiss': 2 }, steady: { engage: 4, love: 2 }, engage: { marry: 5 }, marry: { baby: 4 }, baby: { care: 4 }, teach: { teach: 3 }, party: { party: .3 }, visit: { visit: .4 }, burgled: { 'buy:tech': 3 },
 };
+/** wishes for some other day and wishes for a trip into town: at most about one of each among the four, and few of them for somebody who has just moved in */
+const WANTFAR = {}; for (const k of ['feast', 'holiday', 'worth', 'pooldug', 'buy:car', 'carreborn', 'promo', 'earn', 'birthday', 'growwell', 'degree', 'goodshop', 'wincon', 'private', 'do:pumpfeed', 'do:hike', 'do:bustour', 'do:hidein']) WANTFAR[k] = 2; for (const k of 'visit do:fish do:slide do:badge do:film do:perform do:row do:twtales do:wheel2 do:twtoss do:suitcase do:twkite do:karaoke do:dine do:fitting'.split(' ')) WANTFAR[k] = 1;
 function wantPull(p, k, a) {
-  let m = 1; const s = SUITS[k]; if (s) m *= 1 + (p.pers[s[0]] - 5) * .13 * s[1]; for (const e in p.hot) if (STIRS[e]?.[k] && G.t - p.hot[e] < 1440) m *= STIRS[e][k];
+  let m = 1; const s = SUITS[k], far = WANTFAR[k]; if (far) { if (p.wants.some(w => WANTFAR[w.k] === far)) m *= .12; if (day() < 2 && !p.wantsDone) m *= far > 1 ? .1 : .85; } if (s) m *= 1 + (p.pers[s[0]] - 5) * .13 * s[1]; for (const e in p.hot) if (STIRS[e]?.[k] && G.t - p.hot[e] < 1440) m *= STIRS[e][k];
   if (k === 'soc:argue' && isMad(p, byId(a))) m *= 5; return m;
 }
 /** who a want is about: rather somebody close by, or close to the heart */

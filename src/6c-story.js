@@ -98,7 +98,7 @@ function settleTown() {
 /** Elias Quill, who is not a birdbath */
 function quill() {
   const id = G.nid++, clara = fam().find(p => p.first === 'Clara'); G.tree[id] = { id, first: 'Elias', last: 'Quill', g: 'm', age: 'adult', look: fullLook({ skin: 0, hair: 'side part', hairc: 1, eyes: 2, top: 'suit', topc: 7, bottom: 'trousers', botc: 11, fw: .3, jaw: .5, nose: .6, glasses: 1, beard: 4 }), parents: [], wed: [], born: -60, died: -30, nice: 9 }; G.myst.elias = id;
-  const c = [[4, 13], [4, 14], [3, 12], [4, 11]].find(c => canPlace('urn', c[0], c[1], 0)); if (c) L.objs.push({ id: L.nid++, type: 'urn', x: c[0], z: c[1], r: 0, c: 0, name: full(G.tree[id]), who: id });
+  const c = [[4, 13], [4, 14], [3, 12], [4, 11], [2, 13], [1, 13], [1, 11]].find(c => canPlace('urn', c[0], c[1], 0) && !(L.fence && !L.fence[wk('h', c[0], LD)])); /* beside the drive, where the fence is open, not on it */ if (c) L.objs.push({ id: L.nid++, type: 'urn', x: c[0], z: c[1], r: 0, c: 0, name: full(G.tree[id]), who: id });
   clara.mem.push({ day: 0, ic: '💍', tx: 'Was engaged to Elias Quill, twice', good: 1 }, { day: 0, ic: '🕯️', tx: 'Inherited a house and called it a great-aunt', good: 0 }); fam().find(p => p.first === 'Theo').mem.push({ day: 0, ic: '📝', tx: 'Walked out of the office and started a novel', good: 0 }); fam().find(p => p.first === 'Juno')?.mem.push({ day: 0, ic: '👻', tx: 'Met somebody nice in the garden. He is see-through', good: 1 });
 }
 listen('fillDefaults', () => { shots.length = 0; settleTown(); });
@@ -168,12 +168,12 @@ function oldTimes(p, q, k) {
   const R = rel(p, q); if (!(R.old > G.t - 1440)) { R.old = G.t; note(m.good ? `${q.first} tells ${p.first} with some pride: ${m.tx}` : `${q.first} tells ${p.first} what still hurts: ${m.tx}`, m.ic, q); } bubble(q, m.ic);
 }
 SOCIAL.old = { n: 'Talk about old times', ic: '📜', cat: 'Friendly', base: 22, up: [6, 4], down: [-4, 0], dur: 16, min: 15, b: ['📜', '🕰️', '💭'] };
-WANTS.push(['soc:old', q => `Talk with ${q} about old times`, '📜', 500, { family: 3, knowledge: 3, popularity: 1, growup: 1 }, p => names(others(p, q => rel(p, q).d >= 15))], ['soc:sorry', q => `Make peace with ${q}`, '🕊️', 1100, { family: 4, popularity: 4, growup: 2 }, p => names(others(p, q => rel(p, q).d < -5))]);
+WANTS.push(['soc:old', q => `Talk with ${q} about old times`, '📜', 500, { family: 3, knowledge: 3, popularity: 1, growup: 1 }, p => names(others(p, q => rel(p, q).l >= 10))], ['soc:sorry', q => `Make peace with ${q}`, '🕊️', 1100, { family: 4, popularity: 4, growup: 2 }, p => names(others(p, q => rel(p, q).d < -5))]);
 /** what went wrong before is feared more, what went well is wanted again: [memory, fear or want] */
 const SORE = { '🔥': 'fire', '💦': 'accident', '😵': 'faint', '💔': 'breakup', '📉': 'fired', '🎭': 'burgled', '👻': 'haunted', '🥀': 'baddate' }, SWEET = { '🎉': 'party', '🌹': 'date', '🧺': 'outing', '📈': 'promo', '📚': 'do:read', '☄️': 'do:stargaze', '🤝': 'friend' };
 listen('rollWants', (_, p) => {
   if (!p.hh) return; const late = m => m.day > day() - 12, bad = p.mem.find(m => !m.good && SORE[m.ic] && late(m)), good = p.mem.find(m => m.good && SWEET[m.ic] && late(m));
-  if (bad && chance(.6)) { const F = FEARS.find(f => f[0] === SORE[bad.ic]), l = F?.[4](p) || [], old = p.fears.find(f => f.k === F?.[0]); if (l.length) { const a = pick(l), f = old || { k: F[0], a, tx: F[1](labelArg(a)), ic: F[2] }; f.pt = Math.round(F[3] * 1.4 / 100) * 100; if (!old) { p.fears.pop(); p.fears.push(f); } } }
+  if (bad && chance(.6)) { const F = FEARS.find(f => f[0] === SORE[bad.ic]), l = F?.[4](p) || [], old = p.fears.find(f => f.k === F?.[0]); if (l.length && !(p.faced?.[F[0]] > day() - 12)) { const a = pick(l), f = old || { k: F[0], a, tx: F[1](labelArg(a)), ic: F[2] }; f.pt = Math.round(F[3] * 1.4 / 100) * 100; if (!old) { p.fears.pop(); p.fears.push(f); } } }
   if (good && chance(.35)) { const W = WANTS.find(w => w[0] === SWEET[good.ic]), l = W?.[5](p) || [], i = p.wants.findIndex(w => !w.lock); if (l.length && i >= 0 && !p.wants.some(w => w.k === W[0]) && p.wd?.[W[0]] !== day()) { const a = pick(l); p.wants[i] = { k: W[0], a, tx: W[1](labelArg(a)), ic: W[2], pt: typeof W[3] === 'function' ? W[3](p, a) : W[3] }; } }
 });
 
@@ -183,7 +183,7 @@ const LEAFLET = {
   burgled: (p, f) => [`The burglar thanks the ${f} family for the open window`], marry: p => [`${p.first} got married. The rice was cooked, by mistake`], breakup: p => [`${p.first} is single again and has bought a very small saucepan`], baby: (p, f) => [`There is a baby at the ${f} house. It has already complained about the street`], ghost: (p, f) => [`At the ${f} house the lights were on at midnight. Nobody was holding them`], baddate: p => [`${p.first} was seen alone with two desserts`],
   accident: p => [`${p.first} did not quite make it, and we are not going to say where`], faint: p => [`${p.first} fell asleep standing up. The street clapped`], demoted: p => [`${p.first} now works closer to the exit`], repo: (p, f) => [`The ${f} family now has more room, says the bailiff`],
 };
-function leaflet() { const P = G.plot, S = P.said = P.said || {}, d = P.deeds.find(d => LEAFLET[d.k] && !(S[d.k] > day() - 12) && d.t > G.t - 2880), p = d && info(d.who[0]); if (!p) return; S[d.k] = day(); wag(pick(LEAFLET[d.k](p, G.fam))); note('The street leaflet writes about you. It is in the news', '🗞️'); }
+function leaflet() { const P = G.plot, S = P.said = P.said || {}, d = P.deeds.find(d => LEAFLET[d.k] && !(S[d.k] > day() - 12) && d.t > G.t - 2880), p = d && info(d.who[0]); if (!p) return; S[d.k] = day(); const t = pick(LEAFLET[d.k](p, G.fam)); wag(t); note(t, '🗞️'); } // the headline itself, not that there is one
 
 /* ---------- the album takes its own pictures ---------- */
 const PIC_ROOM = 170000, shots = []; let lens2 = null; // letters all the pictures of a save may take up together
@@ -195,7 +195,7 @@ function snapOf(l) {
 }
 /** what a camera sees, 256 by 170, as text. flash: how much brighter than on the screen */
 function expose(c, flash = 1) {
-  const h = heart.visible; heart.visible = false; renderFrame(scene, c, exposure * flash); heart.visible = h; const o = document.createElement('canvas'), W = canvas3d.width, H = canvas3d.height, w = Math.min(W, H * 1.5), k = w / 1.5; o.width = 256; o.height = 170; o.getContext('2d').drawImage(canvas3d, (W - w) / 2, (H - k) / 2, w, k, 0, 0, 256, 170);
+  const h = heart.visible, R = heart.userData.ring, v = R.visible; heart.visible = R.visible = false; renderFrame(scene, c, exposure * flash); heart.visible = h; R.visible = v; const o = document.createElement('canvas'), W = canvas3d.width, H = canvas3d.height, w = Math.min(W, H * 1.5), k = w / 1.5; o.width = 256; o.height = 170; o.getContext('2d').drawImage(canvas3d, (W - w) / 2, (H - k) / 2, w, k, 0, 0, 256, 170);
   let u = o.toDataURL('image/webp', .62); if (!u.startsWith('data:image/webp')) u = o.toDataURL('image/jpeg', .55); return u.length < 26000 ? u : '';
 }
 const allPics = () => G.homes.flatMap(h => h.id === G.home ? G.pics : h.st?.pics || []);

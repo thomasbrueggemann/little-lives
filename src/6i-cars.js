@@ -56,7 +56,7 @@ carHook('noRoom', (g, t, x, z, r) => {
   if (!OBJ[t].car) return !OBJ[t].layer && onDrive(t, x, z, r) ? 'The car needs this way to the street' : g(t, x, z, r); const b = wayOf(t, x, z, r).block, [w, d] = foot({ type: t, r }); if (x < 0 || z < 0 || x + w > LW || z + d > LD) return g(t, x, z, r);
   return wayText(b) || g(t, x, z, r);
 });
-const wayText = b => b === 'wall' ? 'A wall is in the way to the street' : b?.type ? `No way to the street: ${OBJ[b.type].n}` : '';
+const wayText = b => b === 'wall' ? 'A wall is in the way to the street' : b === 'fence' ? 'A fence is in the way to the street' : b === 'hedge' ? 'A hedge is in the way to the street' : b?.type ? `No way to the street: ${OBJ[b.type].n}` : '';
 carHook('refreshBlock', g => { g(); for (const o of L.objs) if (isCar(o) && o.out) { const [w, d] = foot(o); for (let a = 0; a < w; a++) for (let b = 0; b < d; b++) cost[pi(o.x + a, o.z + b)] = 1; } for (const i of carLane) cost[i] = -1; });
 /** a car in the hand looks for the nearest place where it could stand */
 carHook('placeCell', (g, at) => { const c = g(at), t = tool.t; if (!OBJ[t]?.car || canPlace(t, ...c, tool.r)) return c; let best = null, bd = 6.5; for (let a = -5; a < 6; a++) for (let b = -6; b < 7; b++) { const D = Math.hypot(a, b); if (D < bd && canPlace(t, c[0] + a, c[1] + b, tool.r)) { bd = D; best = [c[0] + a, c[1] + b]; } } return best || c; });

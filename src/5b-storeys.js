@@ -137,7 +137,7 @@ const topSeen = () => wallMode === 'roof' ? NLV - 1 : seen;
 function showTiers() { const t = topSeen(); for (const g of [objG, wallG, floorG, peopleG]) g.tier.forEach((q, n) => q.visible = n <= t); }
 /** how far up one can look: one empty storey more while building */
 const topView = () => { const t = topLvl(); return mode === 'build' && t < NLV - 1 && rooms.length > 1 ? t + 1 : t; };
-function showStorey(n) { n = clamp(n, 0, NLV - 1); if (n === seen) return false; seen = n; showTiers(); tileG.position.set(0, n * FLOORH, -n * STOREY); if (L) { rebuildWalls(); rebuildRoof(); } return true; }
+function showStorey(n) { n = clamp(n, 0, NLV - 1); if (n === seen) return false; seen = n; showTiers(); tileG.position.set(0, n * FLOORH, -n * STOREY); if (L) { rebuildWalls(); rebuildRoof(); } window.onStoreys?.(); return true; }
 
 /* ---------- walking up and down ---------- */
 /** is somebody coming the other way, or only just ahead? */
@@ -167,6 +167,7 @@ function stairBody(p, v, left) {
   if (!s && Math.abs(goal - c.u) < .02) { v.cl = null; v.x = end[0] + .5; v.z = end[1] + .5; v.path = []; r.gy = 0; return false; }
   const meet = G.people.some(q => q !== p && !q.away && q._v?.cl?.o === c.o && q._v.cl.d !== c.d); c.l += ((meet ? .2 : 0) * Math.min(1, c.u, T.len - c.u) - c.l) * (1 - Math.exp(-left * 4)); const g = f + (c.d < 0 ? Math.PI : 0); // two people who meet both keep to the right
   v.x = x + c.x - Math.cos(g) * c.l; v.z = z + c.z + Math.sin(g) * c.l; v.bx = v.x; v.bz = v.z; v.path = []; v.key = 0; v.back = null; v.ox = v.oz = 0; v.u = v.pr = null; r.gy = h; r.st = { a: (c.u - T.s0) / T.tr, d: c.d, tr: T.tr }; const all4 = p.age === 'toddler' && !flat; p._show = flat ? 'walk' : all4 ? 'crawl' : 'stairs'; r.phase += Math.abs(du) * 4.3 / r.P.q; p._sy = 0; r.hop = 0; r.back = 0;
+  const w = U.uStep.value.find(q => q.w < 0), n = lvl(v.z); if (w) w.set(v.x, v.z - n * STOREY, n * FLOORH + h, n + THREE.MathUtils.smoothstep(h / FLOORH, .1, .92));
   p._f += turnTo((all4 ? f : g) - p._f) * (1 - Math.exp(-left * 10)); r.g.position.set(v.x, h, v.z); r.g.rotation.y = p._f; return true;
 }
 /** feet on the steps: every foot stays on its own step until the body has passed it, then it swings to the one after the next */

@@ -38,8 +38,8 @@ const armP=(T,k,x,o,f,w=0,side=0)=>{const s=k==='L'?1:-1;T['arm'+k][0]=x;T['arm'
 const armsP=(T,x,o,f,w,side)=>{armP(T,'L',x,o,f,w,side);armP(T,'R',x,o,f,w,side)};
 const mvCalm=(T,t,r)=>{const s=sin(t*.6+r.seed);T.root[2]=s*.012;T.chest[2]=-s*.014;T.foreL[0]=-.2;T.foreR[0]=-.22;T.chest[0]=sin(t*1.1+r.seed)*.012};
 const kneelP=(T,r,k=.415)=>{const h=(k-.415)/.185;T.legL[0]=T.legR[0]=-.12-h*1.02;T.shinL[0]=T.shinR[0]=1.69+h*.85;T.footL[0]=T.footR[0]=.7;T.root[2]=0;r.drop=k*r.P.q;r.bob=0};
-/** cross-legged on the floor */
-const floorP=(T,r)=>{T.legL[0]=T.legR[0]=-1.42;T.legL[2]=.62;T.legR[2]=-.62;T.legL[1]=.55;T.legR[1]=-.55;T.shinL[0]=T.shinR[0]=2.05;T.footL[0]=T.footR[0]=.5;r.drop=.77*r.P.q;r.bob=0};
+/** cross-legged on the floor; in a skirt or a long coat on the heels, or the cloth spans the knees like a board */
+const floorP=(T,r)=>{if(r.seats){T.legL[0]=T.legR[0]=-1.27;T.legL[2]=.03;T.legR[2]=-.03;T.shinL[0]=T.shinR[0]=2.62;T.footL[0]=T.footR[0]=.95;r.drop=.655*r.P.q;r.bob=0;return}T.legL[0]=T.legR[0]=-1.42;T.legL[2]=.62;T.legR[2]=-.62;T.legL[1]=.55;T.legR[1]=-.55;T.shinL[0]=T.shinR[0]=2.05;T.footL[0]=T.footR[0]=.5;r.drop=.77*r.P.q;r.bob=0};
 /** heads turn to the one they talk to: down to the small, up to the tall, and sideways on a sofa */
 function lookAt(T,r,c,M,sit){
 if(!c.R||M.noLook||c.v==='x')return;const g=r.g.position,h=c.R.g.position,dx=h.x-g.x,dz=h.z-g.z,d=Math.max(.35,Math.hypot(dx,dz)),eye=(P,kn,on,y)=>1.5*P.q+.1*P.hs-(kn||0)*P.q-(on?.42*P.q:0)+(on?0:0);const dn=Math.atan2(eye(r.P,c.kn,sit,0)-eye(c.R.P,c.mkn,c.m._on,0),d);T.head[0]+=clamp(dn*.8,-.45,.5);T.neck[0]+=clamp(dn*.2,-.1,.12);
