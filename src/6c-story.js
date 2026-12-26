@@ -109,6 +109,8 @@ function feel(a, b, d, l = d / 2) { for (const [p, q] of [[a, b], [b, a]]) { con
 const wag = tx => news(tx, '🗞️'), lift1 = (p, n) => { p.aspS = clamp(p.aspS + n); p.needs.fun = clamp(p.needs.fun + n * 1.5); }, bigs = () => fam().filter(p => big(p)), adultsHome = () => fam().filter(p => grown(p) && !p.away);
 /** the plot x goes on with this step, in so many days */
 const on = (x, step, days) => { x.nx = 1; x.s = step; x.t = G.t + days * 1440; };
+/** days until the next Monday morning */
+const monday = () => { let d = Math.floor(G.t / 1440 + .8); while ((d + 5) % 7) d++; return d + .37 - G.t / 1440; };
 function letterFrom(from, t) { G.post.unshift({ d: day() + 1, f: from, t, n: 1 }); G.post.length = Math.min(G.post.length, 24); note(from ? `A letter from ${from} is in the mailbox` : 'A letter without a sender is in the mailbox', '📬'); }
 /** the generation of a person, counted from those who were there at the start; ancestors nobody has met do not count */
 const bloodline = p => 1 + Math.max(0, ...p.parents.map(info).filter(q => q && !(q.died < 0)).map(bloodline));
