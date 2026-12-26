@@ -197,4 +197,15 @@ Soup Again = Schon wieder Suppe
 Rain on the Caravan = Regen auf dem Wohnwagen
 Eleven Umbrellas = Elf Schirme
 A Goat Too Many = Eine Ziege zu viel
+Glazed door = Glastür mit Sprossen
+Front door with a hood = Haustür mit Vordach
+Double door = Flügeltür
+Stable door = Stalltür
+Sliding glass door = Schiebetür aus Glas
+Shop window = Schaufenster
+Window down to the floor = Bodentiefes Fenster
+Round window = Rundfenster
+Arched window = Bogenfenster
+Window with shutters = Fenster mit Läden
+Window with a flower box = Fenster mit Blumenkasten
 `);
