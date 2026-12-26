@@ -195,7 +195,7 @@ function snapOf(l) {
 }
 /** what a camera sees, 256 by 170, as text. flash: how much brighter than on the screen */
 function expose(c, flash = 1) {
-  const h = heart.visible; heart.visible = false; renderFrame(scene, c, exposure * flash); heart.visible = h; const o = document.createElement('canvas'), W = canvas3d.width, H = canvas3d.height, w = Math.min(W, H * 1.5), k = w / 1.5; o.width = 256; o.height = 170; o.getContext('2d').drawImage(canvas3d, (W - w) / 2, (H - k) / 2, w, k, 0, 0, 256, 170);
+  const h = heart.visible, R = heart.userData.ring, v = R.visible; heart.visible = R.visible = false; renderFrame(scene, c, exposure * flash); heart.visible = h; R.visible = v; const o = document.createElement('canvas'), W = canvas3d.width, H = canvas3d.height, w = Math.min(W, H * 1.5), k = w / 1.5; o.width = 256; o.height = 170; o.getContext('2d').drawImage(canvas3d, (W - w) / 2, (H - k) / 2, w, k, 0, 0, 256, 170);
   let u = o.toDataURL('image/webp', .62); if (!u.startsWith('data:image/webp')) u = o.toDataURL('image/jpeg', .55); return u.length < 26000 ? u : '';
 }
 const allPics = () => G.homes.flatMap(h => h.id === G.home ? G.pics : h.st?.pics || []);
