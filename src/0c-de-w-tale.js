@@ -33,4 +33,5 @@ It is a neat line, drawn with a ruler. The next morning somebody has written “
 {p} should look for a place after all = {p} soll sich doch etwas Eigenes suchen
 {p} nods as if a train had been announced. The timetable stays on the door. In the evening somebody still knocks before going in. = {p} nickt, als wäre ein Zug angesagt worden. Der Stundenplan bleibt an der Tür hängen. Am Abend klopft trotzdem noch jemand an.
 Kenji has work again and has told nobody that he had none. Vera has made him a sandwich, as she has for six weeks. Today there is a note in it. “I know. I also know that the library is closed on Mondays. Where did you go on Mondays?” = Kenji hat wieder Arbeit und niemandem erzählt, dass er keine hatte. Vera hat ihm ein Brot gemacht, wie seit sechs Wochen. Heute liegt ein Zettel drin. „Ich weiß es. Ich weiß auch, dass die Bibliothek montags zu hat. Wo warst du montags?“
+{p} will not look for anything new for a week, unless you say so. = {p} sucht eine Woche lang nichts Neues, außer du willst es.
 `);
