@@ -116,6 +116,15 @@ const STEPS = [
   async function gone() { gameOver(); await X.nap(); X.shut(); },
 ];
 
+/* A gap the game does not know, {T} for example, or a gap that only the German half has: such a line never matches, or shows its braces */
+{
+  const main = readFileSync(DIR + 'src/0-lang.js', 'utf8'), block = /const SLOT = \{([\s\S]*?)\n\s*\};/.exec(main)[1], known = new Set([...block.matchAll(/(?:^|[\s,])([\w$]): '/g)].map(m => m[1]).concat([...'qrmkduvy'])); let odd = 0;
+  for (const f of readdirSync(DIR + 'src').filter(f => /^0[bc]-de.*\.js$/.test(f))) readFileSync(DIR + 'src/' + f, 'utf8').split('\n').forEach((l, i) => {
+    const at = l.indexOf(' = '); if (at < 0 || /^\s*(const|let|return|\/[/*]|\*)|=>/.test(l)) return; const en = l.slice(0, at), gaps = [...en.matchAll(/\{([^}]*)\}/g)].map(m => m[1]), own = [...l.slice(at + 3).matchAll(/\{([^}]*)\}/g)].map(m => m[1].split(/[.?:|]/)[0]);
+    const bad = gaps.filter(g => !/^.\d?$/.test(g) || !known.has(g[0])).concat(own.filter(g => !gaps.includes(g))); if (bad.length) { odd++; console.log(`  ${f}:${i + 1}  gap {${bad.join('}, {')}} does not exist: ${l.slice(0, 120)}`); }
+  }); console.log(`${odd} German lines with a gap that can never be filled`);
+}
+
 /* ---------- the page ---------- */
 const b = await open(PORT, [1440, 900]), URL_ = process.env.URL_ || 'file://' + encodeURI(DIR + 'Little Lives.html');
 try {

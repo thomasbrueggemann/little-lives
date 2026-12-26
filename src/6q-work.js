@@ -116,7 +116,7 @@ carHook('promote', (g, p) => { const t = g(p); p.job.perf = 25; p.job.good = 0; 
 carHook('fire', (g, p) => { if (p.age === 'elder' && !p.job.pt) p.pension = pensionOf(p); const J = p.job, v = J.pt || !(J.n >= 7 - jobOff(p).length) ? 0 : jobPay(p) * clamp(Math.floor(J.n / 4), 0, 4); if (!J.pt) (p.pastJob = p.pastJob || {})[J.t] = Math.max(0, J.level - 2); g(p); p.idle = 0; if (v) { pay(v); note(`${p.first} gets ${money(v)} of severance pay and a cardboard box`, '📦', p); } });
 carHook('comeHome', (g, p) => {
   const k = p.away?.k, J = k === 'work' && p.job, n = p.needs, add = (a, v) => n[a] = clamp(n[a] + v);
-  if (J) { J.n = (J.n || 0) + 1; p.wdays = (p.wdays || 0) + 1; if (p._mood > 20) J.good = (J.good || 0) + 1; if (J.pace === 'hard') { J.perf += 15; add('energy', -14); add('fun', -10); } else if (J.pace === 'easy') { J.perf = Math.max(-99, J.perf - 13); add('energy', 10); add('fun', 10); } else if (J.pace === 'social') { J.perf -= 4; add('social', 12); } if (J.c === 'half') { J.perf -= 8; for (const a of ['energy', 'hunger', 'fun', 'comfort']) add(a, 14); } }
+  if (J) { J.n = (J.n || 0) + 1; p.wdays = (p.wdays || 0) + 1; if (p._mood > 20) J.good = (J.good || 0) + (J.prep ? 2 : 1); /* prepared for because somebody asked for it: counts twice */ delete J.prep; if (J.pace === 'hard') { J.perf += 15; add('energy', -14); add('fun', -10); } else if (J.pace === 'easy') { J.perf = Math.max(-99, J.perf - 13); add('energy', 10); add('fun', 10); } else if (J.pace === 'social') { J.perf -= 4; add('social', 12); } if (J.c === 'half') { J.perf -= 8; for (const a of ['energy', 'hunger', 'fun', 'comfort']) add(a, 14); } }
   g(p); if (J) workAfter(p, J); else if (k === 'class') classOut(p); else if (k === 'truant') slipOut(p); else if (k === 'odd') oddJobOut(p); else if (k === 'school') schAfter(p);
 });
 function workAfter(p, J) {
@@ -163,7 +163,7 @@ ACTS.worktask = {
   gen: function* (p, o) {
     const s = o.type === 'computer' ? null : findSeat(p, true), ok = o.type === 'computer' ? yield* use(p, o) : s ? yield* use(p, s.o, s.si) : yield* goto(p, cellsAround(o)); if (!ok) return; yield* ownSpot(p); const J = p.job && p.job.task !== day() ? p.job : null, S = !J && p.study; if (!J && !S) return;
     yield* wait(p, 40, { pose: o.type === 'computer' ? 'type' : p._on ? 'sitread' : 'read', prop: o.type === 'computer' ? null : 'book', skill: JOBS[(J || S).t].sk[J ? 0 : 1], rate: .5, r: { fun: -.08 } });
-    if (J && p.job === J) { J.task = day(); J.perf = clamp(J.perf + (drifting(p) ? 5 : 12), -99, 120); bubble(p, WORKTASK[J.t][1]); float(p, '+', '#2f8f83'); ev(p, 'do:worktask'); } else if (S && p.study === S) { S.cw = day(); S.w = (S.w || 0) + 1; bubble(p, '📐'); }
+    if (J && p.job === J) { J.task = day(); J.perf = clamp(J.perf + (drifting(p) ? 5 : 20), -99, 120); if (!drifting(p)) J.prep = 1; bubble(p, WORKTASK[J.t][1]); float(p, '+', '#2f8f83'); ev(p, 'do:worktask'); } else if (S && p.study === S) { S.cw = day(); S.w = (S.w || 0) + 1; bubble(p, '📐'); }
   },
 };
 for (const t in OBJ) if (t === 'computer' || ['table', 'bookcase'].includes(OBJ[t].as || t) && OBJ[t].acts.includes('homework')) OBJ[t].acts = [...OBJ[t].acts, 'worktask'];

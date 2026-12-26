@@ -23,7 +23,6 @@ Bathrobe = Bademantel
 Swimming = Schwimmen
 
 # ---------- the creator and the wardrobe ----------
-{p.s} wardrobe = {p.s} Kleiderschrank
 {p}’s wardrobe = {p.s} Kleiderschrank
 Face = Gesicht
 Hair = Haare

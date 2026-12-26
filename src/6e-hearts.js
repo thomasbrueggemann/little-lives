@@ -137,7 +137,7 @@ function mailRound(H) {
   }
   const D = G.hearts.day, on = (k, n, c) => !(D[k] > day() - n) && chance(c), sad = () => { const l = []; for (const q of towns()) if (grown(q) && atHome(q)) for (const p of fam()) if (pines(q, p)) l.push([q, p]); return l.length && pick(l); };
   if (H < 12 && on('letter', 4, .3)) { const x = sad(); if (x && !G.hearts.mail.some(m => m.a === x[0].id)) { D.letter = day(); letterFrom(x[0].first, pick(COURT)(...x)); G.hearts.mail.push({ a: x[0].id, b: x[1].id, s: G.t, t: G.t + 4300, k: 'due' }); recall(x[1], '💌', `Got a love letter from ${x[0].first}`, 1); } }
-  if (H > 10 && !G.event && on('visit', 3, .12)) { const x = sad(), [q, p] = x || []; if (x && !p.away && !asleep(p) && !present().some(o => !o.hh && !o.svc)) { D.visit = day(); invite(q, pick(EXCUSE)); q.visit = G.t + 150; enqueue(q, hoverAct(p)); } }
+  if (H > 10 && !G.event && on('visit', 3, .12)) { const x = sad(), [q, p] = x || []; if (x && !p.away && !asleep(p) && !present().some(o => !o.hh && !o.svc)) { D.visit = day(); invite(q, EXCUSE[(q.exc = q.exc == null ? irnd(0, EXCUSE.length - 1) : q.exc + 1) % EXCUSE.length]); q.visit = G.t + 150; enqueue(q, hoverAct(p)); } }
 }
 const EXCUSE = ['is returning a bowl. It is not one of yours', 'wants to borrow sugar and has brought sugar', 'happened to be passing, for the fourth time', 'would like to know whether the street is loud enough'];
 const HOVER = [(q, p) => `${q.first} is admiring the lamp next to ${p.first}. For eleven minutes now`, (q, p) => `${q.first} asks ${p.first} about the weather and then about the weather tomorrow`, (q, p) => `${q.first} says goodbye to ${p.first} and stays where ${they(q)} is`];
