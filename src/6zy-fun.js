@@ -54,7 +54,7 @@ function*funWatch(p,o,g,m){
   try{const D=OBJ[o.type],at=[];for(const z of[1.5,2.5,.5])for(const x of[0,-1,1,-2,2]){const[X,Z]=toWorld(o,x,D.d/2+z-.5);at.push([Math.floor(X),Math.floor(Z)]);}
     const hot=new Set((D.slots||[]).filter(s=>s.at).map(s=>pi(...slotCell(o,s)))),no=taken(p),l=at.filter(c=>walkable(...c)&&cost[pi(...c)]<3&&!hot.has(pi(...c))&&!no.has(pi(...c))&&roomAt(...c)===roomAt(...at[0]));if(!l.length||!(yield*goto(p,[l[0]])))return;
     const[x,z]=center(o),low=!grown(p)&&p.age!=='teen',b=low?'fsitw':'arms';p.face=angTo(p,x,z);
-    yield*wait(p,m,{pose:b,r:{fun:.7,social:.4},tick:dt=>{p.face=angTo(p,x,z);if(g.hot>G.t-2.5&&!(p._ch>G.t)){p._ch=G.t+3.5;pose(p,low?'fsitc':chance(.6)?'clap':'cheer');if(chance(.5))bubble(p,pick(g.sad?['😬','🙈','😅']:['👏','😮','😄']));}else if(!(p._ch>G.t)&&p._pose!==b)pose(p,b);},until:()=>g.end||g.k&&o._g!==g||!L.objs.includes(o)});
+    yield*wait(p,m,{pose:b,r:{fun:.7,social:.4},tick:dt=>{p.face=angTo(p,x,z);if(g.hot>G.t-2.5&&!(p._ch>G.t)){p._ch=G.t+3.5;pose(p,low?'fsitc':chance(.6)?'clap':'cheer');if(chance(.5))bubble(p,pick(g.sad?['😬','🙈','😅']:['👏','😮','😄']));}else if(!(p._ch>G.t)&&p._pose!==b)pose(p,b);},until:()=>g.end||(g.k?o._g!==g:g.s0!=null&&byId(g.ids[0])?._cur?.a.o!==o)||!L.objs.includes(o)});
     if(g.end&&!g.sad){pose(p,low?'fsitc':'clap');yield*wait(p,2.5);}
   }finally{g.fans=Math.max(0,(g.fans||0)-1);}
 }
@@ -112,7 +112,7 @@ Object.assign(FUNS,{
   fharp:{n:'Play the harp',ic:'🎶',a:'ctae',ps:'fharp',m:40,sk:'creativity',ad:{fun:30,comfort:4},r:{fun:.7,comfort:.2},t:[1.6,'neat',.25,'e'],hob:'music'},
 });
 Object.assign(PLAYEACH,{
-  fmagic:(p,o,dt,lv,t)=>{const g=p._mgG||(p._mgG={ids:[p.id]});if(t<1&&!g.c){g.c=1;funCrowd(p,o,g,4,q=>q.pers.playful*.2-.6+funKid(q));}const s=Math.floor((t-5)/8);if(s<0||s>2||(g.s??-1)>=s)return;g.s=s;const n=p.mg||0,i=clamp(n-irnd(0,2)+(s===2?1:0),0,7),ok=playLv(p,'charisma',.5-(i-n)*.8)>0;p._act=G.t;p._actd=1.8;
+  fmagic:(p,o,dt,lv,t)=>{let g=p._mgG;if(!g||Math.abs(G.t-t-g.s0)>.5)g=p._mgG={ids:[p.id],s0:G.t-t};if(t<1&&!g.c){g.c=1;funCrowd(p,o,g,4,q=>q.pers.playful*.2-.6+funKid(q));}const s=Math.floor((t-5)/8);if(s<0||s>2||(g.s??-1)>=s)return;g.s=s;const n=p.mg||0,i=clamp(n-irnd(0,2)+(s===2?1:0),0,7),ok=playLv(p,'charisma',.5-(i-n)*.8)>0;p._act=G.t;p._actd=1.8;
     funLater(1000,()=>{const T=FUNTRICK[i];g.hot=G.t;g.sad=!ok;g.ok=(g.ok||0)+ok;bubble(p,ok?T[1]:'😳');if(!ok){playPuff(o,.95,8,[FCR,'#c9302c'],{v:1,up:1.4,g:4,size:.07});needs1(p,'fun',-4);o._rb=i>4?G.t+4:0;return;}
       if(i===3)for(let k=0;k<5;k++)playPuff(o,1+k*.15,3,[FRD,FYE,FBU,FGR],{v:.7,up:1.6,g:2,size:.1,life:1.4});else if(i===4&&speed<3)playFly('fdove',playPt(o,-.1,1,.3),playPt(o,rnd(-1,1),2.6,3),2.2,.5);else if(i===6)o._rb=G.t+6;else playPuff(o,1,26,['#f2d27a','#ffffff','#b48fe8'],{v:1,up:1.6,g:1.6,glow:2.4,size:.05});snd(i===6?'popup1':'whizz1',p);if(i===n&&n<7&&chance(.45+p.skills.charisma*.06)){p.mg=n+1;if(p.hh)note(`Now ${p.first} can do ${FUNTRICK[n][0]}`,'🎩',p);bump(p,'tricks');if(n===6)playOnce(p,'fmg','🐇','Found out where the rabbit is before it is there');}});},
   fharp:(p,o,dt,lv)=>{if(!chance(dt*.12))return;for(const q of present())if(q!==p&&playNear(p,q,8)){if(little(q)||asleep(q)){needs1(q,'comfort',2);if(q.age==='baby')needs1(q,'energy',2);}else if(lv>1){needs1(q,'comfort',2);needs1(q,'fun',1);if(chance(.3))bubble(q,'😌');}else if(!lv&&chance(.4))bubble(q,'🙉');}},
