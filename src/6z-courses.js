@@ -140,8 +140,8 @@ function* coEnd(p, k, D, C, base, o) {
   if (!bad && D.keep && (C.m === 3 || master) && chance(.6) && coKeep(p, D.keep)) { note(`${p.first} has made something worth keeping`, '🎁', p); playOnce(p, 'keep_' + k, '🎁', 'Made something that stayed in the house'); }
   if (!bad && master && q && (p.rel[q.id]?.d || 0) > 25 && chance(.3)) { changeRel(q, p, 7, 3); bubble(q, '💝'); playOnce(q, 'gift_' + k + p.id, '💝', `${p.first} made something and gave it away just like that`); }
 }
-for (const k in COURSE) {
-  const D = COURSE[k], A0 = ACTS[k]; if (!A0) continue;
+const coWrap = k => {
+  const D = COURSE[k], A0 = ACTS[k]; if (!A0) return;
   const g0 = A0.gen;
   A0.gen = function* (p, o, x, A) {
     if (!big(p) && p.age !== 'toddler') return yield* g0(p, o, x, A);
@@ -176,7 +176,7 @@ for (const k in COURSE) {
       p.co = null;
     } finally { if (!r.done) { quit = true; it.return(); } if (p.co === S && !quit) p.co = null; if (p._r && cur && cur !== base) setProp(p._r, null); }
   };
-}
+};for (const k in COURSE) coWrap(k);
 /* lines for the four ways it can end, in the order of the levels of playSay */
 const COICON = { read: '📖', paint: '🎨', piano: '🎹', guitar: '🎸', tv: '📺', game: '🎮', chess: '♟️', toys: '🧸', pinball: '🕹️', dance: '💃', stargaze: '🔭', fish: '🎣', train: '🥊', tinker: '⚙️', meal: '🍳', dinner: '🍲', water: '🌱', pickveg: '🥕', whisk: '🍪', sew: '🧵', typewrite: '⌨️', pottery: '🏺', numbers: '🔢', crayons: '🖍️', shipkit: '⛵' };
 { playTx('cuddly'); for (const k in COURSE) playTxs['co_' + k] = Object.fromEntries(COURSE[k].tx.map((s, i) => [i, [COICON[k] + ' ' + s]])); }
