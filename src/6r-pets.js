@@ -249,7 +249,7 @@ const petKit = () => G.pets.filter(q => q.mum && q.d < 8 && !q.kept);
 /** puppies or kittens */
 function petLitter(q) {
   const dad = petById(q.preg.w) || q, n = irnd(2, 4), o = L.objs.find(o => o.id === q.bed) || petBeds(q)[0]; q.preg = null; if (o && petPath(q, cellsAround(o))) { petOff(q); q.a = null; q.x = cellsAround(o)[0][0] + .5; q.z = cellsAround(o)[0][1] + .5; q._st = null; q._path = null; petLieOn(q, o); } q.a = { k: 'nurse', s: 1, t: 300 };
-  for (let i = 0; i < n; i++) { const w = pick([q, dad]), k = petMake(q.k, { b: w.b, c: w.c, d: 0, mum: q.id, col: null, x: q.x + rnd(-.3, .3), z: q.z + rnd(-.3, .3) }); if (chance(.35)) k.c = irnd(0, petC[k.b].length - 1); for (const p of fam()) k.like[p.id] = 15; if (q.on) { k.on = { ...q.on }; k.a = { k: 'sleep', s: 1, t: rnd(120, 250), v: 'sleep' }; k.bed = o.id; } G.pets.push(k); petLog(k, 'Was born'); }
+  for (let i = 0; i < n; i++) { const w = pick([q, dad]), k = petMake(q.k, { b: w.b, c: w.c, d: 0, mum: q.id, col: null, x: q.x + rnd(-.3, .3), z: q.z + rnd(-.3, .3) }); if (chance(.35)) k.c = irnd(0, petC[k.b].length - 1); for (const p of fam()) k.like[p.id] = 15; if (q.on) { k.on = { ...q.on }; k.a = { k: 'sleep', s: 1, t: rnd(120, 250), v: 'sleep' }; if (o) k.bed = o.id; } G.pets.push(k); petLog(k, 'Was born'); }
   petSay(q, `${q.name} has ${n} little ones. They look like somebody, and nobody says like whom`, '🐾', 1); for (const p of fam()) { ev(p, 'petborn'); if (big(p)) remember(p, '🐾', `${q.name} had ${n} little ones`, 1); } deed('petborn', [q.id]); G.petkit = day() + 4; ui('all');
 }
 /** somebody without an address sits at the door */
