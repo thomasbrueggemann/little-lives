@@ -33,7 +33,7 @@ SIT.fsplash=SIT.fbrush=1;for(const k of['fskate','fpump','fhop','ftug','fhula','
 
 /* --- the games --- */
 Object.assign(FUNG,{
-  framp:{n:'Ride the ramp',ic:'🛹',a:'cta',max:2,sk:'body',ps:p=>p._rf?'fdown':'fskate',fp:0,sp:'fskate',go:7.5,d:6,rd:4,t:[2.5,'active',.4,'t'],hob:'sport',out:1,fan:2,tire:.2,each:(p,o,g,dt)=>{
+  framp:{n:'Ride the ramp',ic:'🛹',a:'cta',max:2,sk:'body',ps:p=>p._rf?'fdown':'fskate',fp:0,sp:'fskate',go:7.5,d:6,rd:4,t:[2.5,'active',.4,'t'],hob:'sport',out:1,fan:2,tire:.1,each:(p,o,g,dt)=>{
     const i=p._on?.si?.[0];if(i===undefined||p._on.o!==o)return;const s=i?1:-1,u=playU(p),lv=p._rl||0,R=p._r;let x=s*1.76,y=.6,air=0,tl=0;
     if(u>=0&&u<1){if(u<.07)x=s*lerp(1.76,1.5,u/.07);else if(u>.94)x=s*lerp(1.5,1.76,(u-.94)/.06);else{const c=cos((u-.07)/.87*FPI*4);x=s*1.5*c;air=Math.max(0,(Math.abs(c)-.93)/.07)*(.04+lv*.13);y=funPipe(x)+air;tl=Math.atan2(funPipe(x+.02)-funPipe(x-.02),.04)*.75;}}
     p._rf=!lv&&u>.45&&u<1;if(p._rf){x=s*.25;y=.03;tl=air=0;}const[X,Z]=toWorld(o,x,i?.42:-.42);p.x=X;p.z=Z;p._y=y;if(R)R.fs=[tl,Math.min(1,air*2)];}},
@@ -42,8 +42,8 @@ Object.assign(FUNG,{
   fsprink:{n:'Run through the sprinkler',ic:'💦',a:'lctae',max:4,sk:'body',ps:'fhop',go:4,d:2,co:0,t:[1.8,'playful',.3,'c'],ts:funWarm,out:1,ok:funWet,hob:'nature',each:(p,o,g,dt)=>{if(p.id!==g.ids[0]||speed>2||!chance(dt*22))return;const[x,z]=center(o),a=G.t*3.1+(chance(.5)?FPI:0),v=2.2;burst(x+sin(a)*.2,.28,z+cos(a)*.2,1,['#d8f1fa'],{v:.2,up:3,g:7,size:.035,life:1});burst(x+sin(a)*v*.5,1.05,z+cos(a)*v*.5,2,['#d8f1fa','#eefaff'],{v:.5,up:.2,g:6,size:.035,life:.7});}},
   fcastle:{n:'Build a sandcastle',ic:'🏰',a:'lctae',max:4,sk:'creativity',ps:'crouch',go:4,d:1,co:1.5,t:[2.1,'playful',.2,'c'],ts:()=>isWinter()?.1:1,out:1,ok:()=>WX.rain<.15,hob:'art'},
   figlo:{n:'Sit in the igloo',ic:'🧊',a:'ctae',max:3,sk:'charisma',ps:'fsitw',go:8,d:2,co:0,t:[2.4,'playful',.2,'c'],hob:'nature'},
-  ftug:{n:'Pull at the rope',ic:'🪢',a:'ctae',max:6,sk:'body',ps:'ftug',go:2.6,d:1.8,rd:4,need:1,t:[2,'active',.3,'c'],hob:'sport',out:1,tire:.3},
-  fhula:{n:'Swing the hoop',ic:'⭕',a:'ctae',max:4,sk:'body',ps:'fhula',go:3.4,d:2,rd:5,t:[2,'active',.2,'c'],hob:'sport',tire:.15},
+  ftug:{n:'Pull at the rope',ic:'🪢',a:'ctae',max:6,sk:'body',ps:'ftug',go:2.6,d:1.8,rd:4,need:1,t:[2,'active',.3,'c'],hob:'sport',out:1,tire:.15},
+  fhula:{n:'Swing the hoop',ic:'⭕',a:'ctae',max:4,sk:'body',ps:'fhula',go:3.4,d:2,rd:5,t:[2,'active',.2,'c'],hob:'sport',tire:.07},
   fguest:{n:'Look in quietly',ic:'🤫',a:'lctae',max:3,sk:'logic',ps:'fpeer',go:7,d:2,co:3.4,t:[1.1,'active',-.15,'le'],hob:'nature',out:1},
   flemon:{n:'Sell lemonade',ic:'🍋',a:'ct',max:2,sk:'charisma',ps:'fsell',go:8,d:2.4,co:0,t:[2,'outgoing',.3,'c'],ts:()=>isWinter()?.1:.6+funWarm()*.5,out:1,v:0,ok:p=>p.hh},
   fflea:{n:'Sell old things',ic:'🏷️',a:'tae',max:2,sk:'charisma',ps:'fsell',go:9,d:2.4,co:0,t:[1.5,'outgoing',.3,'e'],hob:'collect',out:1,v:0,ok:(p,o)=>p.hh&&funLeft(o)>0&&WX.rain<.2},
@@ -110,7 +110,7 @@ playHook('hourly',(f,h)=>{f(h);if(!G||!L||G.out)return;const D=day(),S=seasonNow
 });
 OUTDO.figloo={n:'Build an igloo',ic:'🧊',ok:()=>snowOn()>.35&&!L.objs.some(o=>o.type==='figloo'),w:p=>youngish(p)+p.pers.playful*.3+p.skills.mechanical*.15-1.8,*gen(p){
   let c=null;for(let i=0;i<60&&!c;i++){const x=irnd(1,LW-4),z=irnd(1,LD-4);if(canPlace('figloo',x,z,0)&&!roomAt(x,z)&&!roomAt(x+1,z+1)&&!L.floor[idx(x,z)])c=[x,z];}if(!c)return bubble(p,'🤷');const at={x:c[0]+1,z:c[1]+1},pals=present().filter(q=>q!==p&&(q.age==='child'||q.age==='teen'||q.pers.playful>6)&&big(q)&&playIdle(q)&&playNear(p,q,16)).slice(0,2);
-  const S={n:0},help=function*(a){if(!(yield*goto(a,[[c[0]-1,c[1]],[c[0]+2,c[1]+1],[c[0],c[1]+2]].filter(e=>walkable(...e)&&!taken(a).has(pi(...e))))))return;a.face=angTo(a,at.x,at.z);for(const[ps,m]of[['crouch',10],['sweep',6],['cook',9],['crouch',8]])if(S.n<100)yield*wait(a,m,{pose:ps,r:{fun:1.2,energy:-.1,social:.3},until:()=>S.n>=100,tick:dt=>{S.n+=dt*(2.2+a.skills.mechanical*.2);if(chance(dt*3))burst(at.x+rnd(-.8,.8),.2+S.n*.007,at.z+rnd(-.8,.8),1,['#ffffff'],{v:.4,up:.6,size:.08,g:3,life:.6});}});};
+  const S={n:0},help=function*(a){if(!(yield*goto(a,[[c[0]-1,c[1]],[c[0]+2,c[1]+1],[c[0],c[1]+2]].filter(e=>walkable(...e)&&!taken(a).has(pi(...e))))))return;a.face=angTo(a,at.x,at.z);for(const[ps,m]of[['crouch',10],['sweep',6],['cook',9],['crouch',8]])if(S.n<100)yield*wait(a,m,{pose:ps,r:{fun:1.2,energy:-.05,social:.3},until:()=>S.n>=100,tick:dt=>{S.n+=dt*(2.2+a.skills.mechanical*.2);if(chance(dt*3))burst(at.x+rnd(-.8,.8),.2+S.n*.007,at.z+rnd(-.8,.8),1,['#ffffff'],{v:.4,up:.6,size:.08,g:3,life:.6});}});};
   for(const q of pals){if(q._cur?.a.auto)finish(q,true);enqueue(q,{n:'Build an igloo',ic:'🧊',key:'outdo',auto:true,gen:help},true);}yield*help(p);if(S.n<60||!canPlace('figloo',...c,0)||L.objs.some(o=>o.type==='figloo'))return;const o=addObj('figloo',...c,0,0,{by:p.id});lotVer++;bubble(p,'🧊');yield*wait(p,3,{pose:'cheer'});playOnce(p,'figl','🧊',pals.length?'Built an igloo with help and lived in it until supper':'Built an igloo alone and lived in it until supper');note(pals.length?`${p.first} and ${pals[0].first} have built an igloo. There is already a rule about shoes`:`${p.first} has built an igloo and is not at home for anybody`,'🧊',p);enqueue(p,objAct('figlo',o,true));}};
 
 /* --- the parts that change --- */

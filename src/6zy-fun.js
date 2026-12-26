@@ -75,7 +75,7 @@ const funLater=(m,f)=>setTimeout(()=>{if(G&&L)f();},speed>2?0:m/Math.max(1,speed
 /* --- together --- */
 Object.assign(FUNG,{
   fslot:{n:'Race the slot cars',ic:'🏎️',a:'ctae',max:2,sk:'mechanical',ps:'fgrip',go:2.6,d:2,rd:5,t:[2.5,'playful',.3,'ct'],hob:'games',bad:.02},
-  fdance:{n:'Dance on the mat',ic:'🕺',a:'cta',max:2,sk:'body',ps:'fstep',go:4,d:2.4,rd:4,t:[2.3,'active',.35,'t'],hob:'music',tire:.25,fan:1},
+  fdance:{n:'Dance on the mat',ic:'🕺',a:'cta',max:2,sk:'body',ps:'fstep',go:4,d:2.4,rd:4,t:[2.3,'active',.35,'t'],hob:'music',tire:.12,fan:1},
   fkar:{n:'Sing karaoke',ic:'🎤',a:'ctae',max:3,sk:'charisma',ps:p=>playU(p)>=0?'fsing':p._pg?.hot>G.t-2?'clap':'fsway',go:14,d:12.5,rd:1,t:[1.6,'outgoing',.45,'t'],hob:'music',fan:3,fp:funGroan,sp:'bow'},
   ftower:{n:'Build the wobble tower',ic:'🧱',a:'ctae',max:4,sk:'mechanical',ps:'fgrab',go:3,d:2.2,rd:99,t:[2.2,'playful',.25,'c'],hob:'games',need:1,fp:'fflub',sp:'cheer'},
   fskit:{n:'Play skittles',ic:'🎳',a:'ctae',max:4,sk:'body',ps:'fbowl',go:4,d:2,rd:5,t:[2.5,'outgoing',.25],hob:'sport',fan:1,sp:'cheer',fp:funGroan,face:(p,o)=>toWorld(o,0,-2)},
