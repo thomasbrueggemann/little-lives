@@ -45,6 +45,8 @@ const MIGRATE = { // from version n to n + 1. 3 has storeys, cars and illness, 4
   1: d => { d.opts = d.opts || {}; d.bill = d.bill || 0; },
 };
 const SAVE_OPTS = { aging: true, will: true, music: .5, sound: .7, season: 'auto', gfx: 'auto', walls: 'cut' };
+/** what is called something else today, wherever an old save has written it down: memories, news, the ghosts’ stories */
+const RENAMED = [[/\bPenny Market/g, 'Halfpenny Market'], [/^Lifetime want: /, 'Life wish: '], [/: Law & Order$/, ': Policing'], [/, (\w+) first and last\. /, (m, k) => ASPS[k] ? `, ${ASPS[k].n.toLowerCase()} first and last. ` : m]];
 /** throws if d cannot be played; otherwise upgrades it and mends small gaps */
 function checkSave(d) {
   const ok = v => typeof v === 'number' && isFinite(v), no = t => { throw new Error(t); }, list = v => Array.isArray(v) ? v : [];
@@ -58,7 +60,7 @@ function checkSave(d) {
     for (const k of ['wants', 'fears', 'mem', 'kissed', 'parents', 'likes']) p[k] = list(p[k]); p.rel = p.rel || {}; for (const k of ['x', 'z', 'face', 'days', 'aspS', 'aspPts', 'wantsDone', 'life']) if (!ok(p[k])) p[k] = { x: 13.5, z: LD + 1.5 }[k] || 0;
     if (!ASPS[p.asp]) p.asp = grown(p) || p.age === 'teen' ? 'family' : 'growup'; if (p.job && !JOBS[p.job.t]) p.job = null; if (p.job) p.job.level = clamp(p.job.level | 0, 0, JOBS[p.job.t].t.length - 1); p.first = p.first || '?'; p.last = p.last || d.fam || ''; if (p.grade != null && !ok(p.grade)) p.grade = 70;
   }
-  const shave = v => { if (v && typeof v === 'object') { if (typeof v.beard === 'number') v.beard = beardFix(v.beard); for (const k in v) shave(v[k]); } }; shave(d); // family, neighbours, the dead and whatever else remembers a face
+  const shave = v => { if (v && typeof v === 'object') { if (typeof v.beard === 'number') v.beard = beardFix(v.beard); for (const k in v) if (typeof v[k] === 'string') { if (v[k].length < 4000) for (const [a, b] of RENAMED) v[k] = v[k].replace(a, b); } else shave(v[k]); } }; shave(d); // family, neighbours, the dead and whatever else remembers a face
   if (!ok(d.money)) d.money = 0; d.fam = String(d.fam || d.people.find(p => p.hh).last); d.opts = { ...SAVE_OPTS, ...d.opts }; for (const k in SAVE_OPTS) if (d.opts[k] == null || (k === 'music' || k === 'sound') && !ok(d.opts[k])) d.opts[k] = SAVE_OPTS[k]; if (d.opts.gfx !== 'auto' && !QUALITY[d.opts.gfx]) d.opts.gfx = 'auto'; if (!d.people.some(p => p.id === d.sel && p.hh)) d.sel = d.people.find(p => p.hh).id; return d;
 }
 
