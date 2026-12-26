@@ -216,7 +216,7 @@ function clothFns(P, F, top, bottom) {
     suit: () => also(mk({ o: .015, loose: .45, sl: full - .02, so: .006, hem: .83, nk, nd }), null, (x, y, z) => Math.max(Math.abs(x) - (y - 1.13 * q) * .3, .02 - z, 1.13 * q - y)),
     shirt: () => mk({ o: .0125, loose: .5, sl: full - .014, so: .009, hem: .845, nk, nd }),
     polo: () => mk({ o: .0125, loose: .5, sl: .155 * q, so: .009, hem: .9, nk, nd }),
-    tank: () => also(mk({ o: .0115, loose: .35, hem: .9, nk, nd }), null, (x, y, z) => armhole(x, y, z, .062)),
+    tank: () => also(mk({ o: .0115, loose: .35, hem: .9, nk, nd, nape: f ? 0 : .007 }), null, (x, y, z) => armhole(x, y, z, .062)),
     swimsuit: () => { const T1 = F.torsoOf(0), leg = (x, y) => y - (.835 * q + Math.max(0, Math.abs(x) - .03 * w) * .9); return cutCloth((x, y, z) => smax(T1(x, y, z) - .004 * t, -leg(x, y) - .03, .006), (x, y, z) => Math.min(neckCut(x, y, z, nk, nd), armhole(x, y, z, .066), leg(x, y))); },
     jacket: () => mk({ o: .017, loose: .55, sl: full - .01, so: .01, hem: .93, nk, nd }),
     turtleneck: () => also(mk({ o: .0115, loose: .35, sl: full - .012, so: .004, hem: .905 }), s => (x, y, z) => smin(s(x, y, z), smax(F.neck(x, y, z) - .0075 * t, y - 1.49 * q, .008), .02 * t), (x, y) => 1.466 * q - y),
@@ -606,21 +606,33 @@ function glassesGeo(k, m) {
   const p = [], n = [], ix = []; for (const s of [1, -1]) { const o = p.length / 3, c = at(s, 0).add(at(s, Math.PI)).multiplyScalar(.5); p.push(c.x, c.y, c.z + .0015); n.push(0, .1, 1); for (let i = 0; i <= 28; i++) { const v = at(s, i / 28 * 6.2832); p.push(v.x, v.y, v.z); n.push((v.x - c.x) * 9, .1 + (v.y - c.y) * 9, 1); if (i) s > 0 ? ix.push(o, o + i, o + i + 1) : ix.push(o, o + i + 1, o + i); } }
   const lens = new THREE.BufferGeometry(); lens.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); lens.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); lens.setIndex(ix); return [joinRigid(fr), lens];
 }
+/** a top without sleeves: neither its cloth nor the skin that lies under it follows the arm, or the ragged end of the skin comes out at the armpit when the arm hangs down */
+function offArm(g, P, f) {
+  const p = g.attributes.position, si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array;
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i); if (y < 1.0 * P.q || y > 1.5 * P.q) continue; const s = f ? sstep(.004 * P.t, -.006 * P.t, f(p.getX(i), y, p.getZ(i))) : 1; if (s <= 0) continue; let out = 0, big = -1;
+    for (let k = i * 4; k < i * 4 + 4; k++) if (si[k] === BI.armL || si[k] === BI.armR || si[k] === BI.foreL || si[k] === BI.foreR) { out += sw[k] * s; sw[k] *= 1 - s; } else if (big < 0 || sw[k] > sw[big]) big = k;
+    if (out > 0) { if (big < 0) big = i * 4; if (sw[big] <= 0 || big === i * 4 && sw[big] <= 0) si[big] = BI.chest; sw[big] += out; }
+  }
+  return g;
+}
 /** builds the full figure for a person's look; returned rig is animated by animate() */
 function buildRig(l0, age, g) {
   const l = fullLook(l0), P = proportions(age, g, l.build, l.preg), F = bodyFns(P), T = { ...l }, tiny = little({ age }), swim = l.outfit === 'swim';
   if (tiny && !isDress(l)) { if (l.top === 'suit' || l.top === 'jacket') T.top = 'hoodie'; if (/skirt/.test(l.bottom)) T.bottom = 'shorts'; }
   if (swim) { if (g !== 'f') T.top = null; else T.bottom = null; } else if (l.top === 'swimsuit') T.top = 'tank';
   const one = isDress(T), key = [age, g === 'f' && P.f, P.bu + 'b' + P.pr, T.top, one ? '' : T.bottom].join(), K = clothFns(P, F, T.top, one ? null : T.bottom), q = P.q, X = P.wr[0] + .05, hh = .0132 * Math.max(.62, P.t), wx = 1 + .1 * Math.max(0, P.bu), lo = [-X, .05 * q, -.25 * P.t * wx - .02], hi = [X, 1.62 * q, .24 * P.t * wx + .02], G0 = new THREE.Matrix4();
+  const bareArm = K.top && (K.cut ? !K.cut.sl : /^(tank|sundress|swimsuit)$/.test(T.top));
   const body = shape('body' + key, () => {
     const f = (x, y, z) => { let d = F.torso(x, y, z); if (y > .7 * q) d = smin(d, F.arm(x, y, z), .032 * P.t); if (y < 1.05 * q) d = smin(d, F.bare(x, y, z), .03 * P.t); return y > 1.25 * q ? smin(d, F.neck(x, y, z), .04 * P.t) : d; };
     const under = (x, y, z) => (K.top && K.top(x, y, z) < -.007) || (K.bottom && K.bottom(x, y, z) < -.007);
     const short = (K.skirt || K.dress) && !under(.09 * P.w, P.knee - .07 * q, 0), hide = (x, y, z) => !(short && y < .74 * q) && under(x, y, z); // a short skirt leaves the thighs there to be looked at from below the hem
-    const m = skin(meshSDF(f, lo, hi, hh, hide, 1), P), hand = handGeo(), s = P.hand, parts = [[m, G0, null]];
+    const m = skin(meshSDF(f, lo, hi, hh, bareArm ? (x, y, z) => hide(x, y, z) && !(y > 1.1 * q && K.top.keep(x, y, z) < .04 && Math.abs(x) > .06 * P.t) : hide, 1), P), hand = handGeo(), s = P.hand, parts = [[m, G0, null]];
+    if (bareArm) offArm(m, P, K.top);
     for (const [sx, b] of [[1, BI.handL], [-1, BI.handR]]) parts.push([hand, new THREE.Matrix4().makeTranslation(sx * P.wr[0], P.wr[1], 0).multiply(new THREE.Matrix4().makeRotationZ(sx * APOSE)).multiply(new THREE.Matrix4().makeScale(s * sx, s, s)), b]);
     return joinRigid(parts);
   });
-  const top = K.top && shape('top' + key, () => skin(meshCloth(K.top, [lo[0], (K.y0 ?? (K.dress ? .4 : .75)) * q, lo[2] - (K.wd ?? (K.dress ? .04 : 0))], [hi[0], 1.55 * q, hi[2] + (K.wd ?? (K.dress ? .03 : 0))], hh * (K.fine || .88), 1), P, K.skin ?? (K.dress ? 'skirt' : '')));
+  const top = K.top && shape('top' + key, () => (bareArm ? g1 => offArm(g1, P) : g1 => g1)(skin(meshCloth(K.top, [lo[0], (K.y0 ?? (K.dress ? .4 : .75)) * q, lo[2] - (K.wd ?? (K.dress ? .04 : 0))], [hi[0], 1.55 * q, hi[2] + (K.wd ?? (K.dress ? .03 : 0))], hh * (K.fine || .88), 1), P, K.skin ?? (K.dress ? 'skirt' : ''))));
   const bw = K.bw || (K.skirt ? .28 : .22 * wx), bot = K.bottom && shape('bot' + key, () => skin(meshCloth(K.bottom, [-bw * P.t, .05 * q, lo[2] - (K.bz || 0)], [bw * P.t, 1.05 * q, hi[2] + (K.bz || 0)], hh, 1), P, K.bskin ?? (K.skirt ? 'skirt' : '')));
   const rigidTo = (g1, b) => { const n = g1.attributes.position.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = b; sw[i * 4] = 1; } g1.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g1.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); return g1; };
   const shirt = K.shirt && shape('shirt' + key, () => skin(meshCloth(K.shirt, [-.15, (K.sy || 1) * q, -.02], [.15, 1.55 * q, .22], .009, 1), P));
