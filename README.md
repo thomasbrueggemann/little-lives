@@ -14,6 +14,8 @@
 | ![An evening at the fair with a big wheel and a carousel](images/fair.jpg) | ![A lake with rowing boats, a campfire and a beach](images/lake.jpg) |
 | ![The family outside the snowy cottage](images/winter.jpg) | ![The public baths with a pool and a slide](images/baths.jpg) |
 
+![Tug-of-war, a paddling pool and a lemonade stand in front of the cottage](images/garden.jpg)
+
 ![A neighbour brings a cake and a question about the past](images/story.jpg)
 
 ## What you can do
@@ -25,11 +27,12 @@
 - **Go to work.** Sixteen careers with ten steps each, colleagues with names, small jobs, evening classes, or a shop of your own. Now and then something happens that no training prepared you for.
 - **Cook, garden and celebrate.** More than seventy dishes, vegetable beds, a grill, dinner parties, birthdays, weddings, costume parties and the feast days of the lane.
 - **Go out.** Park, lake, baths, café, restaurant, market, library, gym, two clubs, a fashion shop, a museum, allotments and a fair. Go alone, with friends or on a date, or take a holiday from the station.
+- **Play.** Tug-of-war, a puppet theatre, karaoke, a skateboard ramp, sandcastles until the rain comes, a lemonade stand that earns a little. Beginners fail in public, masters show off.
 - **Keep animals.** Dogs and cats with a character of their own, tricks to learn and bad habits to lose.
 - **Own a car.** Drive to work and into town, teach a teenager to drive, or restore a rusty classic.
 - **Meet the neighbours.** Eight households have homes, secrets, old feuds and a story that starts when you play them. Your choices are remembered and come back days later.
 - **Expect surprises.** Burglars, kitchen fires, colds, a visit from the bailiff, ghosts, and odder things that follow rules you can find out. How often the odd things happen is up to you.
-- **Build and furnish.** Up to three storeys, straight and winding stairs, balconies, roofs, fences, garages and swimming pools, and more than four hundred things to buy. Or move into one of 25 finished houses.
+- **Build and furnish.** Up to three storeys, straight and winding stairs, balconies, roofs, fences, garages and swimming pools, and more than five hundred things to buy, with a search that understands “red armchair” and “something to cook with”. Or move into one of 25 finished houses.
 - **Watch the day go by**, with sunlight through the windows, lamps at night, fog, storms, autumn leaves and snow.
 
 ## Controls

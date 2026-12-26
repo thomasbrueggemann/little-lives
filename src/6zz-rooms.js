@@ -18,9 +18,9 @@ function roomLook(o){
   if(roomKind(t)==='painting'||ROOMTILT[t]){const a=(o.qt||0)*Math.PI/180,y=1.62,s=Math.sin(a)*y,m=o._m,[cx,cz]=center(o),r=o.r*Math.PI/2;m.rotation.z=a;m.position.set(cx+(o.ox||0)+s*Math.cos(r),.012+objY(o)+y*(1-Math.cos(a)),cz+(o.oz||0)-s*Math.sin(r));}
 }
 const ROOMTILT={poster:1,bigart:1,portrait:1,diploma:1,photos:1},roomGeo={};
-/** the same leaves, hanging; made once for each kind and stage */
+/** the same leaves, hanging; made once for each kind and stage, and for each plant that exists only once */
 function roomWilt(o,n){
-  const k=o.type+(o.c||0),base=objModel(o.type,o.c||0).children,g=roomGeo[k+n]||(roomGeo[k+n]=base.map(m=>{
+  const one=OBJ[o.type].gen,k=one?[o.type,o.c||0,o.sd,o.sz,one==='season'?seasonNow():'','/'].join():o.type+(o.c||0),base=(one?styModel(o.type,o.c||0,o.sd,o.sz):objModel(o.type,o.c||0)).children,g=one&&!n?base.map(m=>m.geometry):roomGeo[k+n]||(roomGeo[k+n]=base.map(m=>{
     if(!n||!m.isMesh||!m.geometry.attributes.color)return m.geometry;const q=m.geometry.clone(),P=q.attributes.position,K=q.attributes.color,rim=ROOMVASE[o.type],hang=o.type==='hangpl';
     for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i),r=K.getX(i),h=K.getY(i),b=K.getZ(i);const green=h>r*1.05&&h>b*1.05,cut=rim&&y>rim+.03;if(!green&&!cut)continue;const d=Math.hypot(x,z);
       if(cut){const u=y-rim;y=rim+u*(n>1?.5:.8)-d*(n>1?.5:.2);const w=1+u*(n>1?1.5:.7);x*=w;z*=w;}else if(hang)y+=(2-y)*(y<1.9?.18*n:0);else{y=Math.max(.05,y-Math.pow(d,1.15)*(n>1?1:.45));x*=1-.1*n;z*=1-.1*n;}
@@ -34,7 +34,7 @@ buildHook('meshObj',(g,o)=>{const m=g(o);o._wm=null;roomLook(o);return m;});
 let roomNight=0,roomUp=new Set();
 const roomFlame=t=>t==='candle'||t==='candelab',roomLit=o=>OBJ[o.type].light&&(OBJ[o.type].cat==='light'||roomFlame(o.type))&&!OBJ[o.type].fire;
 /** is this lamp out? In the evening they go on by themselves; candles only burn for somebody, and when the whole house sleeps it is dark */
-function roomDark(o){if(o.qs===0)return true;if(o.qs===1)return false;const r=roomOfO(o);if(roomFlame(o.type))return!(o.ql>G.t)&&!roomUp.has(r);return roomNight&&!roomUp.has(r)&&o.type!=='nightlight';}
+function roomDark(o){if(o.qs===0)return true;if(o.qs===1)return false;const r=roomOfO(o);if(!r)return false;if(roomFlame(o.type))return!(o.ql>G.t)&&!roomUp.has(r);return roomNight&&!roomUp.has(r)&&o.type!=='nightlight';}
 buildHook('candleLit',(g,o)=>!G||G.out?g(o):o.qs===0||(OBJ[o.type].warm&&!roomFlame(o.type)?false:g(o)||roomDark(o)));
 {const sw=(l,v)=>{for(const o of l)if(v==null)delete o.qs;else o.qs=v;snd('switch',l[0]&&{x:l[0].x,z:l[0].z});};
 ACTS.lampsw={n:'The light',ic:'💡',ok:()=>!G.out&&(hourDark()||hour()>16),*gen(){},to(p,o){
@@ -203,7 +203,7 @@ POSE.ctlean=(T,t,r)=>{POSE.idle(T,t,r);T.root[0]=.12;T.legL[0]=-.1;T.legR[0]=.02
 GEAR.beatrug=[['beater',()=>[C(.011,.34,'wood:#c9a26a',0,0,0),playTorus(.075,.012,'wood:#c9a26a',0,.41,0),playTorus(.036,.01,'wood:#c9a26a',0,.4,0)],'handR',m=>gearSet(m,.01,-.12,.02,1.5,0,.2)]];
 GEAR.rugroll=[['rugr',()=>[rot(C(.095,1.5,'fab:#b4553f',0,-.75,0,.095,16),0,0,Math.PI/2),[-.5,.5].map(x=>rot(C(.098,.05,'fab:#f0e2c4',x,-.025,0,.098,16),0,0,Math.PI/2)),rot(C(.05,1.51,'fab:#e6d6b4',0,-.755,0,.05,12),0,0,Math.PI/2)],'g',(m,p)=>gearSet(m,0,p._r.y+1.09*p._r.P.q,.33*p._r.P.q)]];
 /** the rug itself over a bar in the garden, for as long as it is beaten */
-function roomHang(o,p){const g=new THREE.Group(),m=objModel(o.type,o.c||0),b=new THREE.Box3().setFromObject(m),w=(b.max.x-b.min.x),d=(b.max.z-b.min.z),k=Math.min(1,1.9/w,1.45/d);m.scale.setScalar(k);m.rotation.x=-Math.PI/2;m.position.set(0,1.62-d*k/2,0);const back=R(w*k,d*k,.012,shade('fab:#b9a27c',.8),0,1.62-d*k,.012,.004);const f=geoObj('rugbar',()=>[[-1.05,1.05].map(x=>[C(.032,1.72,'metal:#6d747b',x,0,0),R(.09,.03,.6,'metal:#6d747b',x,0,0,.012)]),rot(C(.026,2.2,'metal:#6d747b',0,.55,0),0,0,Math.PI/2)]);g.add(m,back,f);g.position.set(p.x,wyOf(p.z),wzOf(p.z)+.72);playG.add(g);return g;}
+function roomHang(o,p){const g=new THREE.Group(),m=OBJ[o.type].gen?styModel(o.type,o.c||0,o.sd,o.sz).clone():objModel(o.type,o.c||0),b=new THREE.Box3().setFromObject(m),w=(b.max.x-b.min.x),d=(b.max.z-b.min.z),k=Math.min(1,1.9/w,1.45/d);m.scale.setScalar(k);m.rotation.x=-Math.PI/2;m.position.set(0,1.62-d*k/2,0);const back=R(w*k,d*k,.012,shade('fab:#b9a27c',.8),0,1.62-d*k,.012,.004);const f=geoObj('rugbar',()=>[[-1.05,1.05].map(x=>[C(.032,1.72,'metal:#6d747b',x,0,0),R(.09,.03,.6,'metal:#6d747b',x,0,0,.012)]),rot(C(.026,2.2,'metal:#6d747b',0,.55,0),0,0,Math.PI/2)]);g.add(m,back,f);g.position.set(p.x,wyOf(p.z),wzOf(p.z)+.72);playG.add(g);return g;}
 
 /* key, how it went, picture, what is said */
 const ROOMTX=String.raw`

@@ -289,7 +289,7 @@ function noRoom(t, x, z, r) {
 const paperWork = (r, f) => { const l = []; for (const k in L.walls) sides(k).forEach((c, i) => { if ((inLot(...c) ? roomOf[idx(...c)] : 0) === r && (r || lvl(+k.slice(k.indexOf(',') + 1)) === seen) && L.walls[k][i ? 'b' : 'a'] !== f) l.push([k, i ? 'b' : 'a']); }); return l; };
 /** the tiles that would change with this flooring */
 const floorWork = whole => { const [x0, z0, x1, z1] = tool.rect, c = tool.at0, r = (whole || tool.f && tool.all !== false && x0 === x1 && z0 === z1) && c && inLot(...c) ? roomOf[idx(...c)] : 0, l = []; if (r) { for (let i = 0; i < LW * ROWS; i++) if (roomOf[i] === r) l.push(i); } else for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) l.push(idx(x, z)); return l.filter(i => (L.floor[i] || 0) !== (tool.f || 0)); };
-const OPENING = { door: [1, 120], window: [2, 90], arch: [3, 60] }, openingOf = (t, s) => t ? (Object.values(OPENING).find(o => o[0] === t)?.[1] || 0) + openX(s) : 0;
+const OPENING = { door: [1, 120], window: [2, 90], arch: [3, 60] }, openingOf = (t, s) => t ? (Object.values(OPENING).find(o => o[0] === t)?.[1] || 0) + (openKind(s)?.t === t ? openX(s) : 0) : 0;
 function placeCell(g) { const [w, d] = foot({ type: tool.t, r: tool.r }); return [Math.floor(g[0] - w / 2 + .5), Math.floor(g[1] - d / 2 + .5)]; }
 /** wall ornaments turn to face away from the nearest wall */
 function autoFace(x, z) { if (OBJ[tool.t].layer !== 'wall') return; for (const k of [tool.r, 0, 1, 2, 3]) { const w = L.walls[backEdge({ x, z, r: k })]; if (w && !w.t) { tool.r = k; return; } } }

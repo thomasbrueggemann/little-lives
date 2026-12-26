@@ -119,7 +119,7 @@ Object.assign(OBJ,{
   ffrog:{n:'Frog pond',cat:'garden',p:260,w:2,d:2,env:5,cols:['#a8a49a','#c9b08a','#7d8a96'],slots:playAt([-.5,1.5],[.5,1.5],[1.5,.5],[-1.5,.5]),acts:['fguest'],d1:'One puts water in and waits. The orchestra comes by itself.'},
 });
 { // words to be found by in the catalogue, and for whom
-  const M='money|earn|geld|verdienen',N='animal|tier|nature|natur',W={framp:'teenager|halfpipe|skater',frocket:'space|weltraum',fpool:'swim|baden|schwimmen|water|wasser|summer|sommer',fsprink:'water|wasser|summer|sommer|hitze',ftug:'team',flemon:M+'|sell',fflea:M+'|sell|flohmarkt',fshine:M+'|schuhe putzen',fhog:N,fbat:N+'|bats',fnest:N+'|birds|vogel|vogelhaus',ffrog:N,
+  const M='money|earn|geld|verdienen',N='animal|tier|nature|natur',W={framp:'teenager|halfpipe|skater',frocket:'space|weltraum',fpool:'swim|swimming|baden|schwimmen|water|wasser|summer|sommer',fsprink:'water|wasser|summer|sommer|hitze',ftug:'team',flemon:M+'|sell',fflea:M+'|sell|flohmarkt',fshine:M+'|schuhe putzen|shoe|shoes',fhog:N,fbat:N+'|bats',fnest:N+'|birds|vogel|vogelhaus',ffrog:N,
     fslot:'racing|autorennen',ftower:'blocks|bricks|geschick',fskit:'bowling|ninepins|kegeln',fmagic:'tricks|zaubern',fkar:'sing|singing|singen',fharp:'music|musik',fdance:'dance|tanzen|sport',fpuppet:'theatre|theater',fpaint:'paint|malen',fradio:'friends|funken',fmicro:N+'|science|forschen',fants:N+'|insects|insekten',fbonsai:'plant|pflanze|zen',fdummy:'sewing|clothes|kleid|kleider|nahen',fsoap:'gift|geschenk',fpress:'printing|newspaper|zeitung|drucken',fginger:'drink|brew|getrank|brauen',fweather:'science|forschen',fdetect:'treasure|schatz|suchen'};
   for(const k in W)OBJ[k].wd=W[k];OBJ.fdetect.ages='tae';
 }

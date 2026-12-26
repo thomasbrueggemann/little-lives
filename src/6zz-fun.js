@@ -12,7 +12,7 @@
   }
   for(const k in FUNS){
     const D=PLAYS[k]=FUNS[k],ta=playTaste(...D.t||[1]);
-    ACTS[k]={n:D.n,nm:D.nm,ic:D.ic,ad:D.ad,v:D.v??1,to:D.to,auto:(p,o)=>worn(p)?-999:D.auto?D.auto(p,o):0,ok:(p,o)=>playFits(D.a,p)&&!o.broken&&(!D.out||!hourDark())&&(!D.ok||D.ok(p,o)),gen:(p,o,x,A)=>playSolo(p,o,x,A,k)};
+    ACTS[k]={n:D.n,nm:D.nm,ic:D.ic,ad:D.ad,v:D.v??1,to:D.to,auto:(p,o)=>worn(p)?-999:D.auto?D.auto(p,o):0,ok:(p,o)=>playFits(D.a,p)&&!o.broken&&(!D.out||!hourDark())&&(!D.ok||D.ok(p,o)),gen:(p,o,x,A)=>playSolo(p,o,x?.[2],A,k)};
     TASTE[k]=p=>ta(p)*(D.ts?D.ts(p):1)*playOft(p,k)*mild(p);if(D.on)for(const t of[D.on].flat())OBJ[t].acts=[...OBJ[t].acts,k];
   }
   for(const T of[FUNG,FUNS])for(const k in T){const h=T[k].hob;if(!h)continue;HOBBY_OF[k]=h;WHIMKIND[k]=wh[h];if(T[k].out)WHIMOUT.add(k);if(T[k].call)CALLOF[k]=h;}
