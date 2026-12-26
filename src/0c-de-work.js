@@ -1202,7 +1202,7 @@ The teacher has collected the note, and the two of you. = Der Zettel wurde einge
 The hamster of the class has escaped. Everybody is standing on a chair. = Der Klassenhamster ist entwischt. Alle stehen auf den Stühlen.
 Think like a hamster = Denken wie ein Hamster
 Close the door = Die Tür zumachen
-He was in the lunch box of the headteacher. You are the hero of the week. = Er saß in der Brotdose der Schulleitung. Du bist die Heldentat der Woche.
+He was in the lunch box of the headteacher. You are the hero of the week. = Er saß in der Brotdose der Schulleitung. Du bist der Star der Woche.
 You were found in the cupboard, with full cheeks. The hamster was not. = Man fand dich im Schrank, mit vollen Backen. Den Hamster nicht.
 #: card school a outgoing .5 | q10 n:social15 | n:social-15
 There is a new child in the class. It has not said anything since Monday. = Es ist ein neues Kind in der Klasse. Es hat seit Montag nichts gesagt.
