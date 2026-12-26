@@ -420,7 +420,7 @@ function* withPerson(p, q, f) {
 const reactPose = (q, n) => { if (q._on) { if (q._pose === 'sit' || q._pose === 'sittalk') q._pose = n === 'talk' ? 'sittalk' : 'sit'; } else q._pose = n; };
 const socialAct = (key, q, auto) => ({ n: `${SOCIAL[key].n}`, ic: SOCIAL[key].ic, who: q.first, key: 'soc:' + key, auto, gen: p => doSocial(p, q, key) });
 function* doSocial(p, q, key) {
-  const S = SOCIAL[key];
+  const S = SOCIAL[key]; if ((S.rom || S.status) && !canRomance(p, q)) return; // the menu asks this already, the deed asks it again
   yield* withPerson(p, q, function* () {
     const sits = key === 'hug' && (q._on && SIT[q._pose] || p._on && SIT[p._pose]) && dist(p, q) < 1.8; if (S.st && !sits) yield* talkUp(p, q); if (S.close || S.pose === 'kneel') { if (q._on && !sits) { if (q._cur) finish(q, true); release(q); yield* stepOff(p, q); q.face = angTo(q, p.x, p.z); } if (!p._on && !sits && dist(p, q) > .75 && S.close) { const d = dist(p, q), k = (d - (S.close ? .42 : .8)) / d; p.x += (q.x - p.x) * k; p.z += (q.z - p.z) * k; p._nudge = 1; } }
     let topic = null; if (key === 'chat') topic = talkTopic(p, q); if (S.item && !(p[S.item] > 0)) { bubble(p, '🤷'); return; }
