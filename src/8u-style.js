@@ -26,3 +26,14 @@ function styModel(t,c,sd,sz){
   };
   let sea='';listen('hourly',()=>{const s=seasonNow();if(sea!==s){sea=s;for(const o of L.objs)if(OBJ[o.type].gen==='season')meshObj(o)}});
 }
+
+/* ---------- how a room hangs together: guests notice it, and so do those who live there. Every third day at most ---------- */
+/** one: all of one style · mix: two that get on · mess: a bit of everything · nothing: too little to say */
+function styRoom(r){const l=Object.values(rooms[r]?.sty||{}).sort((a,b)=>b-a),n=l.reduce((a,b)=>a+b,0);return n<5?'':l[0]>=n*.8?'one':l.length>3&&l[0]<n*.45?'mess':l[0]+l[1]>=n*.9?'mix':'';}
+listen('hourly',(_,H)=>{
+  if(H<9||H>21||G.out||G.trip||G.t-(G.styT??-9999)<4000)return;const l=present().filter(p=>big(p)&&!p.svc&&!asleep(p)&&styRoom(roomAt(p.x,p.z))),p=l.find(q=>!q.hh)||pick(l);if(!p||!chance(p.hh?.1:.4))return;
+  const r=roomAt(p.x,p.z),k=styRoom(r),[a,b]=homeTaste(p),S=rooms[r].sty,top=Object.keys(S).sort((x,y)=>S[y]-S[x])[0],N=p.first,odd=p.pers.playful>6||p.pers.neat<3;let t,ic='🛋️',v=k==='mess'?odd?4:-2:top===a?6:top===b?-2:3;
+  if(p.hh)t=k==='one'&&top===a?`${N} has straightened a picture that was straight`:k==='one'&&top===b?`${N} says nothing about the furniture, and says it twice`:k==='mess'&&!odd?`${N} wants to tidy up and cannot say what is in the wrong place`:'';
+  else t=k==='mess'?odd?`${N} feels at home at once. It looks like this there too`:`${N} counts the styles in this room and gives up at four`:k==='mix'?`${N} says that these two should not go together. They do, though`:top===b?`${N} has seen a room like this before, at the dentist’s`:pick([`${N} looks round twice. Everything in here knows everything else`,`${N} sits up straighter in this room. It seems to be expected`]);
+  if(!t)return;G.styT=G.t;note(t,ic,p);bubble(p,v>3?'😍':v>0?'🙂':'🤨');p.needs.fun=clamp(p.needs.fun+v*2);const o=!p.hh&&fam().find(q=>big(q)&&!q.away);if(o)rel(p,o).d=clamp(rel(p,o).d+v);
+});
