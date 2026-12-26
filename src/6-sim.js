@@ -20,7 +20,7 @@ const towns = () => G.people.filter(p => !p.hh && !p.svc && !p.ghost), atHome = 
 const isA = (o, t) => o.type === t || OBJ[o.type].as === t, Qo = o => (OBJ[o.type].q || 1) * (o.wear > 50 ? 1.3 - o.wear * .006 : 1);
 const homeLot = () => G.out ? G.out.lot : L;
 /** the name of a thing inside a sentence */
-const thing = t => { const n = OBJ[t].n.replace(/^(?:An?|The) /, '').replace(/^(\w+) the (\w+)$/, '$2 $1').replace(/^Something (.+)/, '$1 thing'); return OBJ[t].pn && n === OBJ[t].n ? n : n[0].toLowerCase() + n.slice(1); }; // "The hole is in the way", not "The a hole" or "The Kevin the gnome"
+const thing = t => { const n = OBJ[t].n.replace(/^(?:An?|The) /, '').replace(/^(\w+) the (\w+)$/, '$2 $1').replace(/^Something (.+)/, '$1 thing'); return OBJ[t].pn && n === OBJ[t].n || /^(Sunday|Swiss) /.test(n) ? n : n[0].toLowerCase() + n.slice(1); }; // "The hole is in the way", not "The a hole" or "The Kevin the gnome"
 /** the sofa is, the slalom poles are */
 const several = t => / and |[^su’]s$/.test(OBJ[t].n.split(/ (?:of|with|on|in|for|by|that) /)[0]);
 const thingInWay = t => several(t) ? `The ${thing(t)} are in the way` : `The ${thing(t)} is in the way`;
