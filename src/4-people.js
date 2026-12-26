@@ -251,6 +251,9 @@ function clothFns(P, F, top, bottom) {
 }
 const BONES = ['root', 'spine', 'chest', 'neck', 'head', 'armL', 'foreL', 'handL', 'armR', 'foreR', 'handR', 'legL', 'shinL', 'footL', 'legR', 'shinR', 'footR'];
 const BI = Object.fromEntries(BONES.map((b, i) => [b, i]));
+/** the first finger and the other three of each hand, two bones each; bent by curlFingers() */
+const FINGERS = ['pointL', 'tipL', 'restL', 'endL', 'pointR', 'tipR', 'restR', 'endR'];
+const curlFingers = (r, k) => { for (const [K, s, o] of [['L', -1, 0], ['R', 1, 4]]) for (let j = 0; j < 2; j++) { const c = r.curl, i = o / 2 + j, d = r.grip[K][j] - c[i]; if (Math.abs(d) < .004) continue; const v = c[i] += d * k, a = v > 0 ? 1.25 * v : v, A = r.b[FINGERS[o + j * 2]], B = r.b[FINGERS[o + j * 2 + 1]]; A.rotation.z = s * a; B.rotation.z = s * a * 1.15; A.updateMatrix(); B.updateMatrix(); } };
 const bothKnees = (T, r) => { T.legL[0] = T.legR[0] = -.12; T.shinL[0] = T.shinR[0] = 1.69; T.footL[0] = T.footR[0] = .7; r.drop = .415 * r.P.q; }; // in a skirt: on one knee the other leg comes through the cloth
 function skin(g, P, mode) {
   const p = g.attributes.position, A = p.array, si = new Uint16Array(p.count * 4), sw = new Float32Array(p.count * 4), { q, t } = P, kn = .09 * P.w, an = .094 * P.w;
@@ -345,6 +348,10 @@ const handGeo = () => geo('hand', () => {
     return smin(d, smin(sdC(x, y, z, -.004, -.02, .022, -.012, -.05, .046, .0118, .0098), sdC(x, y, z, -.012, -.05, .046, -.019, -.079, .053, .0098, .0078), .004), .01);
   }, [-.06, -.175, -.055], [.04, .055, .075], .0052);
 });
+/** the same with its weights on the bones of the fingers */
+const handSkin = k => geo('hand' + k, () => { const h = handGeo(), g = new THREE.BufferGeometry(), p = h.attributes.position, n = p.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), o = BONES.length + (k === 'L' ? 0 : 4); for (const a of ['position', 'normal']) g.setAttribute(a, h.attributes[a]); g.setIndex(h.index);
+  for (let i = 0; i < n; i++) { const y = p.getY(i), z = p.getZ(i), f = z > .0375 ? 0 : sstep(-.068, -.086, y), e = sstep(-.104, -.12, y), j = z > .0182 ? 0 : 2; si.set([BI['hand' + k], o + j, o + j + 1, 0], i * 4); sw.set([1 - f, f * (1 - e), f * e, 0], i * 4); }
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); return g; });
 /* ---------- feet: 0 sneakers, 1 smart, 2 boots, 3 bare; origin at the ankle ---------- */
 const shoeF = k => (x, y, z) => {
   const bx = x - .006 * sstep(-.02, .1, z); // toes turn in a little
@@ -641,11 +648,11 @@ function buildRig(l0, age, g) {
     const f = (x, y, z) => { let d = F.torso(x, y, z); if (y > .7 * q) d = smin(d, F.arm(x, y, z, d + .032 * P.t), .032 * P.t); if (y < 1.05 * q) d = smin(d, F.bare(x, y, z), .03 * P.t); return y > 1.25 * q ? smin(d, F.neck(x, y, z), .04 * P.t) : d; };
     const inside = (f, x, y, z) => f && (f.solid ? f.solid(x, y, z) < -.007 && f.keep(x, y, z) > .007 : f(x, y, z) < -.007), under = (x, y, z) => inside(K.top, x, y, z) || inside(K.bottom, x, y, z);
     const short = (K.skirt || K.dress) && !under(.09 * P.w, P.knee - .07 * q, 0), hide = (x, y, z) => !(short && y < .74 * q) && under(x, y, z); // a short skirt leaves the thighs there to be looked at from below the hem
-    const m = skin(meshSDF(f, lo, hi, hh, bareArm ? (x, y, z) => hide(x, y, z) && !(y > 1.1 * q && K.top.keep(x, y, z) < .04 && Math.abs(x) > .06 * P.t) : hide, 1), P), hand = handGeo(), s = P.hand, parts = [[m, G0, null]];
+    const m = skin(meshSDF(f, lo, hi, hh, bareArm ? (x, y, z) => hide(x, y, z) && !(y > 1.1 * q && K.top.keep(x, y, z) < .04 && Math.abs(x) > .06 * P.t) : hide, 1), P), s = P.hand, parts = [[m, G0, null]];
     if (bareArm) offArm(m, P, K.top);
     { const p = m.attributes.position, si = m.attributes.skinIndex.array, sw = m.attributes.skinWeight.array; // the top of this neck goes with the head, or it stands out behind like a ring of skin as soon as somebody looks down
       for (let i = 0; i < p.count; i++) { const v = p.getY(i) > 1.45 * q && Math.abs(p.getX(i)) < .1 * P.t ? sstep(P.head - .046 * q, P.head - .018 * P.hs, p.getY(i)) : 0; if (v <= 0) continue; let e = i * 4 + 3, sum = 0; for (let k = i * 4; k < i * 4 + 4; k++) if (sw[k] < sw[e]) e = k; for (let k = i * 4; k < i * 4 + 4; k++) if (k !== e) sum += sw[k]; for (let k = i * 4; k < i * 4 + 4; k++) sw[k] *= (1 - v) / (sum || 1); si[e] = BI.head; sw[e] = v; } }
-    for (const [sx, b] of [[1, BI.handL], [-1, BI.handR]]) parts.push([hand, new THREE.Matrix4().makeTranslation(sx * P.wr[0], P.wr[1], 0).multiply(new THREE.Matrix4().makeRotationZ(sx * APOSE)).multiply(new THREE.Matrix4().makeScale(s * sx, s, s)), b]);
+    for (const [sx, k] of [[1, 'L'], [-1, 'R']]) parts.push([handSkin(k), new THREE.Matrix4().makeTranslation(sx * P.wr[0], P.wr[1], 0).multiply(new THREE.Matrix4().makeRotationZ(sx * APOSE)).multiply(new THREE.Matrix4().makeScale(s * sx, s, s)), null]);
     return joinRigid(parts);
   });
   const top = K.top && shape('top' + key, () => (bareArm ? g1 => offArm(g1, P) : g1 => g1)(skin(meshCloth(K.top, [lo[0], (K.y0 ?? (K.dress ? .4 : .75)) * q, lo[2] - (K.wd ?? (K.dress ? .04 : 0))], [hi[0], 1.55 * q, hi[2] + (K.wd ?? (K.dress ? .03 : 0))], hh * (K.fine || .88), 1), P, K.skin ?? (K.dress ? 'skirt' : ''))));
@@ -656,15 +663,17 @@ function buildRig(l0, age, g) {
   const sk0 = l.outfit || age === 'baby' ? 3 : l.shoes, low = (sk0 === 2 || sk0 === 9) && longLegs(T, one) ? 1 : 0, feet = (n, G) => geo(n + sk0 + low + [age, P.f].join(), () => joinRigid([1, -1].map(s => [G, new THREE.Matrix4().makeTranslation(s * .094 * P.w, P.ank, 0).multiply(new THREE.Matrix4().makeRotationY(s * .12)).multiply(new THREE.Matrix4().makeScale(s * P.t * (P.f ? 1 : 1.09), P.ank / .086, P.t * (P.f ? 1 : 1.1))), s > 0 ? BI.footL : BI.footR])));
 
   const root = new THREE.Group(), bodyG = new THREE.Group(); root.add(bodyG); root.userData.rig = 1;
-  const b = {}; BONES.forEach(n => { b[n] = new THREE.Bone(); b[n].name = n; });
+  const b = {}; BONES.concat(FINGERS).forEach(n => { b[n] = new THREE.Bone(); b[n].name = n; });
   const link = (p, c, x, y, z = 0) => { b[c].position.set(x, y, z); p.add(b[c]); };
   link(bodyG, 'root', 0, P.hip); link(b.root, 'spine', 0, P.waist - .06 * q - P.hip); link(b.spine, 'chest', 0, P.chest - P.waist + .06 * q); link(b.chest, 'neck', 0, P.neck - P.chest); link(b.neck, 'head', 0, P.head - P.neck);
   for (const [s, k] of [[1, 'L'], [-1, 'R']]) {
     link(b.chest, 'arm' + k, s * P.shx, P.shy - P.chest); b['arm' + k].rotation.z = s * APOSE; link(b['arm' + k], 'fore' + k, 0, -P.a); link(b['fore' + k], 'hand' + k, 0, -P.fo);
     link(b.root, 'leg' + k, s * P.hx, 0); link(b['leg' + k], 'shin' + k, s * (.09 * P.w - P.hx), P.knee - P.hip); link(b['shin' + k], 'foot' + k, s * .004 * P.w, P.ank - P.knee);
   }
+  for (const [s, k, z] of [[1, 'L', 0], [-1, 'R', 4]]) for (let j = 0; j < 4; j += 2) { link(b['hand' + k], FINGERS[z + j], -s * .002 * P.hand, -.079 * P.hand); link(b[FINGERS[z + j]], FINGERS[z + j + 1], -s * .007 * P.hand, -.035 * P.hand); }
+  for (const n of FINGERS) { b[n].updateMatrix(); b[n].matrixAutoUpdate = false; } // most of the time they do not move
   bodyG.updateMatrixWorld(true);
-  const sk = new THREE.Skeleton(BONES.map(n => b[n]));
+  const sk = new THREE.Skeleton(BONES.concat(FINGERS).map(n => b[n]));
   const add = (g, m) => { if (!g) return; const s = new THREE.SkinnedMesh(g, m); s.bind(sk, G0); s.castShadow = s.receiveShadow = true; s.frustumCulled = false; bodyG.add(s); return s; };
   const sc = SKINS[l.skin], tc = CLOTH[l.topc], c2 = CLOTH[l.topc2], smk = skinMat(sc);
   const seats = [], sits = (m, on) => { if (m && on) seats.push(m); }, hang = (g1, on, over) => g1 && on ? sitShape(g1, P, over) : g1;
@@ -686,7 +695,7 @@ function buildRig(l0, age, g) {
   if (l.glasses && l.glasses < 5 && !tiny) { const gg = shape('specs' + l.glasses + m.ex.toFixed(4) + m.W.toFixed(2), () => glassesGeo(l.glasses, m)); put(gg[0], softMat(l.glasses === 1 ? '#8c7443' : '#231c1a', .28)); const ln2 = put(gg[1], l.glasses === 4 ? softMat('#0d0f12', .08) : charMats.lens || (charMats.lens = stdMat({ color: '#cfdbe2', roughness: .05, transparent: true, opacity: .055, depthWrite: false }, { snow: false })), false); ln2.receiveShadow = false; }
   const more = trimmings({ l, l0, age, g, P, F, K, T, q, m, H, b, sk, d, hs, key, tiny, nr, fu, hc, sc, tc, c2, add, sits, put, rigidTo, body, lo, hi, G0 });
   const cur = {}; BONES.forEach(n => cur[n] = [0, 0, n === 'armL' ? .1 : n === 'armR' ? -.1 : 0]);
-  return { g: root, body: bodyG, b, P, skirt: !!(K.skirt || K.dress), H, eyes, ex: ex.value, cur, y: 0, lay: 0, props: {}, blink: rnd(4), look: [0, 0], glance: rnd(1, 6), seed: rnd(9), mouth: mi, face: { s: .3, o: 0, b: 0 }, fNow: { s: .3, o: 0, b: 0 }, seats: seats.length ? seats : null, hipW: widthAt(P, 1.02 * P.q, [top, bot]), seatW: widthAt(P, .9 * P.q, [top, bot]), front: [frontAt(P, .93 * P.q, [top, bot]), frontAt(P, 1.17 * P.q, [top, bot])], clear: Math.min(.34, Math.asin(clamp((widthAt(P, P.shy - (P.a + P.fo + .02), [top, bot]) + .026 * P.hand - P.shx) / (P.a + P.fo + .03), 0, 1))), ...more };
+  return { g: root, body: bodyG, b, P, skirt: !!(K.skirt || K.dress), H, eyes, ex: ex.value, cur, y: 0, lay: 0, bz: 0, gx: 0, mh: 0, rate: 11, grip: { L: [0, 0], R: [0, 0] }, curl: [0, 0, 0, 0], props: {}, blink: rnd(4), look: [0, 0], glance: rnd(1, 6), seed: rnd(9), mouth: mi, face: { s: .3, o: 0, b: 0 }, fNow: { s: .3, o: 0, b: 0 }, seats: seats.length ? seats : null, hipW: widthAt(P, 1.02 * P.q, [top, bot]), seatW: widthAt(P, .9 * P.q, [top, bot]), front: [frontAt(P, .93 * P.q, [top, bot]), frontAt(P, 1.17 * P.q, [top, bot])], clear: Math.min(.34, Math.asin(clamp((widthAt(P, P.shy - (P.a + P.fo + .02), [top, bot]) + .026 * P.hand - P.shx) / (P.a + P.fo + .03), 0, 1))), ...more };
 }
 
 /* ---------- held things ---------- */
@@ -726,23 +735,16 @@ function stride(T, r, p, D, st, hh, z0, up, off) {
   }
 }
 /** standing like a person: the weight on one leg, hips and shoulders tilted against each other, the free knee bent and turned out.
-    Every figure has its own rhythm; sex, age, character and mood change the stance. r.sx = sideways shift of the hips;
-    r.stand = what the hands do for a while (grips() in 4b-moves puts them there) */
+    Every figure has its own rhythm; sex, age, character and mood change the stance. r.sx = sideways shift of the hips */
 function standing(T, t, r) {
   const P = r.P, f = P.f, sd = r.seed, p = r.who?.pers, out = (p?.outgoing ?? 5) - 5, kid = P.big ? 0 : 1, low = Math.max(0, -(r.face?.s ?? .3)) + Math.max(0, r.face?.tired || 0), age = r.who?.age, teen = age === 'teen' ? 1 : 0, main = r.pose === 'idle';
   const per = 8 + (sd * 1.7 % 1) * 9 - ((p?.active ?? 5) - 5) * .5 - kid * 2.5, w = clamp(sin(t * 3.14159 / per + sd * 5) * 4, -1, 1), a = (r.elder ? .55 : f ? 1.1 : P.bu > .4 ? .7 : .9) * (main ? 1 : .4), br = sin(t * (1.55 + kid * .5) + sd), drift = sin(t * .23 + sd * 3);
-  const hip = .105 * w * a, dx = .058 * w * a * P.q, k = dx / P.hip, stance = f ? -.02 : .02, tilt = -hip * 1.9;
+  const hip = .105 * w * a, dx = .058 * w * a * P.q, F = Motion.still(), stance = f ? -.02 : .02, tilt = -hip * 1.9;
   T.root[2] = hip; T.root[1] = drift * .05 - hip * .5; T.chest[2] = tilt; T.chest[1] = hip * .5; T.head[2] = -(hip + tilt) * .8 + sin(t * .31 + sd) * .03; r.sx = dx; r.bob = -.009 * Math.abs(w) * a * P.q;
-  // hands: every 10 to 40 seconds something else, as character and mood would have it
-  let h = 0; if (main && !kid && r.who) {
-    const dur = 13 + (sd * 7.3 % 1) * 20, n = Math.floor((t + sd * 41) / dur), v = Math.abs(sin(n * 91.7 + sd * 47.3) * 4375.85) % 1;
-    const W = [3, out < 0 ? 1.6 : .7, out > 0 ? 1.5 : .6, (low > .15 ? 1.8 : .5) + ((p?.nice ?? 5) < 4 ? .8 : 0), teen || out < 0 || !f ? 1.1 : .5, (p?.playful ?? 5) < 5 ? .7 : .3]; if (r.elder) W[3] = W[4] = 0;
-    let x = v * W.reduce((a, b) => a + b); while (h < 5 && (x -= W[h]) > 0) h++; if (n % 2 === 0) h = h < 3 ? h : 0;
-  }
-  r.stand = h; r.side = sin(sd * 13.7) > 0 ? 1 : -1;
+  r.side = sin(sd * 13.7) > 0 ? 1 : -1; r.lk = 1e-9; // where the feet are; Motion bends the legs to them
   for (const [K, s] of [['L', 1], ['R', -1]]) {
-    const free = Math.max(0, -w * s) * (r.elder ? .5 : 1) * (main ? 1 : .5), turn = (f ? .02 : .12) + free * .38, side = stance + free * (f ? .12 : .15), mine = s === r.side ? 1 : 0;
-    T['leg' + K][2] = -hip - k + s * side; T['foot' + K][2] = k - s * side; T['leg' + K][0] = -.19 * free; T['shin' + K][0] = .34 * free; T['foot' + K][0] = -.15 * free; T['leg' + K][1] = s * turn; T['foot' + K][1] = s * free * .1;
+    const free = Math.max(0, -w * s) * (r.elder ? .5 : 1) * (main ? 1 : .5), turn = (f ? .02 : .12) + free * .38, side = stance + free * (f ? .06 : .1), mine = s === r.side ? 1 : 0;
+    F[K][0] = side * .8 * P.q; F[K][2] = free * .045 * P.q; F[K][4] = turn;
     // the upper arm hangs almost straight down whatever chest and hips do; left and right differ a little
     T['arm' + K][2] = s * ((f ? .125 : .105) + .025 * Math.max(0, P.bu) + out * .004 + br * .006) - hip - tilt;
     T['arm' + K][0] = (mine ? -.09 : .03) + sin(t * (.8 + kid) + sd + s) * (.02 + kid * .06); T['fore' + K][0] = -(mine ? .34 : .18) - free * .08 - kid * .05; T['fore' + K][2] = -s * .015; T['hand' + K][0] = -.08; T['hand' + K][1] = -s * .08;
@@ -813,19 +815,20 @@ function plantFeet(r, W, dt) {
   const l = sin(Math.PI * W.e) * w; c.spine[0] += (.42 * sin(Math.PI * W.e) - c.spine[0]) * Math.min(1, w * .5); c.chest[0] += .1 * l; c.head[0] -= .12 * l; r.b.spine.rotation.x = c.spine[0]; r.b.chest.rotation.x = c.chest[0]; r.b.head.rotation.x = c.head[0];
 }
 function animate(r, name, t, dt, y = 0) {
-  for (const n of BONES) { const a = T0[n]; a[0] = a[2] = a[1] = 0; } T0.armL[2] = .1; T0.armR[2] = -.1; r.bob = 0; r.drop = 0; r.sx = 0; r.up = 0; // up: how much higher somebody sits who has the legs on the seat
-  r.pose = name; r.stand = 0; (POSE[name] || POSE.idle)(T0, t, r); const car = r.knee = SIT[name] ? carOf(r) : 0; if (car) r.knee = carLegs(T0, r, y + .075 * r.P.t, car.van ? .33 : .27);
+  for (const n of BONES) { const a = T0[n]; a[0] = a[2] = a[1] = 0; } T0.armL[2] = .1; T0.armR[2] = -.1; r.bob = r.drop = r.sx = r.sz = r.up = r.lk = r.gs = 0; r.du = clamp(t - (r.tl ?? t), 0, .2); r.dt = dt; r.tl = t; // up: how much higher somebody sits who has the legs on the seat
+  r.pose = name; (POSE[name] || POSE.idle)(T0, t, r); const car = r.knee = SIT[name] ? carOf(r) : 0; if (car) r.knee = carLegs(T0, r, y + .075 * r.P.t, car.van ? .33 : .27); else Motion.run(T0, r, name, y);
   if (r.clear && !SIT[name] && !LIE[name]) for (const [K, s] of [['L', 1], ['R', -1]]) { const A = T0['arm' + K], tl = T0.root[2] + T0.chest[2], a = s * (A[2] + tl); if (Math.abs(A[0]) < .5 && a < r.clear) A[2] += s * (r.clear - a); } // hanging arms clear coats and wide skirts
   if (r.back) { T0.spine[0] -= r.back; T0.head[0] += r.back * .7; } if (r.lean) { T0.spine[0] += r.lean * .6; T0.chest[0] = r.lean * .4; T0.head[0] -= r.lean * .35; }
   if (r.elder && !LIE[name]) { T0.chest[0] += .1; T0.head[0] -= .08; }
-  if (r.heed?.w > .01) { const H = r.heed, w = H.w; T0.neck[1] += H.y * .25 * w; T0.head[1] += (H.y * .75 - T0.head[1]) * w; T0.head[2] *= 1 - w; T0.head[0] += (clamp(H.x - T0.spine[0] - T0.chest[0] - T0.neck[0], -.45, .45) - T0.head[0]) * w * .85; }
-  const k = 1 - Math.exp(-dt * 11), P = r.P, g = r.gw = r.gait ? Math.min(1, (r.gw || 0) + dt * 5) : 0, kl = k + (1 - k) * g; r.gait = 0; // walking legs follow their feet exactly
-  for (const n of BONES) { const c = r.cur[n], a = T0[n], b = r.b[n], q = LEGB[n] ? kl : k; for (let i = 0; i < 3; i++) c[i] += (a[i] - c[i]) * q; b.rotation.set(c[0], c[1], c[2]); }
+  if (r.heed?.w > .01) { const H = r.heed, w = H.w * (1 - r.mh); T0.neck[1] += H.y * .25 * w; T0.head[1] += (H.y * .75 - T0.head[1]) * w; T0.head[2] *= 1 - w; T0.head[0] += (clamp(H.x - T0.spine[0] - T0.chest[0] - T0.neck[0], -.45, .45) - T0.head[0]) * w * .85; }
+  const k = 1 - Math.exp(-dt * r.rate), P = r.P, g = r.gw = r.gait ? Math.min(1, (r.gw || 0) + dt * 5) : 0, kl = k + (1 - k) * g, ka = k + (1 - k) * (r.gx += (r.gs - r.gx) * Math.min(1, dt * 7)); r.gait = 0; // legs follow their feet exactly, and in walking everything else too
+  for (const n of BONES) { const c = r.cur[n], a = T0[n], b = r.b[n], q = LEGB[n] ? kl : ka; for (let i = 0; i < 3; i++) c[i] += (a[i] - c[i]) * q; b.rotation.set(c[0], c[1], c[2]); }
   if (r.seats) { const up = n => clamp((-r.cur[n][0] - .55) / .85, 0, 1), v = Math.round((up('legL') + up('legR')) * 12) / 24; for (const m of r.seats) if (v !== (m.userData.v || 0)) seatCloth(m, v); }
   const lie = LIE[name] ? 1 : 0; let hy = r.y + P.hip * cos(r.lay * Math.PI / 2); r.lay += (lie - r.lay) * (1 - Math.exp(-dt * 6)); if (Math.abs(lie - r.lay) < .002) r.lay = lie;
   hy += ((lie ? y + .04 : SIT[name] ? y + .075 * P.t + r.up : y + P.hip + r.bob - r.drop) - hy) * (g ? kl : 1 - Math.exp(-dt * 9)); r.y = hy - P.hip * cos(r.lay * Math.PI / 2); // the hips travel, whatever the body does around them
   if (r.plant && !car) plantFeet(r, r.plant, dt, y);
-  r.body.position.y = r.y + (r.hop || 0); r.body.rotation.x = -Math.PI / 2 * r.lay; r.body.position.z = r.lay * (P.tall - 1.62); r.body.position.x += (r.sx * (1 - r.lay) - r.body.position.x) * k;
+  r.body.position.y = r.y + (r.hop || 0); r.body.rotation.x = -Math.PI / 2 * r.lay; r.body.position.z = r.lay * (P.tall - 1.62) + (r.bz += (r.sz * (1 - r.lay) - r.bz) * kl); r.body.position.x += (r.sx * (1 - r.lay) - r.body.position.x) * kl;
+  if (!r.far) curlFingers(r, 1 - Math.exp(-dt * 14));
   // face: gaze, blinking and expression, all through the face shader; at rest a light smile, and eyes that glance away only for a moment
   r.blink -= dt; if (r.blink < 0) r.blink = rnd(1.8, 5.5); const f = r.face, n = r.fNow, shut = name === 'sleep' || name === 'curl' || r.blink < .12, E = r.ex;
   r.glance -= dt; if (r.glance < 0) { const ahead = !r.look[0]; r.look = ahead ? [rnd(.07, .2) * (chance(.5) ? 1 : -1), rnd(-.07, .04)] : [0, 0]; r.glance = ahead ? rnd(.35, .9) : rnd(2.5, 7); } r.eyes.forEach(e => { e.rotation.y += (r.look[0] - e.rotation.y) * k; e.rotation.x += (-r.look[1] - e.rotation.x) * k; });
