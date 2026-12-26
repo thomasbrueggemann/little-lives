@@ -88,7 +88,7 @@ Ninety degrees and nobody says a word. {p} calls it a holiday. = Neunzig Grad, u
 #: tw sauna-2
 {p} left as a new person. The old one is a puddle on the bench. = {p} kam als neuer Mensch heraus. Der alte ist eine Pfütze auf der Bank.
 #: tw saunabet-0
-{p} went first. {q} looks like a tomato, but a victorious one. = {p} ist zuerst gegangen. {q} sieht aus wie eine Tomate, aber eine siegreiche.
+{p} went first. {q} looks like a tomato, but a victorious one. = {p} musste zuerst raus. {q} sieht aus wie eine Tomate, aber wie eine siegreiche.
 #: tw saunabet-2
 {p} stayed longest, and will tell it from now on without being asked. = {p} hat am längsten durchgehalten und wird das ab jetzt ungefragt erzählen.
 #: tw badge-0
