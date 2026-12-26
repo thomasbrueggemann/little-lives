@@ -424,7 +424,7 @@ const atStove = q => !!q._cur?.a.auto && ['dinner', 'grill'].includes(q._cur.a.k
 const letBe = (q, S) => q._on && q._cur && (!q._cur.a.auto || ['pee', 'shower', 'bath'].includes(q._cur.a.key)) && (S.st || S.close || S.seq || S.play || S.pose === 'kneel');
 function* withPerson(p, q, f) {
   if (p._on && p._pose !== 'soak' && dist(p, q) > 1.6) release(p);
-  if (!(p._on && dist(p, q) < 1.6) && !(yield* approach(p, q))) { bubble(p, '🤷'); return; }
+  if (q._carried !== p && !(p._on && dist(p, q) < 1.6) && !(yield* approach(p, q))) { bubble(p, '🤷'); return; }
   let w = 0; while ((q._hold || q._busySoc) && w < 14) { w += yield; pose(p, 'idle'); } if (dist(p, q) > 3 && (p._on || !(yield* approach(p, q)))) { bubble(p, '🤷'); return; } if (q._hold || q.away || p._hold || p._cur?.a.auto && (offNow(q) || atStove(q))) return; if (asleep(q) && !little(q)) { bubble(p, '🤫'); return; }
   q._hold = p; p._busySoc = 1; p._soc = q._soc = G.t; const old = q._pose, seat = q._on, op = q._r?.propName; if (q._pose === 'walk' || q._pose === 'run') q._pose = 'idle'; if (!p._on) p.face = angTo(p, q.x, q.z); if (!q._on && q.age !== 'baby') q.face = angTo(q, p.x, p.z);
   try { yield* f(); } finally { q._hold = null; p._busySoc = 0; if (p._nudge) { p._nudge = 0; p.x = Math.floor(p.x) + .5; p.z = Math.floor(p.z) + .5; if (dist(p, q) < .5) { const c = around(q)[0]; if (c) { p.x = c[0] + .5; p.z = c[1] + .5; } } } if (q._carried === p) { q._carried = null; placeLittle(q, p); } if (!q.away) { if (q._on?.o.type && q._on !== seat) release(q); /* sat down for this only: a cuddle on the sofa */ q._pose = q._on || q._cur ? old : 'idle'; if (q._r) setProp(q._r, q._cur ? op : null); } }

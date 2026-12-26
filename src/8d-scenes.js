@@ -63,7 +63,7 @@ function tickFilm(dt) {
 /* ---------- a newborn belongs in somebody's arms, and the others come and stand beside them ---------- */
 const inFilm = k => film?.l.includes(k) || filmQ.some(q => q.l.includes(k)), armsOf = q => G.people.find(b => b._carried === q || b._arms === q), twin = b => [film, ...filmQ].some(q => q?.k === 'birth' && q.l.length > 1 && q.l.includes(b));
 /** the child is in the arms, whoever holds it stands still, and the family has arrived (or takes too long) */
-const inPlace = k => { const h = k._arms; if (!h) return true; const S = h._stage; return !!S && k._carried === h && !h._v?.path?.length && (G.t - S.t > 14 || G.t - S.t > 1.2 && S.who.every(q => q._at === h || q.away || !fam().includes(q))); };
+const inPlace = k => { const h = k._arms; if (!h) return true; const S = h._stage; if (!S && twin(k) && fam().some(q => q !== h && q._stage && inFilm(q._stage.b) && G.t - q._stage.t > 10)) return true; /* the way to the second one is blocked */ return !!S && k._carried === h && !h._v?.path?.length && (G.t - S.t > 14 || G.t - S.t > 1.2 && S.who.every(q => q._at === h || q.away || !fam().includes(q))); };
 /** where the camera has room in front of p: the way to look, and the cells on both sides for the others */
 function stageFor(p, b) {
   const was = seen, yaw = cam.yaw, walls = wallMode, [x, z] = cellOf(p), o = { f: [p.x, 1.2 * p._r.P.q + lvl(p.z) * FLOORH, wzOf(p.z)] }, busy = taken(p); seen = lvl(p.z); wallMode = 'cut'; let best = null;
@@ -86,7 +86,7 @@ const lookOn = (h, b, i) => ({ n: 'Celebrate', ic: '🎉', at: b, auto: true, ge
 /** the mother, the other parent, or whoever is big and at home takes the child, and the others come */
 function welcomeBaby(k) {
   const here = q => q && q !== k && q.hh && !q.away && !q._dying && !little(q), p = [...new Set([...k.parents.map(byId), ...fam().filter(grown), ...fam().filter(q => q.age === 'teen')])].find(q => here(q) && !armsOf(q)); if (!p) return;
-  const go = q => { if (q._cur?.a.key === 'labour') return; if (q._hold) stopAll(q._hold); stopAll(q); }; k._arms = p; go(p); if (!p._on && !k._on && dist(p, k) < 1.7 && lvl(p.z) === lvl(k.z)) k._carried = p; enqueue(p, careAct(L.objs.some(o => isA(o, 'crib') && freeSlot(k, o) >= 0) ? 'tuck' : 'cuddle', k), 1);
+  const go = q => { if (q._cur?.a.key === 'labour') return; if (q._hold) stopAll(q._hold); stopAll(q); }; k._arms = p; go(p); if (!p._on && !k._on && lvl(p.z) === lvl(k.z) && dist(p, k) < (twin(k) && roomAt(...cellOf(p)) === roomAt(...cellOf(k)) ? 2.7 : 1.7)) k._carried = p; enqueue(p, careAct(L.objs.some(o => isA(o, 'crib') && freeSlot(k, o) >= 0) ? 'tuck' : 'cuddle', k), 1);
   if (G.opts.film !== false) fam().filter(q => here(q) && !armsOf(q) && lvl(q.z) === lvl(p.z) && (k.parents.includes(q.id) || !asleep(q) && !['pee', 'shower', 'bath'].includes(q._cur?.a.key))).sort((a, b) => k.parents.includes(b.id) - k.parents.includes(a.id) || dist(a, p) - dist(b, p)).slice(0, 3).forEach((q, i) => { go(q); enqueue(q, lookOn(p, k, i), 1); });
 }
 const filmBox = el('div', '', '<div class="fbar"><button type="button">Skip</button></div><div class="fbar"><i></i><p aria-live="polite"></p><span></span></div>'); filmBox.id = 'film'; filmBox.hidden = true; $('#toasts').before(filmBox);
