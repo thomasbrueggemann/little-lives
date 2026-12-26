@@ -526,7 +526,10 @@ function drowsy(p, o, k) {
   let s = night && e < 75 ? 60 + (75 - e) * .3 : e < -60 ? 22 + (-60 - e) * .7 : 0; if (!s) return 0; if (p.needs.bladder < 0 || p.needs.hunger < -30) s *= .35;
   const by = (o._u || []).filter(i => i != null && i !== p.id).map(byId), pa = partnerOf(p); if (by.some(q => q && q !== pa)) s -= 26; else if (pa && by.includes(pa)) s += 14; if (p.bed === o.id) s += 12; else if (fam().some(q => q !== p && q !== pa && q.bed === o.id)) s -= 14; return s * (.7 + Qo(o) * .3);
 }
+/** the lift or the bus comes soon: a plate and the toilet count as they will feel by the afternoon */
+const soonOut = p => { const h = hour(); return p.hh && !G.out && (p.job && workday(p) && p.jDay !== day() && h > jobH(p)[0] - 3 && h < jobH(p)[0] || schoolAge(p) && isSchoolDay() && p.wDay !== day() && h > 5.5 && h < 8); };
 function decide(p) {
+  const later = soonOut(p) ? 35 : 0;
   const c = [], vis = !p.hh, E = G.event, com = E && !vis && (p.id === E.host || E.ids.includes(p.id)), odd = vis ? p.head && headAct(p) : oddAct(p); if (odd) return odd; // com: p has company to look after
   if (E && vis && E.ids.includes(p.id) && p.needs.bladder > -40) { // guests like to do what the host does
     const H = byId(E.host), a = H && !H.away && H._cur?.a; if (a?.o && a.key !== 'pee' && ACTS[a.key]?.v && chance(.65) && L.objs.includes(a.o) && ACTS[a.key].ok(p, a.o) && (freeSlot(p, a.o) >= 0 || !OBJ[a.o.type].slots?.length)) return objAct(a.key, a.o, true);
