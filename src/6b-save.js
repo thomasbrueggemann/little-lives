@@ -68,7 +68,7 @@ function checkSave(d) {
 /* ---------- writing it down ---------- */
 /** one entry of somebody's to-do list. An activity may carry save: [name, ...plain values] to be rebuilt by RESUME[name] */
 function noteAct(p, a, now) {
-  const c = { n: a.n, ic: a.ic }, w = a.who && (byId(a.to) || G.people.find(q => q !== p && q.first === a.who && q._hold === p) || G.people.find(q => q !== p && q.first === a.who && !q.away)); if (a.key) c.k = a.key; if (a.o?.id) c.o = a.o.id; if (w) c.w = w.id; if (a.auto) c.au = 1; if (a.save) c.x = a.save;
+  const c = { n: a.n, ic: a.ic }, w = a.who && (byId(a.to) || G.people.find(q => q !== p && q.first === a.who && q._hold === p) || G.people.find(q => q !== p && q.first === a.who && !q.away)); if (a.key) c.k = a.key; if (a.o?.id) c.o = a.o.id; if (w) c.w = w.id; if (a.auto) c.au = 1; if (a.save) c.x = a.save; if (a.paid) c.pd = 1; // money or food is gone already: not a second time
   if (now) { c.now = 1; c.p = p._pose; if (p._carry) c.f = p._carry; if (p._on?.o.type) { c.s = p._on.si[0]; if (!c.k && c.p === 'sleep' && isA(p._on.o, 'crib')) { c.k = 'cribsleep'; c.o = p._on.o.id; } } } return c;
 }
 /** questions that are still open on the screen and must be asked again */
@@ -91,11 +91,11 @@ function* paidAlready(it) { try { let r = it.next(), back = 1; while (!r.done) {
 const RESUME = {}; // name: (person, ...values) => activity
 function redoAct(p, c) {
   const k = c.k || '', o = c.o && objById(c.o), q = c.w && byId(c.w), au = !!c.au, act = (gen, x) => ({ n: c.n, ic: c.ic, key: c.k, auto: au, gen, ...x }), eating = c.now && (c.p === 'siteat' || c.p === 'eat');
-  if (c.x) return RESUME[c.x[0]]?.(p, ...c.x.slice(1));
+  if (c.x) { const a = RESUME[c.x[0]]?.(p, ...c.x.slice(1)); if (a && c.pd) a.paid = 1; return a; }
   if (k === 'commute') { const w = /school/i.test(c.n) ? 'school' : 'work', end = w === 'school' ? 14.5 : p.job && jobH(p)[1], until = day() * 1440 + end * 60; return end && act(a => leaveFor(a, w, until, c.n)); }
   if (c.now && G.food && ['dinner', 'grill', 'eatserved'].includes(k) && (eating || k === 'eatserved' || c.f !== 'plate')) { if (eating || c.f === 'plate') G.food.n++; return act(grabFood); }
   if (eating) return act(a => eat(a, 40, 2)); if (k === 'eatserved') return G.food && act(grabFood);
-  if (o && ACTS[k]) { if (!ACTS[k].ok(p, o)) return null; const a = objAct(k, o, au); return c.now && c.f === 'plate' && ['meal', 'dinner'].includes(k) ? { ...a, gen: z => paidAlready(a.gen(z)) } : a; }
+  if (o && ACTS[k]) { if (!c.pd && !ACTS[k].ok(p, o)) return null; const a = objAct(k, o, au); if (c.pd) a.paid = 1; return c.now && c.f === 'plate' && ['meal', 'dinner'].includes(k) ? { ...a, gen: z => paidAlready(a.gen(z)) } : a; }
   if (k.startsWith('soc:')) return q && !q.away && SOCIAL[k.slice(4)] && socialAct(k.slice(4), q, au); if (k.startsWith('care:')) return q && !q.away && CARE[k.slice(5)] && careAct(k.slice(5), q, au);
   if (k === 'phone') { const t = nearest(p, 'phone'), h = Object.keys(PHONE).find(h => PHONE[h].n.replace(/ \(.*/, '') === c.n), v = G.people.find(q => q.away?.k === 'off' && 'Invite ' + q.first === c.n); return t && (h ? PHONE[h].ok(p) && phoneAct(h, t) : v && inviteAct(v, t)); }
   if (k === 'cat') return G.pets[0] && petAct('stroke', G.pets[0], au);
