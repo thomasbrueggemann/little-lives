@@ -78,7 +78,7 @@ It turned out that the world is mostly the same, only without the soup. = Die We
 The money ran out just as the homesickness came in. = Das Geld ging genau dann aus, als das Heimweh kam.
 There is a job closer to home after all. = Näher an daheim fand sich dann doch eine Stelle.
 Somebody missed their own bed, and said so. = Jemand hat das eigene Bett vermisst und es auch gesagt.
-The course finished, and there was nowhere else to put the diploma. = Der Kurs war vorbei, und das Zeugnis musste irgendwo hin.
+The course finished, and there was nowhere else to put the diploma. = Der Kurs war vorbei, und das Diplom musste irgendwo hin.
 #: ~stwhy
 Because there was an empty room and it was getting on everybody’s nerves. = Weil ein Zimmer leer stand und das allen auf die Nerven ging.
 Because the first one needed somebody to blame. = Weil das erste Kind jemanden braucht, dem es die Schuld geben kann.
