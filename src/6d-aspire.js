@@ -24,7 +24,7 @@ function oddAct(p) {
   const alone = p.needs.social < -80; if (!(inRed(p) || alone) || p.brk || G.out || p._odd > G.t - 150 || hour() < 7 || hour() > 22 || Math.min(p.needs.bladder, p.needs.hunger, p.needs.energy) < -45 || chance(.4)) return null; p._odd = G.t;
   const [n, ic, say, ps, prop, b, at] = alone ? ODD.popularity : ODD[p.asp] || ODD.growup; return { n, ic, key: 'odd', auto: true, gen: function* (a) {
     const o = at && L.objs.find(o => isA(o, at)), g = at === 'street' ? [[CURB[0] - 2, LD - 1], [CURB[0] + 2, LD - 1]] : o ? cellsAround(o) : null; if (g && !(yield* goto(a, g))) return; if (o) { const [x, z] = center(o); a.face = angTo(a, x, z); } else if (at) a.face = 0;
-    if (a._oddD !== day()) { a._oddD = day(); note(say(a), ic, a, 1); } for (const q of present()) if (q !== a && big(q) && !asleep(q) && dist(q, a) < 6 && roomAt(q.x, q.z) === roomAt(a.x, a.z)) bubble(q, pick(['😳', '🤨', '😬']));
+    if (!(a._oddD > day() - 4)) { a._oddD = day(); note(say(a), ic, a, 1); } for (const q of present()) if (q !== a && big(q) && !asleep(q) && dist(q, a) < 6 && roomAt(q.x, q.z) === roomAt(a.x, a.z)) bubble(q, pick(['😳', '🤨', '😬']));
     yield* wait(a, 24, { pose: ps, prop, r: { fun: .5, social: alone ? 1.2 : .3 }, tick: dt => { if (chance(dt * .25)) bubble(a, pick(b)); } }); if (at === 'street') pay(irnd(1, 4));
   } };
 }
