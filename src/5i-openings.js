@@ -22,7 +22,7 @@ function openJoin(k){
 }
 /** the holes: like wallSegments, from the lower end of the edge */
 buildHook('wallSegments',(g,t,w,k)=>{
-  const q=openKind(w?.s)&&w.t===t?w.s.slice(1,-1):0;if(!q)return g(t);const hole=(a,b,y0,y1)=>[...a>0?[[0,a,0,WALLH]]:[],...b<1?[[b,1,0,WALLH]]:[],...y0>0?[[a,b,0,y0]]:[],[a,b,y1,WALLH]],[i,j]=openJoin(k);
+  const q=openKind(w?.s)?.t===t?w.s.slice(1,-1):0;if(!q)return g(t);const hole=(a,b,y0,y1)=>[...a>0?[[0,a,0,WALLH]]:[],...b<1?[[b,1,0,WALLH]]:[],...y0>0?[[a,b,0,y0]]:[],[a,b,y1,WALLH]],[i,j]=openJoin(k);
   if(q==='doub')return hole(i?0:.06,j?1:.94,0,2.14);if(q==='shop')return hole(i?0:.04,j?1:.96,.42,2.2);return{tall:()=>hole(.1,.9,.05,2.14),rond:()=>hole(.2,.8,1.1,1.7),arch:()=>hole(.14,.86,.72,2.1),shut:()=>hole(.27,.73,.84,2.04)}[q]?.()||g(t);
 });
 let openModel;
