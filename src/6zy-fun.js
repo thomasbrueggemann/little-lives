@@ -3,8 +3,7 @@
    piece of work), FUNS that of PLAYS (alone, with a result). New in FUNG:
      fp, sp   what the body does for a moment after an awful or a wonderful turn
      fan      how many people are fetched to watch, and whom it is meant for
-   FUNC gives a solitary activity its course (6z-courses.js): beginning, two phases, the
-   moment gone well, gone badly, the end, each as gesture,thing,bubble
+   FUNC courses (6z-courses.js): open, two phases, hit, miss, end, each gesture,thing,bubble
    Saved on things: o.rec the record of the house {n, id}, o.pr progress, o.dn how often finished */
 const funGroan=coPose('idle','groan'),FUNG={},FUNS={},FUNTX=[],funSay=(p,k,lv,A,v)=>playSay(p,k,lv,A,v);
 
@@ -43,7 +42,7 @@ Object.assign(HANDS,{
 Object.assign(GEAR,{
   fgrip:[['ftrig',()=>[R(.045,.05,.09,INK,0,0,0,.014),B(.014,.03,.02,'plas:#e8604c',0,.045,.03)],'handR',m=>gearSet(m,.02,-.12,.03)]],
   fsing:[['fmike',()=>[C(.014,.14,INK,0,-.1,0,.019),funS(.028,'metal:#b9c0c6',0,.06,0)],'handR',m=>gearSet(m,.01,-.09,.02,1.1,0,.2)]],
-  fwand:[['fwand1',()=>[C(.007,.3,INK,0,0,0,.006),C(.0075,.03,'#fffdf6',0,.28,0)],'handR',m=>gearSet(m,.015,-.09,.02,1.5)]],
+  fwand:[['fwand1',()=>[C(.007,.3,INK,0,0,0,.006),C(.0075,.03,FCR,0,.28,0)],'handR',m=>gearSet(m,.015,-.09,.02,1.5)]],
   fbowl:[['fballh',()=>[S(.1,'plas:#c9302c')],'handR',(m,p)=>{m.visible=p._r.act<.45;gearSet(m,.02,-.17,.02);}]],
 });
 Object.assign(SIT,{fharp:1,fsitw:1,fsitc:1});for(const k of['fgrip','fsing','fsway','fpup','fwand','fflub','fflair','fgrab','fbowl',funGroan])REST[k]=1;HANDS.fsitw.lap=1;
@@ -96,7 +95,7 @@ Object.assign(PLAYTURN,{
   fskit:(q,o,lv,l,g)=>{const n=[irnd(0,2),irnd(3,5),irnd(5,7),irnd(7,9),chance(.35+q.skills.body*.05)?10:9][lv];funLater(700,()=>{if(speed<3)playFly('fball',[q.x+sin(q.face)*.5,.12,q.z+cos(q.face)*.5],playPt(o,lv<1?.34:rnd(-.1,.1),.16,-1.6),1.15,0);o._hit={t:G.t+1,n};});
     if(n===10){q._sk=(q._sk||0)+1;funLater(2200,()=>{bubble(q,'💥');if(q._sk===3)playOnce(q,'fsk3','🎳','Three strikes in a row, and one witness');});funSay(q,'fskit',4,q._cur?.a);}else{q._sk=0;if(!n)funSay(q,'fskit',0,q._cur?.a,{bad:0});}},
   fpuppet:(q,o,lv,l,g)=>{bubble(q,pick(['🐊','👑','👸','🌭','👻','🐉']));if(lv>2||lv<1){g.hot=G.t;g.sad=lv<1;}},
-  fpaint:(q,o,lv,l,g)=>{needs1(q,'hygiene',-((q.age==='toddler'?5:2.5)));playPuff(o,.5,5,['#e8604c','#4aa3d8','#f2b84b','#6bbf73'],{v:.4,up:.7,g:5,size:.05,life:.5});const b=l.find(w=>w.age==='toddler'),a=l.find(grown);if(b&&a){b.talksP=(b.talksP||0)+4;if(chance(.3)){bubble(a,'🥹');changeRel(b,a,2,1.5);changeRel(a,b,2,1.5);}}},
+  fpaint:(q,o,lv,l,g)=>{needs1(q,'hygiene',-((q.age==='toddler'?5:2.5)));playPuff(o,.5,5,[FRD,FBU,FYE,FGR],{v:.4,up:.7,g:5,size:.05,life:.5});const b=l.find(w=>w.age==='toddler'),a=l.find(grown);if(b&&a){b.talksP=(b.talksP||0)+4;if(chance(.3)){bubble(a,'🥹');changeRel(b,a,2,1.5);changeRel(a,b,2,1.5);}}},
 });
 Object.assign(PLAYEND,{
   fpuppet:(l,o,g,A)=>{const q=l[0],n=g.fans||0,lv=clamp(playLv(q,'charisma')+(l.length>1?1:0),0,4),kids=present().filter(w=>w._cur?.a.key==='watch'&&w._cur.a.o===o);g.hot=G.t;g.sad=lv<1;for(const w of l){pose(w,'bow');bubble(w,'🎭');needs1(w,'fun',8);}for(const w of kids){needs1(w,'fun',8+lv*3);for(const a of l)changeRel(w,a,2+lv,1+lv*.4);if(w.age==='child'&&lv>2)playOnce(w,'fpup'+q.id,'🐊',`Saw ${q.first} do all the voices`);}
@@ -114,8 +113,8 @@ Object.assign(FUNS,{
 });
 Object.assign(PLAYEACH,{
   fmagic:(p,o,dt,lv,t)=>{const g=p._mgG||(p._mgG={ids:[p.id]});if(t<1&&!g.c){g.c=1;funCrowd(p,o,g,4,q=>q.pers.playful*.2-.6+funKid(q));}const s=Math.floor((t-5)/8);if(s<0||s>2||(g.s??-1)>=s)return;g.s=s;const n=p.mg||0,i=clamp(n-irnd(0,2)+(s===2?1:0),0,7),ok=playLv(p,'charisma',.5-(i-n)*.8)>0;p._act=G.t;p._actd=1.8;
-    funLater(1000,()=>{const T=FUNTRICK[i];g.hot=G.t;g.sad=!ok;g.ok=(g.ok||0)+ok;bubble(p,ok?T[1]:'😳');if(!ok){playPuff(o,.95,8,['#fffdf6','#c9302c'],{v:1,up:1.4,g:4,size:.07});needs1(p,'fun',-4);o._rb=i>4?G.t+4:0;return;}
-      if(i===3)for(let k=0;k<5;k++)playPuff(o,1+k*.15,3,['#e8604c','#f2b84b','#4aa3d8','#6bbf73'],{v:.7,up:1.6,g:2,size:.1,life:1.4});else if(i===4&&speed<3)playFly('fdove',playPt(o,-.1,1,.3),playPt(o,rnd(-1,1),2.6,3),2.2,.5);else if(i===6)o._rb=G.t+6;else playPuff(o,1,26,['#f2d27a','#ffffff','#b48fe8'],{v:1,up:1.6,g:1.6,glow:2.4,size:.05});snd(i===6?'popup1':'whizz1',p);if(i===n&&n<7&&chance(.45+p.skills.charisma*.06)){p.mg=n+1;if(p.hh)note(`Now ${p.first} can do ${FUNTRICK[n][0]}`,'🎩',p);bump(p,'tricks');if(n===6)playOnce(p,'fmg','🐇','Found out where the rabbit is before it is there');}});},
+    funLater(1000,()=>{const T=FUNTRICK[i];g.hot=G.t;g.sad=!ok;g.ok=(g.ok||0)+ok;bubble(p,ok?T[1]:'😳');if(!ok){playPuff(o,.95,8,[FCR,'#c9302c'],{v:1,up:1.4,g:4,size:.07});needs1(p,'fun',-4);o._rb=i>4?G.t+4:0;return;}
+      if(i===3)for(let k=0;k<5;k++)playPuff(o,1+k*.15,3,[FRD,FYE,FBU,FGR],{v:.7,up:1.6,g:2,size:.1,life:1.4});else if(i===4&&speed<3)playFly('fdove',playPt(o,-.1,1,.3),playPt(o,rnd(-1,1),2.6,3),2.2,.5);else if(i===6)o._rb=G.t+6;else playPuff(o,1,26,['#f2d27a','#ffffff','#b48fe8'],{v:1,up:1.6,g:1.6,glow:2.4,size:.05});snd(i===6?'popup1':'whizz1',p);if(i===n&&n<7&&chance(.45+p.skills.charisma*.06)){p.mg=n+1;if(p.hh)note(`Now ${p.first} can do ${FUNTRICK[n][0]}`,'🎩',p);bump(p,'tricks');if(n===6)playOnce(p,'fmg','🐇','Found out where the rabbit is before it is there');}});},
   fharp:(p,o,dt,lv)=>{if(!chance(dt*.12))return;for(const q of present())if(q!==p&&playNear(p,q,8)){if(little(q)||asleep(q)){needs1(q,'comfort',2);if(q.age==='baby')needs1(q,'energy',2);}else if(lv>1){needs1(q,'comfort',2);needs1(q,'fun',1);if(chance(.3))bubble(q,'😌');}else if(!lv&&chance(.4))bubble(q,'🙉');}},
 });
 Object.assign(PLAYFIN,{
@@ -124,16 +123,16 @@ Object.assign(PLAYFIN,{
 });
 
 /* --- the parts that move --- */
-const funPupM=[()=>[Lt([[0,0],[.05,0],[.075,.02],[.05,.12],[.03,.14]],'fab:#4c8a4a',0,0,0,14),Q(.1,.07,.2,'fab:#5fa35a',0,.13,.03,.7),B(.07,.012,.12,'#fffdf6',0,.142,.075),[-.03,.03].map(x=>[funS(.02,'#fffdf6',x,.21,0),funS(.009,INK,x,.213,.018)])],()=>[Lt([[0,0],[.06,0],[.085,.02],[.05,.13],[.02,.15]],'fab:#8661b0',0,0,0,14),funS(.055,'fab:#f0cfa8',0,.19,0),funS(.013,'#e8604c',0,.185,.055),[-.02,.02].map(x=>funS(.007,INK,x,.205,.05)),Lt([[.045,0],[.052,.05],[.04,.045],[.036,0]],FGO,0,.23,0,8),funS(.02,'fab:#f0cfa8',-.075,.09,.02),funS(.02,'fab:#f0cfa8',.075,.09,.02)]];
+const funPupM=[()=>[Lt([[0,0],[.05,0],[.075,.02],[.05,.12],[.03,.14]],'fab:#4c8a4a',0,0,0,14),Q(.1,.07,.2,'fab:#5fa35a',0,.13,.03,.7),B(.07,.012,.12,FCR,0,.142,.075),[-.03,.03].map(x=>[funS(.02,FCR,x,.21,0),funS(.009,INK,x,.213,.018)])],()=>[Lt([[0,0],[.06,0],[.085,.02],[.05,.13],[.02,.15]],'fab:#8661b0',0,0,0,14),funS(.055,'fab:#f0cfa8',0,.19,0),funS(.013,FRD,0,.185,.055),[-.02,.02].map(x=>funS(.007,INK,x,.205,.05)),Lt([[.045,0],[.052,.05],[.04,.045],[.036,0]],FGO,0,.23,0,8),funS(.02,'fab:#f0cfa8',-.075,.09,.02),funS(.02,'fab:#f0cfa8',.075,.09,.02)]];
 const funCarM=c=>[R(.055,.018,.115,'plas:'+c,0,.006,0,.008),R(.036,.016,.05,'plas:#22242a',0,.022,-.008,.006),B(.05,.006,.012,'plas:'+c,0,.034,-.05),[-.026,.026].flatMap(x=>[-.034,.036].map(z=>rot(C(.012,.012,INK,x+.006,.006,z,.012,10),0,0,FPI/2)))];
 Object.assign(PLAYM,{fcar0:()=>funCarM('#c9302c'),fcar1:()=>funCarM('#2f5fa8'),fblock:()=>[funB(.29,.045,.095,'wood:#e2c08a')],fball:()=>[S(.1,'plas:#c9302c')],fdove:()=>[funS(.05,'#ffffff',0,0,0,.8,.7,1.3),funS(.026,'#ffffff',0,.03,.06),rot(funB(.16,.006,.07,'#ffffff',.09,.02,0),0,0,.5),rot(funB(.16,.006,.07,'#ffffff',-.09,.02,0),0,0,-.5)]});
 Object.assign(PLAYX,{
-  fslot:{on:()=>1,mk:()=>playPart(playGrp('fcar0',()=>funCarM('#c9302c')),playGrp('fcar1',()=>funCarM('#2f5fa8'))),go:(o,g,dt)=>{const P=o._cp||(o._cp=[.03,0]),V=o._v||[0,0],on=o._g?.ids.length||0;g.children.forEach((m,i)=>{const off=o._off?.[i]>G.t;m.visible=!off;if(on>i&&!off){V[i]=Math.max(.1,V[i]||.16);P[i]=(P[i]+dt*V[i])%1;}const[x,z]=funLap(P[i],i),[X,Z]=funLap(P[i]+.004,i);m.position.set(x,.667,z);m.rotation.y=Math.atan2(X-x,Z-z);});}},
-  ftower:{on:o=>1+(o.tw||0),mk:(o,n)=>playGrp('ftw'+n,()=>{const l=[],un={};n--;const top=16+Math.ceil(n/3);let gone=0;for(let y=0;y<top;y++)for(let i=0;i<3;i++){if(y<14&&gone<n&&((y*7+i*5)%11)<3&&!un[y]){un[y]=1;gone++;continue;}if(y===top-1&&n%3&&i>=n%3)continue;const a=y%2,w=sin(y*3.1+i)*.004;l.push(funB(a?.095:.29,.045,a?.29:.095,['wood:#e2c08a','wood:#dbb67c','wood:#e8cb9a'][(y+i)%3],a?(i-1)*.098+w:w,.536+y*.0455,a?w:(i-1)*.098));}return l;}),go:(o,g)=>{const n=o.tw||0;g.rotation.z=n>8?sin(U.uTime.value*2.1)*.0016*(n-6):0;g.visible=!(o._fell>G.t-5);}},
-  fskit:{on:()=>1,mk:()=>playPart(...funPins.map(([x,z])=>{const m=playGrp('fpin',funSkit);m.position.set(x,.068,z);return m;})),go:(o,g)=>{const H=o._hit,k=H?clamp((G.t-H.t)*2.6,0,1):0,up=H&&G.t-H.t>3.2;g.children.forEach((m,i)=>{const d=H&&!up&&i<H.n&&k>0,[x,z]=funPins[i];m.visible=!(d&&G.t-H.t>1.6);m.rotation.set(d?-1.5*k*(.7+(i%3)*.15):0,0,d?((i%2)*2-1)*k*.9:0);m.position.set(x+(d?((i%2)*2-1)*k*.07:0),.068+(d?.03*k:0),z-(d?k*.12:0));});}},
-  fpuppet:{on:o=>(o._u?.[0]?1:0)+(o._u?.[1]?2:0),mk:(o,n)=>playPart(...[0,1].map(i=>{const m=playGrp('fpu'+i,funPupM[i]);m.visible=!!(n&(i+1));return m;})),go:(o,g)=>g.children.forEach((m,i)=>{const p=byId(o._u?.[i]);if(!m.visible||!p?._r)return;const t=funT(p),[x,y]=funPup(i,t);m.position.set(x,y,.2);m.rotation.set(sin(t*4.4+i)*.14,sin(t*1.3+i)*.5+(i?-.4:.4),sin(t*2.2+i)*.16);})},
-  fdance:{on:()=>1,mk:()=>playPart(...[0,1].map(()=>playGrp('fdl',()=>[put(geo('fdq',()=>new THREE.PlaneGeometry(.27,.27).rotateX(-FPI/2)),glow('#fff2b0',1.4),0,0,0)]))),go:(o,g)=>g.children.forEach((m,i)=>{const p=byId(o._u?.[i]);m.visible=!!p?._r&&p._pose==='fstep';if(!m.visible)return;const n=Math.floor(funT(p)*5.4/FPI)%4,[a,b]=[[-.295,0],[.295,0],[0,-.295],[0,-.295]][n];m.position.set((i?.48:-.48)+a,.038,.42+b);})},
-  fmagic:{on:o=>o._rb>G.t?1:0,mk:()=>playGrp('frab',()=>[funS(.055,'fab:#fbf7f0',-.1,.97,.3,1,1.05,.95),[-.02,.02].map(x=>rot(funS(.022,'fab:#fbf7f0',-.1+x*1.2,1.06,.29,.6,2.4,.5),0,0,-x*6)),funS(.01,'#e58bb0',-.1,.965,.35),[-.02,.02].map(x=>funS(.007,INK,-.1+x,.985,.345))]),go:(o,g)=>{g.position.y=Math.min(0,-.12+(6-(o._rb-G.t))*.12)+sin(U.uTime.value*6)*.006;}},
+  fslot:{on:()=>1,mk:()=>playPart(funG('fcar0',()=>funCarM('#c9302c')),funG('fcar1',()=>funCarM('#2f5fa8'))),go:(o,g,dt)=>{const P=o._cp||(o._cp=[.03,0]),V=o._v||[0,0],on=o._g?.ids.length||0;g.children.forEach((m,i)=>{const off=o._off?.[i]>G.t;m.visible=!off;if(on>i&&!off){V[i]=Math.max(.1,V[i]||.16);P[i]=(P[i]+dt*V[i])%1;}const[x,z]=funLap(P[i],i),[X,Z]=funLap(P[i]+.004,i);m.position.set(x,.667,z);m.rotation.y=Math.atan2(X-x,Z-z);});}},
+  ftower:{on:o=>1+(o.tw||0),mk:(o,n)=>funG('ftw'+n,()=>{const l=[],un={};n--;const top=16+Math.ceil(n/3);let gone=0;for(let y=0;y<top;y++)for(let i=0;i<3;i++){if(y<14&&gone<n&&((y*7+i*5)%11)<3&&!un[y]){un[y]=1;gone++;continue;}if(y===top-1&&n%3&&i>=n%3)continue;const a=y%2,w=sin(y*3.1+i)*.004;l.push(funB(a?.095:.29,.045,a?.29:.095,['wood:#e2c08a','wood:#dbb67c','wood:#e8cb9a'][(y+i)%3],a?(i-1)*.098+w:w,.536+y*.0455,a?w:(i-1)*.098));}return l;}),go:(o,g)=>{const n=o.tw||0;g.rotation.z=n>8?sin(U.uTime.value*2.1)*.0016*(n-6):0;g.visible=!(o._fell>G.t-5);}},
+  fskit:{on:()=>1,mk:()=>playPart(...funPins.map(([x,z])=>{const m=funG('fpin',funSkit);m.position.set(x,.068,z);return m;})),go:(o,g)=>{const H=o._hit,k=H?clamp((G.t-H.t)*2.6,0,1):0,up=H&&G.t-H.t>3.2;g.children.forEach((m,i)=>{const d=H&&!up&&i<H.n&&k>0,[x,z]=funPins[i];m.visible=!(d&&G.t-H.t>1.6);m.rotation.set(d?-1.5*k*(.7+(i%3)*.15):0,0,d?((i%2)*2-1)*k*.9:0);m.position.set(x+(d?((i%2)*2-1)*k*.07:0),.068+(d?.03*k:0),z-(d?k*.12:0));});}},
+  fpuppet:{on:o=>(o._u?.[0]?1:0)+(o._u?.[1]?2:0),mk:(o,n)=>playPart(...[0,1].map(i=>{const m=funG('fpu'+i,funPupM[i]);m.visible=!!(n&(i+1));return m;})),go:(o,g)=>g.children.forEach((m,i)=>{const p=byId(o._u?.[i]);if(!m.visible||!p?._r)return;const t=funT(p),[x,y]=funPup(i,t);m.position.set(x,y,.2);m.rotation.set(sin(t*4.4+i)*.14,sin(t*1.3+i)*.5+(i?-.4:.4),sin(t*2.2+i)*.16);})},
+  fdance:{on:()=>1,mk:()=>playPart(...[0,1].map(()=>funG('fdl',()=>[put(geo('fdq',()=>new THREE.PlaneGeometry(.27,.27).rotateX(-FPI/2)),glow('#fff2b0',1.4),0,0,0)]))),go:(o,g)=>g.children.forEach((m,i)=>{const p=byId(o._u?.[i]);m.visible=!!p?._r&&p._pose==='fstep';if(!m.visible)return;const n=Math.floor(funT(p)*5.4/FPI)%4,[a,b]=[[-.295,0],[.295,0],[0,-.295],[0,-.295]][n];m.position.set((i?.48:-.48)+a,.038,.42+b);})},
+  fmagic:{on:o=>o._rb>G.t?1:0,mk:()=>funG('frab',()=>[funS(.055,'fab:#fbf7f0',-.1,.97,.3,1,1.05,.95),[-.02,.02].map(x=>rot(funS(.022,'fab:#fbf7f0',-.1+x*1.2,1.06,.29,.6,2.4,.5),0,0,-x*6)),funS(.01,'#e58bb0',-.1,.965,.35),[-.02,.02].map(x=>funS(.007,INK,-.1+x,.985,.345))]),go:(o,g)=>{g.position.y=Math.min(0,-.12+(6-(o._rb-G.t))*.12)+sin(U.uTime.value*6)*.006;}},
 });
 
 /* --- what is said --- */
@@ -176,7 +175,7 @@ fharp 4 💒 {p} played the harp at a wedding: {$} and a slice of cake in the ca
 `);
 
 /* --- when it breaks, when somebody wishes for it, and what is nothing for a belly --- */
-const FUNROUGH=['fdance','fskit'],FUNOFF=[];
+const FUNROUGH=['fdance','fskit'];
 Object.assign(PLAYBAD,{fslot:['The slot-car track has no power on the bend everybody underestimates','Clean the rails','🔌',14,'cook','wrench'],fdance:['The left arrow of the dance mat has given up under the pressure','Mend the left arrow','⬅️',16,'crouch','wrench'],fkar:['The karaoke box plays only the introduction, again and again','Get past the introduction','🎙️',14,'cook','wrench']});
 for(const k of['fdance','fkar'])if(FUNG[k])FUNG[k].bad=.012;
 WANTS.push(

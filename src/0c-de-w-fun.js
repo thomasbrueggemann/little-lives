@@ -1,5 +1,4 @@
-/* German for the things of 3k-fun.js. As in 0c-de-play.js the English half is taken from OBJ, ACTS, PLAYBAD and
-   FUNTX when the table is read; the lines stand in the order of FUNTX. Rules: top of 0b-de.js */
+/* German for 3k-fun.js. The English half comes from OBJ, ACTS, PLAYBAD and FUNTX (same order), as in 0c-de-play.js */
 {
   // type | name | what the catalogue says
   const things = [String.raw`fslot|die Autorennbahn|Zwei Spuren, eine Kurve, die jeder unterschätzt.
