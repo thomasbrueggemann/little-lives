@@ -46,7 +46,7 @@ A sister has had twins and is not sleeping. Help is coming. = Die Schwester hat 
 #: ~stout_quiet
 It was too quiet here. Nobody had noticed. = Hier war es zu ruhig. Es hatte nur niemand bemerkt.
 The city has a night bus, and somebody wants to take it. = In der Stadt fährt ein Nachtbus, und jemand will damit fahren.
-They had done everything on this lane, twice. = Sie hatten in dieser Straße alles erledigt, zweimal.
+They had done everything on this lane, twice. = In dieser Straße hatten sie schon alles gesehen, und zwar zweimal.
 The hills are calling, at some volume. = Die Berge rufen, und zwar ziemlich laut.
 #: ~stout_inherit
 There is a mill to be inherited. It does not turn, but it has a view. = Es gibt eine Mühle zu erben. Sie dreht sich nicht, hat aber Aussicht.
@@ -69,7 +69,7 @@ Love, apparently, and it lives two hundred kilometres away. = Anscheinend die Li
 #: ~stkin
 A daughter has a spare room and a very good kettle. = Die Tochter hat ein Gästezimmer und einen sehr guten Wasserkocher.
 The knees voted for a flat on the ground floor near the family. = Die Knie haben für eine Erdgeschosswohnung bei der Familie gestimmt.
-A son insisted, for the third Christmas in a row. = Der Sohn hat darauf bestanden, zum dritten Mal an Weihnachten.
+A son insisted, for the third Christmas in a row. = Der Sohn hat darauf bestanden, das dritte Weihnachten in Folge.
 A warmer place, and grandchildren who do not yet know the old jokes. = Ein wärmerer Ort, und Enkel, die die alten Witze noch nicht kennen.
 An old friend runs a house with a porch and a chair free. = Ein alter Freund hat ein Haus mit Veranda und einem freien Stuhl.
 A sister and a sunny balcony, and cards every evening. = Eine Schwester, ein sonniger Balkon und jeden Abend Karten.
@@ -104,8 +104,8 @@ It was time, and the saucepans were labelled. = Es war so weit, die Töpfe waren
 A parcel for next door = Ein Paket für nebenan
 {q} has a parcel for somebody who is not in, and it is ticking. = {q} hat ein Paket für jemanden, der nicht da ist, und es tickt.
 Take it in = Annehmen
-Not our job = Nicht unser Fach
-It is a metronome. The owner is very grateful = Es ist ein Metronom. Man ist sehr dankbar
+Not our job = Geht uns nichts an
+It is a metronome. The owner is very grateful = Es ist ein Metronom. Nebenan ist man sehr dankbar
 {q} carries it on, at arm’s length = {q} trägt es weiter, mit ausgestrecktem Arm
 #: ~knock 10
 The ball = Der Ball
@@ -155,14 +155,14 @@ Too many courgettes = Zu viele Zucchini
 Take the lot = Alle nehmen
 Take one = Eine nehmen
 There will be courgettes until spring = Bis zum Frühling gibt es Zucchini
-{q} leaves one and a look = {q} lässt eine da und einen Blick
+{q} leaves one and a look = {q} lässt eine da und einen vielsagenden Blick
 #: ~knock 17
 The fuse = Die Sicherung
-{q}’s lights have gone out and the soup is half cooked in the dark. = Bei {q} ist das Licht weg und die Suppe halb gar im Dunkeln.
+{q}’s lights have gone out and the soup is half cooked in the dark. = Bei {q} ist das Licht ausgefallen, und im Dunkeln steht eine halb gare Suppe.
 Go and look = Nachsehen
 Lend a candle = Eine Kerze leihen
 It was the toaster. The toaster will not be asked again = Es war der Toaster. Er wird nicht mehr gefragt
-{q} eats by candlelight and calls it a dinner party = {q} isst bei Kerzenschein und nennt es eine Einladung
+{q} eats by candlelight and calls it a dinner party = {q} isst bei Kerzenschein und nennt es ein Festessen
 #: ~knock 18
 A survey = Eine Umfrage
 {q} is asking the whole lane whether the moon looks smaller lately. = {q} fragt die ganze Straße, ob der Mond neuerdings kleiner aussieht.
@@ -222,7 +222,7 @@ Never seen it = Nie gesehen
 #: ~knock 26
 A map = Eine Karte
 {q} is making a map of the lane and needs the name of our tree. = {q} zeichnet eine Karte der Straße und braucht den Namen unseres Baums.
-Name it = Ihm einen geben
+Name it = Den Baum taufen
 It has none = Er hat keinen
 It is called Gerald now, and it is in ink = Er heißt jetzt Gerhard, mit Tinte
 {q} draws a tree with a question mark = {q} zeichnet einen Baum mit Fragezeichen
@@ -231,7 +231,7 @@ Chess by post = Schach auf der Schwelle
 {q} has a chess board with one move made and wants the next one. = {q} bringt ein Schachbrett mit einem gemachten Zug und will den nächsten.
 Make a move = Ziehen
 No time = Keine Zeit
-{q} frowns at it all the way home = {q} runzelt darüber den ganzen Heimweg die Stirn
+{q} frowns at it all the way home = {q} grübelt den ganzen Heimweg darüber
 {q} says the bishop can wait = {q} sagt, der Läufer kann warten
 #: ~knock 28
 Jam jars = Marmeladengläser
@@ -252,7 +252,7 @@ Gardening advice = Gartenrat
 {q}’s tomato plant has gone yellow and looks at {q} reproachfully. = Die Tomate von {q} ist gelb und schaut vorwurfsvoll.
 Have a look = Ansehen
 Try talking to it = Gut zureden
-More water, less singing. {q} agrees to half = Mehr Wasser, weniger Gesang. {q} gibt zur Hälfte nach
+More water, less singing. {q} agrees to half = Mehr Wasser, weniger Gesang. {q} ist zur Hälfte einverstanden
 {q} is already on the way, rehearsing = {q} ist schon unterwegs und probt
 #: ~knock 31
 Lost child of the moon = Der Stern
@@ -267,7 +267,7 @@ A very long hose = Ein sehr langer Schlauch
 Of course = Na klar
 Go round = Außen herum
 The roses have had a free drink = Die Rosen haben umsonst getrunken
-{q} goes round, the long way, with feeling = {q} geht außen herum, den langen Weg, mit Gefühl
+{q} goes round, the long way, with feeling = {q} geht außen herum, und zwar demonstrativ
 #: ~knock 33
 Recipes = Rezepte
 {q} is collecting one recipe from every house for a book of eleven pages. = {q} sammelt aus jedem Haus ein Rezept für ein Büchlein von elf Seiten.
