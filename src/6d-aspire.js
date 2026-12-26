@@ -89,8 +89,10 @@ const STIRS = {
   fired: { job: 5 }, demoted: { promo: 3 }, badgrade: { grade: 4 }, promo: { earn: 2, party: 2 }, fight: { 'soc:argue': 3, 'soc:sorry': 3 }, lostfriend: { 'soc:sorry': 4, friend: 2 }, cheated: { 'soc:argue': 9 }, breakup: { meet: 3, 'do:dance': 2, 'do:bath': 2 }, died: { 'soc:hug': 4 }, fire: { newdish: .2 },
   meet: { friend: 3 }, crush: { love: 5, 'soc:kiss': 3, date: 3 }, love: { steady: 3, 'soc:kiss': 2 }, steady: { engage: 4, love: 2 }, engage: { marry: 5 }, marry: { baby: 4 }, baby: { care: 4 }, teach: { teach: 3 }, party: { party: .3 }, visit: { visit: .4 }, burgled: { 'buy:tech': 3 },
 };
+/** wishes for some other day and wishes for a trip into town: at most about one of each among the four, and few of them for somebody who has just moved in */
+const WANTFAR = {}; for (const k of 'feast holiday worth pooldug buy:car carreborn promo earn birthday growwell degree goodshop wincon private do:pumpfeed do:hike do:bustour do:hidein'.split(' ')) WANTFAR[k] = 2; for (const k of 'visit do:fish do:slide do:badge do:film do:perform do:row do:twtales do:wheel2 do:twtoss do:suitcase do:twkite do:karaoke do:dine do:fitting'.split(' ')) WANTFAR[k] = 1;
 function wantPull(p, k, a) {
-  let m = 1; const s = SUITS[k]; if (s) m *= 1 + (p.pers[s[0]] - 5) * .13 * s[1]; for (const e in p.hot) if (STIRS[e]?.[k] && G.t - p.hot[e] < 1440) m *= STIRS[e][k];
+  let m = 1; const s = SUITS[k], far = WANTFAR[k]; if (far) { if (p.wants.some(w => WANTFAR[w.k] === far)) m *= .12; if (day() < 2 && !p.wantsDone) m *= far > 1 ? .1 : .85; } if (s) m *= 1 + (p.pers[s[0]] - 5) * .13 * s[1]; for (const e in p.hot) if (STIRS[e]?.[k] && G.t - p.hot[e] < 1440) m *= STIRS[e][k];
   if (k === 'soc:argue' && isMad(p, byId(a))) m *= 5; return m;
 }
 /** who a want is about: rather somebody close by, or close to the heart */
