@@ -97,7 +97,7 @@ function settleTown() {
 }
 /** Elias Quill, who is not a birdbath */
 function quill() {
-  const id = G.nid++, clara = fam().find(p => p.first === 'Clara'); G.tree[id] = { id, first: 'Elias', last: 'Quill', g: 'm', age: 'adult', look: fullLook({ skin: 0, hair: 'side part', hairc: 1, eyes: 2, top: 'suit', topc: 7, bottom: 'trousers', botc: 11, fw: .3, jaw: .5, nose: .6, glasses: 1, beard: 4 }), parents: [], wed: [], born: -60, died: -30, nice: 9 }; G.myst.elias = id;
+  const id = G.nid++, clara = fam().find(p => p.first === 'Clara'); G.tree[id] = { id, first: 'Elias', last: 'Quill', g: 'm', age: 'adult', look: fullLook({ skin: 0, hair: 'side part', hairc: 1, eyes: 2, top: 'suit', topc: 7, bottom: 'trousers', botc: 11, fw: .3, jaw: .5, nose: .6, glasses: 1, beard: 4 }), parents: [], wed: [], born: -60, died: -30, nice: 9, was: [[0, '💍', 'Was engaged twice, both times to the same woman'], [0, '🏡', 'Left the house to somebody who calls his grave a birdbath'], [0, '💃', 'Is still waiting for a dance']] }; G.myst.elias = id;
   const c = [[4, 13], [4, 14], [3, 12], [4, 11], [2, 13], [1, 13], [1, 11]].find(c => canPlace('urn', c[0], c[1], 0) && !(L.fence && !L.fence[wk('h', c[0], LD)])); /* beside the drive, where the fence is open, not on it */ if (c) L.objs.push({ id: L.nid++, type: 'urn', x: c[0], z: c[1], r: 0, c: 0, name: full(G.tree[id]), who: id });
   clara.mem.push({ day: 0, ic: '💍', tx: 'Was engaged to Elias Quill, twice', good: 1 }, { day: 0, ic: '🕯️', tx: 'Inherited a house and called it a great-aunt', good: 0 }); fam().find(p => p.first === 'Theo').mem.push({ day: 0, ic: '📝', tx: 'Walked out of the office and started a novel', good: 0 }); fam().find(p => p.first === 'Juno')?.mem.push({ day: 0, ic: '👻', tx: 'Met somebody nice in the garden. He is see-through', good: 1 });
 }
@@ -109,10 +109,13 @@ function feel(a, b, d, l = d / 2) { for (const [p, q] of [[a, b], [b, a]]) { con
 const wag = tx => news(tx, '🗞️'), lift1 = (p, n) => { p.aspS = clamp(p.aspS + n); p.needs.fun = clamp(p.needs.fun + n * 1.5); }, bigs = () => fam().filter(p => big(p)), adultsHome = () => fam().filter(p => grown(p) && !p.away);
 /** the plot x goes on with this step, in so many days */
 const on = (x, step, days) => { x.nx = 1; x.s = step; x.t = G.t + days * 1440; };
+/** days until the next Monday morning */
+const monday = () => { let d = Math.floor(G.t / 1440 + .8); while ((d + 5) % 7) d++; return d + .37 - G.t / 1440; };
 function letterFrom(from, t) { G.post.unshift({ d: day() + 1, f: from, t, n: 1 }); G.post.length = Math.min(G.post.length, 24); note(from ? `A letter from ${from} is in the mailbox` : 'A letter without a sender is in the mailbox', '📬'); }
 /** the generation of a person, counted from those who were there at the start; ancestors nobody has met do not count */
-const bloodline = p => 1 + Math.max(0, ...p.parents.map(info).filter(q => q && !(q.died < 0)).map(bloodline));
-function chronicle(ic, t) { if (G.chron.some(e => e.t === t && e.d > day() - 40)) return; G.chron.unshift({ d: day() + 1, ic, t, g: Math.max(1, ...fam().filter(grown).map(bloodline)) }); G.chron.length = Math.min(G.chron.length, 120); }
+/** how many generations after those who moved in here first. Whoever is born into two of them belongs to the older one */
+const bloodline = (p, n = 0) => G.st.root?.includes(p.id) ? 1 : 1 + Math.min(...p.parents.map(i => info(i)).filter(q => q && n < 9).map(q => bloodline(q, n + 1)));
+function chronicle(ic, t) { if (G.chron.some(e => e.t === t && e.d > day() - 40)) return; G.chron.unshift({ d: day() + 1, ic, t, g: Math.max(G.chron[0]?.g || 1, ...fam().filter(grown).map(p => bloodline(p)).filter(isFinite)) }); G.chron.length = Math.min(G.chron.length, 120); }
 /** somebody has told us a piece of the riddle */
 function clue(k, by) { const M = G.myst; if (!M || M.c[k] || M.end) return false; M.c[k] = day() + 1; const n = Object.keys(M.c).length; note(by ? `${by.first} knows something about the night of the fair. It is in the family book` : 'Something about the night of the fair. It is in the family book', '🧩', by); snd('want'); if (n === 1) chronicle('🧩', 'Heard of Ambrose Fennel for the first time'); return true; }
 /** Otto Brown takes off the moustache. how: 'home' he goes back to Odile, 'own' he stays where he is, under his own name */
@@ -153,7 +156,7 @@ function storyTime(H) {
 const ownTale = () => { const h = G.homes.find(h => h.id === G.home); return h?.tale || (G.myst?.elias && G.home === 1 ? 'apple' : null); };
 
 /* ---------- deeds: what people did, and who might hear of it ---------- */
-const deed = (k, who, n = 12) => { const l = G.plot.deeds; if (l[0]?.k === k && l[0].t > G.t - 60) return; l.unshift({ k, who, t: G.t }); l.length = Math.min(l.length, n); };
+const deed = (k, who, n = 24) => { const l = G.plot.deeds; if (l[0]?.k === k && l[0].t > G.t - 60) return; l.unshift({ k, who, t: G.t }); l.length = Math.min(l.length, n); };
 const recent = (k, days) => G.plot.deeds.find(d => d.k === k && d.t > G.t - days * 1440);
 const SHAME = { accident: ['💦', 'An unfortunate accident'], faint: ['😵', 'Fell asleep on the floor'], demoted: ['📉', 'Was sent one step down at work'], badgrade: ['📝', 'Brought home a grade nobody framed'], repo: ['📦', 'The bailiff took something'] };
 listen('ev', (_, p, k, a) => {
@@ -213,12 +216,13 @@ listen('tick', () => { if (G._hello && !modal) { G._hello = 0; if (ownTale()) op
 /** what is worth a picture, and what is worth a line in the chronicle */
 const MOMENTS = {
   firstkiss: p => { const q = byId(p.kissed.at(-1)); if (q) moment('💋', `${p.first} and ${q.first}, and the neighbours’ curtains`, [p, q], 3); }, engage: (p, a) => { const q = byId(a); if (q && p.id < a) moment('💍', `${p.first} and ${q.first}, on one knee and quite pale`, [p, q], 3, `${p.first} and ${q.first} got engaged`); },
-  marry: (p, a) => { const q = byId(a); if (q && (p.id < a || !q.hh)) moment('💒', `${p.first} and ${q.first}, married and slightly crushed`, [p, q], 4, `${p.first} and ${q.first} got married`); }, breakup: p => { chronicle('💔', `${p.first} is on ${p.g === 'f' ? 'her' : 'his'} own again`); },
+  marry: (p, a) => { const q = byId(a); if (q && (p.id < a || !q.hh)) moment('💒', `${p.first} and ${q.first}, married and slightly crushed`, [p, q], 4, `${p.first} and ${q.first} got married`); },
   baby: p => { const k = kidsOf(p).at(-1); if (k && G._babe !== k.id) { G._babe = k.id; moment('👶', 'One minute old, and already in charge', [k, p], 4); } }, fire: p => moment('🔥', `${p.first} and the dinner`, [p], 3, 'The kitchen burned'), burgled: () => chronicle('🎭', 'The house was burgled'),
-  party: p => moment('🎉', `${p.first}, long after the crisps ran out`, [p, ...present().filter(q => q !== p && dist(p, q) < 4)].slice(0, 4), 2, `${p.first} gave a party people still talk about`), date: p => moment('🌹', `${p.first} on a very good evening`, [p, ...present().filter(q => q !== p && dist(p, q) < 3)].slice(0, 2), 2), ghost: p => moment('👻', `${p.first} and somebody who is not there`, [p], 2, 'Somebody who is no longer here walked through the house at night'),
+  party: p => moment('🎉', `${p.first}, long after the crisps ran out`, [p, ...present().filter(q => q !== p && dist(p, q) < 4)].slice(0, 4), 2, p.id === moment.E?.host && moment.E.k !== 'wedding' && !isYear(moment.E.k) && `${p.first} gave a party people still talk about`), date: p => moment('🌹', `${p.first} on a very good evening`, [p, ...present().filter(q => q !== p && dist(p, q) < 3)].slice(0, 2), 2), ghost: p => moment('👻', `${p.first} and somebody who is not there`, [p], 2, 'Somebody who is no longer here walked through the house at night'),
   promo: p => { if (p.job?.level > 3) moment('📈', `${p.first}, one floor higher`, [p], 1, p.job.level > 8 ? `${p.first} reached the top at work` : null); }, fired: p => chronicle('📉', `${p.first} lost the job`), accident: p => moment('💦', `${p.first}. No questions, please`, [p], 2), faint: p => moment('😵', `${p.first}, resting ${their(p)} eyes`, [p], 2), 'do:fish': p => moment('🎣', `${p.first} and a fish. It was bigger`, [p], 1), grandchild: p => chronicle('👶', `${p.first} became a grandparent`),
 };
 listen('growUp', (_, p) => { if (p.hh) moment('🎂', { toddler: `${p.first} can stand now. The vases have moved up`, child: `${p.first} has teeth and opinions`, teen: `${p.first}, who is too old for photographs`, adult: `${p.first}, grown up, allegedly`, elder: `${p.first}, now with a cushion of ${p.g === 'f' ? 'her' : 'his'} own` }[p.age], [p], 3, { toddler: `${p.first} turned into a toddler`, child: `${p.first} turned into a child`, teen: `${p.first} turned into a teenager`, adult: `${p.first} turned into an adult`, elder: `${p.first} turned into an elder` }[p.age], 3); });
+listen('breakUp', (_, a, b) => { if (a.hh || b.hh) chronicle('💔', `${a.first} and ${b.first} parted`); });
 listen('birth', () => { const k = fam().at(-1); if (k?.age === 'baby') chronicle('👶', `${k.first} was born`); });
 { const f = adoptNow; adoptNow = function () { const n = G.people.length; f(); const k = G.plot && G.people.length > n && G.people.at(-1); if (k) { chronicle('🧒', `${k.first} joined the family`); moment('🧒', `${k.first}, first day, new shoes`, [k], 3, null, 4); } }; }
 listen('moveOut', h => { if (h) for (const p of membersOf(h).filter(grown)) chronicle('📦', `${p.first} moved out and took the good pan`); });
