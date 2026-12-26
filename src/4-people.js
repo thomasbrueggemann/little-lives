@@ -552,7 +552,7 @@ function relax(g, f, nk, e = .0014) {
   }
   return g;
 }
-const headGeo = (l, age, g, m, nr) => shape(headKey(l, age, g) + nr.toFixed(3), () => { const f = headF(m, nr); return withLids(relax(meshSDF(f, [-.1, -.138, -.125], [.1, .135, .115], .0047, null, 1, 1), f, m.nk), m, f); });
+const headGeo = (l, age, g, m, nr) => shape(headKey(l, age, g) + nr.toFixed(3), () => { const f = headF(m, nr); return withLids(relax(meshSDF(f, [-.1, -.138, -.125], [.1, .135, .115], .0047, (x, y, z) => y < -.1 && m.nk(x, y, z) < .003 /* its neck ends just under the joint; further down it would swing out behind */, 1, 1), f, m.nk), m, f); });
 function hairGeo(style, m, d, over) {
   return shape('hair' + style + (over || '') + m.W.toFixed(2) + m.b + (m.hat || ''), () => { const S0 = skullF(m), g = meshSDF(d.f, over === 2 ? [d.lo[0], d.lo[1], d.lo[2] - .02] : d.lo, d.hi, d.h, (x, y, z) => S0(x, y, z) < -.006, d.sym), p = g.attributes.position, e = new Float32Array(p.count); for (let i = 0; i < p.count; i++) e[i] = clamp((d.edge(p.getX(i), p.getY(i), p.getZ(i)) - d.e0) / .021, 0, 1); g.setAttribute('aE', new THREE.BufferAttribute(e, 1)); return g; });
 }
@@ -629,6 +629,8 @@ function buildRig(l0, age, g) {
     const short = (K.skirt || K.dress) && !under(.09 * P.w, P.knee - .07 * q, 0), hide = (x, y, z) => !(short && y < .74 * q) && under(x, y, z); // a short skirt leaves the thighs there to be looked at from below the hem
     const m = skin(meshSDF(f, lo, hi, hh, bareArm ? (x, y, z) => hide(x, y, z) && !(y > 1.1 * q && K.top.keep(x, y, z) < .04 && Math.abs(x) > .06 * P.t) : hide, 1), P), hand = handGeo(), s = P.hand, parts = [[m, G0, null]];
     if (bareArm) offArm(m, P, K.top);
+    { const p = m.attributes.position, si = m.attributes.skinIndex.array, sw = m.attributes.skinWeight.array; // the top of this neck goes with the head, or it stands out behind like a ring of skin as soon as somebody looks down
+      for (let i = 0; i < p.count; i++) { const v = p.getY(i) > 1.45 * q && Math.abs(p.getX(i)) < .1 * P.t ? sstep(P.head - .046 * q, P.head - .018 * P.hs, p.getY(i)) : 0; if (v <= 0) continue; let e = i * 4 + 3, sum = 0; for (let k = i * 4; k < i * 4 + 4; k++) if (sw[k] < sw[e]) e = k; for (let k = i * 4; k < i * 4 + 4; k++) if (k !== e) sum += sw[k]; for (let k = i * 4; k < i * 4 + 4; k++) sw[k] *= (1 - v) / (sum || 1); si[e] = BI.head; sw[e] = v; } }
     for (const [sx, b] of [[1, BI.handL], [-1, BI.handR]]) parts.push([hand, new THREE.Matrix4().makeTranslation(sx * P.wr[0], P.wr[1], 0).multiply(new THREE.Matrix4().makeRotationZ(sx * APOSE)).multiply(new THREE.Matrix4().makeScale(s * sx, s, s)), b]);
     return joinRigid(parts);
   });
