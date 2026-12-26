@@ -114,7 +114,7 @@ const coBusy = p => p._q.some(a => !a.auto) || worn(p);
 function coStep(p, base, prop0, s) { p._pose = s[0] ? coPose(base, s[0]) : base; if (p._r) setProp(p._r, (s[1] === undefined || s[1] === null ? prop0 : s[1]) || null); }
 /** the moment on which it turns */
 function coMoment(p, k, D, C) {
-  const sk = coSkill(p, D), lv = clamp(Math.floor(sk * .32 + rnd(0, 3) - .2 + (p._mood || 0) / 130), 0, 4); C.m = lv < 1 ? 1 : lv > 2 ? 3 : 2;
+  const sk = coSkill(p, D), lv = D.lv?.(p) ?? clamp(Math.floor(sk * .32 + rnd(0, 3) - .2 + (p._mood || 0) / 130), 0, 4); C.m = lv < 1 ? 1 : lv > 2 ? 3 : 2;
   bubble(p, C.m === 1 ? D.miss[2] : C.m === 3 ? D.hit[2] : pick(['🙂', '👍']));
   if (C.m === 1) { p.needs.fun = clamp(p.needs.fun - 4); snd('bad', p); } else if (C.m === 3) { p.needs.fun = clamp(p.needs.fun + 8); p._smile = G.t + 12; sparkle(p); if (D.sk) learn(p, D.sk, 6); } else p.needs.fun = clamp(p.needs.fun + 3);
 }
