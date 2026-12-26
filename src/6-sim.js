@@ -801,7 +801,7 @@ function tickGhost(p, dt) {
 function bury(p, how = 'age') {
   p.away = { k: 'gone' }; if (p._hold) stopAll(p._hold);
   G.tree[p.id] = { id: p.id, first: p.first, last: p.last, g: p.g, age: p.age, look: p.look, parents: p.parents, wed: p.wed, born: p.born, died: day(), nice: p.pers.nice, how }; dropRig(p._r); if (p._cov) peopleG.remove(p._cov); G.people = G.people.filter(q => q !== p); for (const q of G.people) delete q.rel[p.id];
-  const ids = Object.keys(G.tree); if (ids.length > 260) { const keep = new Set(), up = i => { const t = G.tree[i]; if (!t || keep.has(+i)) return; keep.add(+i); t.parents.concat(t.wed).forEach(up); }; for (const q of G.people) q.parents.concat(q.wed).forEach(up); for (const i of ids) if (!keep.has(+i) && !L.objs.some(o => o.who === +i)) delete G.tree[i]; }
+  const ids = Object.keys(G.tree); if (ids.length > 260) { const keep = new Set(), up = i => { const t = G.tree[i]; if (!t || keep.has(+i)) return; keep.add(+i); t.parents.concat(t.wed).forEach(up); }; up(p.id); for (const q of G.people) q.parents.concat(q.wed).forEach(up); for (const i of ids) if (!keep.has(+i) && !L.objs.some(o => o.who === +i)) delete G.tree[i]; }
 }
 const news = (t, ic) => { G.news.unshift({ d: day() + 1, t, ic }); G.news.length = Math.min(G.news.length, 40); };
 
