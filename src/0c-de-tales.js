@@ -97,7 +97,7 @@ Quite informal = Ganz zwanglos
 {p}’s boss is coming to dinner tonight, “quite informally”. A list of foods that are out of the question arrived this morning. It has two pages. = Heute Abend kommt {p.s} Boss zum Essen, „ganz zwanglos“. Am Morgen kam eine Liste mit Speisen, die nicht infrage kommen. Sie hat zwei Seiten.
 Cook in style, $70 = Groß kochen, $70
 Four courses, and the boss has a second helping of everything on the list. On Monday {p}’s name comes up, in a good sentence. = Vier Gänge, und von allem, was auf der Liste steht, nimmt der Boss zweimal. Am Montag fällt {p.s} Name, in einem guten Satz.
-Order pizza and call it regional = Pizza bestellen und sie regional nennen
+Order pizza and call it regional = Pizza bestellen und als regional ausgeben
 “What region exactly?” asks the boss. “From here to the motorway,” says {p}. The boss writes it down. = „Welche Region genau?“, fragt der Boss. „Von hier bis zur Autobahn“, sagt {p}. Der Boss schreibt es sich auf.
 Report the whole house ill = Das ganze Haus krankmelden
 At eight the bell rings. It is the boss, with soup. At the window stand several healthy people. = Um acht klingelt es. Es ist der Boss, mit Suppe. Am Fenster stehen mehrere gesunde Menschen.
@@ -266,7 +266,7 @@ Say good morning to it every day = Jeden Tag Guten Morgen sagen
 On the third day {q} answers from behind the hedge, in a deep voice. = Am dritten Tag antwortet {q} hinter der Hecke, mit tiefer Stimme.
 # ~gnome1 🍄
 Reinforcements = Verstärkung
-Now there are three of them over there. One has binoculars. One has a wheelbarrow. The third one is fishing, in nothing at all. = Drüben sind es jetzt drei. Einer hat ein Fernglas. Einer hat eine Schubkarre. Der dritte angelt, und zwar nirgendwo.
+Now there are three of them over there. One has binoculars. One has a wheelbarrow. The third one is fishing, in nothing at all. = Drüben sind es jetzt drei. Einer hat ein Fernglas. Einer hat eine Schubkarre. Der dritte angelt, und zwar in gar nichts.
 Answer with a statue, $380 = Mit einer Statue antworten, $380
 It is two metres tall and looks down on everybody. In the evening {q} stands at the fence and measures something with {h6} thumb. = Sie ist zwei Meter groß und schaut auf alle herab. Am Abend steht {q} am Zaun und peilt etwas über den Daumen.
 Write to the council = An die Gemeinde schreiben
