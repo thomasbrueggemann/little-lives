@@ -412,7 +412,7 @@ function selfHabits(p) {
     const P = p.pers, R = selfDice(p.id * 31 + 7), kid = p.age === 'child', st = { hips: P.outgoing + P.active - 9, fold: 9 - P.nice + (kid ? -4 : 0), behind: P.neat - 5 + (p.age === 'elder' ? 4 : 0), pockets: 11 - P.neat - P.active * .3 - (kid ? 3 : 0), clasp: P.nice - P.outgoing + 1, bounce: P.active * 1.6 - 9 + (kid ? 4 : 0), lean: 9 - P.active - P.neat * .3, rock: P.playful - 5 + (kid ? 4 : 0) };
     const l = Object.keys(st).map(n => [Math.max(.1, st[n]) * (.5 + R()), n]).sort((a, b) => b[0] - a[0]).map(e => e[1]), wk = P.nice < 4 ? 'heavy' : P.outgoing < 3 ? 'shy' : P.active + P.playful > 13 ? 'bouncy' : P.neat > 7 ? 'neat' : P.active < 4 ? 'lazy' : null;
     p._hab = { k, l, wk, wh: !kid && (l[0] === 'pockets' || wk === 'lazy' && R() < .5) ? 'pockets' : null, si: p.me.q.includes('tailor') ? 'tailor' : kid ? (R() < .5 ? 'knee' : 'slouch') : P.neat > 7 ? 'upright' : P.active > 7 ? 'knee' : P.active < 4 ? 'slouch' : R() < .6 ? 'crossed' : null };
-  } const h = p._hab, s = h.l[chance(.62) ? 0 : chance(.7) ? 1 : 2]; return { st: s, sh: ['bounce', 'lean', 'rock'].includes(s) ? null : s, wk: h.wk, wh: h.wh, si: h.si, ih: h.si === 'upright' ? 'lap' : null };
+  } const h = p._hab, s0 = h.l[chance(.62) ? 0 : chance(.7) ? 1 : 2], s = s0 === 'fold' && p._mood > 45 ? h.l.find(n => n !== 'fold') : p._mood < 0 && chance(.35) ? 'fold' : s0; /* folded arms look cross: never in good spirits, often in bad ones */ return { st: s, sh: ['bounce', 'lean', 'rock'].includes(s) ? null : s, wk: h.wk, wh: h.wh, si: h.si, ih: h.si === 'upright' ? 'lap' : null };
 }
 /** what p does with the next ten seconds of waiting */
 function selfMoment(p, n) {
