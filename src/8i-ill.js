@@ -35,7 +35,7 @@ function withPie(it, f) { const g = pie; pie = (a, b, t, l, back) => g(a, b, t, 
 /* ---------- panel and portraits ---------- */
 listen('drawPanel', () => {
   const p = selP(); if (tab !== 'needs' || !p?.ill?.on) return; const K = ILLS[p.ill.k], e = el('div', 'illrow' + (p.ill.k === 'lungs' ? ' bad' : ''), `<i>${K.ic}</i><div><b></b><div class="meter"><i></i></div><small></small></div>`); const l = wellMenu(p);
-  if (l.length) e.append(btn('Get well', ev => { const r = e.getBoundingClientRect(); pie(r.left + r.width / 2, Math.max(120, r.top - 160), { n: K.n, ic: K.ic }, wellMenu(p)); }, 'mini')); $('#pbody').prepend(e); illRow();
+  if (l.length) e.append(btn('Get well', ev => { if (!wellMenu(p).length) { snd('deny'); return ui('all'); } const r = e.getBoundingClientRect(); pie(r.left + r.width / 2, Math.max(120, r.top - 160), { n: K.n, ic: K.ic }, wellMenu(p)); }, 'mini')); $('#pbody').prepend(e); illRow();
 });
 function illRow() { const p = selP(), e = $('#pbody .illrow'); if (!p?.ill?.on) { if (e) ui('all'); return; } if (!e) { if (tab === 'needs') ui('all'); return; } setTx(e.querySelector('b'), `${ILLS[p.ill.k].n}: ${stageOf(p)}`); setTx(e.querySelector('small'), adviceFor(p)); const m = e.querySelector('.meter i'), low = p.ill.k === 'lungs' && (p.ill.st ?? 100) < 70, v = low ? p.ill.st : 100 * (1 - Math.min(1, p.ill.pts / ILLS[p.ill.k].need)); m.style.width = Math.max(3, v) + '%'; m.style.background = low ? moodCol(p.ill.st * 2 - 100) : 'var(--teal)'; }
 let illT = 0;
