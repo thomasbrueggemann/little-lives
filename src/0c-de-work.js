@@ -73,7 +73,7 @@ Has a rival at work: {q} = Hat jetzt auf der Arbeit {q?einen Rivalen|eine Rivali
 Made peace with {q} at work = Mit {q} auf der Arbeit Frieden geschlossen
 {q} came along from work with {p} = {p} hat {q} von der Arbeit mitgebracht
 Helps: {t} = Es hilft: {t}
-Back to {t} = Und wieder {t}
+Back to {t} = Wieder nur {t}
 5% more pay from now on = ab jetzt 5 % mehr Lohn
 Was talked about at work for weeks = Auf der Arbeit wochenlang Gesprächsthema gewesen
 Look for a job = Job suchen
@@ -625,7 +625,7 @@ It was the one that owned the others. = Es war die, der die anderen gehörten.
 #: card business 6-9 nice .5 | r q10 | b-12
 You may name the new building. = Du darfst dem neuen Gebäude einen Namen geben.
 Name it after the cleaner = Nach der Putzkraft benennen
-Name it after yourself = Nach dir selbst benennen
+Name it after yourself = Auf den eigenen Namen taufen
 He has worked here for forty years. He cut the ribbon and then swept it up. = Seit vierzig Jahren ist er hier. Er hat das Band durchgeschnitten und dann aufgefegt.
 The founder had also had an idea for the name. = Auch die Gründerin hatte eine Idee für den Namen.
 #: card business 0-9 neat .55 | p20 s2 | p-15
@@ -643,7 +643,7 @@ It was the coat stand. The sculpture is behind you. = Das war der Garderobenstä
 #: card art 0-4 creativity .45 | $2.5 | $-1
 You have knocked over a pot of blue. It is moving towards the masterpiece. = Du hast einen Topf Blau umgestoßen. Es fließt auf das Meisterwerk zu.
 Tilt the floor = Den Boden ankippen
-Stand in the way = Dich in den Weg stellen
+Stand in the way = Sich in den Weg stellen
 Now it is a triptych, and the price has tripled. = Jetzt ist es ein Triptychon, und der Preis hat sich verdreifacht.
 Now it is a sea. It used to be a portrait. = Jetzt ist es ein Meer. Es war ein Porträt.
 #: card art 2-6 charisma .5 | s2 $1 | p-15
@@ -762,7 +762,7 @@ Everybody had suspected it. = Alle hatten es geahnt.
 You had divided by the milk. = Du hattest durch die Milch geteilt.
 #: card order 0-3 nice .55 | p20 q6 | p-15
 A parking ticket has been stuck to a horse. Yours. = Am Pferd klebt ein Strafzettel. Von dir.
-Apologise to the horse = Dich beim Pferd entschuldigen
+Apologise to the horse = Sich beim Pferd entschuldigen
 Insist = Hart bleiben
 The horse accepted. So did the owner, who is a judge. = Das Pferd hat angenommen. Der Besitzer auch, er ist Richter.
 The horse has eaten the evidence and the notebook. = Das Pferd hat das Beweisstück gefressen, und den Block dazu.
@@ -1027,7 +1027,7 @@ Put your hand out of the window = Die Hand aus dem Fenster halten
 #: card radio 2-6 charisma .5 | $2 | p-20
 Forty seconds of silence. The next record is in {q}’s car. = Vierzig Sekunden Stille. Die nächste Platte liegt bei {q} im Auto.
 Describe the record = Die Platte beschreiben
-Clear your throat, musically = Dich räuspern, musikalisch
+Clear your throat, musically = Sich räuspern, musikalisch
 You described it so well that nobody missed the music. It is number three in the charts. = Du hast sie so gut beschrieben, dass niemand die Musik vermisst hat. Sie steht auf Platz drei.
 You described the car. It has been sold twice. = Du hast das Auto beschrieben. Es ist zweimal verkauft.
 #: card radio 3-7 nice .45 | L | n:fun-15 p-10
@@ -1038,7 +1038,7 @@ Half the country fell asleep, gratefully. You get your own programme. = Das halb
 He is now fully awake, and has moved on to sand. = Er ist jetzt hellwach und schon beim Sand.
 #: card radio 4-9 outgoing .5 | $3 | $-1
 An actor is your guest. He speaks only in the third person, and is not there yet. = Ein Schauspieler ist zu Gast. Er spricht von sich nur in der dritten Person und ist noch nicht da.
-Interview yourself as him = Dich selbst als ihn interviewen
+Interview yourself as him = Sich selbst als ihn interviewen
 Read his biography = Seine Biografie vorlesen
 He heard it in the taxi and says he has never been better. = Er hat es im Taxi gehört und sagt, so gut sei er noch nie gewesen.
 He heard it in the taxi and has turned round. = Er hat es im Taxi gehört und umdrehen lassen.
@@ -1098,7 +1098,7 @@ He laughed until the shoes squeaked. = Er hat gelacht, bis die Schuhe quietschte
 Now there are two of you who are sad. It looks very artistic. = Jetzt seid ihr beide traurig. Es sieht sehr künstlerisch aus.
 #: card parks 0-3 cleaning .5 | p20 | n:energy-20
 You have raked all the leaves of the park into one heap. There is wind coming. = Du hast alles Laub im Park auf einen Haufen geharkt. Es kommt Wind auf.
-Lie on it = Dich drauflegen
+Lie on it = Sich drauflegen
 Ring for the lorry = Den Laster rufen
 Two hours, with a view of the clouds. Your best working day. = Zwei Stunden mit Blick in die Wolken. Dein schönster Arbeitstag.
 The heap has moved to the next town. You with it. = Der Haufen ist jetzt in der Nachbarstadt. Mit dir.
@@ -1116,7 +1116,7 @@ A swan with a handle. A tea company has booked a photograph. = Ein Schwan mit He
 Now it is a stick. = Jetzt ist es ein Stock.
 #: card parks 3-7 nice .5 | L | p-15
 An old oak is in the way of the new road. {q} has chained the lawnmower to it. = Eine alte Eiche steht der neuen Straße im Weg. {q} hat den Rasenmäher daran gekettet.
-Chain yourself on too = Dich dazuketten
+Chain yourself on too = Sich dazuketten
 Look for the key = Den Schlüssel suchen
 The road now has a bend. It is the prettiest bit of it. = Die Straße macht jetzt einen Bogen. Es ist ihr schönstes Stück.
 The road waited. {q} had the key. {q} had gone to lunch. = Die Straße hat gewartet. Den Schlüssel hatte {q}. {q} war beim Mittagessen.
@@ -1128,7 +1128,7 @@ Everybody admired it from the terrace. Croquet has been put off. = Alle haben ih
 Croquet was not put off. = Das Krocket wurde nicht verschoben.
 #: card parks 6-9 active .5 | r p10 | n:comfort-20
 Somebody plants tulips in your park at night. In rows. = Jemand pflanzt nachts Tulpen in deinem Park. In Reihen.
-Lie in wait = Dich auf die Lauer legen
+Lie in wait = Sich auf die Lauer legen
 Water them = Die Tulpen gießen
 It was the retired gardener. He could not sleep. He has a key now. = Es war der pensionierte Gärtner. Er konnte nicht schlafen. Er hat jetzt einen Schlüssel.
 It was a sleepwalker. It was you. = Es war jemand, der schlafwandelt. Es warst du.
@@ -1206,7 +1206,7 @@ He was in the lunch box of the headteacher. You are the hero of the week. = Er s
 You were found in the cupboard, with full cheeks. The hamster was not. = Man fand dich im Schrank, mit vollen Backen. Den Hamster nicht.
 #: card school a outgoing .5 | q10 n:social15 | n:social-15
 There is a new child in the class. It has not said anything since Monday. = Es ist ein neues Kind in der Klasse. Es hat seit Montag nichts gesagt.
-Sit next to it and say nothing either = Dich danebensetzen und auch nichts sagen
+Sit next to it and say nothing either = Sich danebensetzen und auch nichts sagen
 Wave from a distance = Aus der Ferne winken
 On Thursday it said “sandwich”. You are the only one who knows the voice. = Am Donnerstag sagte es „Butterbrot“. Nur du kennst die Stimme.
 It changed places. It was not about talking. = Es hat sich umgesetzt. Es lag nicht am Reden.
@@ -1237,7 +1237,7 @@ Two votes. One was a drawing. = Zwei Stimmen. Eine war eine Zeichnung.
 #: card school t playful .5 | n:fun25 q10 | g-15
 {q} knows a way onto the roof of the school. One can see the sea from there, or fog. = {q} kennt einen Weg aufs Schuldach. Von dort sieht man das Meer, oder Nebel.
 Go up = Hinaufgehen
-Look at a photograph of it = Dir ein Foto davon ansehen
+Look at a photograph of it = Ein Foto davon ansehen
 It was fog. It was the best fog of your life. = Es war Nebel. Es war der beste Nebel deines Lebens.
 The headteacher was already up there. It was the headteacher’s place. = Die Schulleitung war schon oben. Es war der Platz der Schulleitung.
 #: card school t logic .4 | g14 | g-12
@@ -1248,7 +1248,7 @@ Write “no” on the last page = „Nein“ auf die letzte Seite schreiben
 “Yes or no?” it says underneath, in red. = „Ja oder nein?“ steht darunter, in Rot.
 #: card school t nice .5 | f16 | f-10 n:fun-10
 {r} is sitting on the stairs alone, and it is not a trap. Probably. = {r} sitzt allein auf der Treppe, und es ist keine Falle. Wahrscheinlich.
-Sit down too = Dich dazusetzen
+Sit down too = Sich dazusetzen
 Step over = Drübersteigen
 You talked about dogs. {r} has had none since the winter. Something is different now. = Ihr habt über Hunde geredet. {r} hat seit dem Winter keinen mehr. Seitdem ist etwas anders.
 It was a trap. It involved custard. = Es war eine Falle. Es ging um Vanillesoße.
@@ -1296,7 +1296,7 @@ It was a very good sandwich. You will never find out. = Es war ein sehr gutes Br
 {q} had been guessing too. = {q} hatte auch nur geraten.
 #: card school a logic .5 | g10 | g-10
 In history the teacher has mixed up two kings. Both of them are on the wall. = In Geschichte wurden zwei Könige verwechselt. Beide hängen an der Wand.
-Put up your hand = Dich melden
+Put up your hand = Sich melden
 Turn the pictures round = Die Bilder umhängen
 “Finally,” said the teacher. It had been a test since September. = „Endlich“, kam es von vorn. Es war ein Test, seit September.
 There was a third king. Now it is your homework. = Es gab noch einen dritten. Er ist jetzt deine Hausaufgabe.
