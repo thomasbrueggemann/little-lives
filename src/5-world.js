@@ -107,8 +107,9 @@ function rebuildWalls() {
       const cm = real ? (y1 >= H - .001 ? capMat : plainMat) : shadowOnly; qd(cm, P(A0, y1, -1), P(A1, y1, -1), P(A1, y1, 1), P(A0, y1, 1), [0, 1, 0], f); if (y0 > 0) qd(cm, P(A0, y0, -1), P(A1, y0, -1), P(A1, y0, 1), P(A0, y0, 1), [0, -1, 0], f);
       const nx = h ? [1, 0, 0] : [0, 0, 1], nm = nx.map(v => -v), pm = real ? plainMat : shadowOnly; if (c0) qd(pm, P(A0, y0, -1), P(A0, y0, 1), P(A0, y1, 1), P(A0, y1, -1), nm, f); if (c1) qd(pm, P(A1, y0, -1), P(A1, y0, 1), P(A1, y1, 1), P(A1, y1, -1), nx, f);
     } };
-    if (on) draw(Qd, w.t === 2 && lo ? [[0, 1, 0, LOWH]] : wallSegments(w.t), top, true); draw(Sh, wallSegments(w.t), WALLH, false);
+    if (on) draw(Qd, w.t === 2 && lo ? [[0, 1, 0, LOWH]] : wallSegments(w.t, w, k), top, true); draw(Sh, wallSegments(w.t, w, k), WALLH, false);
     if (!on) continue; const place = m => { m.position.set(h ? x + .5 : x, 0, h ? z : z + .5); m.rotation.y = h ? 0 : Math.PI / 2; m.traverse(q => q.userData.own = false); wallG.add(m); return m; };
+    if (openPlace(w, k, lo, place)) continue;
     if (w.t === 2 && !lo) place(w.s ? homeWin(w.s) : winModel());
     if (w.t === 1 || w.t === 3) { if (!lo) place(w.t === 3 && homeParts.arch[w.s]?.() || doorFrame()); if (w.t === 1) { const out = roomAt(sides(k)[0][0], sides(k)[0][1]) === 0 || roomAt(sides(k)[1][0], sides(k)[1][1]) === 0; const d = new THREE.Group(), leaf = w.s ? homeLeaf(w.s, out) : doorLeaf(out ? 'paint:#2f7f78' : 'wood:#e2c9a4'); d.add(leaf); place(d); leaf.position.x = -.395; leaf.visible = !lo; doorLeaves.push({ leaf, x: h ? x + .5 : x, z: h ? z : z + .5, a: 0 }); } }
   }
