@@ -663,6 +663,12 @@ function doorCell() { for (const k in L.walls) if (L.walls[k].t === 1 && +k.spli
 function bring(q, x) { q.away = null; q.x = x; q.z = LD + 1.5; q._q = []; q._cur = null; q._on = null; q._hold = null; q._pose = 'idle'; q._y = 0; for (const n in NEEDS) q.needs[n] = irnd(30, 80); if (!q._r) freshRig(q, 1); }
 function invite(q, why) { if (!atHome(q)) return; bring(q, chance(.5) ? -8 : LW + 8); q.visit = G.t + 300; const d = doorCell(); enqueue(q, { n: 'Visit', ic: '🚪', auto: false, gen: function* (p) { yield* goto(p, [d.out]); pose(p, 'wave'); bubble(p, '👋'); snd('bell'); note(`${q.first} ${why || 'is here'}`, '🚪', q); yield* wait(p, 3); yield* goto(p, [d.inn]); } }); }
 function goHome(q) { q.visit = null; stopAll(q); enqueue(q, { n: 'Go home', ic: '🏠', auto: false, gen: function* (p) { bubble(p, '👋'); if (p.hh) return; const x = p.x > LW / 2 ? LW + 9 : -9; yield* goto(p, [[x, LD + 1], [x, LD]]); if (!p.hh) p.away = { k: 'off' }; } }); }
+/** the first evening ends with a promise: somebody leaves supper on the doorstep and comes for the dish in the morning */
+function dishLeft() { const q = pick(towns().filter(q => atHome(q) && grown(q))); if (!q) return; G.dish = q.id; G.stock = Math.min(foodCap(), G.stock + 3); note(`${q.first} has put a covered dish on the doorstep. The note says: “Supper. I am coming for the dish tomorrow at ten”`, '🥘'); }
+function dishBack() {
+  if (!fam().some(f => !f.away)) return; const q = byId(G.dish); G.dish = 0; if (!q || q.hh || !atHome(q)) return; bring(q, chance(.5) ? -12 : LW + 12); G._drop = day(); G._drops = 9;
+  enqueue(q, { n: 'Take a walk', ic: '🚶', auto: false, gen: function* (p) { p.visit = G.t + 200; const d = doorCell(); note(`${p.first} is coming for the dish and would not say no to a chair`, '🥘', p); yield* goto(p, [d.out]); snd('bell'); yield* wait(p, 3); yield* goto(p, [d.inn]); } });
+}
 function stroll() { const c = towns().filter(q => atHome(q) && big(q)); if (!c.length) return; const q = pick(typeof streetStrollers === 'function' ? streetStrollers(c) : c), l = chance(.5); bring(q, l ? -12 : LW + 12); const kn = fam().some(f => f.rel[q.id]?.met), D = day(), in0 = G._drop === D ? G._drops : 0; enqueue(q, { n: 'Take a walk', ic: '🚶', auto: false, gen: function* (p) { yield* goto(p, [[CURB[0] + irnd(-2, 2), LD + 1]]); pose(p, 'wave'); p.face = Math.PI; yield* wait(p, 4); if (in0 < (D < 3 ? 2 : 1) && chance(kn ? .55 : .4) && hour() < 20 && fam().some(f => !f.away)) { G._drop = D; G._drops = in0 + 1; p.visit = G.t + 240; const d = doorCell(); note(`${p.first} from the neighbourhood is dropping by`, '👋', p); yield* goto(p, [d.out]); snd('bell'); yield* wait(p, 3); yield* goto(p, [d.inn]); return; } yield* goto(p, [[l ? LW + 12 : -12, LD + 1]]); if (!p.hh) p.away = { k: 'off' }; } }); }
 
 /* ---------- scored occasions: dates, days out, parties ---------- */
@@ -963,6 +969,7 @@ function hourly(H) {
     if (H >= 9 && H <= 20 && present().filter(q => !q.hh && !q.svc).length < 2 && chance(.5)) stroll();
     if (H === 1 && D > 4 && !(D < G.thief + 6) && chance(.12)) { G.thief = D; call('burglar', irnd(5, 90)); } if (H === 23 && chance(L.objs.some(o => o.type === 'urn' && G.tree[o.who] && temper(o) > 1) ? .42 : .28)) haunt();
     if (H === 11 && G.thanks && D >= G.thanks.day) { const c = [[13, LD - 2], [15, LD - 2], [12, LD - 3], [16, LD - 3], [11, LD - 2]].find(c => canPlace('swag', c[0], c[1], 0)); if (c && info(G.thanks.id)) { addObj('swag', c[0], c[1], 0, irnd(0, 2), { who: G.thanks.id, gift: G.thanks.gift }); lotVer++; note(`Somebody left flowers and a letter by the street`, '💌'); } G.thanks = null; }
+    if (H === 20 && !D) dishLeft(); if (G.dish && D && (H === 10 || H === 17)) dishBack();
     if (H === 18 && G.opts.aging) for (const p of fam()) if (p.age === 'elder' && p.days >= STAGE.elder.days + p.life + (p.aspS > 50 && !p.span ? 4 : 0) && !p.away) die(p, 'died peacefully of old age', 'age');
   }
   if (H === 6) for (const p of fam()) if (big(p)) rollWants(p);
