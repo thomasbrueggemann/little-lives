@@ -399,7 +399,7 @@ And what business is that of yours? = Und was geht dich das an?
 Who says so? It was quite different, and it was a goose. = Wer sagt das? Es war ganz anders, und es war eine Gans.
 That is nonsense. But it is good nonsense, tell me more. = Das ist Unsinn. Aber guter Unsinn, erzähl weiter.
 #: ~told
-Told {p} something that {p} had better heard from somebody else = Hat {p} etwas gesagt, das {p} lieber von jemand anderem gehört hätte
+Told {p} something that {p} had better heard from somebody else = {p} etwas gesagt, was {p} besser von jemand anderem gehört hätte
 #: ~lend
 the ladder = die Leiter
 the drill = die Bohrmaschine
