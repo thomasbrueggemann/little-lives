@@ -50,7 +50,7 @@ const roomPut=(o,c,max=4)=>{if(!o||(o.qi||'').length>=max)return;o.qi=(o.qi||'')
 const roomTable=(p,d=2.6)=>L.objs.filter(o=>['coffee','nightstand'].includes(roomKind(o.type))&&!o.fire&&roomSame(p,o)).map(o=>[Math.hypot(center(o)[0]-p.x,center(o)[1]-p.z),o]).filter(e=>e[0]<d).sort((a,b)=>a[0]-b[0])[0]?.[1];
 /** a seat from which one reaches o: [seat, place on it] */
 function roomSeat(p,o,d=2.3){const[X,Z]=center(o);let b=null,bs=d;for(const s of L.objs){if(!['sofa','armchair','recliner','bench','chair'].includes(asT(s))||s.broken||s.fire||!roomSame(s,o))continue;const i=openSeat(p,s);if(i<0)continue;const[x,z]=center(s),f=dirOf(s.r),e=Math.hypot(x-X,z-Z);if(e<bs&&(X-x)*f[0]+(Z-z)*f[1]>.3){bs=e;b=[s,i];}}return b;}
-const roomSpots={coffee:[[0,.1],[-.13,-.15],[.17,-.08],[.05,.24]],nightstand:[[.17,.1],[-.17,.12],[.19,-.12]],counter:[[0,.12]],dresser:[[0,.1]]};
+const roomSpots={coffee:[[0,.1],[-.13,-.15],[.17,-.08],[.05,.24]],nightstand:[[.17,.1],[-.17,.12],[.19,-.12]],counter:[[0,.12]],dresser:[[0,.1]],table:[[.3,.2],[-.3,.2],[.3,-.18]]};
 const ROOMBITS={
   c:()=>[Lt([[0,0],[.03,0],[.036,.075],[.032,.075],[.027,.012],[0,.012]],'cer:#4aa3d8',0,.006,0,14),C(.031,.002,'plas:#5a3a26',0,.055,0),playTorus(.02,.005,'cer:#4aa3d8',.045,.045,0,0,0,10),C(.055,.006,'cer:#fffdf6',0,0,0)],
   g:()=>[Lt([[0,0],[.028,0],[.034,.1],[.031,.1],[.026,.01],[0,.01]],glass('#dff2f8',.45),0,0,0,14),C(.029,.06,glass('#bfe3ee',.5),0,.012,0)],
@@ -78,8 +78,8 @@ const roomSay=(p,k,lv,A,v)=>playSay(p,k,lv,A,v),roomDust=(x,y,z,n,c=['#cbbfa6','
 const roomGarden=()=>L.objs.some(o=>['roses','flowerbed','wildfl','lavender'].includes(o.type)&&!roomOfO(o))&&!isWinter();
 const roomBest=(o,l)=>l.filter(q=>q.hh&&big(q)&&!q.away&&!asleep(q));
 /** beside the thing, looking at it, then g(p, thing, its middle) */
-const roomFront=(p,o)=>{const[a,b]=dirOf(o.r),l=cellsOf(o).map(c=>[c[0]+a,c[1]+b]).filter(c=>!cellsOf(o).some(e=>e[0]===c[0]&&e[1]===c[1])),ok=cellsAround(o);const f=l.filter(c=>ok.some(e=>e[0]===c[0]&&e[1]===c[1])&&!G.people.some(q=>q!==p&&!q.away&&Math.floor(q.x)===c[0]&&Math.floor(q.z)===c[1]));return f.length&&findPath(Math.floor(p.x),Math.floor(p.z),f)?f:ok;};
-const roomBy=g=>function*(p,o,x,A){if(!(yield*goto(p,roomFront(p,o))))return noWay(p,o);yield*ownSpot(p);if(!L.objs.includes(o)||o.broken||o.fire)return;const[X,Z]=center(o);p.face=angTo(p,X,Z);yield*g(p,o,X,Z,A);};
+const roomFront=(p,o)=>{const[a,b]=dirOf(o.r);if(OBJ[o.type].layer==='wall'){const l=[[o.x,o.z],[o.x+a,o.z+b]].filter(c=>walkable(...c)).slice(0,1);return l[0]?l:cellsAround(o);}const l=cellsOf(o).map(c=>[c[0]+a,c[1]+b]).filter(c=>!cellsOf(o).some(e=>e[0]===c[0]&&e[1]===c[1])),ok=cellsAround(o);const f=l.filter(c=>ok.some(e=>e[0]===c[0]&&e[1]===c[1])&&!G.people.some(q=>q!==p&&!q.away&&Math.floor(q.x)===c[0]&&Math.floor(q.z)===c[1]));return f.length&&findPath(Math.floor(p.x),Math.floor(p.z),f)?f:ok;};
+const roomBy=g=>function*(p,o,x,A){if(!(yield*goto(p,roomFront(p,o))))return noWay(p,o);yield*ownSpot(p);if(!L.objs.includes(o)||o.broken||o.fire)return;let[X,Z]=center(o);if(OBJ[o.type].layer==='wall'){const f=dirOf(o.r);X-=f[0]*.8;Z-=f[1]*.8;}p.face=angTo(p,X,Z);yield*g(p,o,X,Z,A);};
 const ROOMACT={
   /* plants and flowers */
   drinkpl:{n:'Water the plants',ic:'🪴',on:Object.keys(ROOMPLANT),ok:(p,o)=>big(p)&&(G.t-(o.qw??0))/1440>ROOMPLANT[o.type]*.3,ready:o=>(G.t-o.qw)/1440>ROOMPLANT[o.type]*.85,w:(p,o)=>4+p.pers.neat*.35+hobbyLv(p,'nature')*.6+(roomThirst(o)>1?3:0),
@@ -155,18 +155,17 @@ const roomStopped=o=>G.t-(o.qn??G.t)>1440*6;
 function roomClock(o){const u=o._m?.userData;if(!u)return;if(roomStopped(o)){if(u.h){u.h0=u.h;u.h=null;}}else if(u.h0){u.h=u.h0;u.h0=null;}}
 
 const roomDoing=[];
-for(const k in ROOMACT){const D=ROOMACT[k];ACTS[k]={n:D.n,ic:D.ic,ok:(p,o)=>roomMine()&&!o.fire&&!o.broken&&D.ok(p,o),gen:D.gen,...(D.nm&&{nm:D.nm}),...(D.v&&{v:1}),...(D.ad&&{ad:D.ad,auto:(p,o)=>(p._rmT>G.t?-99:0)+(D.auto?D.auto(p,o):0)})};if(D.taste)TASTE[k]=D.taste;if(D.ready)roomDoing.push(k);}
-/** gives the acts to the things; other files may have more things of these kinds */
-function roomGive(){for(const t in OBJ){const d=OBJ[t],k=roomKind(t),put=a=>{d.acts||=[];if(!d.acts.includes(a))d.acts.push(a);};if(d.sys)continue;for(const a in ROOMACT){const l=ROOMACT[a].on;if(l.includes(t)||l.includes(k))put(a);}if(d.light&&(d.cat==='light'||roomFlame(t))&&!d.fire)put('lampsw');}}
-roomGive();
 /** one small thing at a time: after it p leaves the furniture alone for some hours, and the whole house for a while */
-let roomPause=0;const roomDid=p=>{p._rmT=G.t+rnd(150,330);roomPause=G.t+rnd(18,45);};
-for(const k in ROOMACT){const g=ACTS[k].gen;ACTS[k].gen=function*(p,o,x,A){if(A?.auto)roomDid(p);yield*g(p,o,x,A);};}
+let roomPause=0;const roomDid=p=>{p._rmT=G.t+rnd(140,280);roomPause=G.t+rnd(12,30);};
+/** turns a table like ROOMACT into acts and gives them to their things. on: types, or what they are used like (as) */
+function roomAdd(T){for(const k in T){const D=T[k],g=D.gen;ROOMACT[k]=D;ACTS[k]={n:D.n,ic:D.ic,ok:(p,o)=>roomMine()&&!o.fire&&!o.broken&&D.ok(p,o),gen:function*(p,o,x,A){if(A?.auto&&!D.free)roomDid(p);yield*g(p,o,x,A);},...(D.nm&&{nm:D.nm}),...(D.to&&{to:D.to}),...(D.v&&{v:1}),...(D.ad&&{ad:D.ad,auto:(p,o)=>(!D.free&&p._rmT>G.t?-99:0)+(D.auto?D.auto(p,o):0)})};if(D.taste)TASTE[k]=D.taste;if(D.ready)roomDoing.push(k);}
+  for(const t in OBJ){const d=OBJ[t],k=roomKind(t),put=a=>{d.acts||=[];if(!d.acts.includes(a))d.acts.push(a);};if(d.sys&&t!=='sofabedo')continue;for(const a in T){const l=T[a].on;if(l.includes(t)||l.includes(k))put(a);}if(d.light&&(d.cat==='light'||roomFlame(t))&&!d.fire)put('lampsw');}}
+roomAdd(ROOMACT);
 let roomList=[],roomListT=-99,roomListV=-1;
 /** what wants doing in the house: [act, thing]. Looked up every ten minutes */
 function roomTodo(){if(roomListT>G.t-10&&roomListT<=G.t&&roomListV===lotVer)return roomList;roomListT=G.t;roomListV=lotVer;roomList=[];for(const o of L.objs){if(o.fire||o.broken||o._hid)continue;for(const k of OBJ[o.type].acts){const D=ROOMACT[k];if(D?.ready&&D.ready(o))roomList.push([k,o]);}}return roomList;}
-buildHook('ownWill',(g,p,c)=>{g(p,c);if(!p.hh||!big(p)||!roomMine()||p._rmT>G.t||roomPause>G.t||G.event||dueSoon(p)||bedtime(p)||hour()<7)return;let b=null,bs=2.5;
-  for(const[k,o]of roomTodo()){if(p._bad[o.id]>G.t-90||!L.objs.includes(o))continue;const D=ROOMACT[k];let w=D.w(p,o);if(!(w>0)||!ACTS[k].ok(p,o)||!D.ready(o)||G.people.some(q=>q!==p&&q._cur?.a.o===o))continue;w=w/(1+way(p,o)*.04)*rnd(.7,1.3);if(w>bs){bs=w;b=[k,o];}}if(b)c.push([bs,objAct(b[0],b[1],true)]);});
+buildHook('ownWill',(g,p,c)=>{g(p,c);if(!p.hh||!big(p)||!roomMine()||dueSoon(p)||hour()<6)return;const rest=p._rmT>G.t||roomPause>G.t||bedtime(p)||hour()<7;let b=null,bs=2.5;
+  for(const[k,o]of roomTodo()){if(p._bad[o.id]>G.t-90||!L.objs.includes(o))continue;const D=ROOMACT[k];if(rest&&!D.free||!!G.event!==!!D.party)continue;let w=D.w(p,o);if(!(w>0)||!ACTS[k].ok(p,o)||!D.ready(o)||G.people.some(q=>q!==p&&q._cur?.a.o===o))continue;w=w/(1+way(p,o)*.018)*rnd(.7,1.3);if(w>bs){bs=w;b=[k,o];}}if(b)c.push([bs,objAct(b[0],b[1],true)]);});
 
 /* ---------- time passes ---------- */
 buildHook('everyMinute',g=>{g();if(!L)return;roomUp=new Set();let up=0,at=0;for(const p of G.people){if(p.away||p._carried)continue;if(p.hh)at++;if(asleep(p)||little(p))continue;roomUp.add(roomAt(Math.floor(p.x),Math.floor(p.z)));if(p.hh)up++;}const h=hour();roomNight=!G.out&&at>0&&!up&&(h>20||h<8)?1:0;if(roomMine())roomTrips();});
