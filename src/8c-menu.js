@@ -38,8 +38,14 @@ function toTitle() { if (G) { autosave(true); unclaim(); G._ready = 0; } SV.plac
 function drawTitle() {
   const t = $('#title'); t.innerHTML = `<div class="tcard">${GIFT.to ? `<p class="to">${esc(GIFT.to)}</p>` : ''}<h1>${esc(GIFT.title)}</h1><p>${esc(GIFT.message)}</p><div class="tb"></div></div>`; const b = t.querySelector('.tb'), l = SLOTS.map(slotInfo).filter(Boolean).sort((a, b) => !!a.bad - !!b.bad || (b.at || 0) - (a.at || 0));
   store.set('probe', '1'); if (store.why === 'blocked') b.append(el('p', 'warn', 'This browser does not keep saves for this page. You can still play, and take your family with you as a save code.')); store.del('probe');
-  l.forEach((m, n) => { const r = el('div', 'slot'), first = !n && !m.bad, name = `The ${esc(m.fam)} family`; r.append(btn(`<b>${first ? `<em>Continue</em> ${name}` : name}</b><small>${m.bad ? 'This save is damaged' : aboutSlot(m)}</small>`, () => openSlot(m.i), first ? 'main' : '')); const x = btn('✕', () => dialog({ title: `Delete the ${m.fam} family?`, text: m.bad ? 'This cannot be undone.' : `They are on day ${m.day}. This cannot be undone.`, buttons: [['Keep them', NIL], ['Delete', () => { emptySlot(m.i); drawTitle(); }]] }), 'x'); x.setAttribute('aria-label', `Delete the ${m.fam} family`); r.append(x); b.append(r); });
+  l.forEach((m, n) => { const r = el('div', 'slot'), first = !n && !m.bad, name = `The ${esc(m.fam)} family`; r.append(btn(`<b>${first ? `<em>Continue</em> ${name}` : name}</b><small>${m.bad ? 'This save is damaged' : aboutSlot(m)}</small>`, () => openSlot(m.i), first ? 'main' : '')); const x = btn('✕', () => dialog({ title: `Delete the ${m.fam} family?`, text: m.bad ? 'This cannot be undone.' : `They are on day ${m.day}. This cannot be undone.`, buttons: [['Keep them', NIL], ['Delete', () => { emptySlot(m.i); drawTitle(); }]] }), 'x'); x.setAttribute('aria-label', `Delete the ${m.fam} family`); r.append(x); b.append(r); if (pastOf(m.i)) { const o = el('div', 'past'); o.append(btn('Go back to the copy from before the update', () => askPast(m))); b.append(o); } });
   b.append(btn('Create a family', () => placeFirst(() => openCas()), l.length ? 'ghost' : 'main'), btn('Play the Applewoods', () => placeFirst(() => play(() => newGame(JSON.parse(JSON.stringify(READY)), 'cottage'))), 'ghost')); const k = el('div', 'links'); k.append(btn('How to play', () => help()), btn('Load a code or file', () => loadCode())); b.append(k);
+}
+
+/** back to the family as it was before a new version of the game opened it */
+function askPast(m) {
+  const raw = pastOf(m.i); if (!raw) { drawTitle(); return; } const d = metaOf(unpack(raw));
+  dialog({ ic: '🕰️', title: 'Go back to before the update?', text: `The ${d.fam} family is on day ${d.day}, ${clockOf(d)} again. Everything they have done since then is lost.`, buttons: [['Leave it as it is', NIL], ['Go back', () => { const ok = backToPast(m.i); drawTitle(); if (!ok) dialog({ ic: '🛟', title: 'That did not work', text: 'There is no room for the copy. Nothing was changed.' }); }]] });
 }
 
 /* ---------- slots, codes and files ---------- */
