@@ -62,6 +62,14 @@ function workHours(j) { const h = JOBS[j.t].h; return j.c === 'half' ? [h[0], h[
 function workRate(p) { const j = p.job; return (j.pt ? .4 : j.c === 'half' ? .55 : j.c === 'app' ? .65 : 1) * (1 + (j.rise || 0)) * (p.deg?.t === j.t ? 1.1 : 1); }
 /** a pension grows with the working days of a whole life */
 function pensionOf(p) { return Math.round(JOBS[p.job.t].pay[p.job.level] * clamp(.1 + (p.wdays || 0) * .012, .14, .45) / 10) * 10; }
+/** whoever grows old in a job is asked, and stays in it until there is an answer */
+function askRetire(p) {
+  const v = pensionOf(p), T = JOBS[p.job.t].t[p.job.level], stay = () => { delete p.ret; if (p.job.c === 'half') { delete p.job.c; ui('all'); } };
+  dialog({ ic: '🌅', title: `${p.first} and the alarm clock`, text: `${p.first} earns ${money(Math.round(JOBS[p.job.t].pay[p.job.level] * (1 + (p.job.rise || 0))))} a day as ${T}. A pension would be ${money(v)} a day, for life, and nobody has to get up for it.`, esc: () => { delete p.ret; }, buttons: [['Stay on', stay],
+    ['Half days', () => { delete p.ret; p.job.c = 'half'; note(`${p.first} works half days from now on`, JOBS[p.job.t].ic, p); ui('all'); }],
+    ['Retire', () => { delete p.ret; p.pension = v; p.job = null; remember(p, '🌅', 'Retired', 1); note(`${p.first} retires with a pension of ${money(v)} a day`, '🌅', p); snd('fanfare'); ui('all'); }]] });
+}
+listen('hourly', (_, H) => { if (H < 9 || H > 21 || G.out || G.trip || G.event || modal) return; for (const p of fam()) if (p.ret) { if (p.age !== 'elder' || !p.job || p.job.pt) delete p.ret; else if (!p.away && !asleep(p)) return askRetire(p); } });
 /** where somebody would begin in career k: old experience, a neighbouring career, a diploma, a good school report */
 function workStart(p, k) {
   let lv = p.pastJob?.[k] ?? 0, why = lv ? 'Experience counts' : ''; const up = (n, w) => { if (n > lv) { lv = n; why = w; } };
@@ -69,7 +77,7 @@ function workStart(p, k) {
   return [lv, why];
 }
 function workTake(p, k, lv, c) {
-  const J = JOBS[k], pt = p.age !== 'adult'; if (p.job && !p.job.pt) (p.pastJob = p.pastJob || {})[p.job.t] = Math.max(0, p.job.level - 1);
+  const J = JOBS[k], pt = p.age !== 'adult'; if (p.age === 'elder' && p.job && !p.job.pt) p.pension = pensionOf(p); if (p.job && !p.job.pt) (p.pastJob = p.pastJob || {})[p.job.t] = Math.max(0, p.job.level - 1);
   p.job = { t: k, level: lv, perf: 0, ...(pt && { pt: 1 }), ...(c && !pt && { c }) }; p.jDay = p.jBack = day(); p.idle = 0; ev(p, 'job'); remember(p, '💼', `Started as ${J.t[lv]}`, 1); workStaff(k); ui('all');
 }
 /** the vacancies of today, the same all day long */
@@ -105,7 +113,7 @@ function workTold(p, t) {
 }
 carHook('jobReady', (g, p) => g(p) && (p.job.good || 0) >= workGood(p.job.level + 1));
 carHook('promote', (g, p) => { const t = g(p); p.job.perf = 25; p.job.good = 0; return t; });
-carHook('fire', (g, p) => { const J = p.job, v = J.pt || !(J.n >= 7 - jobOff(p).length) ? 0 : jobPay(p) * clamp(Math.floor(J.n / 4), 0, 4); if (!J.pt) (p.pastJob = p.pastJob || {})[J.t] = Math.max(0, J.level - 2); g(p); p.idle = 0; if (v) { pay(v); note(`${p.first} gets ${money(v)} of severance pay and a cardboard box`, '📦', p); } });
+carHook('fire', (g, p) => { if (p.age === 'elder' && !p.job.pt) p.pension = pensionOf(p); const J = p.job, v = J.pt || !(J.n >= 7 - jobOff(p).length) ? 0 : jobPay(p) * clamp(Math.floor(J.n / 4), 0, 4); if (!J.pt) (p.pastJob = p.pastJob || {})[J.t] = Math.max(0, J.level - 2); g(p); p.idle = 0; if (v) { pay(v); note(`${p.first} gets ${money(v)} of severance pay and a cardboard box`, '📦', p); } });
 carHook('comeHome', (g, p) => {
   const k = p.away?.k, J = k === 'work' && p.job, n = p.needs, add = (a, v) => n[a] = clamp(n[a] + v);
   if (J) { J.n = (J.n || 0) + 1; p.wdays = (p.wdays || 0) + 1; if (p._mood > 20) J.good = (J.good || 0) + 1; if (J.pace === 'hard') { J.perf += 10; add('energy', -14); add('fun', -10); } else if (J.pace === 'easy') { J.perf = Math.max(-99, J.perf - 13); add('energy', 10); add('fun', 10); } else if (J.pace === 'social') { J.perf -= 4; add('social', 12); } if (J.c === 'half') { J.perf -= 8; for (const a of ['energy', 'hunger', 'fun', 'comfort']) add(a, 14); } }
