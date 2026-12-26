@@ -262,7 +262,7 @@ function petSeed(G) { for (const h of G.homes) { if (h.pz || !h.st) continue; h.
 /** a cat from next door looks in */
 function petRove() {
   const h = pick(G.homes.filter(h => h.id !== G.home && !h.played && h.st?.pets?.some(q => q.k === 'cat' && !q.vis))); if (!h) return; const q = h.st.pets.find(q => q.k === 'cat' && !q.vis); Object.assign(q, { vis: -2, x: chance(.5) ? -11.5 : LW + 11.5, z: LD + .5, on: null, _path: null, _st: null, wU: G.t + rnd(90, 200) }); petVis.push(q); petDo(q, 'roam');
-  if (G.petq < G.t) { G.petq = G.t + 1000; note(`${q.name} from the ${h.n} family walks through the garden as if paying the rent`, '🐈'); }
+  if (G.petq < G.t) { G.petq = G.t + 11500; note(`${q.name} from the ${h.n} family walks through the garden as if paying the rent`, '🐈'); }
 }
 /** a neighbour on the lane, with the dog */
 function petAttach(d, q, x = 0) { d.vis = q.id; d.away = null; d.x = q.x + x; d.z = q.z; d.on = null; d._path = d._st = null; petVis.push(d); petDo(d, 'leash', { p: q.id }); }
