@@ -1,7 +1,17 @@
 /* ============================================================
    Portraits and the create-a-family screen
    ============================================================ */
-function portrait(p) { if (p._pic && p._picAge === p.age) return p._pic; const r = buildRig(p.look, p.age, p.g), y = r.P.head + .1 * r.P.hs; for (let i = 0; i < 12; i++) animate(r, 'idle', 1, .1); r.ex.w = 1; r.ex.x = .5; p._picAge = p.age; p._pic = snap(r.g, [.16 * r.P.hs, y + .03, .84 * r.P.hs], [0, y - .015, 0], null, .92); dropRig(r); return p._pic; }
+/** the picture of p for lists, signs and bubbles. It is made in the next pictures, a piece at a time: until then an empty one keeps the place, and sewFaces puts the face wherever that one is shown */
+let faceT = 0, faceF = -1, faceN = 0; const faceQ = [], faceOf2 = new Map(), FACELESS = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' id='";
+function portrait(p) { if (p._pic && p._picAge === p.age) return p._pic; if (!faceQ.includes(p)) faceQ.push(p); if (!p._pw) p._pw = FACELESS + 'f' + faceN++ + "'/%3E"; faceOf2.set(p._pw, p); return p._pw; }
+function sewFaces() {
+  const sewn2 = tailorT === frameNo && faceF !== frameNo; faceF = frameNo; if (++faceT % 20 === 0 && faceOf2.size) for (const i of document.images) { const s = i.getAttribute('src'); if (s?.startsWith(FACELESS)) { const p = faceOf2.get(s); if (p?._pic) i.src = p._pic; else if (p && !faceQ.includes(p)) faceQ.push(p); } } // also lists that were put on the page later
+  if (!faceQ.length || sewn2) return; const t = performance.now(), n = needle = { n: 1 }, p = faceQ[0];
+  try { do { try { n.n = 1; portraitNow(p); faceQ.shift(); break; } catch (e) { if (e !== n) { faceQ.shift(); throw e; } } } while (performance.now() - t < 7); } finally { needle = null; }
+  if (p._pic) for (const i of document.images) if (i.getAttribute('src') === p._pw) i.src = p._pic;
+}
+/** at once, for whoever cannot wait */
+function portraitNow(p) { if (p._pic && p._picAge === p.age) return p._pic; const r = buildRig(p.look, p.age, p.g), y = r.P.head + .1 * r.P.hs; for (let i = 0; i < 12; i++) animate(r, 'idle', 1, .1); r.ex.w = 1; r.ex.x = .5; p._picAge = p.age; p._pic = snap(r.g, [.16 * r.P.hs, y + .03, .84 * r.P.hs], [0, y - .015, 0], null, .92); dropRig(r); return p._pic; }
 /* ---------- create a family ---------- */
 const casS = new THREE.Scene(), casCam = new THREE.PerspectiveCamera(26, 1, .1, 60), casL = new THREE.DirectionalLight('#fff0dc', 1.5), casF = new THREE.DirectionalLight('#dbeaff', .55), casB = new THREE.DirectionalLight('#ffe2c4', 1.1); let cas = null;
 casS.background = new THREE.Color('#8ec3bb'); casL.castShadow = true; casL.shadow.mapSize.set(1024, 1024); Object.assign(casL.shadow.camera, { left: -2, right: 2, top: 2.5, bottom: -1, near: 1, far: 14 }); casL.shadow.normalBias = .02; casL.position.set(501.9, 3.1, 504.4); casL.target.position.set(500, .8, 500); for (const [l, x, y, z] of [[casF, 497.2, 1.9, 503], [casB, 498.4, 3.4, 496.6]]) { l.position.set(x, y, z); l.target.position.set(500, 1.2, 500); casS.add(l, l.target); }
