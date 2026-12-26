@@ -6,11 +6,11 @@
 PLAYFAR.ftug=1;OBJ.ftug.far=6;const funWarm=()=>WX.hot>.4?2:wxTemp()>19?1.1:.12,funWet=()=>!isWinter()&&wxTemp()>12;
 
 Object.assign(POSE,{
-  fskate(T,t,r){const g=r.fs||[0,0];playStand(T,.12);r.drop=(.05+g[1]*.12)*r.P.q;T.legL[0]=T.legR[0]=-.35-g[1]*.7;T.shinL[0]=T.shinR[0]=.7+g[1]*1.2;T.legL[2]=.3;T.legR[2]=-.3;T.root[2]=g[0];T.armL[2]=1+g[1]*.7;T.armR[2]=-1-g[1]*.4;T.foreL[0]=T.foreR[0]=-.3;T.chest[0]=.14;T.head[0]=.05;T.head[1]=-Math.sign(g[0]||1)*.3;},
+  fskate(T,t,r){const g=r.fs||[0,0];playStand(T,.12);r.drop=(.05+g[1]*.12)*r.P.q+(1-cos(g[0]))*r.P.hip;r.sx=-sin(g[0])*r.P.hip;r.gait=1;T.legL[0]=T.legR[0]=-.35-g[1]*.7;T.shinL[0]=T.shinR[0]=.7+g[1]*1.2;T.legL[2]=.3;T.legR[2]=-.3;T.root[2]=g[0];T.armL[2]=1+g[1]*.7;T.armR[2]=-1-g[1]*.4;T.foreL[0]=T.foreR[0]=-.3;T.chest[0]=.14;T.head[0]=.05;T.head[1]=-Math.sign(g[0]||1)*.3;},
   fpump(T,t,r){const u=r.act,s=u>=0&&u<.62?Math.max(0,sin(t*7)):0;playStand(T,.1);T.spine[0]=.2+s*.35;T.chest[0]=.2;T.head[0]=u>=.62?-.75:.1;if(u>=.62){T.spine[0]=-.08;T.chest[0]=-.1;}playArms(T,-.6,-.4);r.drop=s*.05;},
   fsplash(T,t,r){sitLegs(T);T.legL[0]=T.legR[0]=-1.5+sin(t*3+r.seed)*.05;T.shinL[0]=T.shinR[0]=.12;T.legL[2]=.2;T.legR[2]=-.2;T.chest[0]=-.05;T.head[1]=sin(t*.9+r.seed)*.3;const s=r.act>=0?1:0;T.armL[2]=.5+s;T.armR[2]=-.5-s;},
   fhop(T,t,r){const s=abs(sin(t*4.4+r.seed));playStand(T,.06);r.bob=s*.16*r.P.q;T.legL[0]=-.4*s;T.shinL[0]=.7*s;T.legR[0]=-.2*s;T.shinR[0]=.5*s;T.armL[2]=1.7+s*.5;T.armR[2]=-1.7-s*.5;T.head[0]=-.15;T.head[1]=sin(t*2)*.3;},
-  ftug(T,t,r){const s=sin(t*2.2);playStand(T,.2);T.root[0]=-.3-Math.max(0,s)*.16;T.legL[0]=-.62;T.shinL[0]=.3;T.legR[0]=-.2;T.shinR[0]=.7;T.chest[0]=.1;T.head[0]=.24;r.drop=.08*r.P.q;playArms(T,-1.2,-.3);},
+  ftug(T,t,r){const e=.3+Math.max(0,sin(t*2.2))*.14;playStand(T,.1);T.root[0]=-e;T.legL[0]=e-.55;T.shinL[0]=.12;T.footL[0]=.4;T.legR[0]=e-.78;T.shinR[0]=1.1;T.footR[0]=-.3;T.chest[0]=.08;T.head[0]=e*.7;r.drop=.15*r.P.hip;playArms(T,-1.2,-.3);},
   fhula(T,t,r){const a=t*(5+r.sk*.18);playStand(T,.1);T.root[2]=sin(a)*.1;T.root[0]=cos(a)*.08;T.chest[2]=-sin(a)*.13;T.chest[0]=-cos(a)*.06;T.armL[2]=1.35;T.armR[2]=-1.35;T.foreL[0]=T.foreR[0]=-.5;T.head[0]=.04;},
   fsell(T,t,r){playStand(T,.08);const u=r.act;T.head[1]=sin(t*.6)*.4;if(u>=0&&u<.8){T.armR[2]=-2.4+sin(t*8)*.25;T.armR[0]=-.2;T.head[0]=-.12;}else T.head[0]=.04;},
   fbrush(T,t,r){sitLegs(T);T.spine[0]=.3;T.chest[0]=.3;T.head[0]=r.act>=0?.2:-.25;T.chest[1]=sin(t*6)*(r.act>=0?.08:0);playArms(T,-.8,-.8);},
@@ -19,7 +19,7 @@ Object.assign(POSE,{
 Object.assign(HANDS,{
   fpump:(p,t,k)=>{const u=p._r.act,s=u>=0&&u<.62?Math.max(0,sin(t*7)):0;return u>=.62?[[k.body(.1,k.y+1.62*k.q,.12),'fwd'],k.R]:[[funAt(k,.09,.9-s*.26,.34),'down'],[funAt(k,-.09,.9-s*.26,.34),'down']];},
   fsplash:(p,t,k)=>{const s=p._r.act>=0?abs(sin(t*9))*.3:0;return[[k.body(.3*k.q,.3+s,.25*k.q),'down'],[k.body(-.3*k.q,.3+s*.8,.25*k.q),'down']];},
-  ftug:(p,t,k)=>{const i=k.o?playSlot(p,k.o):-1;if(i<0)return[k.L,k.R];const x=[1,-1,2,-2,3,-3][i],s=Math.sign(x);return[[k.ob(x-s*.5,.86,.17),'in'],[k.ob(x-s*.28,.86,.17),'in']];},
+  ftug:(p,t,k)=>{const i=k.o?playSlot(p,k.o):-1;if(i<0)return[k.L,k.R];const x=[1,-1,2,-2,3,-3][i],s=Math.sign(x);return[[k.ob(x-s*.24,.86,.17),'in'],[k.ob(x-s*.06,.86,.17),'in']];},
   fsell:(p,t,k)=>[[funAt(k,.2,.88,.34),'down'],p._r.act>=0&&p._r.act<.8?null:[funAt(k,-.2,.88,.34),'down']],
   fbrush:(p,t,k)=>{const s=p._r.act>=0?sin(t*13)*.1:0;return[[k.ob(.09,.43,.0+s),'in'],[k.ob(-.09,.43,.0-s),'in']];},
 });
