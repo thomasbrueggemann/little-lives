@@ -136,7 +136,7 @@ function filmCamera(dt) {
 /** those who stand about in a film show how they feel */
 const filmPose = p => film?.F.pose && film.l.includes(p) && p._show === 'idle' && p.age !== 'baby' ? film.F.pose : p._show;
 function endFilm() {
-  const f = film; if (!f) return; film = null; filmBox.hidden = true; document.body.classList.remove('filming'); ['x', 'z', 'yaw', 'pitch', 'dist'].forEach((k, i) => cam[k] = f.back[i]); camera.fov = f.fov; camera.updateProjectionMatrix(); showStorey(f.lv); if (mode === 'live' && wallMode !== f.wall) setWallMode(f.wall); camSig = ''; if (speed) speed = f.speed; hushSong(); f.foc?.isConnected && f.foc.focus?.({ preventScroll: true });
+  const f = film; if (!f) return; film = null; filmBox.hidden = true; document.body.classList.remove('filming'); ['x', 'z', 'yaw', 'pitch', 'dist'].forEach((k, i) => cam[k] = f.back[i]); camera.fov = f.fov; camera.updateProjectionMatrix(); showStorey(f.lv); if (mode === 'live' && wallMode !== f.wall) setWallMode(f.wall); camSig = ''; if (speed) speed = f.speed; hushSong(); const l = [...$('#toasts').children].reverse(), c = l.find(n => n._cue?.[1]) || l.find(n => n._cue); if (c) cue(...c._cue); l.forEach((n, i) => { n._cue = null; n._end = setTimeout(n._go, 7000 + i * 600); }); f.foc?.isConnected && f.foc.focus?.({ preventScroll: true });
 }
 filmBox.addEventListener('click', () => { snd('back'); endFilm(); });
 addEventListener('keydown', e => { if (!film || e.metaKey || e.ctrlKey || e.altKey) return; e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat && e.key !== 'Shift') { snd('back'); endFilm(); } }, true);
