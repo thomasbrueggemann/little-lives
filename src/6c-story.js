@@ -97,7 +97,7 @@ function settleTown() {
 }
 /** Elias Quill, who is not a birdbath */
 function quill() {
-  const id = G.nid++, clara = fam().find(p => p.first === 'Clara'); G.tree[id] = { id, first: 'Elias', last: 'Quill', g: 'm', age: 'adult', look: fullLook({ skin: 0, hair: 'side part', hairc: 1, eyes: 2, top: 'suit', topc: 7, bottom: 'trousers', botc: 11, fw: .3, jaw: .5, nose: .6, glasses: 1, beard: 4 }), parents: [], wed: [], born: -60, died: -30, nice: 9 }; G.myst.elias = id;
+  const id = G.nid++, clara = fam().find(p => p.first === 'Clara'); G.tree[id] = { id, first: 'Elias', last: 'Quill', g: 'm', age: 'adult', look: fullLook({ skin: 0, hair: 'side part', hairc: 1, eyes: 2, top: 'suit', topc: 7, bottom: 'trousers', botc: 11, fw: .3, jaw: .5, nose: .6, glasses: 1, beard: 4 }), parents: [], wed: [], born: -60, died: -30, nice: 9, was: [[0, '💍', 'Was engaged twice, both times to the same woman'], [0, '🏡', 'Left the house to somebody who calls his grave a birdbath'], [0, '💃', 'Is still waiting for a dance']] }; G.myst.elias = id;
   const c = [[4, 13], [4, 14], [3, 12], [4, 11]].find(c => canPlace('urn', c[0], c[1], 0)); if (c) L.objs.push({ id: L.nid++, type: 'urn', x: c[0], z: c[1], r: 0, c: 0, name: full(G.tree[id]), who: id });
   clara.mem.push({ day: 0, ic: '💍', tx: 'Was engaged to Elias Quill, twice', good: 1 }, { day: 0, ic: '🕯️', tx: 'Inherited a house and called it a great-aunt', good: 0 }); fam().find(p => p.first === 'Theo').mem.push({ day: 0, ic: '📝', tx: 'Walked out of the office and started a novel', good: 0 }); fam().find(p => p.first === 'Juno')?.mem.push({ day: 0, ic: '👻', tx: 'Met somebody nice in the garden. He is see-through', good: 1 });
 }

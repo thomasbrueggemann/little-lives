@@ -66,7 +66,7 @@ function phoneMenu(p, o) {
   if (big(p) && !G.trip) it.unshift({ n: 'Go out', ic: '🚗', sub: outMenu() }); const c = towns().filter(q => atHome(q) && p.rel[q.id]?.met).sort((a, b) => p.rel[b.id].d - p.rel[a.id].d); if (c.length && !G.out) it.unshift({ n: 'Invite someone', ic: '📞', sub: c.slice(0, 16).map(q => ({ n: q.first, ic: '👤', f: () => order(inviteAct(q, o)) })) }); return it;
 }
 function objMenu(o, x, y) {
-  const p = selP(), d = OBJ[o.type], it = []; if (!p) return; if (o.type === 'urn') it.push({ n: o.name || 'Memorial', ic: '🕯️', f: () => { } });
+  const p = selP(), d = OBJ[o.type], it = []; if (!p) return; if (o.type === 'urn') it.push({ n: o.name || 'Memorial', ic: '🕯️', f: () => openTree(o.who) });
   if (o.fire) it.push({ n: 'Put out the fire', ic: '🧯', f: () => order({ n: 'Put out the fire', ic: '🧯', gen: q => extinguish(q, o) }) });
   else for (const k of d.acts) {
     if (k === 'phone') { it.push(...phoneMenu(p, o)); continue; }
@@ -157,6 +157,7 @@ function openShop(p) {
 function openTree(id) {
   const p = info(id); if (!p) return; const all = [...G.people.filter(q => !q.ghost), ...Object.values(G.tree)], kids = q => all.filter(c => c.parents.includes(q.id)), uniq = l => [...new Map(l.filter(Boolean).map(q => [q.id, q])).values()], par = uniq(p.parents.map(info)), gp = uniq(par.flatMap(q => q.parents.map(info))), sib = uniq(par.flatMap(kids)).filter(q => q.id !== p.id), ch = uniq(kids(p)), live = byId(id), par2 = uniq([live && partnerOf(live)?.id, ...(p.wed || []), ...ch.flatMap(c => c.parents)].filter(i => i && i !== p.id).map(info)), gk = uniq(ch.flatMap(kids)), b = el('div', 'tree'); let close;
   for (const [t, l, me] of [['Grandparents', gp], ['Parents', par], ['Brothers and sisters', sib], ['', [p, ...par2], 1], ['Children', ch], ['Grandchildren', gk]]) { if (!l.length) continue; if (t) b.append(el('h3', '', t)); const r = el('div', 'pickf'); l.forEach((q, i) => { const e = btn(`<img src="${portrait(q)}" alt=""><span>${esc(q.first)}${q.died != null ? ' 🕯️' : ''}</span><small>${esc(q.last)}</small>`, () => { close(); openTree(q.id); }, 'pf' + (me && !i ? ' on' : '') + (q.died != null ? ' gone' : '')); e.title = `${full(q)}${q.died != null ? (q.died < 0 ? ', died long ago' : `, died on day ${q.died + 1}`) : `, ${STAGE[q.age].n}`}`; r.append(e); }); b.append(r); }
+  if (p.died != null && p.was?.length) { b.prepend(...p.was.map(([d, ic, tx]) => el('div', 'mem', `<i>${ic}</i><span>${esc(tx)}</span><small>${d ? `Day ${d}` : 'Earlier'}</small>`))); b.prepend(el('h3', '', p.died < 0 ? 'What people still tell' : `What is left, from ${p.born < 1 ? 'the first days' : `day ${p.born + 1}`} to day ${p.died + 1}`)); }
   close = dialog({ title: `The family of ${full(p)}`, body: b, wide: 1 });
 }
 function splash(t, ic) { $('#splash')?.remove(); const e = el('div', '', `<i>${ic}</i><b>${esc(t)}</b>`); e.id = 'splash'; document.body.append(e); setTimeout(() => e.remove(), 2400); }
