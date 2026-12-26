@@ -4,7 +4,7 @@
    So the activity notes what it has just taken, and after loading that is
    back where it came from and the activity starts again.
    ============================================================ */
-const CARRIES = { pickveg: ['g', 'w', 'k'], pickfruit: ['g', 'pk'], takeout: ['oven'], putaway: ['n'], helpself: ['n'], leftovers: [] }; // key: what changes at the thing it is taken from
+const CARRIES = { pickveg: ['g', 'w', 'k'], pickfruit: ['g', 'pk'], takeout: ['oven'], helpself: ['n'], leftovers: [] }; // key: what changes at the thing it is taken from; what is put away counts as in the fridge at once
 const leftSum = () => FG().left.reduce((n, e) => n + e.n, 0);
 /** the box in the fridge that has just become lighter */
 const leftFrom = was => { const e = was.find(e => !(FG().left.find(f => f.i === e.i && f.d === e.d && f.q === e.q)?.n >= e.n)); return e && { i: e.i, q: e.q, d: e.d }; };
