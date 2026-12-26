@@ -84,7 +84,7 @@ Vegetable skewers|🌶️|0|0|74||v h crop:courgette|P ig1 br2 cy2 cg2/T ig4 br5
 });
 /** the same order as RECIPES; the first twelve were there before. Rows after the last recipe are only looks */
 const FOOD=FOODLIST,FOODN=Object.fromEntries(FOOD.map((f,i)=>[f.R[0],i])),JAM=FOODN['Elderberry jam'];
-FOOD.forEach((f,i)=>{if(i<12)f.R=RECIPES[i];else if(f.at&&f.at!=='j'){if(/[ld]/.test(f.at))f.R[4]+=14;RECIPES.push(f.R);}});
+FOOD.forEach((f,i)=>{if(i<12)f.R=RECIPES[i];else if(f.at&&f.at!=='j'){if(/[ld]|^b/.test(f.at))f.R[4]+=14;RECIPES.push(f.R);}});
 /** which row a dish has: by its recipe, its name, or its number */
 const dishOf=R=>typeof R==='number'?R:FOODN[Array.isArray(R)?R[0]:R]??-1;
 
