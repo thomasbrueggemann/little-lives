@@ -171,12 +171,12 @@ function oldTimes(p, q, k) {
   const R = rel(p, q); if (!(R.old > G.t - 1440)) { R.old = G.t; note(m.good ? `${q.first} tells ${p.first} with some pride: ${m.tx}` : `${q.first} tells ${p.first} what still hurts: ${m.tx}`, m.ic, q); } bubble(q, m.ic);
 }
 SOCIAL.old = { n: 'Talk about old times', ic: '📜', cat: 'Friendly', base: 22, up: [6, 4], down: [-4, 0], dur: 16, min: 15, b: ['📜', '🕰️', '💭'] };
-WANTS.push(['soc:old', q => `Talk with ${q} about old times`, '📜', 500, { family: 3, knowledge: 3, popularity: 1, growup: 1 }, p => names(others(p, q => rel(p, q).d >= 15))], ['soc:sorry', q => `Make peace with ${q}`, '🕊️', 1100, { family: 4, popularity: 4, growup: 2 }, p => names(others(p, q => rel(p, q).d < -5))]);
+WANTS.push(['soc:old', q => `Talk with ${q} about old times`, '📜', 500, { family: 3, knowledge: 3, popularity: 1, growup: 1 }, p => names(others(p, q => rel(p, q).l >= 10))], ['soc:sorry', q => `Make peace with ${q}`, '🕊️', 1100, { family: 4, popularity: 4, growup: 2 }, p => names(others(p, q => rel(p, q).d < -5))]);
 /** what went wrong before is feared more, what went well is wanted again: [memory, fear or want] */
 const SORE = { '🔥': 'fire', '💦': 'accident', '😵': 'faint', '💔': 'breakup', '📉': 'fired', '🎭': 'burgled', '👻': 'haunted', '🥀': 'baddate' }, SWEET = { '🎉': 'party', '🌹': 'date', '🧺': 'outing', '📈': 'promo', '📚': 'do:read', '☄️': 'do:stargaze', '🤝': 'friend' };
 listen('rollWants', (_, p) => {
   if (!p.hh) return; const late = m => m.day > day() - 12, bad = p.mem.find(m => !m.good && SORE[m.ic] && late(m)), good = p.mem.find(m => m.good && SWEET[m.ic] && late(m));
-  if (bad && chance(.6)) { const F = FEARS.find(f => f[0] === SORE[bad.ic]), l = F?.[4](p) || [], old = p.fears.find(f => f.k === F?.[0]); if (l.length) { const a = pick(l), f = old || { k: F[0], a, tx: F[1](labelArg(a)), ic: F[2] }; f.pt = Math.round(F[3] * 1.4 / 100) * 100; if (!old) { p.fears.pop(); p.fears.push(f); } } }
+  if (bad && chance(.6)) { const F = FEARS.find(f => f[0] === SORE[bad.ic]), l = F?.[4](p) || [], old = p.fears.find(f => f.k === F?.[0]); if (l.length && !(p.faced?.[F[0]] > day() - 12)) { const a = pick(l), f = old || { k: F[0], a, tx: F[1](labelArg(a)), ic: F[2] }; f.pt = Math.round(F[3] * 1.4 / 100) * 100; if (!old) { p.fears.pop(); p.fears.push(f); } } }
   if (good && chance(.35)) { const W = WANTS.find(w => w[0] === SWEET[good.ic]), l = W?.[5](p) || [], i = p.wants.findIndex(w => !w.lock); if (l.length && i >= 0 && !p.wants.some(w => w.k === W[0]) && p.wd?.[W[0]] !== day()) { const a = pick(l); p.wants[i] = { k: W[0], a, tx: W[1](labelArg(a)), ic: W[2], pt: typeof W[3] === 'function' ? W[3](p, a) : W[3] }; } }
 });
 
@@ -186,7 +186,7 @@ const LEAFLET = {
   burgled: (p, f) => [`The burglar thanks the ${f} family for the open window`], marry: p => [`${p.first} got married. The rice was cooked, by mistake`], breakup: p => [`${p.first} is single again and has bought a very small saucepan`], baby: (p, f) => [`There is a baby at the ${f} house. It has already complained about the street`], ghost: (p, f) => [`At the ${f} house the lights were on at midnight. Nobody was holding them`], baddate: p => [`${p.first} was seen alone with two desserts`],
   accident: p => [`${p.first} did not quite make it, and we are not going to say where`], faint: p => [`${p.first} fell asleep standing up. The street clapped`], demoted: p => [`${p.first} now works closer to the exit`], repo: (p, f) => [`The ${f} family now has more room, says the bailiff`],
 };
-function leaflet() { const P = G.plot, S = P.said = P.said || {}, d = P.deeds.find(d => LEAFLET[d.k] && !(S[d.k] > day() - 12) && d.t > G.t - 2880), p = d && info(d.who[0]); if (!p) return; S[d.k] = day(); wag(pick(LEAFLET[d.k](p, G.fam))); note('The street leaflet writes about you. It is in the news', '🗞️'); }
+function leaflet() { const P = G.plot, S = P.said = P.said || {}, d = P.deeds.find(d => LEAFLET[d.k] && !(S[d.k] > day() - 12) && d.t > G.t - 2880), p = d && info(d.who[0]); if (!p) return; S[d.k] = day(); const t = pick(LEAFLET[d.k](p, G.fam)); wag(t); note(t, '🗞️'); } // the headline itself, not that there is one
 
 /* ---------- the album takes its own pictures ---------- */
 const PIC_ROOM = 170000, shots = []; let lens2 = null; // letters all the pictures of a save may take up together

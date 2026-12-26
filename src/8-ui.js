@@ -193,6 +193,8 @@ function drawChip() {
 }
 
 /* ---------- household panel ---------- */
+/** a burglar or a fire while time flies: the clock slows down and the camera is there, or it would all be over before anybody has seen it */
+function dontMiss(q, t, ic) { if (t) note(t, ic, q.type ? null : q, 1); if (mode !== 'live' || speed < 2 || film || modal) return; setSpeed(1); const [x, z] = q.type ? center(q) : [q.x, q.z]; showStorey(lvl(z)); drawStoreys(); cam.tx = clamp(x, 1, LW - 1); cam.tz = wzOf(z); cam.tdist = Math.min(cam.tdist, 16); if (!q.type) follow = q; }
 let follow = null; function select(p) { if (p.id !== G.sel) tipDid('who'); G.sel = p.id; follow = null; ui('all'); } function focusOn(p) { if (p.hh) select(p); if (!p.away) { showStorey(lvl(footing(p)[1])); drawStoreys(); } cam.tx = p.x; cam.tz = wzOf(p.z); cam.tdist = Math.min(cam.tdist, 13); }
 const moodCol = m => m > 55 ? '#3fae5a' : m > 20 ? '#8cc04a' : m > -15 ? '#f0bf3a' : m > -50 ? '#ee8a3a' : '#d9412f';
 function drawFamily() { const b = $('#family'), at = b.scrollLeft; requestAnimationFrame(() => b.scrollLeft = at); b.innerHTML = ''; for (const p of fam()) { const e = btn(`<img src="${portrait(p)}" alt=""><span>${esc(p.first)}</span>`, () => { if (G.sel === p.id && !p.away) focusOn(p); select(p); }, 'face' + (G.sel === p.id ? ' on' : '')); e.title = `${full(p)}, ${STAGE[p.age].n}`; e.dataset.id = p.id; b.append(e); } }
