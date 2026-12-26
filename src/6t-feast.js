@@ -112,7 +112,9 @@ ACTS.groceries.auto=p=>G.stock<11&&big(p)&&p.age!=='child'?60:-99; // good dishe
 const laidAt=[-1,0,null],laid=()=>{if(laidAt[0]!==G.t||laidAt[2]!==L){laidAt[0]=G.t;laidAt[2]=L;let n=0;const at=mealOf()==='b'?/b/:/[ldb]/;for(const o of L.objs)if(o.type==='platter'&&!o.bad&&FOOD[o.c]?.R[4]>=50&&at.test(FOOD[o.c].at))n +=o.n;laidAt[1]=n;}return laidAt[1];};
 /** the bus or work comes before the food would be ready */
 const offBefore=p=>{const h=hour(),at=[schoolAge(p)&&isSchoolDay()&&p.wDay!==day()?7.4:99,p.job&&workday(p)&&p.jDay!==day()?jobH(p)[0]-.7:99];return at.some(t=>h<t+1&&h>t-.55);};
-for(const k of['meal','dinner','snack','grill']){const f=ACTS[k].auto;ACTS[k].auto=(p,o)=>(k==='dinner'||k==='grill')&&offBefore(p)?-99:p.needs.hunger>-50&&laid()>(k==='dinner'||k==='grill'||G.event?Math.max(5,hungry().length):1)||k==='grill'&&G.event?.bride===p.id?-99:f(p,o);}
+/** a pupil who has to go soon and has not eaten yet: breakfast comes before the paper and the bed */
+const schoolFirst=()=>hour()<7.2&&mealOf()==='b'&&isSchoolDay()&&hungry().some(q=>schoolAge(q)&&q.wDay!==day())?18:0;
+for(const k of['meal','dinner','snack','grill']){const f=ACTS[k].auto;ACTS[k].auto=(p,o)=>(k==='dinner'||k==='grill')&&offBefore(p)?-99:p.needs.hunger>-50&&laid()>(k==='dinner'||k==='grill'||G.event?Math.max(5,hungry().length):1)||k==='grill'&&G.event?.bride===p.id?-99:f(p,o)+(k==='dinner'?schoolFirst():0);}
 for(const k of['meal','dinner'])ACTS[k].to=(p,o)=>{ // the best for this time of day first, then the book
   const at=mealOf(),l=FOOD.map((f,i)=>i).filter(i=>(stoveReady()?FOOD[i].at.includes(at):FOOD[i].raw&&FOOD[i].at!=='j')&&canDish(p,i)&&dishCost(i,k==='dinner')<=G.stock).map(i=>[likesDish(p,i)+ FOOD[i].R[2]*.6 +(dishSeason(i)?1.5:0)+(cropFor(i)?2:0)+(tasteOf(p).c[i]?0:.5),i]).sort((a,b)=>b[0]- a[0]).slice(0,6).map(([,i])=>({n:dishName(i),ic:FOOD[i].R[1],f:()=>order(objAct(k,o,false,FOOD[i].R))}));
   return[...l,{n:'Cookbook',ic:'📖',f:()=>openCookbook(p,o,k)}];
