@@ -8,7 +8,7 @@ It began with a soup that was meant for one and came to eleven portions. = Es fi
 #: ~good cards
 They play cards on Thursdays, and both of them cheat. = Donnerstags spielen sie Karten, und beide mogeln.
 #: ~good music
-One of them hummed something over the fence, and the other knew the second verse. = Jemand hat am Zaun gesummt, und der andere kannte die zweite Strophe.
+One of them hummed something over the fence, and the other knew the second verse. = Auf der einen Seite vom Zaun wurde gesummt, auf der anderen kannte man die zweite Strophe.
 #: ~good garden
 They swap cuttings. By now both gardens are the same garden. = Sie tauschen Ableger. Inzwischen haben beide denselben Garten.
 #: ~good chess
@@ -34,7 +34,7 @@ They have built a hut behind the bins. Grown-ups need a password. = Sie haben hi
 #: ~good snails
 They run a hotel for snails. It is fully booked. = Sie betreiben ein Hotel für Schnecken. Es ist ausgebucht.
 #: ~good song
-They have a band now. So far it has a name and a logo. = Sie haben jetzt eine Band. Bisher hat sie einen Namen und ein Zeichen.
+They have a band now. So far it has a name and a logo. = Sie haben jetzt eine Band. Bisher hat sie einen Namen und ein Logo.
 #: ~good bus
 They have the last row of the bus, and nobody else does. = Ihnen gehört die letzte Reihe im Bus, und sonst niemandem.
 #: ~good ball
@@ -52,7 +52,7 @@ It is about a lawnmower and the hours before eight. = Es geht um einen Rasenmäh
 #: ~bad joke
 It was a joke, says one of them. Exactly, says the other. = Es war ein Witz, sagt die eine Seite. Eben, sagt die andere.
 #: ~bad talk
-Somebody passed something on that had been told in confidence, to only four people. = Jemand hat etwas weitererzählt, das streng vertraulich war und nur vier Leute wussten.
+Somebody passed something on that had been told in confidence, to only four people. = Jemand hat etwas weitererzählt, das streng vertraulich war. Es wussten ja nur vier Leute.
 #: ~bad parcel
 It is about a parcel that was signed for and never seen again. = Es geht um ein Paket, das angenommen und nie wieder gesehen wurde.
 #: ~bad parking
@@ -80,7 +80,7 @@ It is about the window seat on the bus. = Es geht um den Fensterplatz im Bus.
 #: ~bad cup
 It is about second place. = Es geht um den zweiten Platz.
 #: ~bad heart
-It is about love, and about whose it was. = Es geht um Liebe, und darum, wessen es war.
+It is about love, and about whose it was. = Es geht um die Liebe, und darum, wem sie gehört hat.
 #: ~pals
 {p} and {q} are friends now. {t} = {p} und {q} sind jetzt befreundet. {t}
 {p} and {q} are seen together everywhere. {t} = {p} und {q} sieht man nur noch zusammen. {t}
@@ -109,7 +109,7 @@ It rained, and there was only one roof. = Es hat geregnet, und es gab nur ein Da
 #: ~couple old
 They have known each other since they were this small. = Sie kennen sich, seit sie so klein waren.
 #: ~row
-{p} and {q} had words. {t} = {p} und {q} hatten eine Auseinandersetzung. {t}
+{p} and {q} had words. {t} = {p} und {q} sind aneinandergeraten. {t}
 #: ~row why
 It was about how one loads a dishwasher. = Es ging darum, wie man eine Spülmaschine einräumt.
 It was about the thermostat, as always in history. = Es ging um die Heizung, wie immer in der Geschichte.
@@ -131,7 +131,7 @@ There was dancing until the neighbours came, and then with the neighbours. = Es 
 #: ~why taste
 It turned out that they like nothing about each other but the name. = Es stellte sich heraus, dass sie aneinander nichts mögen außer dem Namen.
 #: ~why row
-There had been a lot of doors lately. = Es hatte in letzter Zeit viele Türen gegeben.
+There had been a lot of doors lately. = In letzter Zeit haben viele Türen geknallt.
 #: ~why drift
 Nobody did anything wrong. That was more or less the problem. = Niemand hat etwas falsch gemacht. Das war ungefähr das Problem.
 #: ~why affair
@@ -232,17 +232,17 @@ The {f} family is leaving the lane. {t} = Familie {f} zieht weg. {t}
 #: ~leave one
 {p} is leaving the lane. {t} = {p} zieht weg. {t}
 #: ~leave sea
-The sea is calling, and it can be heard from the new kitchen, if one opens the tap. = Das Meer ruft, und in der neuen Küche hört man es auch, wenn man den Hahn aufdreht.
+The sea is calling, and it can be heard from the new kitchen, if one opens the tap. = Das Meer ruft. In der neuen Küche hört man es sogar, wenn man den Hahn aufdreht.
 #: ~leave job
-There is work in another town, and a flat with a lift. = In einer anderen Stadt gibt es Arbeit und eine Wohnung mit Aufzug.
+There is work in another town, and a flat with a lift. = Anderswo gibt es Arbeit und eine Wohnung mit Aufzug.
 #: ~leave gran
 A grandmother with eleven rooms and one cat has asked for company. = Eine Großmutter mit elf Zimmern und einer Katze wünscht sich Gesellschaft.
 #: ~leave quiet
-It was too quiet here. Nobody had noticed. = Es war hier zu ruhig. Das hatte niemand bemerkt.
+It was too quiet here. Nobody had noticed. = Hier war es zu ruhig. Es hatte nur niemand bemerkt.
 #: ~leave inherit
 There is a mill to be inherited. It does not turn, but it has a view. = Es gibt eine Mühle zu erben. Sie dreht sich nicht, hat aber Aussicht.
 #: ~leave feud
-One of the two had to go, and {q} has the better hedge. = Eine Seite musste gehen, und {q} hat die bessere Hecke.
+One of the two had to go, and {q} has the better hedge. = Für beide war die Straße zu klein, und {q} hat die bessere Hecke.
 #: ~died
 Always said that the hedge would outlive us all. = Hat immer gesagt, dass die Hecke uns alle überlebt.
 Knew everybody’s birthday and nobody’s age. = Kannte jeden Geburtstag und kein einziges Alter.
@@ -259,7 +259,7 @@ The {f} family has moved in. {t} = Familie {f} ist eingezogen. {t}
 {q} got off the bus with a label round the neck. {p} was on the label = {q} ist mit einem Schild um den Hals aus dem Bus gestiegen. Auf dem Schild stand {p}
 #: ~came why
 It was only going to be a U-turn, but then the light was so nice. = Eigentlich sollte es nur ein Wendemanöver werden, aber dann war das Licht so schön.
-It was because of the garden, officially, and because of the rent. = Es war wegen des Gartens, offiziell, und wegen der Miete.
+It was because of the garden, officially, and because of the rent. = Offiziell war es wegen des Gartens. Und sonst wegen der Miete.
 There are nineteen boxes, and on all of them it says “Kitchen”. = Es sind neunzehn Kartons, und auf allen steht „Küche“.
 #: ~card sea
 Dear all, the sea is on the left when one looks to the right. We think of you whenever it is quiet. {p} = Ihr Lieben, das Meer ist links, wenn man nach rechts schaut. Wir denken an euch, sobald es still ist. {p}
@@ -321,7 +321,7 @@ There will be a cradle at {p}’s house soon. = Bei {p} steht bald eine Wiege.
 # the lane and us: 6t-lane.js
 {q}: “{t}” = {q}: „{t}“
 #: ~g us kind 0
-The {f} family would give away its last umbrella. = Familie {f} würde den letzten Schirm verschenken.
+The {f} family would give away its last umbrella. = Familie {f} würde ihren letzten Schirm hergeben.
 #: ~g us kind 1
 The {f} family is so generous that there must be something behind it. = Familie {f} ist so großzügig, dass etwas dahinterstecken muss.
 #: ~g us host 0
@@ -353,7 +353,7 @@ At the {f} house not everybody goes in by the front door. = Bei Familie {f} geht
 #: ~g us scandal 1
 The {f} family is really two families. = Familie {f} besteht eigentlich aus zwei Familien.
 #: ~g us sharp 0
-One should not start anything with the {f} family. = Mit Familie {f} sollte man nichts anfangen.
+One should not start anything with the {f} family. = Mit Familie {f} sollte man sich nicht anlegen.
 #: ~g us sharp 1
 The {f} family has bitten the postman, not the other way round. = Familie {f} hat den Briefträger gebissen, nicht umgekehrt.
 #: ~g us stingy 0
@@ -399,7 +399,7 @@ And what business is that of yours? = Und was geht dich das an?
 Who says so? It was quite different, and it was a goose. = Wer sagt das? Es war ganz anders, und es war eine Gans.
 That is nonsense. But it is good nonsense, tell me more. = Das ist Unsinn. Aber guter Unsinn, erzähl weiter.
 #: ~told
-Told {p} something that {p} had better heard from somebody else = {p} etwas gesagt, was {p} besser von jemand anderem gehört hätte
+Told {p} something that {p} had better heard from somebody else = {p} etwas gesagt, was besser jemand anderes gesagt hätte
 #: ~lend
 the ladder = die Leiter
 the drill = die Bohrmaschine
@@ -522,7 +522,7 @@ One can hear them as far as the pond. That is how one knows that all is well = M
 {q} leaves the stick here. In case somebody changes their mind = {q} lässt den Stock da. Falls es sich jemand anders überlegt
 #: ~v love
 Flowers for {r} = Blumen für {r}
-{q} has rehearsed a sentence, and it is gone. There are flowers instead. = {q} hat einen Satz geübt, und er ist weg. Dafür gibt es Blumen.
+{q} has rehearsed a sentence, and it is gone. There are flowers instead. = {q} hat einen Satz geübt, und jetzt ist er weg. Dafür gibt es Blumen.
 #: ~v love o
 {r} is pleased = {r} freut sich
 A kind no = Ein freundliches Nein
@@ -549,7 +549,7 @@ It is jam now. A lot of jam = Jetzt ist es Marmelade. Sehr viel Marmelade
 {q} will tell that to everybody, and for once it will be true = {q} wird das allen erzählen, und ausnahmsweise wird es stimmen
 #: ~knock 0
 A small collection = Eine kleine Sammlung
-{q} is collecting for a bench by the pond. One can have one’s name on it, very small. = {q} sammelt für eine Bank am Teich. Man darf mit Namen darauf stehen, sehr klein.
+{q} is collecting for a bench by the pond. One can have one’s name on it, very small. = {q} sammelt für eine Bank am Teich. Wer will, steht mit Namen darauf, sehr klein.
 Give $20 = 20 $ geben
 Sit on the wall instead = Lieber auf der Mauer sitzen
 There is a bench now. One has to know where the name is = Es gibt jetzt eine Bank. Man muss wissen, wo der Name steht
@@ -572,7 +572,7 @@ The window is open now. It will stay open for a while = Das Fenster ist jetzt of
 Is this yours? = Gehört die euch?
 {q} has a cat under one arm that nobody knows. The cat seems to know you. = {q} hat eine Katze unter dem Arm, die niemand kennt. Die Katze scheint euch zu kennen.
 Never seen it = Nie gesehen
-Give it some milk = Ihr etwas Milch geben
+Give it some milk = Etwas Milch hinstellen
 The cat goes next door and asks there = Die Katze geht nach nebenan und fragt dort
 It drank, sat in the armchair for an hour and left by the front door = Sie hat getrunken, eine Stunde im Sessel gesessen und das Haus durch die Vordertür verlassen
 #: ~knock 4
@@ -618,7 +618,7 @@ Brings the post and knows every dog by its second name. = Bringt die Post und ke
 There is a letter in her bag that has been travelling for nineteen years. The house it is addressed to is no longer there. = In ihrer Tasche ist ein Brief, der seit neunzehn Jahren unterwegs ist. Das Haus auf dem Umschlag gibt es nicht mehr.
 She has found out who lived there: a man who mended clocks. He moved away the day before the letter came. = Sie hat herausgefunden, wer dort gewohnt hat: ein Mann, der Uhren reparierte. Er zog aus, einen Tag bevor der Brief kam.
 Now she has his new address. It is two streets away. She walks past it every morning and has not rung once. = Jetzt hat sie seine neue Adresse. Sie liegt zwei Straßen weiter. Jeden Morgen geht sie vorbei und hat noch kein einziges Mal geklingelt.
-Go with her = Mit ihr hingehen
+Go with her = Mitgehen
 Just post it = Einfach einwerfen
 He read it standing up and then put the kettle on. All the clocks in there are right, except for one = Er hat ihn im Stehen gelesen und dann Tee aufgesetzt. Alle Uhren dort gehen richtig, bis auf eine
 The next morning there was a note on that letterbox: received, with thanks = Am nächsten Morgen hing ein Zettel an dem Briefkasten: dankend erhalten
@@ -679,7 +679,7 @@ He is not afraid of fire. He is afraid of ladders, and only the cat knows. = Vor
 He is practising, one rung a week. He is on the seventh. = Er übt, jede Woche eine Sprosse. Er ist auf der siebten.
 On Saturday there is the big drill with the long ladder, and everybody will be watching. = Am Samstag ist die große Übung mit der langen Leiter, und alle schauen zu.
 Hold the ladder = Die Leiter halten
-Tell him to look at the chimney = Er soll auf den Schornstein schauen
+Tell him to look at the chimney = Den Blick auf den Schornstein empfehlen
 He went to the very top, waved and forgot to come down. The view, he says = Er ist bis ganz oben gestiegen, hat gewinkt und vergessen herunterzukommen. Die Aussicht, sagt er
 There was a nest on the chimney. He goes up every week now to see how they are = Auf dem Schornstein war ein Nest. Er steigt jetzt jede Woche hinauf, um nach dem Rechten zu sehen
 #: ~crew police
@@ -688,7 +688,7 @@ Writes parking tickets in very beautiful handwriting. = Schreibt Strafzettel in 
 She has one open case. Every first of May somebody puts flowers on the steps of the police station. = Sie hat einen offenen Fall. Jeden ersten Mai legt jemand Blumen auf die Stufen der Wache.
 She has ruled out everybody except for two people. One of them is herself. = Sie hat alle ausgeschlossen bis auf zwei. Eine davon ist sie selbst.
 Tonight is the night before, and she is wondering whether to lie in wait. = Heute ist die Nacht davor, und sie überlegt, ob sie sich auf die Lauer legen soll.
-Keep watch with her = Mit ihr wachen
+Keep watch with her = Mitwachen
 Leave the case open = Den Fall offen lassen
 It was the lady from lost property. The report is four pages long, and it rhymes = Es war die Dame vom Fundbüro. Der Bericht ist vier Seiten lang, und er reimt sich
 There were flowers in the morning. She wrote “nothing new” and put them in water = Am Morgen lagen Blumen da. Sie schrieb „nichts Neues“ und stellte sie ins Wasser
@@ -698,8 +698,8 @@ Takes everybody’s pulse, even that of clocks. = Fühlt allen den Puls, sogar U
 He has a cough that he tells nobody about. He tells you not to tell him. = Er hat einen Husten, von dem er niemandem erzählt. Man soll es auch ihm nicht sagen.
 He has not been on holiday for eleven years. He has prescribed forty to others. = Er war seit elf Jahren nicht im Urlaub. Anderen hat er vierzig verschrieben.
 Now he has written a prescription for himself. He cannot read it. = Jetzt hat er sich selbst ein Rezept geschrieben. Er kann es nicht lesen.
-Read it to him = Es ihm vorlesen
-Take his bag away = Ihm die Tasche wegnehmen
+Read it to him = Das Rezept vorlesen
+Take his bag away = Die Tasche wegnehmen
 It said two weeks by the sea. He has sent a card, and one cannot read that either = Darauf stand: zwei Wochen am Meer. Er hat eine Karte geschickt, und die kann man auch nicht lesen
 He sat by the pond without it for a whole afternoon. Somebody had hiccups, and he let them = Er saß einen ganzen Nachmittag ohne sie am Teich. Jemand hatte Schluckauf, und er hat es zugelassen
 #: ~crew new
@@ -793,7 +793,7 @@ On holiday = Verreist
 That was true = Das stimmte
 That was nonsense = Das war Unsinn
 Day {n}, from {q} = Tag {n}, von {q}
-Nobody here for whom {p} would cross the road, or change sides. = Für niemanden hier würde {p} die Straße überqueren oder die Straßenseite wechseln.
+Nobody here for whom {p} would cross the road, or change sides. = Für niemanden hier würde {p} über die Straße gehen, und wegen niemandem die Straßenseite wechseln.
 Visit them = Hingehen
 Click somebody to see who belongs to whom. = Klick jemanden an und sieh, wer zu wem gehört.
 `);
