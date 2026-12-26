@@ -197,7 +197,7 @@ const selfHas = S => Array.isArray(S.at) ? S.at.some(t => L.objs.some(o => isA(o
 /* ---------- what people do with nothing but themselves ----------
    h hobby · b how tempting it always is · f how much fun it promises · w instead: a function that gives the pull, 0 for never · fit how well it suits somebody as a habit
    at where · ps pose (sit: the one when seated) · pr thing in the hand · m minutes · r needs per minute · sk skill and rate · bb thoughts · snd a sound now and then · end what comes of it · go a course of its own */
-const selfBig = p => p.age !== 'child', selfLight = () => !hourDark(), selfCrowd = (p, r = 6) => present().filter(q => q !== p && big(q) && !asleep(q) && !q._hold && dist(p, q) < r && roomAt(q.x, q.z) === roomAt(p.x, p.z));
+const selfBig = p => p.age !== 'child', selfLight = () => !hourDark(), selfCrowd = (p, r = 6) => { let rm; return G.people.filter(q => !q.away && q !== p && big(q) && !asleep(q) && !q._hold && dist(p, q) < r && roomAt(q.x, q.z) === (rm ??= roomAt(p.x, p.z))); };
 const selfFace = (p, q) => { p.face = angTo(p, q.x, q.z); }, selfCheer = (q, n) => q.needs.fun = clamp(q.needs.fun + n);
 /** who watches it, and what they think of it */
 function selfWatch(p, good = 4, bad = -1) { for (const q of selfCrowd(p)) { const y = q.pers.playful + q.pers.nice > 9; selfCheer(q, y ? good : bad); bubble(q, y ? pick(['😄', '😂', '👏']) : pick(['🤨', '🙄', '😐'])); if (!q._cur && !q._on) selfFace(q, p); selfFeel(p, q, y ? 1.5 : -.5); } }
@@ -340,7 +340,7 @@ function ownWill(p, c) {
 
 /* ---------- quirks ----------
    n what the panel says · t what it does · odd: one of the funny ones · w how well it fits (scales, person) · x pull of activities · soc of things to do with others · each: every minute, k = what p is doing, a = asleep */
-const selfClose = (p, r) => present().filter(q => q !== p && big(q) && dist(p, q) < r && lvl(q.z) === lvl(p.z));
+const selfClose = (p, r) => G.people.filter(q => !q.away && q !== p && big(q) && dist(p, q) < r && lvl(q.z) === lvl(p.z));
 const QUIRKS = {
   tenor: { n: 'Sings in the shower', t: 'Showers are more fun, for some people', ic: '🚿', odd: 1, w: P => .4 + P.outgoing * .12, x: { shower: 1.15, bath: 1.15 }, each(p, k) { if (k !== 'shower' && k !== 'bath') return; selfCheer(p, 1); if (chance(.3)) { bubble(p, pick(['🎶', '🎵', '🧼'])); Voice.act(p, 'sing', .5); for (const q of selfClose(p, 7)) if (!asleep(q) && chance(.4)) { const g = q.pers.nice > 4; selfCheer(q, g ? 1 : -1); bubble(q, g ? '🎶' : '🙉'); } } } },
   plants: { n: 'Talks to plants', t: 'Plants are company, and they never interrupt', ic: '🪴', odd: 1, w: P => .5 + (10 - P.outgoing) * .08 },

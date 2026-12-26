@@ -30,18 +30,18 @@ function thinned(m,g,n) {
   l[n] = thinShape(g,THIN[m.isSkinnedMesh ? 's' : 'h'][n - 1]);if (!g._th) { g._th = 1;g.addEventListener('dispose',() => { g._thin?.forEach(q => q.dispose());g._thin = null;g._th = 0;});} return l[n];
 }
 {
-  const rigs = [],v = new THREE.Vector3(),eachMesh = (r,f) => r.traverse(m => { if (m.isMesh && m._full !== undefined) f(m);});
-  const show = (r,n) => eachMesh(r,m => { m.geometry = thinned(m,m._full,n);});
+  const rigs = [],v = new THREE.Vector3(); // rigs: the figures of this picture, each as the list of its meshes, gathered once per picture
+  const show = (r,n) => { for (const m of r) m.geometry = thinned(m,m._full,n);};
   /** small things nobody can see from there are left out */
   scene.onBeforeRender = (_,s,c) => {
     if (c !== camera) return;rigs.length = 0;thinLeft = 60000;c.getWorldPosition(v);const ppm = gfx.h/2/Math.tan(c.fov*Math.PI/360);
     for (const t of peopleG.tier) if (t.visible) for (const g of t.children) if (g.visible && g.userData.rig) {
-      const d = MX(.1,HY(g.position.x - v.x,g.position.z + t.position.z - v.z,1 + t.position.y - v.y)),k = ppm/d,n = k > 260 ? 0 : k > 150 ? 3 : k > 78 ? 1 : 2;rigs.push(g);g.userData.far = n;
-      g.traverse(m => { if (m.isMesh) { if (m._full === undefined) m._full = m.geometry;if (m._tiny) m.visible = n !== 2;} });show(g,n);
+      const d = MX(.1,HY(g.position.x - v.x,g.position.z + t.position.z - v.z,1 + t.position.y - v.y)),k = ppm/d,n = k > 260 ? 0 : k > 150 ? 3 : k > 78 ? 1 : 2;const r = [];r.far = n;rigs.push(r);
+      g.traverse(m => { if (m.isMesh) { if (m._full === undefined) m._full = m.geometry;if (m._tiny) m.visible = n !== 2;r.push(m);} });show(r,n);
     }
   };
-  const um = sun.shadow.updateMatrices;sun.shadow.updateMatrices = function (l) { for (const g of rigs) show(g,g.userData.far ? 2 : 1);return um.call(this,l);};
-  scene.onAfterRender = () => { /* after every camera: the shadows of a photo thin them out, too */ for (const g of rigs) eachMesh(g,m => { m.geometry = m._full;if (m._tiny) m.visible = true;});};
+  const um = sun.shadow.updateMatrices;sun.shadow.updateMatrices = function (l) { for (const r of rigs) show(r,r.far ? 2 : 1);return um.call(this,l);};
+  scene.onAfterRender = () => { /* after every camera: the shadows of a photo thin them out, too */ for (const r of rigs) for (const m of r) { m.geometry = m._full;if (m._tiny) m.visible = true;}};
 }
 
 /* ---------- patterns ----------
@@ -184,7 +184,7 @@ function sewTop(P,F,c,k) {
     if (y < 1.0*q && !lg) d = smin(d,F.leg(x,y,z) + (c.cone ? .11*sstep(.8*q,.62*q,y) : 0)*t - (o + .002)*t,.05*t);
     if (lg && y < 1.1*q) { d = smin(d,legO(x,y,z),.03*t);d = smax(d,lg[1]*q - .03 - y,.006);}
     if (c.cone && y < MX(ytop,1.0)*q + .06) { const s = sstep(sy0*q,sy1*q,y),r = r0 + (r1 - r0)*s + old*(1 - s*.6),R1 = (c.thin ? r : smax(smax(r,hipR(P,y),.02),thighR(P,y),.04))*t + wav*t*s*SN(Math.atan2(x,z)*wn + Math.PI/2);const cn = (HY(x*.92,(z + .013*t)/dep) - R1)*.75 + .55*MX(0,y - .9*q);d = smin(d,MX(cn,y - MX(ytop,1.0)*q),.05*t);}
-    if (sl) { const al = along(x,y),e = c.quilt ? c.quilt[0]*t*(AB(SN(al/q*c.quilt[1])) - .3) : 0,pf = c.puff ? c.puff*sstep(.3,.82,al/full)*sstep(1.0,.93,al/full) : 0;d = smin(d,smax(F.sleeve(x,y,z) - (o*.8 + (so + pf)*sstep(.02*q,.12*q,al))*t - e,al - sl - sleeveEnd(d,t),.006),hr*t);}
+    if (sl) { const al = along(x,y),e = c.quilt ? c.quilt[0]*t*(AB(SN(al/q*c.quilt[1])) - .3) : 0,pf = c.puff ? c.puff*sstep(.3,.82,al/full)*sstep(1.0,.93,al/full) : 0;d = smin(d,smax(F.sleeve(x,y,z,d + (hr + o + so + (c.puff || 0) + (c.quilt ? c.quilt[0] : 0))*t) - (o*.8 + (so + pf)*sstep(.02*q,.12*q,al))*t - e,al - sl - sleeveEnd(d,t),.006),hr*t);}
     if (c.nape && y > 1.3*q) d = MN(d,smin(F.torso(x,y,z),F.neck(x,y,z),.04*t) - o*t); // a tight top follows the root of the neck, or the skin looks out
     if (c.roll) d = smin(d,smax(F.neck(x,y,z) - .01*t,y - 1.5*q,.008),.02*t);
     if (!lg && !c.cone && hem < .89) d = fallOf(P,o,hem)(d,x,y,z);
@@ -194,7 +194,7 @@ function sewTop(P,F,c,k) {
   };
   const keep = (x,y,z) => {
     let k = y - (lg ? lg[1] : hem)*q;
-    if (sl) { const al = along(x,y);if (al > sl - .05) { const a = F.sleeve(x,y,z);const off = o + so + (c.puff || 0);if (a < (off + .02)*t && MX(a - off*t + .002,.0095*t) < drape(T1(x,y,z),x,y,z,c.cone ? L1*.5 : L1) - o*t) k = MN(k,sl - al); }}
+    if (sl) { const al = along(x,y);if (al > sl - .05) { const off = o + so + (c.puff || 0),a = F.sleeve(x,y,z,(off + .02)*t);if (a < (off + .02)*t && MX(a - off*t + .002,.0095*t) < drape(T1(x,y,z),x,y,z,c.cone ? L1*.5 : L1) - o*t) k = MN(k,sl - al); }}
     if (c.nape) k = MN(k,c.nape*q - y + MX(0,z - .02*t)*2);if (c.roll) k = MN(k,1.474*q - y);if (c.cutTop) k = MN(k,(c.cutTop - .012*CS(MN(1,AB(x)/(.09*t))*3.1))*q - y);
     if (c.hood) k = MN(k,sdE(x,y - 1.49*q,z - .012,(nk || .066)*t,.085*t,.068*t)); else if (nk) k = MN(k,sdE(x,y - (1.47 + nd)*q,z - .02,nk*t,.075*t,nk*1.05*t));
     if (c.hole) k = MN(k,sdE(AB(x) - P.shx - .012*t,y - P.shy + .02*q,z,c.hole*t,.085*t,.12*t));
