@@ -1344,7 +1344,7 @@ Eleven reports about one bicycle. = Elf Anzeigen wegen eines einzigen Fahrrads.
 The thief had left a review. = Der Dieb hat eine Bewertung hinterlassen.
 #: day politics +
 For four minutes everybody agreed. = Vier Minuten lang waren alle einer Meinung.
-A voter waved, with the whole hand. = Eine Wählerin hat gewunken, mit der ganzen Hand.
+A voter waved, with the whole hand. = Eine Wählerin hat gewinkt, mit der ganzen Hand.
 #: day politics -
 Nine hours about a roundabout. It stays as it is. = Neun Stunden über einen Kreisverkehr. Er bleibt, wie er ist.
 The microphone was on. = Das Mikrofon war an.
