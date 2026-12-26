@@ -221,7 +221,7 @@ const OBJ = {
   roses: { n: 'Rose bush', cat: 'garden', p: 60, w: 1, d: 1, env: 3, cols: ['#d9486b', '#f5d35e', '#f7f3ea'], acts: ['admire'], d1: 'Mind the thorns.' },
   hedge: { n: 'Hedge', cat: 'garden', p: 40, w: 1, d: 1, env: 1, cols: ['#4f8f4f'], acts: [], d1: 'Good hedges, good neighbours.' },
   hottub: { n: 'Hot tub', cat: 'garden', p: 2800, w: 2, d: 2, env: 6, cols: ['#a9713f', '#7d8a96'], slots: [{ on: [-.5, .12, -.5, 0, 'soak'] }, { on: [.5, .12, -.5, 0, 'soak'] }, { on: [-.5, .12, .5, 2, 'soak'] }, { on: [.5, .12, .5, 2, 'soak'] }], acts: ['soak'], d1: 'Seats four. Solves most problems.' },
-  moneytree: { n: 'Penny tree', cat: 'reward', asp: 6000, p: 0, w: 1, d: 1, env: 6, cols: ['#6bbf73'], slots: [{ at: [0, 1] }], acts: ['harvest'], d1: 'Grows back every day. The bank would like a cutting.' },
+  moneytree: { n: 'Penny tree', cat: 'reward', asp: 6000, p: 0, w: 1, d: 1, env: 6, cols: ['#6bbf73'], slots: [{ at: [0, 1] }], acts: ['harvest'], d1: 'Grows back every day. A second tree gives only half of it, a third a quarter.' },
   elixir: { n: 'Youth in a bottle', cat: 'reward', asp: 10000, p: 0, w: 1, d: 1, env: 6, cols: ['#4aa3d8'], slots: [{ at: [0, 1] }], acts: ['elixir'], d1: 'Three days younger per sip. Five sips. Tastes of pencil.' },
   energizer: { n: 'The Recharger', cat: 'reward', asp: 8000, p: 0, w: 1, d: 1, env: 6, cols: ['#e8604c'], slots: [{ on: [0, .15, 0, 0, 'shower'] }], acts: ['recharge'], d1: 'Fills every need, once a day. Nobody has asked from where.' },
   trophy: { n: 'Golden snail', cat: 'reward', asp: 2500, p: 0, w: 1, d: 1, env: 20, cols: ['#e3b23c'], acts: ['admire'], d1: 'Nobody knows why. Everybody is impressed.' },
