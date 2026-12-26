@@ -3,7 +3,7 @@
 {
   // type | name | what the catalogue says
   const things = String.raw`cardtable|der Spieltisch|Vier Hocker, ein Blatt und ein fünftes Ass, das niemand erklären kann.
-dartboard|die Dartscheibe|Die Wand ringsum erzählt die ganze Geschichte.
+dartboard|die Dartscheibe|Die Wand drumherum sagt alles.
 billiard|der Billardtisch|Geometrie mit Getränkekarte.
 foosball|der Tischkicker|Zweiundzwanzig Spieler, kein einziges Knie.
 pingpong|die Tischtennisplatte|Nach Ansicht der Gäste auch ein Esstisch.
@@ -11,33 +11,33 @@ gamebox|der Spieleschrank|Für jeden Tisch mit Stühlen. In jeder Schachtel lieg
 console|die Spielkonsole|Zwei Controller. Der zweite ist der mit der klebrigen Taste. Den bekommt immer der Besuch.
 jigsaw|der Puzzletisch|Tausend Teile Himmel und eines mit Kuh.
 hopscotch|das Hüpfkästchen|Kreide, ein Stein und sehr strenge Schiedsrichter.
-marbles|der Murmelkreis|Die erste findet man selbst, nachts, barfuß.
+marbles|der Murmelkreis|Die erste findet man von allein, nachts, barfuß.
 dollhouse|das Puppenhaus|Die Familie darin hat auch ein kleineres Haus. Da schaut man besser nicht zu lange hinein.
 railway|die Eisenbahnplatte|Für Kinder. Sie dürfen zusehen.
-bricks|der Bausteinhaufen|Jeden Turm plant einer, und ein anderer prüft ihn.
+bricks|der Bausteinhaufen|Der eine plant den Turm, der andere testet ihn.
 kite|der Drachen|Fünfzig Meter Schnur und ein Baum, der schon wartet.
 den|die Deckenhöhle|Zwei Stühle, eine Decke, eigene Gesetze. Hier beginnt auch das Versteckspiel.
 treehouse|das Baumhaus|Keine Erwachsenen. Das Schild sagt es zweimal, in zwei Schreibweisen.
-trampoline|das Trampolin|Was hochgeht, sehen die Nachbarn.
-skiprope|das Springseil|Boxer nehmen es. Sechsjährige auch, nur besser.
+trampoline|das Trampolin|Kein Sprung, den die Nachbarn nicht sehen.
+skiprope|das Springseil|Boxer trainieren damit. Sechsjährige auch, nur besser.
 hoop|der Basketballkorb|Hängt genau so hoch wie das Selbstvertrauen.
 goal|das Fußballtor|Dahinter beginnt das Gewächshaus der Nachbarn.
 badminton|das Federballnetz|Ein Sport gegen den Wind. Der Wind führt.
 boules|die Boulebahn|Einer wirft, drei besprechen es.
 violin|die Geige|Nach zehn Jahren wunderschön. Die ersten neun gehören den Nachbarn.
-dbass|der Kontrabass|Zu groß fürs Auto. Sagt man dem Auto auch.
+dbass|der Kontrabass|Passt in kein Auto. Man hat es dem Auto schonend beigebracht.
 accordion|das Akkordeon|Ein Orchester, das man lüften muss.
-trumpet|die Trompete|Eine leise gibt es nicht.
-mic|das Mikrofon|Macht eine Stimme lauter. Sonst macht es nichts mit ihr.
+trumpet|die Trompete|In Leise ist sie nicht lieferbar.
+mic|das Mikrofon|Macht die Stimme lauter. Mehr kann es nicht für sie tun.
 synth|der Synthesizer|Vierhundert Klänge. Alle nehmen den mit den Streichern.
 highchair|der Hochstuhl|Hebt Kleinkinder auf die Höhe, in der das Werfen beginnt.
 pottychair|das Töpfchen|Jeder Erfolg wird im ganzen Haus verkündet.
 playmat|der Spielbogen|Ein Elefant, ein Stern und ein Spiegel. Am beliebtesten ist der Spiegel.
-mobile|das Mobile|Gehört neben das Bettchen. Schläfert Babys ein und alle, die es aufziehen.
+mobile|das Mobile|Gehört neben das Bettchen. Bringt Babys zum Schlafen, und wer es aufzieht, gleich mit.
 pushcart|der Schiebewagen|Trägt Bausteine, Mut und ab und zu die Katze.
 xylo|das Xylofon|Ein Geschenk von Verwandten, die weit weg wohnen.
 picbooks|die Bilderbuchecke|Die Ente findet ihren Hut. Jeden einzelnen Abend.
-cuddly|das Kuscheltier|Es wird jemandem gehören. Nicht eine Woche lang, sondern für immer.
+cuddly|das Kuscheltier|Es wird bald jemandem gehören. Nicht für eine Woche, sondern fürs Leben.
 playhorse|das Schaukelpferd|Galoppiert seit vierzig Jahren und ist immer noch im selben Zimmer.
 crayons|der Maltisch|Papier ist genug da. Manche Künstler bevorzugen Wände.
 project|der Basteltisch|Ein Vulkan, fällig morgen. Es ist immer morgen.
@@ -49,9 +49,9 @@ microwave|die Mikrowelle|Außen heiß, innen gefroren. Wie manche Familien.
 mixer|die Küchenmaschine|Kekse für alle. Eingeschaltet wird immer zuletzt.
 hoover|der Staubsauger|Frisst Staub, Murmeln und einen Ohrring im Jahr.
 robovac|der Saugroboter|Fleißig, unermüdlich und in Angst vor Socken.
-washer|die Waschmaschine|Geht als zwei Socken hinein.
-clothesline|die Wäscheleine|So erfährt die Straße am schnellsten, was man trägt.
-ironing|das Bügelbrett|Lässt sich leicht zusammenklappen. In der Theorie, und auf Fingern.
+washer|die Waschmaschine|Hinein gehen immer zwei Socken.
+clothesline|die Wäscheleine|So erfährt die Straße am schnellsten, was man drunter trägt.
+ironing|das Bügelbrett|Lässt sich leicht zusammenklappen. In der Praxis sind Finger dazwischen.
 sewing|die Nähmaschine|Hosen gehen lang hinein und kommen kurz heraus.
 massage|der Massagesessel|Sechs Programme. Nummer fünf heißt „Teig“.
 hammock|die Hängematte|Hinein kommt man mit Talent, heraus mit Glück.
@@ -64,7 +64,7 @@ numbers|das Zahlenbild|Vierzehn ist keine Farbe. Nach einer Stunde doch.
 pottery|die Töpferecke|Ton merkt sich jeden Fehler und zeigt ihn dem Besuch.
 shipkit|das Flaschenschiff|Niemand weiß, wie es hineinkommt. Am wenigsten, wer es baut.
 chemset|die Chemieecke|Als Erstes hat sich die Anleitung aufgelöst.
-crystalset|das Detektorradio|Läuft mit gar nichts. Spricht am besten nachts und meistens in fremden Sprachen.
+crystalset|das Detektorradio|Kommt ohne Strom aus. Redet am liebsten nachts, meistens in fremden Sprachen.
 capsule|die Zeitkapsel|Vergraben, jahrelang warten, über die eigene Handschrift staunen.
 bathtoys|das Badeentenregal|Elf Enten und ein Admiral. Sie brauchen eine Wanne.`;
   // key | what one does
@@ -139,7 +139,7 @@ scrubwall|Wand schrubben
 keepart|Zur Kunst erklären
 cuddlysew|Ohr wieder annähen
 gig|Für die Gäste spielen
-busker|An der Straße für Kleingeld spielen`;
+busker|Straßenmusik machen`;
   // type | what went wrong | the cure
   const bad = String.raw`coffeepot|Die Kaffeemaschine ist verkalkt und hustet|Entkalken
 toaster|Im Toaster steckt eine halbe Scheibe und glüht|Toast mit dem Holzlöffel befreien
@@ -154,8 +154,8 @@ massage|Der Massagesessel hängt in Programm fünf fest|Sessel beruhigen
 console|Die Konsole zeigt ein blaues Bild und hat dem nichts hinzuzufügen|In alle Öffnungen pusten
 railway|Ein Bahnübergang ist mit dem Fahrplan nicht mehr einverstanden|Gleis neu verlegen
 trampoline|Eine Feder hat das Trampolin in Richtung Nachbarn verlassen|Neue Feder einhängen
-kite|Der Drachen hängt im Baum und amüsiert sich|Drachen herunterholen
-bicycle|Die Fahrradkette ist ab, wie Ketten das so machen|Kette wieder auflegen
+kite|Der Drachen hängt im Baum und lässt es sich gut gehen|Drachen herunterholen
+bicycle|Die Fahrradkette ist ab, wie das bei Ketten so ist|Kette wieder auflegen
 mic|Das Mikrofon empfängt nur noch einen Taxistand|Kabel entwirren
 synth|Eine Taste des Synthesizers klemmt und hält einen sehr langen Ton|Taste hochhebeln`;
   // the same order as PLAYTX
@@ -182,11 +182,11 @@ Repariert. {p} betrachtet es etwas länger als nötig
 {p} gewinnt. Der Ball liegt noch unter dem Kühlschrank
 {p} gewinnt gegen {q} und den Wind
 {p} gewinnt. Drei Federbälle wohnen jetzt auf dem Dach
-{p} hat das Level allein geschafft und niemanden, dem man es erzählen könnte
+{p} hat das Level allein geschafft. Zum Erzählen ist niemand da
 {p} schlägt {q}. Es lag am Controller, sagt {q}
 {p} hat dreimal gegen sich selbst gewonnen
 {p} gewinnt zwei Murmeln von {q}, eine davon die grüne
-{p} trifft sechs von vierzig Würfen und zählt nur die sechs
+{p} versenkt sechs von vierzig Würfen und zählt nur die sechs
 {p} schlägt {q}. Beide bekommen die Arme nicht mehr hoch
 {p} trifft ins leere Tor und jubelt vorschriftsmäßig
 {p} gewinnt gegen {q}. Das Blumenbeet wird Vorletzter
@@ -202,7 +202,7 @@ Das Puzzle ist fertig bis auf ein Teil. Alle sehen den Hund von nebenan an
 Das Puzzle ist fertig! {p} setzt das letzte Teil ein, das dafür in einer Hosentasche gewartet hat
 {p} hat keine Steine mehr. Der Turm reicht bis zur Türklinke
 In {p.s} Puppenhaus hat der Drache die Badewanne geheiratet
-{p} hat zwei Züge einander begegnen lassen. Es hieß Experiment
+{p} hat zwei Züge aufeinandertreffen lassen. Das nannte sich Experiment
 Bei {p} waren alle Züge pünktlich. Irgendwo ist ein echter Bahnhof neidisch
 {p} hat in der Höhle gewohnt. Das Passwort wurde zweimal geändert
 {p} ist neben dem Trampolin gelandet, aber mit Stil
@@ -218,7 +218,7 @@ Der Rat des Baumhauses hat getagt und den Spinat verboten
 {p} liest die Seite mit der Ente viermal vor, mit Stimmen
 {p} hat einen Apfel geröstet. Eine Seite schwarz, eine roh, das Ganze herrlich
 {p} erzählt die Geschichte vom Brunnen. Jetzt will niemand mehr Wasser holen
-{p} hat alle gefunden. {q} war zuletzt dran und eingeschlafen
+{p} hat alle gefunden, {q} zuletzt und schlafend
 {p} gibt auf. {q} kommt nach einer halben Stunde heraus und will eine Medaille
 {p} hat einen neuen Geruch entdeckt
 {p} hat einen Kristall gezüchtet, klein, aber ehrlich
@@ -226,7 +226,7 @@ Der Rat des Baumhauses hat getagt und den Spinat verboten
 Der Vulkan ist seitwärts ausgebrochen. {p} bekommt Punkte für Mut
 Der Vulkan ist ausgebrochen! {p} und {q} haben Farbe in den Haaren
 Der Vulkan ist perfekt ausgebrochen. In der Schule wird {p} gefragt, wie viel {q} geholfen hat
-{p} hat einen Drink mit Gewürzgurken erfunden. Er wird nicht wiederholt
+{p} hat einen Drink mit Gewürzgurken erfunden. Dabei bleibt es
 {p.s} neuer Drink schmeckt nach Urlaub, nur nicht, nach welchem
 {p} hat einen Drink erfunden. Alle wollen das Rezept, {p} kennt es nicht
 {p} hat Holz nachgelegt und starrt ins Feuer wie ein Kapitän in Rente
@@ -235,20 +235,20 @@ Der Vulkan ist perfekt ausgebrochen. In der Schule wird {p} gefragt, wie viel {q
 {p} ist sechzig Kilometer geritten und immer noch im selben Zimmer
 {p} spielt das Lied mit dem einen Ton
 {p} spielt eine Melodie, und es ist auch eine
-{p.s} Toast ist fertig. Er ist es schon eine Weile
+{p.s} Toast ist fertig. Schon seit einer ganzen Weile
 {p} hat Toast gemacht. Er ist auf der richtigen Seite gelandet
 {p} fängt den Toast in der Luft. Zeugen gibt es keine
 {p} hat ein Ei warm gemacht. Das Ei ist jetzt überall
 Abendessen für {p}: am Rand heiß, in der Mitte Winter
 {p} hat erst eingeschaltet und dann das Mehl dazugegeben
 {p} hat Kekse gebacken. Die Form ist eine Katze oder eine Landkarte
-{p} hat Kekse gebacken, so gut, dass sie gezählt werden
+{p} hat Kekse gebacken. Sie sind so gut, dass jemand mitzählt
 {p} hat eine Hose genäht und den eigenen Ärmel daran
 {p} näht noch. {n} Prozent sind Hose
 {p} hat drei Kissen genäht und zwei verkauft
 {p} hat ein Kleid genäht, das direkt vom Bügelbrett weggekauft wurde
 Die Zeitung schickt {p.s} Geschichte zurück, rot angestrichen
-{p} hat {n} Prozent einer Geschichte. Der Hund darin hat schon einen Namen
+{p.s} Geschichte ist zu {n} Prozent fertig. Der Hund darin hat schon einen Namen
 Die Zeitung druckt {p.s} Geschichte, unter dem Wetter
 {p.s} Geschichte steht auf Seite drei, mit Zeichnung
 {p} hat {n} Prozent ausgemalt. Alle Siebenen sind blau
@@ -295,12 +295,12 @@ Die Hängematte hat sich einmal gedreht, und {p} mit ihr
 {p} hat die Waschmaschine angestellt und sieht ihr zu wie dem Fernseher
 Eine rote Socke war in der Wäsche. Die Familie trägt zwei Tage lang Rosa
 Neun Socken gingen hinein, acht kamen heraus. Niemand wundert sich
-{p} hat Wäsche aufgehängt. Die Hosen sind gefroren und können jetzt allein stehen
+{p} hat Wäsche aufgehängt. Die Hosen sind gefroren und stehen jetzt von allein
 {p} hat Wäsche aufgehängt. Die ganze Straße kennt jetzt die Schlafanzüge
 {p} hat die Wäsche abgenommen. Sie riecht nach Wind
 {p} hat ein Hemd gebügelt, dann klingelte das Telefon. Das Hemd hat jetzt ein Fenster
 {p} hat alles gebügelt, sogar die Socken. Im Büro wird man es merken
-{p.s} Bügelfalten schneiden Brot
+Mit {p.s} Bügelfalten könnte man Brot schneiden
 {p} hat einen Daumen fotografiert, dahinter {q}
 {p} hat ein Foto gemacht. {q} hat natürlich geblinzelt
 {p} hat ein Foto gemacht, auf dem niemand in die Kamera sieht und alle glücklich aussehen
@@ -312,7 +312,7 @@ Neun Socken gingen hinein, acht kamen heraus. Niemand wundert sich
 {q} hat {p} zurückgeschrieben, auf beiden Seiten des Papiers
 {q} hat {p} zurückgeschrieben. Der Brief wurde dreimal gelesen, einmal laut
 Die Zeitkapsel ist vergraben. {p} will jetzt schon wissen, was drin ist
-{p} hat die Zeitkapsel nach {n} {n?Tag|Tagen} ausgegraben. Alles sieht aus wie letzte Woche
+{p} hat die Zeitkapsel nach {n} {n?Tag|Tagen} ausgegraben. Alles sieht genauso aus wie letzte Woche
 {p} hat die Zeitkapsel nach {n} Tagen geöffnet: eine Fahrkarte, ein Milchzahn und eine Liste mit Plänen
 {p} hat die Zeitkapsel nach {n} Tagen geöffnet. Darin liegt ein Zettel von {q}. Eine Weile sagt niemand etwas
 {q} trägt die Möhren. {p} auch
@@ -380,7 +380,7 @@ Finished a jigsaw of a thousand pieces = Ein Puzzle mit tausend Teilen fertig be
 Built a volcano with {p}. The ceiling remembers it too = Mit {p} einen Vulkan gebaut. Die Zimmerdecke erinnert sich auch
 Found a friend for life: {t} = Einen Freund fürs Leben gefunden: {t}
 Invented a drink that now has a name = Einen Drink erfunden, der jetzt einen Namen hat
-Had a story printed on page three = Hatte eine Geschichte auf Seite drei
+Had a story printed on page three = Mit einer Geschichte auf Seite drei gelandet
 Finished a ship inside a bottle, sails and all = Ein Schiff in einer Flasche fertig gebaut, samt Segeln
 Was found last of all = Als Letzter gefunden worden|Als Letzte gefunden worden
 Learned to ride a bicycle. {p} let go without saying so = Rad fahren gelernt. {p} hat losgelassen und nichts gesagt
