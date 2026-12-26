@@ -961,7 +961,7 @@ function hourly(H) {
   if (H > 6 && H < 23 && chance(.6)) sendCar(pick(['#b8473a', '#e9e4d6', '#3d5a98', '#5a7d5a', '#2c2e35', '#d9a52e']));
   if (G.out) { if (chance(.7)) arrive(); } else {
     if (H >= 9 && H <= 20 && present().filter(q => !q.hh && !q.svc).length < 2 && chance(.5)) stroll();
-    if (H === 1 && D > 4 && chance(.08)) call('burglar', irnd(5, 90)); if (H === 23 && chance(L.objs.some(o => o.type === 'urn' && G.tree[o.who] && temper(o) > 1) ? .42 : .28)) haunt();
+    if (H === 1 && D > 4 && !(D < G.thief + 6) && chance(.12)) { G.thief = D; call('burglar', irnd(5, 90)); } if (H === 23 && chance(L.objs.some(o => o.type === 'urn' && G.tree[o.who] && temper(o) > 1) ? .42 : .28)) haunt();
     if (H === 11 && G.thanks && D >= G.thanks.day) { const c = [[13, LD - 2], [15, LD - 2], [12, LD - 3], [16, LD - 3], [11, LD - 2]].find(c => canPlace('swag', c[0], c[1], 0)); if (c && info(G.thanks.id)) { addObj('swag', c[0], c[1], 0, irnd(0, 2), { who: G.thanks.id, gift: G.thanks.gift }); lotVer++; note(`Somebody left flowers and a letter by the street`, '💌'); } G.thanks = null; }
     if (H === 18 && G.opts.aging) for (const p of fam()) if (p.age === 'elder' && p.days >= STAGE.elder.days + p.life + (p.aspS > 50 && !p.span ? 4 : 0) && !p.away) die(p, 'died peacefully of old age', 'age');
   }
