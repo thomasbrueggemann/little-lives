@@ -16,7 +16,8 @@ function thinShape(g,cell) {
   }
   const m = first.length,p = new Float32Array(m*3),q = new Float32Array(m*3),ix = [],seen = new Set();
   for (let i = 0;i < m;i++) { const o = i*7,k = S[o + 6],l = HY(S[o + 3],S[o + 4],S[o + 5]) || 1;for (let j = 0;j < 3;j++) { p[i*3 + j] = S[o + j]/k;q[i*3 + j] = S[o + 3 + j]/l;} }
-  for (let i = 0;i < I.length;i += 3) { const a = at[I[i]],b = at[I[i + 1]],c = at[I[i + 2]];if (a === b || b === c || a === c) continue;const lo = MN(a,b,c),k = lo === a ? a*4e9 + b*6e4 + c : lo === b ? b*4e9 + c*6e4 + a : c*4e9 + a*6e4 + b;if (seen.has(k)) continue;seen.add(k);ix.push(a,b,c);}
+  const fold = (a,b,c) => { a *= 3;b *= 3;c *= 3;const ux = p[b] - p[a],uy = p[b + 1] - p[a + 1],uz = p[b + 2] - p[a + 2],vx = p[c] - p[a],vy = p[c + 1] - p[a + 1],vz = p[c + 2] - p[a + 2];return (uy*vz - uz*vy)*(q[a] + q[b] + q[c]) + (uz*vx - ux*vz)*(q[a + 1] + q[b + 1] + q[c + 1]) + (ux*vy - uy*vx)*(q[a + 2] + q[b + 2] + q[c + 2]) < 0;}; // turned over by the joining: it would show the dark inside of the cloth as a small tear
+  for (let i = 0;i < I.length;i += 3) { const a = at[I[i]];let b = at[I[i + 1]],c = at[I[i + 2]];if (a === b || b === c || a === c) continue;if (fold(a,b,c)) [b,c] = [c,b];const lo = MN(a,b,c),k = lo === a ? a*4e9 + b*6e4 + c : lo === b ? b*4e9 + c*6e4 + a : c*4e9 + a*6e4 + b;if (seen.has(k)) continue;seen.add(k);ix.push(a,b,c);}
   const r = new THREE.BufferGeometry();r.setAttribute('position',new THREE.BufferAttribute(p,3));r.setAttribute('normal',new THREE.BufferAttribute(q,3));
   for (const [k,a] of other) { const w = a.itemSize,A = new a.array.constructor(m*w);for (let i = 0;i < m;i++) for (let j = 0;j < w;j++) A[i*w + j] = a.array[first[i]*w + j];r.setAttribute(k,new THREE.BufferAttribute(A,w));}
   r.setIndex(ix);return r;
