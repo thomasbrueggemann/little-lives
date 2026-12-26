@@ -6,8 +6,8 @@ import { createHash } from 'node:crypto';
 import { Script } from 'node:vm';
 import { slim, slimCss } from './slim.mjs';
 const d = new URL('.', import.meta.url), read = f => r(new URL(f, d), 'utf8');
-/** a source file as it goes into the page. What slim() cannot read goes in as it is */
-const tidy = f => { const s = read('src/' + f); try { const t = slim(s); new Script(t); return t; } catch (e) { console.warn(f, 'goes into the page as it is:', e?.message || 'slim() lost its way'); return s; } };
+/** a source file as it goes into the page. What slim() cannot read goes in as it is; node build.mjs plain leaves all of them readable, for looking for faults */
+const plain = process.argv.includes('plain'), tidy = f => { const s = read('src/' + f); if (plain) return s; try { const t = slim(s); new Script(t); return t; } catch (e) { console.warn(f, 'goes into the page as it is:', e?.message || 'slim() lost its way'); return s; } };
 const js = readdirSync(new URL('src/', d)).filter(f => /^\d.*\.js$/.test(f)).sort();
 const css = ['style', ...readdirSync(new URL('src/', d)).filter(f => /^style-.*\.css$/.test(f)).sort().map(f => f.slice(0, -4))];
 const safe = s => s.replace(/<\/script/gi, '<\\/script');
