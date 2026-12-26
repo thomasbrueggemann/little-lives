@@ -191,7 +191,7 @@ ACTS.rest = { n: 'Stay in bed', ic: '🛌', nm: (p, o) => OBJ[o.type].cat === 'b
   const bed = OBJ[o.type].cat === 'bed'; if (!(yield* use(p, o))) return; if (!bed) { if (!isA(o, 'sofa') || o._u.some(i => i && i !== p.id)) { yield* wait(p, 60, { pose: 'sit', r: { comfort: .5 * Qo(o), energy: .1 } }); return; } const [x, z] = toWorld(o, 0, OBJ[o.type].lz ?? .06); o._u = [p.id, p.id]; p._on.si = [0, 1]; lieAt(p, x, z, .5, o.r * Math.PI / 2 + Math.PI / 2); }
   if (p.hh && !G.out && bed && !p.bed) p.bed = o.id; const up = () => !p.ill || p.needs.hunger < -45 || p.needs.bladder < -50 || (p.ill.k === 'hic') || sev(p) < .12;
   while (!up()) { const n = p.needs.energy < 45 || (bedtime(p) && p.needs.energy < 88); yield* wait(p, n ? 240 : 45, { pose: n ? 'sleep' : 'abed', r: { energy: n ? .36 * Qo(o) - NEEDS.energy.dec : .02, comfort: .6 * Qo(o), fun: n ? 0 : .12 }, tick: n ? zzz(p) : dt => { if (chance(dt * .05)) bubble(p, pick(['🛌', '🫖', '📖', '🧦'])); }, until: () => up() || (n && p.needs.energy > (bedtime(p) ? 99 : 90)) }); }
-  if (!p.ill) bubble(p, '🌤️');
+  bubble(p, !p.ill || sev(p) < .12 || p.ill.k === 'hic' ? '🌤️' : p.needs.bladder < -50 ? '🚽' : '🍽️'); // why nobody stays there
 } }; for (const t in OBJ) if (OBJ[t].cat === 'bed' && OBJ[t].acts.includes('sleep') || OBJ[t].as === 'sofa' || t === 'sofa') OBJ[t].acts.push('rest');
 /** a baby that cries also gets somebody out of the sickbed, whoever is best on their feet, when all the others are in bed as well */
 { const f = nightCall; nightCall = function (b) {
