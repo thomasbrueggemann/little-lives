@@ -38,3 +38,7 @@ DE_MORE.push(String.raw`
 Is an elder now, and does not mind at all = Gehört jetzt zu den Alten und hat gar nichts dagegen
 Grew old with a stone in the shoe = Mit einem Stein im Schuh alt geworden
 `);
+DE_MORE.push(String.raw`
+{p} and {q}. There are two of them. Somebody counts again. = {p} und {q}. Es sind zwei. Jemand zählt noch einmal nach.
+{p} counts the doors in the hall. On one of them it says “{p}”. = {p} zählt die Türen im Flur. Auf einer davon steht „{p}“.
+`);

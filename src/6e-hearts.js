@@ -233,7 +233,7 @@ const queasy = () => ({ n: 'Feel sick', ic: '🤢', key: 'sick', auto: true, gen
 const labour = () => ({ n: 'Have the baby', ic: '👶', key: 'labour', lock: 1, auto: false, gen: function* (a) {
   if (!a.preg) return; if (!a.preg.lab) { a.preg.lab = 1; note('The baby is coming!', '👶', a); snd('alarm'); }
   for (const q of present()) if (q !== a && q.hh && big(q) && !q._hold && !q._busySoc && (!asleep(q) || q.id === a.preg.by)) { stopAll(q); enqueue(q, { n: 'Panic', ic: '😱', auto: true, gen: function* (b) { bubble(b, '😱'); yield* goto(b, around(a), 1); b.face = angTo(b, a.x, a.z); yield* wait(b, 24, { pose: b.pers.active > 5 ? 'flail' : 'cheer', until: () => !a.preg }); if (!a.preg) yield* wait(b, 6, { pose: 'cheer' }); } }); }
-  for (let i = 0; i < 4; i++) yield* wait(a, 4, { pose: i % 2 ? 'cry' : 'flail', tick: dt => { if (chance(dt * .4)) bubble(a, pick(['💢', '😤', '💪', '🌊'])); } }); deliver(a); yield* wait(a, 6, { pose: 'cheer' });
+  for (let i = 0; i < 4; i++) yield* wait(a, 4, { pose: i % 2 ? 'cry' : 'flail', tick: dt => { if (chance(dt * .4)) bubble(a, pick(['💢', '😤', '💪', '🌊'])); } }); deliver(a); if (!armsOf(a)) yield* wait(a, 6, { pose: 'cheer' });
 } });
 function deliver(p) {
   const B = p.preg; if (!B) return; p.preg = null; delete p.look.preg; if (p._r) reshape(p); const n = p.needs; n.energy = clamp(n.energy - 35); n.hunger = clamp(n.hunger - 25); n.bladder = Math.max(n.bladder, 30);
