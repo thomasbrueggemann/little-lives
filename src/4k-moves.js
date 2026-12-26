@@ -144,3 +144,41 @@ Motion.phrases({
     post: { '-': 1.6, ...all(only(I.post, 'p:hip p:hips p:cross p:cross2 p:clasp p:behind p:pockets p:pocket p:elbow p:fists p:sad p:self p:tired p:loo p:cold p:belly p:wide p:old p:heels p:toes'), up), ...all(only(S.post, 's:back s:lap s:arm s:cross s:elbows s:knee s:side s:hold s:sad s:self s:tired s:angry s:belly s:loo'), on) } };
   for (const k of ['mv:tell:0', 'mv:tell:1', 'mv:g_tell:0', 'mv:g_hark:0', 'mv:brag:1', 'mv:moan:1', 'mv:impart:1', 'mv:present:1', 'pose:talk', 'pose:listen', 'pose:sittalk']) Motion.score(k, both);
 }
+
+/* ---------- at work in the house: cooking, scrubbing, crouching, eating ---------- */
+const bite = { up: 0 };
+/** 0 the fork is on the plate, 1 at the mouth. Everybody has their own pace; now and then a bite is left out to chew and look up (bite.up: to which side) */
+function biteAt(p, t) {
+  const k = p ? p.id : 0, d = (p?.age === 'child' ? 2.7 : p?.age === 'elder' ? 4 : 3.3) * (p && p.needs?.hunger < 0 ? .75 : 1), a = t / d + k * .37, n = Math.floor(a), u = a - n, z = THREE.MathUtils.smoothstep, x = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453, h = x - Math.floor(x);
+  bite.up = h < .27 ? (h < .13 ? 1 : -1) * z(u, .05, .25) * (1 - z(u, .75, .95)) : 0; return h < .27 ? 0 : z(u, .3, .48) * (1 - z(u, .6, .8));
+}
+{
+  Motion.phrases({
+    stir: '3[.7-1.5x2-5] L .6:thing/in+-55,9,26 ~.9:thing/in+-48,9,32 ~1.1:thing/in+-42,9,25 ~1.3:thing/in+-49,9,19 ~1.5:thing/in+-55,9,26 2:thing/in+-49,14,25 head .5:20,-8 2.3:18,-8 fistL .4:.8 2.4:.8',
+    toss: '1.6 R .4:thing+0,-1,-3 !.62:thing+0,13,5 .9:thing+0,4 1.15:thing head .35:20,-6 !.64:-4,-6 .95:20,-6 +body .4:5 !.62:-3 1:3 hips .4:0,-4 !.62:0,1 1:0,-2',
+    season: '2.2[.6-.9x3-5] L .5:thing/cup+-48,32,22 !.75:thing/cup+-48,27,22 .9:thing/cup+-48,32,22 1.5:thing/cup+-48,30,22 head .5:16,-6 1.7:16,-6 fistL .4:.7 1.7:.7',
+    tasteyum: '3.2 L .6:thing/in+-49,13,24 1.2:mouth 1.8:mouth 2.4:thing head .6:20,-6 1.2:4 1.5:-9,0,7 2:-9,0,-6 2.6:8 face 1.3:smile 2.6:smile fistL .5:.8 2.3:.8 say 1.5:mmm',
+    tasteuh: '3.2 L .6:thing/in+-49,13,24 1.2:mouth 1.5:mouth 2.1:thing head .6:20,-6 1.2:4 1.6:6,20 1.85:6,-20 2.1:6,16 2.4:6 body 1.2:0 1.5:-9 2.2:-6 face 1.4:frown 2.5:frown fistL .5:.8 2:.8',
+    smell: '2.7 body .7:18 1.9:18 head .7:14 1.3:-3 2:-3 face 1:smile 2.2:smile',
+    splash: '1.6 body !.25:-13 .9:-11 head !.25:4,24 .9:4,20 L !.28:front/fwd+-4,22 .95:front/fwd+-4,20 face !.2:oh 1:oh stepL .3:0,0,-9 1.1:0,0,-9',
+    hotbrow: '1.8 L .5:brow+4,1 1.1:brow+-6,1 head .5:-5 1.2:-5 +body .5:-4 1.2:-4',
+    washface: '3.2 L .5:thing .95:cheek ~1.15:cheek+0,4 ~1.35:cheek ~1.55:cheek+0,4 1.8:cheek 2.4:thing R .5:thing .95:cheek ~1.15:cheek+0,4 ~1.35:cheek ~1.55:cheek+0,4 1.8:cheek 2.4:thing body .9:17 1.8:17 head .9:18 1.8:16 2.3:4',
+    scrubhard: '2.4[.4-.8x3-6] R .4:thing+7,0,5 ~.6:thing+-6,0,-4 ~.8:thing+7,0,5 +body .4:4,-5 ~.6:7,6 ~.8:4,-5',
+    scrublook: '2.4 +body .6:-7 1.7:-7 head .6:12,0,13 1.2:12,0,-12 1.8:12,0,-10',
+    wetbrow: '1.9 R .5:brow+4,1 1.15:brow+-7,1 head .5:-4 1.2:-4 +body .5:-6 1.2:-6',
+    backache: '2.6 L .6:small 1.9:small +body .7:-12 1.9:-14 head .8:-8 1.9:-10 face .8:effort 1.8:effort',
+    onknee: '4 L .6:knee 3.3:knee +body .6:-3,0,4 3.3:-3,0,4 head 1:8,14 2:8,-10 3:10,4',
+    eatwipe: '2 R .5:mouth .8:mouth+3 1.05:mouth+-3 1.4:mouth head .5:4,6 1.4:4,-6',
+    eatmmm: '2.6 R .5:table 2:table head .6:-13,0,8 1.3:-11,0,-7 1.9:-11,0,6 face .5:smile 2.1:smile say .6:mmm',
+    eatlean: '4 R .8:table 3.2:table +body .8:-8 3.2:-8 head .9:-3,24 1.7:-3,22 2.3:-3,-22 3.1:-3,-20',
+    eatcut: '2.6[.6-1x2-4] L .4:table/in+-11,8,6 2:table/in+-11,8,6 R .4:table/in+-13,9,3 ~.8:table/in+-13,8,9 ~1:table/in+-13,9,3 2:table/in+-13,9,4 head .4:20 2:20 +body .4:5 2:5 fistL .3:.9 2:.9',
+    eatpoke: '4.4 L .7:cheek 3.6:cheek R .6:table/in+-13,9,5 1.2:table/in+-10,8,9 1.8:table/in+-15,9,8 2.4:table/in+-11,8,5 3:table/in+-14,8,9 3.7:table/in+-13,9,6 head .7:10,0,12 3.6:10,0,12 +body .7:6,0,6 3.6:6,0,6',
+  });
+  const alone = w => c => c.p._hold || c.p._busySoc ? 0 : typeof w === 'function' ? w(c) : w, sk = c => c.skill('cooking');
+  const pan = { gap: [.3, 2.4], do: { stir: 4, toss: c => c.kid ? 0 : sk(c) > 4 ? 1 + sk(c) * .25 : .15, season: c => .6 + sk(c) * .15, tasteyum: c => sk(c) > 2 ? 1.4 : .3, tasteuh: c => sk(c) < 4 ? 1 : .1, smell: 1, splash: c => sk(c) < 3 ? 1.4 : .1, hotbrow: .6 } };
+  for (const k of ['stove', 'range', 'grill']) Motion.score('cook@' + k, pan);
+  Motion.score('pose:scrub', { gap: [1.5, 5], do: { scrubhard: 4, scrublook: c => .5 + c.pers.neat * .15, wetbrow: 1, backache: c => c.old || c.preg ? 2 : .3 } });
+  Motion.score('act:wash', { gap: [.8, 2.5], do: { washface: 3, scrubhard: 1 } });
+  Motion.score('pose:crouch', { gap: [2.5, 7], do: { scrubhard: alone(c => c.o ? 3 : 0), scrublook: alone(1), wetbrow: alone(1), onknee: alone(1.2), backache: alone(c => c.old || c.preg ? 1.5 : .2) } });
+  Motion.score('pose:siteat', { gap: [5, 14], do: { eatwipe: c => .4 + c.pers.neat * .12, eatmmm: c => c.feel === 'sad' ? 0 : 1, eatlean: 1.2, eatcut: c => c.table && !c.kid ? 2 : 0, eatpoke: c => c.table ? c.kid ? 1.5 : c.feel === 'sad' || c.feel === 'tired' ? 2 : .2 : 0 } });
+}

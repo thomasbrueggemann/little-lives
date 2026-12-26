@@ -65,7 +65,7 @@
    3. GAITS
      Motion.gait({ sad: 'D-.14 head+.3 arm*.35 up-.04' })   changes to the plain walk, see WALK.
 
-   THREE EXAMPLES
+   EXAMPLES (more of b: stir, toss, washface, eatcut … at the end of 4k-moves.js)
      a) a moment while standing about, for everybody who has long hair:
         Motion.phrases({ 'i:hair': '3m head .6:4,0,14 2.4:4,-6,14 R .5:hair 1.1:hair+0,-14,2 1.4:hair 2:hair+0,-14,2 fistR .5:.3 2.4:.3' });
         Motion.score('pose:idle', { do: { 'i:hair': c => c.long ? 1 : 0 } });          (adds to the score that is there)
