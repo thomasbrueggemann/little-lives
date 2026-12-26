@@ -68,7 +68,7 @@ const shopTint=w=>SHOPTINT.find(([n])=>w===n||w.length-n.length<3&&w.startsWith(
 let shopIx=null;
 function shopIndex(){
   if(shopIx?.l===Lang.id)return shopIx.m;const m=new Map(),say=s=>s?shopNorm(s+' '+Lang.t(s)):'',acts={};for(const k in ACTS)acts[k]=typeof ACTS[k].n==='string'?say(ACTS[k].n):'';
-  for(const t in OBJ){const d=OBJ[t];if(d.sys)continue;m.set(t,[say(d.n),' '+(SHOPKIND[asT({type:t})]||'').replace(/\|/g,' ')+' '+shopNorm(d.wd||'').replace(/\|/g,' ')+' '+t.toLowerCase(),say(d.sty&&homeS[d.sty]?.n)+' '+say(CATS[d.cat])+' '+shopFacts(t).room.map(k=>say(BYROOM[k])).join(' '),shopFacts(t).acts.map(k=>acts[k]).join(' '),say(d.d1)].map(s=>' '+s.replace(/[^\p{L}\p{N}]+/gu,' ')))}
+  for(const t in OBJ){const d=OBJ[t];if(d.sys)continue;m.set(t,[say(d.n),' '+(SHOPKIND[asT({type:t})]||'').replace(/\|/g,' ')+' '+shopNorm(d.wd||'').replace(/\|/g,' ')+' '+t.toLowerCase()+(d.gen?' unique einzelstuck unikat':''),say(d.sty&&homeS[d.sty]?.n)+' '+say(CATS[d.cat])+' '+shopFacts(t).room.map(k=>say(BYROOM[k])).join(' '),shopFacts(t).acts.map(k=>acts[k]).join(' '),say(d.d1)].map(s=>' '+s.replace(/[^\p{L}\p{N}]+/gu,' ')))}
   shopIx={l:Lang.id,m};return m;
 }
 /** how well a word fits, 0 not at all. W: name, kind, shelf and style, activities, description */
@@ -139,7 +139,7 @@ const shopFor=t=>{const a=shopFacts(t).ages;if(!shopActs(t).some(k=>!SHOPCHORE.h
 const SHOPPLACE={wall:'Hangs on a wall',top:'Stands on a table or a counter',ceil:'Hangs from the ceiling',win:'Hangs at a window'};
 {
   const gc=goodCard;goodCard=function(t){
-    const was=$('#goodcard')?.dataset.t;gc(t);const e=$('#goodcard');if(!e||!t||was===t)return;const d=OBJ[t],F=shopFacts(t),n=shopOwn().get(t)||0,line=(ic,s)=>e.append(el('p','gline',`<i>${ic}</i><span>${s}</span>`));
+    const was=$('#goodcard')?.dataset.t;gc(t);const e=$('#goodcard');if(!e||!t||was===t)return;const d=OBJ[t],F=shopFacts(t),n=shopOwn().get(t)||0,line=(ic,s)=>e.append(el('p','gline',`<i>${ic}</i><span>${s}</span>`));if(d.gen)line('🎲','No two alike');
     const c=tool?.t===t?tool.c:$(`#goods [data-t="${t}"]`)?.dataset.c;if(+c)e.querySelector('img').src=thumb(t,+c);
     const acts=F.acts.filter(k=>typeof ACTS[k].n==='string');if(acts.length)line(ACTS[acts[0]].ic||'👉',acts.slice(0,3).map(k=>`<u>${ACTS[k].n}</u>`).join(' · ')+(acts.length>3?` <u>+${acts.length-3}</u>`:''));
     const who=shopFor(t),two=(d.slots||[]).length;if(who)line('👤',`<u>${who}</u>`);if(two>1)line('👥',`<u>Room for ${two}</u>`);if(SHOPPLACE[d.layer])line('📌',`<u>${SHOPPLACE[d.layer]}</u>`);

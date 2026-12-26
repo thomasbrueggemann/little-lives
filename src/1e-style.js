@@ -1,0 +1,47 @@
+/* ============================================================
+   Things of which there is only one each: what they cost, where they go, which shapes there are.
+   gen = who makes them (3m-style.js), sh = shapes one can choose (without a choice the dice decide)
+   ============================================================ */
+const styFrames=['#2a2a2e','#f3efe6','#b98a55','#5b3a26','#dcb75e'],stySizes=['Small','Wide','Tall','Square','Long','Pair','Row of three'];
+{
+  const F={as:'painting',cols:styFrames,km:['paint','paint','wood','wood','metal'],layer:'wall',sh:stySizes},P={gen:'plant',cols:['#c2674a','#efe9dc','#3d5a68','#2c2e35','#c9a26a'],km:['stone','cer','cer','cer','fab'],as:'plant',acts:['admire']},Q={gen:'rug',as:'rug',layer:'rug',cols:['#a8483e','#2f4f6f','#c9b48f','#5f7a5a','#2c2e35','#d99a5a'],km:['fab','fab','fab','fab','fab','fab'],sh:['Medallion','Flat weave','Diamonds','Stripes','Checks','Loose shapes','Garden']};
+  for(const[t,cat,p,env,x]of[
+    ['gland','decor',220,6,{...F,gen:'pic',pic:'land',fm:[1,1,2,4,5,6]}],['gstill','decor',190,5,{...F,gen:'pic',pic:'still',fm:[1,1,3,0]}],['gabst','decor',260,6,{...F,gen:'pic',pic:'abstr',fm:[2,3,1,5,6,4]}],['gport','decor',340,8,{...F,gen:'pic',pic:'portr',fm:[2,2,0]}],
+    ['gpost','decor',30,2,{...F,gen:'pic',pic:'post',fm:[2,2,2,5]}],['gkid','decor',10,2,{...F,gen:'pic',pic:'kid',fm:[1,0,2,5]}],['gmap','decor',75,4,{...F,gen:'pic',pic:'map',fm:[1,4,1]}],
+    ['gbig','decor',640,11,{...F,gen:'pic',w:2,sh:['Landscape','Colours','Table and flowers','Old map','In three parts']}],['galbum','decor',95,5,{...F,gen:'album',pics:[],as:'photos',acts:['newpic'],sh:['One','Pair','Three','Four','Five']}],
+    ['gfloor','decor',130,6,{...P,sh:['Upright','Fern','Broad leaves','Little tree','Palm','Cactus','In bloom','Climber']}],['gpot','decor',35,3,{...P,layer:'top',acts:[],sh:['Rosette','Fern','Orchid','Cactus','Trailing','Tulips','Spider plant']}],['ghang','decor',60,5,{...P,layer:'ceil',acts:[],sh:['Ivy','Pearls','Spider plant','Fern']}],['gseas','decor',25,3,{...P,gen:'season',layer:'top',acts:[]}],
+    ['gvase','decor',55,3,{gen:'vase',layer:'top',cols:['#e9e2d2','#c2674a','#3f6f78','#2c2e35','#8a9a7a','#d9a83a'],km:['cer','stone','cer','cer','cer','cer'],sh:['Empty','Dry grass','Blossom twigs','Flowers']}],
+    ['gsculp','decor',680,11,{gen:'sculp',cols:['#e9e5dc','#b08d4a','#3a3c40','#8a5732','#c2674a'],km:['stone','metal','stone','wood','stone'],as:'statue',acts:['admire'],sh:['Knot','Couple','Stones','Ring','Twist','Wader','Goat']}],['gfig','decor',90,4,{gen:'sculp',layer:'top',cols:['#e9e5dc','#b08d4a','#3a3c40','#8a5732','#c2674a'],km:['cer','metal','stone','wood','cer'],sh:['Knot','Couple','Stones','Ring','Twist','Wader','Goat']}],
+    ['grugl','decor',340,8,{...Q,w:3,d:2}],['grugr','decor',180,5,{...Q,w:2,d:2,round:1}],['grugs','decor',170,5,{...Q,w:2,d:2}],['grugn','decor',120,3,{...Q,w:3,d:1}],
+    ['gcurt','decor',95,4,{gen:'curt',as:'curtain',layer:'win',acts:['curtain'],cols:['#f3ead6','#b5574a','#5f7f95','#7d9a7a','#d99a2b','#3a3f46'],km:['fab','fab','fab','fab','fab','fab'],sh:['Full length','With a valance','Café curtain','Net','Roman blind','Slats']}],
+    ['gmirr','decor',140,4,{gen:'mirr',as:'mirror',layer:'wall',slots:[{at:[0,1]}],acts:['speech','dress'],cols:styFrames,km:F.km,sh:['Round','Arch','Sunburst','Pebble','Honeycomb']}],
+    ['gwall','decor',80,4,{gen:'wallx',layer:'wall',cols:['#efe9dc','#c2674a','#3f6f78','#d9a83a','#5f7a5a'],km:['cer','cer','cer','cer','cer'],sh:['Plates','Baskets','Weaving','Wreath','Flying ducks']}],
+    ['gshelf','decor',110,5,{gen:'shelf',layer:'wall',cols:['#b98a55','#f3efe6','#5b3a26','#2c2e35'],km:['wood','paint','wood','paint'],sh:['One board','Two boards','Three boards','Box shelf']}],['gbooks','hobby',430,5,{...OBJ.bookcase,gen:'shelf',cols:['#b98a55','#f3efe6','#5b3a26','#2f5d55'],km:['wood','paint','wood','paint'],sh:['Tall','Ladder shelf','Staggered','With doors']}],
+  ])OBJ[t]={w:1,d:1,acts:[],n:t,d1:'',...x,cat,p,env};
+}
+/** English name | words */
+String.raw`Landscape in oils|Painted once. There is no second one, the painter checked.
+Still life|Fruit that has been fresh for years.
+Abstract painting|It means something. Nobody agrees what.
+Portrait of somebody|Nobody knows who it is. The eyes know you, though.
+Poster|For a place, a film or a fish shop.
+Child’s drawing|Ten dollars, straight into the artist’s piggy bank.
+Old map|Shows exactly where somebody once was.
+Painting for over the sofa|Big enough to end every conversation about the wallpaper.
+Album frames|Your own photographs. They hang themselves up, that is, somebody of the family does.
+Greenhouse plant|No two alike. This one leans a little.
+Pot plant|Small, green and quietly ambitious.
+Hanging greenery|Grows downwards. Nobody has told it.
+Pot of the season|Whatever is in bloom outside. The pot stays, the rest changes its mind four times a year.
+Studio vase|Thrown by hand. You can still see the thumb.
+Sculpture|Everybody walks around it once and says “hm”.
+Little figure|For the shelf. Must be dusted with respect.
+Knotted rug, large|Several winters’ work. Please wipe your feet.
+Round rug|No corners to trip over. People manage anyway.
+Square rug|Every one with its own pattern and its own mistake.
+Runner|For corridors and people in a hurry.
+Curtains made to measure|Sewn for this window and no other.
+Mirror with a shape|Same face, better frame.
+For the wall|Plates, baskets, ducks: whatever Aunt would have hung there.
+Wall shelf with things|The things are included. So is the dust, later.
+Lived-in bookcase|Read, half of it. The other half looks good.`.split('\n').forEach((l,i)=>{const[n,d]=l.split('|'),t=Object.keys(OBJ).slice(-25)[i];OBJ[t].n=n;OBJ[t].d1=d;});
