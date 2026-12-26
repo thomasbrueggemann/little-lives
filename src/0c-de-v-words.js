@@ -28,7 +28,7 @@ Under Buy there is a counter for a shop of your own. The family book under Story
 @Small machine = die kleine Maschine
 @Something sewn = das Genähte
 # ---------- a ghost whose life goal was friends ----------
-{p}, friends first and last. {h} {u}. = {p}, Freunde zuerst und zuletzt. {p?Er|Sie} {u}.
+{p}, friends first and last. {h} {u}. = {p} lebte vor allem für eines: Freunde. {p?Er|Sie} {u}.
 @Sewn thing = das Genähte
 @Skeleton Gerald = das Skelett Gerald
 @Gnome Kevin = der Gartenzwerg Kevin

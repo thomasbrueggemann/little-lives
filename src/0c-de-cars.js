@@ -22,7 +22,7 @@ Watches every car within five steps. Goes off for thieves, and once a year for a
 Driveway paving = Einfahrtpflaster
 
 # ---------- parking ----------
-The car needs this way to the street = Das Auto braucht diesen Weg zur Straße
+The car needs this way to the street = Hier muss das Auto zur Straße durch
 A wall is in the way to the street = Eine Wand versperrt den Weg zur Straße
 No way to the street: {o} = {o.Der} versperrt den Weg zur Straße
 {x} for the driveway = {x} für die Einfahrt
@@ -47,7 +47,7 @@ Go for a drive = Eine Runde drehen
 Somebody has to stay with the children = Jemand muss bei den Kindern bleiben
 {p} and {q} drove until the road ended, and talked all the way = {p} und {q} sind gefahren, bis die Straße aufhörte, und haben die ganze Zeit geredet
 {p} and {q} counted cows. They do not agree on the number = {p} und {q} haben Kühe gezählt. Über die Zahl sind sie sich nicht einig
-{p} and {q} took the long way. Twice = {p} und {q} haben den langen Weg genommen. Zweimal
+{p} and {q} took the long way. Twice = {p} und {q} haben den Umweg genommen. Zweimal
 {p} drove to the lake and back. The lake is still there = {p} war am See und zurück. Der See ist noch da
 {p} missed the turning and found a very good bakery = {p} hat die Abzweigung verpasst und eine sehr gute Bäckerei gefunden
 {p} overtook a tractor. The farmer waved = {p} hat einen Traktor überholt. Der Bauer hat gewinkt
