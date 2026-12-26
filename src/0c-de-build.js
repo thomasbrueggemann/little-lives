@@ -11,7 +11,7 @@ For people who like to get used to the cold one shin at a time. = Für alle, die
 @Pool lamp = die Poollampe
 At night the whole garden glows. So do the moths. = Nachts leuchtet der ganze Garten. Die Motten auch.
 @Diving board = das Sprungbrett
-It is never as high from down here. = Von hier unten ist es nie so hoch.
+It is never as high from down here. = Von hier unten sieht es gar nicht so hoch aus.
 @Rubber ring = der Schwimmreifen
 Holds one adult, or three children who are not speaking to each other. = Trägt einen Erwachsenen oder drei Kinder, die gerade nicht miteinander reden.
 @Air mattress = die Luftmatratze
@@ -32,7 +32,7 @@ A pool. Put a ladder or steps in, so that people can leave it again = Ein Pool! 
 Fill it in = Zuschütten
 half back = die Hälfte zurück
 There is a wall already = Da steht schon eine Wand
-The stairs need this way = Die Treppe braucht diesen Weg
+The stairs need this way = Der Weg zur Treppe muss frei bleiben
 
 # ---------- in the water ----------
 Swim lengths = Bahnen schwimmen
@@ -101,7 +101,7 @@ A pool party with more towels than guests = Eine Poolparty mit mehr Handtüchern
 A good pool party = Eine gute Poolparty
 A really great pool party = Eine richtig tolle Poolparty
 A legendary pool party = Eine legendäre Poolparty
-Somebody’s trousers are still in the tree = Irgendjemandes Hose hängt noch im Baum
+Somebody’s trousers are still in the tree = Im Baum hängt noch eine Hose, und keiner vermisst sie
 
 # ---------- fences ----------
 Fences = Zäune
@@ -140,7 +140,7 @@ Nobody can get from the street to the front door any more. Put a gate in = Von d
 Garage & garden = Garage & Garten
 Garage door = Garagentor
 White panels = Weiße Paneele
-Forest green = Waldgrün
+Forest green = Tannengrün
 Graphite = Graphit
 Oak = Eiche
 A garage door needs two pieces of wall side by side = Ein Garagentor braucht zwei Wandstücke nebeneinander
@@ -160,7 +160,7 @@ That belongs outside = Das gehört nach draußen
 
 # ---------- roofs and fronts ----------
 Roof = Dach
-Choose a shape and what it is covered with. = Wähle eine Form und womit es gedeckt ist.
+Choose a shape and what it is covered with. = Wähle die Form und dann das Material.
 A roof needs a house under it. = Ein Dach braucht ein Haus darunter.
 Hip roof = Walmdach
 Gable roof = Satteldach
