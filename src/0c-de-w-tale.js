@@ -7,4 +7,5 @@ What is left, from day {n} to day {m} = Was bleibt, von Tag {n} bis Tag {m}
 Was engaged twice, both times to the same woman = War zweimal verlobt, beide Male mit derselben Frau
 Left the house to somebody who calls his grave a birdbath = Hat das Haus jemandem hinterlassen, der sein Grab eine Vogeltränke nennt
 Is still waiting for a dance = Wartet immer noch auf einen Tanz
+“Elias says you still owe him a dance,” says Juno to Clara at the table and takes more jam. “And he says that Theo snores.” Theo puts down his spoon. = „Elias sagt, du schuldest ihm noch einen Tanz“, sagt Juno am Tisch zu Clara und nimmt sich mehr Marmelade. „Und dass Theo schnarcht.“ Theo legt den Löffel hin.
 `);
