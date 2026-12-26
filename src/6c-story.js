@@ -168,7 +168,7 @@ function oldTimes(p, q, k) {
   const R = rel(p, q); if (!(R.old > G.t - 1440)) { R.old = G.t; note(m.good ? `${q.first} tells ${p.first} with some pride: ${m.tx}` : `${q.first} tells ${p.first} what still hurts: ${m.tx}`, m.ic, q); } bubble(q, m.ic);
 }
 SOCIAL.old = { n: 'Talk about old times', ic: '📜', cat: 'Friendly', base: 22, up: [6, 4], down: [-4, 0], dur: 16, min: 15, b: ['📜', '🕰️', '💭'] };
-WANTS.push(['soc:old', q => `Talk with ${q} about old times`, '📜', 500, { family: 3, knowledge: 3, popularity: 1, growup: 1 }, p => names(others(p, q => rel(p, q).d >= 15))], ['soc:sorry', q => `Make peace with ${q}`, '🕊️', 1100, { family: 4, popularity: 4, growup: 2 }, p => names(others(p, q => rel(p, q).d < -5))]);
+WANTS.push(['soc:old', q => `Talk with ${q} about old times`, '📜', 500, { family: 3, knowledge: 3, popularity: 1, growup: 1 }, p => names(others(p, q => rel(p, q).l >= 10))], ['soc:sorry', q => `Make peace with ${q}`, '🕊️', 1100, { family: 4, popularity: 4, growup: 2 }, p => names(others(p, q => rel(p, q).d < -5))]);
 /** what went wrong before is feared more, what went well is wanted again: [memory, fear or want] */
 const SORE = { '🔥': 'fire', '💦': 'accident', '😵': 'faint', '💔': 'breakup', '📉': 'fired', '🎭': 'burgled', '👻': 'haunted', '🥀': 'baddate' }, SWEET = { '🎉': 'party', '🌹': 'date', '🧺': 'outing', '📈': 'promo', '📚': 'do:read', '☄️': 'do:stargaze', '🤝': 'friend' };
 listen('rollWants', (_, p) => {
