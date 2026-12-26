@@ -757,7 +757,7 @@ const POSE = {
   walk(T, t, r) { const p = r.phase, c = cos(p); stride(T, r, p, 1.461, .52, .865 - .02 * cos(p * 2), .33, .075, .75); T.armL[0] = c * .42 - .04; T.armR[0] = -c * .42 - .04; T.foreL[0] = -.3 - Math.max(0, -c) * .3; T.foreR[0] = -.3 - Math.max(0, c) * .3; T.root[1] = -c * .06; T.legL[1] = T.legR[1] = c * .06; T.chest[1] = c * .13; T.head[1] = -c * .06; T.chest[0] = .04; const h = sin(p) * (r.P.f ? .055 : .035); T.root[2] = h; T.chest[2] = -h * 1.3; T.head[2] = h * .3; T.legL[2] -= h; T.legR[2] -= h; T.footL[2] = -T.legL[2] - h; T.footR[2] = -T.legR[2] - h; },
   run(T, t, r) { const p = r.moving ? r.phase * .6 : t * 10, c = cos(p); stride(T, r, p, 2.435, .34, .85 + .03 * cos(p * 2 - 5.28), .36, .2, 1.05); T.armL[0] = c * .75; T.armR[0] = -c * .75; T.foreL[0] = T.foreR[0] = -1.5; T.root[1] = -c * .08; T.legL[1] = T.legR[1] = c * .08; T.chest[1] = c * .18; T.head[1] = -c * .08; T.chest[0] = .13; },
   sit(T, t, r) { sitLegs(T); T.chest[0] = .02 + sin(t * .9) * .01; T.armL[0] = T.armR[0] = -.15; T.foreL[0] = T.foreR[0] = -.95; T.armL[2] = .08; T.armR[2] = -.08; T.head[1] = sin(t * .3 + r.seed) * .1; if (r.skirt) { T.legL[2] = .02; T.legR[2] = -.02; } },
-  sittalk(T, t, r) { POSE.sit(T, t, r); T.armR[0] = -.7 + sin(t * 3) * .15; T.foreR[0] = -1.2 + sin(t * 4.3) * .3; T.head[0] = sin(t * 2.3) * .06; },
+  sittalk(T, t, r) { POSE.sit(T, t, r); T.head[0] = sin(t * 2.3) * .04; },
   type(T, t, r) { POSE.sit(T, t, r); T.armL[0] = T.armR[0] = -.62; T.foreL[0] = -1.02 + sin(t * 17) * .04; T.foreR[0] = -1.02 + sin(t * 15 + 1) * .04; T.head[1] = sin(t * .5) * .06; T.head[0] = .05; },
   piano(T, t, r) { POSE.sit(T, t, r); T.armL[0] = T.armR[0] = -.7; T.foreL[0] = -.95 + sin(t * 9) * .06; T.foreR[0] = -.95 + sin(t * 11) * .06; T.armL[2] = .14 + sin(t * 1.3) * .1; T.armR[2] = -.14 + sin(t * 1.1) * .1; T.chest[2] = sin(t * 1.2) * .05; T.head[0] = .12 + sin(t * 2.4) * .06; },
   think(T, t, r) { POSE.sit(T, t, r); T.armR[0] = -.95; T.foreR[0] = -2.15; T.armR[2] = .22; T.head[0] = .16; T.chest[0] = .14; },
@@ -768,8 +768,8 @@ const POSE = {
   bath(T, t, r) { T.chest[0] = -.38; T.spine[0] = -.2; T.head[0] = .3; T.legL[0] = T.legR[0] = -1.35; T.shinL[0] = T.shinR[0] = .25; T.armL[2] = .12; T.armR[2] = -.12; T.armL[0] = T.armR[0] = -.25; T.foreL[0] = T.foreR[0] = -.75; T.head[2] = sin(t * .5) * .1; },
   soak(T, t, r) { sitLegs(T); T.armL[2] = 1.05; T.armR[2] = -1.05; T.foreL[0] = T.foreR[0] = -.4; T.head[0] = -.12; T.head[1] = sin(t * .4) * .25; },
   shower(T, t) { T.armL[0] = T.armR[0] = -2.5; T.foreL[0] = -1.4 + sin(t * 7) * .2; T.foreR[0] = -1.4 - sin(t * 7) * .2; T.armL[2] = -.15; T.armR[2] = .15; T.head[0] = -.15; T.root[1] = sin(t * .8) * .3; },
-  talk(T, t, r) { POSE.idle(T, t, r); const a = sin(t * 2.6), b = sin(t * 1.9 + 1); T.armR[0] = -.45 + a * .25; T.foreR[0] = -1.15 + b * .4; T.armR[2] = -.2; T.armL[0] = -.3 - b * .2; T.foreL[0] = -1 + a * .3; T.armL[2] = .18; T.head[0] = sin(t * 3.1) * .07; T.head[1] = 0; T.head[2] = a * .05; },
-  listen(T, t, r) { POSE.idle(T, t, r); T.head[1] = 0; T.head[0] = Math.max(0, sin(t * 2.4)) * .12; T.foreL[0] = T.foreR[0] = -.3; },
+  talk(T, t, r) { POSE.idle(T, t, r); T.head[0] = sin(t * 3.1) * .03; T.head[1] = 0; T.head[2] = sin(t * 1.3) * .05; },
+  listen(T, t, r) { POSE.idle(T, t, r); T.head[1] = 0; T.head[0] = 0; },
   laugh(T, t) { T.chest[0] = .12 + sin(t * 11) * .05; T.head[0] = -.22 + sin(t * 11) * .05; T.armL[0] = T.armR[0] = -.35; T.foreL[0] = T.foreR[0] = -1.75; T.armL[2] = -.1; T.armR[2] = .1; },
   argue(T, t) { T.chest[0] = .12; T.armR[0] = -1.25 + sin(t * 8) * .16; T.foreR[0] = -.45; T.armL[2] = .55; T.foreL[0] = -1.4; T.foreL[2] = -.5; T.head[0] = sin(t * 7) * .06; T.head[2] = sin(t * 3) * .08; },
   hug(T, t) { T.armL[0] = T.armR[0] = -1.25; T.foreL[0] = T.foreR[0] = -.7; T.armL[2] = -.42; T.armR[2] = .42; T.chest[0] = .08; T.head[2] = .2; T.root[2] = sin(t * 1.6) * .03; },
@@ -793,9 +793,7 @@ const POSE = {
   cry(T, t) { T.chest[0] = .3; T.head[0] = .35; T.armL[0] = T.armR[0] = -.8; T.foreL[0] = T.foreR[0] = -2.1; T.armL[2] = -.2; T.armR[2] = .2; T.chest[2] = sin(t * 9) * .02; },
   hold(T, t) { T.armL[0] = -.55; T.armR[0] = -.7; T.foreL[0] = T.foreR[0] = -1.45; T.armL[2] = -.15; T.armR[2] = .15; T.head[0] = .3; T.root[1] = sin(t * 1.6) * .18; T.root[2] = sin(t * 1.6) * .04; },
   carry(T, t, r) { POSE.walk(T, t, r); T.armL[0] = -.4; T.foreL[0] = -1.2; },
-  hungry(T, t, r) { POSE.idle(T, t, r); T.armL[0] = T.armR[0] = -.25; T.foreL[0] = T.foreR[0] = -1.6; T.armL[2] = -.15; T.armR[2] = .15; T.chest[0] = .22; T.head[0] = .1; },
-  desperate(T, t, r) { T.legL[2] = -.12; T.legR[2] = .12; T.shinL[0] = T.shinR[0] = .3; T.legL[0] = T.legR[0] = -.2; T.armL[0] = T.armR[0] = -.45; T.foreL[0] = T.foreR[0] = -.7; T.armL[2] = -.3; T.armR[2] = .3; T.root[2] = sin(t * 8) * .06; T.chest[0] = .2; },
-  tired(T, t, r) { T.chest[0] = .22; T.head[0] = .4 + sin(t * .8) * .1; T.armL[0] = T.armR[0] = -.1; T.root[2] = sin(t * .7) * .05; },
+  hungry(T, t, r) { POSE.idle(T, t, r); }, desperate(T, t, r) { POSE.idle(T, t, r); }, tired(T, t, r) { POSE.idle(T, t, r); }, // 4k-moves.js
 };
 const LEGB = { root: 1, legL: 1, legR: 1, shinL: 1, shinR: 1, footL: 1, footR: 1 }, LIE = { sleep: 1, baby: 1 }, SIT = { sit: 1, sittalk: 1, type: 1, piano: 1, think: 1, siteat: 1, sitread: 1, soak: 1, bath: 1 };
 /** advance one figure: name = pose, y = height of the seat/bed/floor it is on */

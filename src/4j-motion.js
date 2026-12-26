@@ -237,11 +237,13 @@ const Motion = (() => {
     const M = p._mo; if (!M || !n) return null; const D = read(n); if (!D) return null; const e = M.feel, a = { D, u: 0, g: 1, cut: 0, ev: 0, up: 0, sp: (o.sp || 1) * (TEMPO[p.age] || 1) * (TEMPO[e] || 1) * (.92 + .16 * rnd01(M)), amp: (SIZE[p.age] || 1) * (SIZE[e] || 1) * (.93 + .14 * rnd01(M)), mir: D.m && (o.mir ?? rnd01(M) < (p.id % 8 === 3 ? .8 : .3)), n: D.lo ? Math.round(mix(D.lo, D.hi, rnd01(M))) - 1 : 0 };
     if (D.lo > 1e8) a.n = 1e9; M.l.push(a); const k = o.layer || 'act'; if (M[k]) M[k].cut = 1; M[k] = a; if (k !== 'act') { const i = M.l.indexOf(M.act); if (i >= 0) { M.l.splice(i, 1); M.l.push(M.act); } } return a;
   }
+  /** what shows of how p feels, in the pose n */
+  const feel = (p, n) => n === 'desperate' ? 'loo' : n === 'tired' ? 'tired' : feelOf(p) || (p.needs.energy < -50 ? 'tired' : null);
   const LAY = ['legs', 'post'], letGo = a => { if (a && a.n > 0) a.n = 0; };
   const find = (n, k, o, mv) => (k && SC['act:' + k + '/' + n]) || (o && SC[n + '@' + o]) || (k && !STEPS[n] && SC['act:' + k]) || (mv && (SC['mv:' + mv.k + ':' + (mv.i ? 1 : 0)] || SC['mv:*:' + (mv.i ? 1 : 0)])) || SC['pose:' + n] || null;
   function direct(p, r, n, du, far) {
     const M = p._mo || (p._mo = { n: '', c: 0, o: 0, mv: 0, S: null, sub: '', l: [], post: null, legs: null, act: null, t: 0, tpost: 0, tlegs: 0, mem: [], feel: null, s: (p.id * 7919 + Math.floor(G.t) * 31 + 77) >>> 0 }); for (let i = 0; i < 3 && !M.warm; i++) rnd01(M); M.warm = 1;
-    const o = p._use || p._on?.o || null, c = p._cur, mv = r.mv || 0, mk = mv ? mv.k : 0, fe = feelOf(p), busy = p._v?.path.length && !STEPS[n];
+    const o = p._use || p._on?.o || null, c = p._cur, mv = r.mv || 0, mk = mv ? mv.k : 0, fe = feel(p, n), busy = p._v?.path.length && !STEPS[n];
     if (M.n !== n || M.c !== c || M.o !== o || M.mv !== mk) {
       const S = busy ? null : find(n, c?.a.key, o?.type, mv); M.n = n; M.c = c; M.o = o; M.mv = mk;
       if (S !== M.S) { const was = M.S, k = S && was && S.fam && S.fam === was.fam; M.S = S; M.sub = ''; if (M.act) { M.act.cut = 1; M.act = null; } if (!k) for (const l of LAY) if (M[l]) { M[l].cut = 1; M[l] = null; } M.feel = fe; if (was?.out && !busy) { const x = choose(p, M, was.out, whoIs(p, M, o)); const a = start(p, x); if (a) a.up = 1; } M.tpost = M.tlegs = S?.wait ?? .4; M.t = S ? S.do && S.gap[1] < 3 ? .05 : between(M, S.gap) * .6 : 0; if (S?.in) { start(p, choose(p, M, S.in, whoIs(p, M, o))); M.t = 0; } }
@@ -311,5 +313,5 @@ const Motion = (() => {
   }
   /** p plays this phrase now, whatever else they do; for things that happen to somebody. False: they are too busy */
   function play(p, n, o) { if (!p._r || p.away) return false; if (!p._mo) direct(p, p._r, p._show || 'idle', 0); return !!start(p, n, o); }
-  return { phrases: o => Object.assign(PH, o), score, gait, on: o => Object.assign(ON, o), play, run, walk, hands, legs, legSum, read, PH, SC, GAIT, FACES, PLACE, F, still, set gaits(f) { gaitsOf = f; } };
+  return { feel, phrases: o => Object.assign(PH, o), score, gait, on: o => Object.assign(ON, o), play, run, walk, hands, legs, legSum, read, PH, SC, GAIT, FACES, PLACE, F, still, set gaits(f) { gaitsOf = f; } };
 })();
