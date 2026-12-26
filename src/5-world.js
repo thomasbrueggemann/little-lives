@@ -95,7 +95,7 @@ function rebuildWalls() {
     const w = L.walls[k], h = k[0] === 'h', [x, z] = k.slice(1).split(',').map(Number), lo = low[k], top = lo ? LOWH : WALLH, n = lvl(z), Qd = QD[n], Sh = SH[n], on = n <= topSeen();
     const ends = [0, 1].map(e => { const vx = h ? x + e : x, vz = h ? z : z + e, col = h ? wk('h', x + (e ? 1 : -1), z) : wk('v', x, z + (e ? 1 : -1)), perp = h ? [wk('v', vx, vz), wk('v', vx, vz - 1)] : [wk('h', vx, vz), wk('h', vx - 1, vz)]; const pw = perp.filter(q => L.walls[q]); return { col: L.walls[col], colLow: low[col], perp: pw.length, perpLow: pw.every(q => low[q]) }; });
     const P = (a, y, s) => h ? [x + a, y, z + s * WT / 2] : [x + s * WT / 2, y, z + a];
-    const nA = h ? [0, 0, -1] : [-1, 0, 0], nB = h ? [0, 0, 1] : [1, 0, 0], MA = paperMat(w.a || 'siding'), MB = paperMat(w.b || 'siding');
+    const nA = h ? [0, 0, -1] : [-1, 0, 0], nB = h ? [0, 0, 1] : [1, 0, 0], pm0 = n ? paperUp : paperMat, MA = pm0(w.a || 'siding'), MB = pm0(w.b || 'siding');
     const draw = (Z, segs, H, real) => { for (let [a0, a1, y0, y1] of segs) {
       if (y0 >= H) continue; y1 = Math.min(y1, H); const u0 = (h ? x : z) + a0, u1 = (h ? x : z) + a1; let A0 = a0, A1 = a1, c0 = a0 > 0, c1 = a1 < 1;
       if (a0 === 0) { if (!ends[0].col && ends[0].perp) A0 = -WT / 2; c0 = ends[0].col ? ends[0].colLow && !lo : !ends[0].perp || (ends[0].perpLow && !lo); }
@@ -316,7 +316,8 @@ const carDummy = i => geoObj('cardum' + i, () => { const c = ['#c9553f', '#3f6f8
 /** a car drives in, optionally stops at x, then leaves */
 function sendCar(color = '#e9e4d6', stopX, wait = 0, model) {
   const [k, hat] = model ? [model] : wait === 6 && color === '#d9362f' ? ['carpip', 'pizza'] : CARLOOK[color] || [pick(['carjun', 'carjun', 'carpip', 'carbarge'])], g = buildCar(k, color, 1), c = { g, k, x: -45, stop: stopX, wait, v: 9, len: CARS[k].L }; carStand(g, -45, ROADZ, Math.PI / 2); const d = carDummy(irnd(0, 3)), s = CARS[k].seats[0]; d.position.set(s[0], s[1], s[2]); g.add(d);
-  if (hat) { const h = carHat(hat); h.position.set(0, carSkin(carShape(k).outer, 'y', 0, -.3) + .02, -.3); g.add(h); } scene.add(g); cars.push(c); return c;
+  if (hat) { const h = carHat(hat); h.position.set(0, carSkin(carShape(k).outer, 'y', 0, -.3) + .02, -.3); g.add(h); } while (cars.length > 11) { const i = cars.findIndex(q => q.own == null && q.x <= -44); if (i < 0) break; scene.remove(cars[i].g); cars.splice(i, 1); } // nobody draws (a long simulation): the oldest car still waiting at the edge of the map turns round
+  scene.add(g); cars.push(c); return c;
 }
 const carStand = (g, x, z, f) => { g.position.set(x, .012, z); g.rotation.y = f; };
 /** how far a car swings out at x to pass those that are parked at the pavement */
