@@ -108,18 +108,18 @@ function homeHour(H){
 }
 
 /* ---------- a house in one style: for people who move in, and for rooms that one has furnished ---------- */
-const HOMEKIND={chair:'Chair',armchair:'Arm',recliner:'Arm',sofa:'Sofa',table:'Table',coffee:'Coffee',nightstand:'Side',bed0:'Bed',bed1:'Bed',bed2:'Bedd',dresser:'Ward',bookcase:'Books',counter:'Count',ksink:'Sink',lamp:'Floor',sconce:'Wall',rug:'Rug',painting:'Pic',mirror:'Mirr',toilet:'Loo',basin:'Basi',tub:'Bath',stove:'Stov',fridge:'Frid'},
+const HOMEKIND={chair:'Chair',armchair:'Arm',recliner:'Arm',sofa:'Sofa',table:'Table',coffee:'Coffee',nightstand:'Side',bed0:'Bed',bed1:'Bed',bed2:'Bedd',dresser:'Ward',bookcase:'Books',counter:'Count',ksink:'Sink',lamp:'Floor',sconce:'Wall',rug:'Rug',painting:'Pic',mirror:'Mirr'},HOMEBATHS={toilet:'Loo',basin:'Basi',tub:'Bath',stove:'Stov',fridge:'Frid'},
  HOMEFLOOR={co:'coWide coTile coBric',mo:'moPale moBigs moConc',mi:'miHerr moTerr miShag',gr:'grBask grLino grCarp',st:'stLami stLino stFelt',el:'elVers elMarb elVelv',se:'seDrif seHexa seSand',wo:'woOily coBric miCork'},HOMEBATH={co:'bath',mo:'moMetr',mi:'baHexa',gr:'baRose',st:'bath',el:'elMarb',se:'seMosa',wo:'moMetr'},HOMEOUT={co:'coShip',mo:'moGrey',mi:'miTeak',gr:'brick',st:'siding',el:'stBrik',se:'seShip',wo:'woLogs'};
 /** gives a standard house the look of its people. Only houses that are built from now on have a style */
 function homeDecor(h,l){
- const s=h.sty;if(!s||!homeS[s])return l;const n=homeHash(h.n+h.id),fl=HOMEFLOOR[s].split(' '),P=Object.keys(PAPERS).filter(k=>PAPERS[k][5]===s&&!['corr','log','news'].includes(PAPERS[k][2])),out={siding:1,sidblue:1,brick:1};
+ const s=h.sty;if(!s||!homeS[s])return l;const n=homeHash(h.n+h.id),fl=HOMEFLOOR[s].split(' '),P=Object.keys(PAPERS).filter(k=>PAPERS[k][5]===s&&(h.fam||!PAPERS[k][6])&&!['corr','log','news'].includes(PAPERS[k][2])),out={siding:1,sidblue:1,brick:1};
  l.floor.forEach((f,i)=>{if(f&&FLOORS[f]&&FLOORS[f][2]!=='stone'&&f!=='terra')l.floor[i]='f'+fl[{wood:0,tile:1,check:1}[FLOORS[f][2]]??2];});
  for(const k in l.walls){const w=l.walls[k];for(const q of['a','b'])w[q]=out[w[q]]?HOMEOUT[s]:w[q]==='bath'?HOMEBATH[s]:P[(homeHash(w[q])+n)%P.length];if(w.t===1||w.t===2)w.s=s;}
- l.objs=l.objs.filter(o=>OBJ[o.type].layer!=='win');const c=n%3,add=[];for(const o of l.objs){const k=HOMEKIND[o.type],t=k?s+k:o.type==='plant'?['rubber','palm','cheese','olive','fernstand'][(n+o.id)%5]:o.type==='plush'?o.type:null,a=OBJ[o.type],b=OBJ[t];if(!b||a.w!==b.w||a.d!==b.d||(homeHash(o.id+h.n)%9===0&&k!=='Chair'))continue;const lit=a.light&&k==='Side';o.type=t;o.c=c%b.cols.length;if(lit)add.push({type:s+'Lamp',x:o.x,z:o.z,r:o.r,c:0,y:.54});}
+ l.objs=l.objs.filter(o=>OBJ[o.type].layer!=='win');const c=n%3,add=[];for(const o of l.objs){const k=HOMEKIND[o.type]||h.fam&&HOMEBATHS[o.type],t=k?s+k:o.type==='plant'?['rubber','palm','cheese','olive','fernstand'][(n+o.id)%5]:o.type==='plush'?o.type:null,a=OBJ[o.type],b=OBJ[t];if(!b||a.w!==b.w||a.d!==b.d||(homeHash(o.id+h.n)%9===0&&k!=='Chair'))continue;const lit=a.light&&k==='Side';o.type=t;o.c=c%b.cols.length;if(lit)add.push({type:s+'Lamp',x:o.x,z:o.z,r:o.r,c:0,y:.54});}
  const L0=L;L=l;computeRooms();for(const k in l.walls)if(l.walls[k].t===2&&homeHash(k+n)%5){const[x,z]=k.slice(1).split(',').map(Number),v=k[0]==='v',o=roomAt(x,z)?{x,z,r:v?1:0}:v?{x:x-1,z,r:3}:{x,z:z-1,r:2};if(roomAt(o.x,o.z))add.push({type:s+'Curt',...o,c});}L=L0;
  for(const o of add)l.objs.push({id:l.nid++,...o});if(L)computeRooms();return l;
 }
-{const ah=addHome;addHome=function(n,people,st){const h=ah(n,people,st),g=people.filter(grown),l=(g.length?g:people).map(homeTaste);if(l.length){const u=k=>G.homes.filter(q=>q.sty===k).length+(k==='el'&&h.st.money<3000?2:0),low=a=>a.reduce((x,y)=>u(y)<u(x)?y:x);let k=low(l.map(t=>t[0]));if(u(k))k=low(homeKeys.filter(q=>!l.some(t=>t[1]===q)));h.sty=k;}return h;};}
+{const ah=addHome;addHome=function(n,people,st){const h=ah(n,people,st),g=people.filter(grown),l=(g.length?g:people).map(homeTaste);if(l.length){const u=k=>G.homes.filter(q=>q.sty===k).length+(k==='el'&&h.st.money<3000?2:0),low=a=>a.reduce((x,y)=>u(y)<u(x)?y:x);let k=low(l.map(t=>t[0]));if(u(k))k=low(homeKeys.filter(q=>!l.some(t=>t[1]===q)));h.sty=k;h.fam=1;}return h;};}
 
 /** a set of furniture for a room. use: what the room is for · all: with everything that makes it cosy. Returns the things, which are taken out again */
 const HOMEUSE={living:'Living room',bed:'Bedroom',dining:'Dining room',kitchen:'Kitchen',study:'Study',bath:'Bathroom',kids:'Kids’ room'};

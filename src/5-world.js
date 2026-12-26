@@ -110,7 +110,7 @@ function rebuildWalls() {
     if (on) draw(Qd, w.t === 2 && lo ? [[0, 1, 0, LOWH]] : wallSegments(w.t), top, true); draw(Sh, wallSegments(w.t), WALLH, false);
     if (!on) continue; const place = m => { m.position.set(h ? x + .5 : x, 0, h ? z : z + .5); m.rotation.y = h ? 0 : Math.PI / 2; m.traverse(q => q.userData.own = false); wallG.add(m); return m; };
     if (w.t === 2 && !lo) place(w.s ? homeWin(w.s) : winModel());
-    if (w.t === 1 || w.t === 3) { if (!lo) place(doorFrame()); if (w.t === 1) { const out = roomAt(sides(k)[0][0], sides(k)[0][1]) === 0 || roomAt(sides(k)[1][0], sides(k)[1][1]) === 0; const d = new THREE.Group(), leaf = w.s ? homeLeaf(w.s, out) : doorLeaf(out ? 'paint:#2f7f78' : 'wood:#e2c9a4'); d.add(leaf); place(d); leaf.position.x = -.395; leaf.visible = !lo; doorLeaves.push({ leaf, x: h ? x + .5 : x, z: h ? z : z + .5, a: 0 }); } }
+    if (w.t === 1 || w.t === 3) { if (!lo) place(w.t === 3 && homeParts.arch[w.s]?.() || doorFrame()); if (w.t === 1) { const out = roomAt(sides(k)[0][0], sides(k)[0][1]) === 0 || roomAt(sides(k)[1][0], sides(k)[1][1]) === 0; const d = new THREE.Group(), leaf = w.s ? homeLeaf(w.s, out) : doorLeaf(out ? 'paint:#2f7f78' : 'wood:#e2c9a4'); d.add(leaf); place(d); leaf.position.x = -.395; leaf.visible = !lo; doorLeaves.push({ leaf, x: h ? x + .5 : x, z: h ? z : z + .5, a: 0 }); } }
   }
   QD.forEach((q, n) => q.build(wallG.tier[n], false)); SH.forEach((q, n) => { deckShade(q, n); q.build(shadowG.tier[n]); shadowG.tier[n].children.forEach(m => m.receiveShadow = false); });
   for (const o of L.objs) if (OBJ[o.type].layer === 'wall' && o._m) o._m.visible = !low[backEdge(o)];
