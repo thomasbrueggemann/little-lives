@@ -295,11 +295,12 @@ function sitShape(g, P, over) { // over: it lies on trousers (2: an apron, alrea
   for (let i = 0; i < n; i++) { const o = i * 3, m = back[i]; for (let k = 0; k < 3; k++) dp[o + k] = to[o + k] - A[o + k]; if (!m) continue; const e = m.elements, a = N[o], b = N[o + 1], c = N[o + 2]; v.set(e[0] * a + e[4] * b + e[8] * c, e[1] * a + e[5] * b + e[9] * c, e[2] * a + e[6] * b + e[10] * c).normalize(); dn[o] = (v.x - N0[o]) * ease[i]; dn[o + 1] = (v.y - N0[o + 1]) * ease[i]; dn[o + 2] = (v.z - N0[o + 2]) * ease[i]; }
   g.userData.sit = { position: dp, normal: dn }; return g;
 }
-/** gives one figure's garment that shape, v = 0 standing to 1 sitting; its own copy of the geometry is made the first time */
+/** gives one figure's garment that shape, v = 0 standing to 1 sitting; its own copy of the geometry is made the first time.
+    Standing it wears the shared one again. _full = what the distance hook in 4d-looks takes for the whole shape */
 function seatCloth(m, v) {
-  const u = m.userData; if (!u.home) { const h = u.home = m.geometry, c = new THREE.BufferGeometry(); c.setIndex(h.index.clone()); for (const n in h.attributes) c.setAttribute(n, h.attributes[n].clone()); m.geometry = c; }
-  for (const n of ['position', 'normal']) { const a = m.geometry.attributes[n], A = a.array, B = u.home.attributes[n].array, d = u.home.userData.sit[n]; for (let i = 0; i < d.length; i++) A[i] = B[i] + v * d[i]; a.needsUpdate = true; }
-  u.v = v;
+  const u = m.userData; u.v = v; /* first: whatever goes wrong here goes wrong once, not in every picture */ if (!(u.home || m._full || m.geometry).userData.sit) return; if (!u.home) { const h = u.home = m._full || m.geometry, c = u.own = new THREE.BufferGeometry(); c.setIndex(h.index.clone()); for (const n in h.attributes) c.setAttribute(n, h.attributes[n].clone()); c.userData.own = 1; }
+  if (v) for (const n of ['position', 'normal']) { const a = u.own.attributes[n], A = a.array, B = u.home.attributes[n].array, d = u.home.userData.sit[n]; for (let i = 0; i < d.length; i++) A[i] = B[i] + v * d[i]; a.needsUpdate = true; }
+  m.geometry = v ? u.own : u.home; if (m._full) m._full = m.geometry;
 }
 /** how wide what a figure wears is at a height, the sleeves left out: hands keep outside it */
 function widthAt(P, y, list) {
