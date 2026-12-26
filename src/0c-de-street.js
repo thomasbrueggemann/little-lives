@@ -169,7 +169,7 @@ A survey = Eine Umfrage
 Give it some thought = Nachdenken
 Say no = Nein sagen
 {q} writes down “possibly”, and underlines it = {q} notiert „womöglich“ und unterstreicht es
-{q} counts that as one for no and looks relieved = {q} zählt ein Nein und wirkt erleichtert
+{q} counts that as one for no and looks relieved = {q} verbucht das als Nein und wirkt erleichtert
 #: ~knock 19
 A poem = Ein Gedicht
 {q} has written a poem about the lane and needs one listener. = {q} hat ein Gedicht über die Straße geschrieben und braucht ein Publikum.
