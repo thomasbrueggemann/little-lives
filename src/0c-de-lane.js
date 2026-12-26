@@ -44,7 +44,7 @@ They sold lemonade for a whole afternoon and drank the profit. = Sie haben einen
 #: ~bad hedge
 It is about the hedge. It grows on both sides, and only one of them cuts it. = Es geht um die Hecke. Sie wächst auf beiden Seiten, und nur eine Seite schneidet.
 #: ~bad bins
-It is about the bins, and who put what into which. = Es geht um die Mülltonnen, und wer was in welche getan hat.
+It is about the bins, and who put what into which. = Es geht um die Mülltonnen und darum, wer was in welche geworfen hat.
 #: ~bad noise
 One of them has a trumpet, the other one has ears. = Auf der einen Seite gibt es eine Trompete, auf der anderen Ohren.
 #: ~bad mower
@@ -62,7 +62,7 @@ Somebody asked for the recipe and then told everybody what is wrong with it. = J
 #: ~bad move
 Somebody took back a move at chess. It was the queen. = Jemand hat beim Schach einen Zug zurückgenommen. Es war die Dame.
 #: ~bad work
-They work in the same place, and only one of them was thanked. = Sie arbeiten am selben Ort, und nur einem wurde gedankt.
+They work in the same place, and only one of them was thanked. = Sie arbeiten am selben Ort, und nur einer von beiden hat ein Danke bekommen.
 #: ~bad borrow
 It is about a book that came back without its last page. = Es geht um ein Buch, das ohne die letzte Seite zurückkam.
 #: ~bad weather
@@ -539,7 +539,7 @@ I would rather not know = Ich will es lieber nicht wissen
 {q} had to sit down for the second part = Für den zweiten Teil musste {q} sich setzen
 {q} has rarely been so disappointed in a door = {q} war selten von einer Tür so enttäuscht
 #: ~v sorry
-About what you lent us = Wegen der geliehenen Sache
+About what you lent us = Wegen der Leihgabe
 {q} has to confess something. It is about this: {u}. It was there yesterday. = {q} muss etwas gestehen. Es geht um Folgendes: {u}. Gestern war es noch da.
 #: ~v sorry o
 Then bring us something else = Dann bring uns etwas anderes
