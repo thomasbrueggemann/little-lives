@@ -932,7 +932,7 @@ function tickPerson(p, dt) {
   if (p._cur?.a.auto && p._q[0] && !p._q[0].auto) finish(p, true); // an order that came while somebody was talking to them
   if (p._cur) { advance(p, dt); return; }
   if (p._q.length) { const a = p._q.shift(); p._cur = { a, it: a.gen(p), t: G.t }; ui('queue'); advance(p, 0); return; }
-  if (p._pose !== 'idle' && !POSE_IDLE[p._pose]) pose(p, 'idle'); p._pose = n.bladder < -65 ? 'desperate' : n.energy < -70 ? 'tired' : n.hunger < -75 ? 'hungry' : 'idle';
+  if (p._pose !== 'idle' && !POSE_IDLE[p._pose]) pose(p, 'idle'); p._pose = n.bladder < -50 ? 'desperate' : n.energy < -70 ? 'tired' : n.hunger < -75 ? 'hungry' : 'idle';
   if (chance(dt * .035)) { const w = Object.keys(NEEDS).reduce((a, b) => n[a] < n[b] ? a : b); if (n[w] < -30) bubble(p, { hunger: '🍔', comfort: '🛋️', bladder: '🚽', hygiene: '🚿', energy: '🛏️', fun: '🎮', social: '👥', room: '🧹' }[w], 1); }
   if (p._idle > .05 && !(p._bad.room > G.t - 30)) { const x = Math.floor(p.x), z = Math.floor(p.z); if (G.people.some(q => q !== p && !q.away && !q._carried && !q._on && (q._to ? q._to[0] === x && q._to[1] === z : (q._cur || q.age === 'baby' || q.id < p.id) && Math.floor(q.x) === x && Math.floor(q.z) === z))) { p._idle = 0; enqueue(p, makeRoom()); return; } }
   if (p._idle > (p.id === G.sel ? 5 : 1) && G.opts.will && big(p) && !(p._bad.bath > G.t - 12) && bathAt(p.x, p.z)) { p._bad.bath = G.t; const a = leaveBath(p); if (a) { enqueue(p, a); return; } }
