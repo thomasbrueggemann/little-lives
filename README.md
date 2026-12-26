@@ -5,13 +5,14 @@
 <p align="center"><b><a href="https://thomasbrueggemann.github.io/little-lives/">Play Little Lives</a></b></p>
 <p align="center">Or download <a href="Little%20Lives.html">Little Lives.html</a> and open it in a browser. It works offline.</p>
 
-![A family at home in the cottage on a summer afternoon](images/day.jpg)
+![Dinner at the cottage on a summer evening](images/day.jpg)
 
-| A winter evening | The town |
-| --- | --- |
-| ![The family outside the snowy cottage](images/winter.jpg) | ![The town from above, with homes and places to visit](images/town.jpg) |
-| **A house with an upper floor, and a car** | **Upstairs** |
-| ![A two-storey house with a balcony and a car on the drive](images/house.jpg) | ![Bedrooms, stairs and a bathroom on the first floor](images/upstairs.jpg) |
+| | |
+|---|---|
+| ![Three people talking on the lawn in straw hats](images/people.jpg) | ![The town from above, with homes and places to visit](images/town.jpg) |
+| ![A stone manor with a balcony and two fountains in autumn](images/house.jpg) | ![Bedrooms, stairs and a bathroom on the first floor](images/upstairs.jpg) |
+| ![An evening at the fair with a big wheel and a carousel](images/fair.jpg) | ![A lake with rowing boats, a campfire and a beach](images/lake.jpg) |
+| ![The family outside the snowy cottage](images/winter.jpg) | ![The public baths with a pool and a slide](images/baths.jpg) |
 
 ![A neighbour brings a cake and a question about the past](images/story.jpg)
 
