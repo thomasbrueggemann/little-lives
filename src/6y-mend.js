@@ -37,4 +37,4 @@ function mendRoom() {
   const h = G.homes.filter(h => h.id !== G.home && !h.played).sort((a, b) => known(a) - known(b))[0]; if (!h) return;
   const l = membersOf(h); for (const q of l) { q.hh = false; q.hid = -1; q.far = 1; if (!q.away) goHome(q); } G.homes = G.homes.filter(o => o !== h); news(`The ${h.n} family moved away`, '🚚');
 }
-{ const f = addHome; addHome = function (n, people, st) { mendRoom(); return f(n, people, st); }; }
+{ const f = addHome; addHome = function (n, people, st) { mendRoom(); for (const p of people) delete p.far; return f(n, people, st); }; } // whoever gets a new home here does not go away with the old one
